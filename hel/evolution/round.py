@@ -76,6 +76,10 @@ def run_round(
 
     dev_champion = evaluate_repeats(champion, dev)
     failures, evidence = analyze(champion, dev, dev_champion[0], adapter)
+    # The limits a candidate must meet are policy, not secrets: show them.
+    evidence = evidence.model_copy(
+        update={"constraints": {**evidence.constraints, "gate": gate.selection.model_dump()}}
+    )
     write_json(directory / "evidence.json", evidence.model_dump())
     write_json(directory / "failures.json", [f.model_dump() for f in failures])
 
@@ -122,10 +126,12 @@ def run_round(
         report_io.save(dev_report)
         dev_results[proposal.proposal_id] = (dev_report, dev_candidate)
         smoke: list[str] = []
-        if dev_report.hard_failures:
-            smoke.append(f"{dev_report.hard_failures} DEV runs ended in error or over budget")
         if dev_report.delta_pp <= 0:
             smoke.append(f"no improvement on DEV ({dev_report.delta_pp:+.2f} pp)")
+        # A regression already visible on DEV must not be waved through to SELECTION.
+        smoke.extend(
+            f"on DEV: {reason}" for reason in constraint_violations(dev_report, gate.selection)
+        )
         if smoke:
             registry.record(sha, "REJECTED", stage="dev_smoke", reasons=smoke)
             verdicts.append(
@@ -223,19 +229,28 @@ def run_round(
         if proposal.proposal_id in dev_results:
             dev_report, dev_candidate = dev_results[proposal.proposal_id]
             regressed = [
-                after
+                (before, after)
                 for before, after in zip(dev_champion[0], dev_candidate[0], strict=True)
                 if before.score.success and not after.score.success
             ]
             examples: list[dict[str, Any]] = []
             seen_families: set[str] = set()
-            for item in regressed:
+            for before, item in regressed:
                 if item.task.family_id in seen_families or len(examples) >= MAX_REGRESSION_EXAMPLES:
                     continue
                 failure = adapter.diagnose(item, load_spans(item.run.run_id), dev.fixture_dir)
                 if failure is not None:
                     seen_families.add(item.task.family_id)
-                    examples.append({"failure": failure.category, **failure.evidence})
+                    examples.append(
+                        {
+                            "failure": failure.category,
+                            **failure.evidence,
+                            # the same task under the champion, which passed it
+                            "champion_behaviour": before.run.output.metadata
+                            if before.run.output
+                            else None,
+                        }
+                    )
             attempt = attempt.model_copy(
                 update={
                     "dev_delta_pp": dev_report.delta_pp,
@@ -401,24 +416,42 @@ def evolve(
     return outcome
 
 
-def prior_attempts(champion: Harness) -> list[Attempt]:
-    """Attempts recorded by earlier runs against this exact champion (for --resume)."""
+def prior_attempts(champion: Harness, gate: GatePolicy) -> list[Attempt]:
+    """Attempts recorded by earlier runs against this champion, re-judged under the
+    current gate from their saved reports (for --resume)."""
+    root = artifact_root()
     found: dict[str, Attempt] = {}
-    for path in sorted((artifact_root() / "rounds").glob("*/attempts.json")):
-        decision = read_json(path.parent / "decision.json")
-        reasons = {v["proposal_id"]: v for v in decision["verdicts"]}
+    for path in sorted((root / "rounds").glob("*/attempts.json")):
+        verdicts = {
+            v["proposal_id"]: v for v in read_json(path.parent / "decision.json")["verdicts"]
+        }
         for row in read_json(path):
             attempt = Attempt.model_validate(row)
-            verdict = reasons.get(attempt.proposal_id)
+            verdict = verdicts.get(attempt.proposal_id)
             if attempt.base_harness_sha != champion.sha or verdict is None:
                 continue
-            if verdict["stage"] == "selection":  # older records carried a vaguer verdict
-                attempt = attempt.model_copy(
-                    update={
-                        "outcome": "rejected on held-out tasks: " + "; ".join(verdict["reasons"])
-                    }
+            budget = gate.selection.max_category_regression_pp
+            on_dev = [
+                f"on DEV: category {name} regressed by {delta:.1f} pp"
+                for name, delta in attempt.dev_delta_by_category_pp.items()
+                if delta < -budget
+            ]
+            report_path = root / "experiments" / str(verdict.get("experiment_id")) / "report.json"
+            if on_dev:
+                outcome = "rejected: " + "; ".join(on_dev)
+            elif verdict["stage"] in ("selection", "eligible") and report_path.is_file():
+                report = PairedReport.model_validate(read_json(report_path))
+                reasons = constraint_violations(report, gate.selection) or evidence_gaps(
+                    report, gate.selection
                 )
-            found[attempt.proposal_id] = attempt
+                outcome = (
+                    "rejected on held-out tasks: " + "; ".join(reasons)
+                    if reasons
+                    else "passed every gate on held-out tasks"
+                )
+            else:
+                outcome = attempt.outcome
+            found[attempt.proposal_id] = attempt.model_copy(update={"outcome": outcome})
     return list(found.values())
 
 

@@ -251,7 +251,7 @@ def cmd_evolve(args: argparse.Namespace) -> int:
         max_rounds=args.rounds,
         count=args.candidates,
         patience=args.patience,
-        history=prior_attempts(harness) if args.resume else None,
+        history=prior_attempts(harness, load_gate()) if args.resume else None,
     )
     for n, result in enumerate(outcome.rounds, 1):
         d = result.decision

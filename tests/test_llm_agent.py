@@ -7,7 +7,7 @@ import shutil
 
 import pytest
 
-from hel.control.policy import load_gate
+from hel.control.policy import GatePolicy, SelectionGate, load_gate
 from hel.core.adapter import get_adapter
 from hel.core.harness import load_harness
 from hel.core.types import PredictedEffect, Proposal, ScoredRun
@@ -175,7 +175,12 @@ class PromptProposer:
 def test_a_prompt_edit_changes_agent_behaviour_through_the_whole_funnel(
     agent, llm_harness, dev, selection
 ):
-    result = run_round(llm_harness, dev, selection, PromptProposer(), load_gate())
+    # The scripted model trades categories against each other; this test is about the
+    # funnel, so use a gate that only looks at the overall effect.
+    lenient = GatePolicy(
+        selection=SelectionGate(max_category_regression_pp=100, max_critical_regressions=999)
+    )
+    result = run_round(llm_harness, dev, selection, PromptProposer(), lenient)
     verdict = result.decision.verdicts[0]
     assert verdict.dev_delta_pp > 0 and verdict.selection_delta_pp > 0
     assert result.decision.decision == "WINNER"
@@ -229,3 +234,15 @@ def test_agent_can_request_extra_fields_per_search_when_the_harness_allows(
     _, record = run(llm_harness, dev, use_cache=False)
     first = load_spans(record.run_id)[1].input["args"]["tools"][0]["input_schema"]
     assert "fields" not in first["properties"]
+
+
+def test_a_regression_visible_on_dev_stops_the_candidate_before_selection(
+    agent, llm_harness, dev, selection
+):
+    result = run_round(llm_harness, dev, selection, PromptProposer(), load_gate())
+    verdict = result.decision.verdicts[0]
+    assert verdict.stage == "dev_smoke" and verdict.selection_delta_pp is None
+    assert any(reason.startswith("on DEV: ") for reason in verdict.reasons)
+    example = result.attempts[0].dev_regressions[0]
+    assert example["champion_behaviour"]["submitted"] is True  # contrast with the champion
+    assert result.evidence.constraints["gate"]["max_cost_multiplier"] == 1.15
