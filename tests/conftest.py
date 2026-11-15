@@ -9,13 +9,16 @@ from pathlib import Path
 import pytest
 
 REPO = Path(__file__).resolve().parents[1]
+BASELINE = REPO / "tests" / "fixtures" / "search-agent-v0.1.0"
 
 
 @pytest.fixture(scope="session", autouse=True)
 def lab(tmp_path_factory: pytest.TempPathFactory) -> Path:
     root = tmp_path_factory.mktemp("lab")
-    for name in ("harnesses", "control"):
-        shutil.copytree(REPO / name, root / name)
+    # Tests start from a pinned baseline harness, not the live champion, so that
+    # promoting a release never changes what the suite measures.
+    shutil.copytree(REPO / "control", root / "control")
+    shutil.copytree(BASELINE, root / "harnesses" / "search-agent")
     os.environ["HEL_ROOT"] = str(root)
     os.environ["HEL_ARTIFACTS"] = str(root / "artifacts")
     os.environ["HEL_SEALED_DIR"] = str(root / "sealed-store")

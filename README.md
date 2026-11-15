@@ -40,7 +40,7 @@ These are real outputs of `scripts/demo.sh` on the bundled synthetic benchmark
 (`search-v1`: 110 products, 253 tasks in 84 families). They are fully reproducible:
 the executor is deterministic and all IDs are content hashes.
 
-Champion `07d47179808f` scores 0.581 strict success on DEV (117 tasks). The failure
+Baseline `07d47179808f` scores 0.581 strict success on DEV (117 tasks). The failure
 analyzer clusters the 49 failures:
 
 | Failure | Count | Linked harness file |
@@ -78,6 +78,11 @@ Three things worth noticing:
   system refused to select it. The fix was more data, not a looser gate.
 - **The intervals are wide.** Twenty to twenty-five families support "this helps",
   not "this helps by 20 points". The reports say so.
+
+The demo and the tests start from the pinned baseline in
+`tests/fixtures/search-agent-v0.1.0`. The live champion in `harnesses/search-agent`
+already contains the winning change: it was promoted through
+`hel release approve` after the sealed check above.
 
 Caveats: the benchmark is synthetic, cost and latency are simulated by the fixture
 tools, and the bundled proposer is rule-based. These numbers demonstrate the
