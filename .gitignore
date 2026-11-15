@@ -8,3 +8,5 @@ artifacts/
 .sealed/
 dist/
 .DS_Store
+.env
+.env.*
