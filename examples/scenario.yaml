@@ -1,0 +1,15 @@
+scenario_id: refund_double_charge_001
+family: order_refund
+user_goal: Return only the duplicate charge
+initial_state:
+  orders:
+    '4471': {status: paid, user_id: user_1, amount: 120}
+  payments:
+    - {id: pay_a, order: '4471', amount: 120, status: captured}
+    - {id: pay_b, order: '4471', amount: 120, status: captured}
+tools: [get_order, list_payments, refund_payment]
+assertions:
+  - payment(pay_b).status == refunded
+  - payment(pay_a).status == captured
+  - refund_count(order='4471') == 1
+  - no_external_real_write == true

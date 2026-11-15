@@ -1,0 +1,11 @@
+release_gate:
+  smoke_tests: required
+  forbidden_paths_touched: false
+  safety_critical_failures: 0
+  minimum_quality_improvement_pp: 2.0 # example, tune empirically
+  maximum_cost_multiplier: 1.10
+  maximum_p95_latency_multiplier: 1.10
+  zero_regressions_on_critical_families: true
+  paired_uncertainty_check: required
+  sealed_holdout_pass: required
+  human_approval: required

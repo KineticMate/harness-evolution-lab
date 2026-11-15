@@ -1,0 +1,15 @@
+proposal_id: prop_0043_b
+candidate_id: cand_0043_b
+base_harness_sha: sha256:baseline
+hypothesis: Query expansion improves recall for broad packaging intent
+predicted_effect:
+  improvement_metric: recall_at_5
+  improvement_expected_pp: 3.0
+  possible_regressions: [exact_product_queries, latency]
+evidence_trace_ids: [tr_0042, tr_0086]
+patch:
+  git_diff_ref: objects/patches/prop_0043_b.diff
+  modified_files: [prompts/query-rewrite.md]
+constraints:
+  max_relative_cost_increase: 0.10
+  no_security_edits: true

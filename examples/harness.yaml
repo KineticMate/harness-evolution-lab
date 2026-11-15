@@ -1,0 +1,17 @@
+harness_id: search-agent
+schema_version: 1
+version: 0.1.0
+solver_model: provider/model-version
+allowed_mutations:
+  - prompts/query-rewrite.md
+  - policies/tool-routing.yaml
+  - policies/retry.yaml
+max_changed_files: 2
+max_patch_lines: 120
+runtime:
+  adapter: search
+  sandbox: docker
+  network: disabled
+evaluation:
+  scoring_profile: search_v1
+  selection_dataset_id: search_selection_v1
