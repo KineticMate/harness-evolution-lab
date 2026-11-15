@@ -61,3 +61,19 @@ SELECTION (+19.4 pp, cost 1.13x). The sealed holdout measured +18.0 pp
 (95% CI [+2.7, +34.1]) but cost 1.17x and a -16.7 pp regression in `broad_intent`,
 so the release was rejected and nothing was promoted. One of five holdout checks for
 `search-v2` is used.
+
+## Addendum: DEV smoke applies the constraint gate
+
+The rejected release had regressed `broad_intent` on DEV before it ever reached
+SELECTION; DEV smoke only checked the overall delta. DEV smoke now runs the same
+constraint checks as SELECTION, so a regression the proposer can see is stopped
+there and does not spend a holdout check. Attempt evidence also carries the
+champion's behaviour on each broken task and the gate limits.
+
+Knowing that `broad_intent` was the problem came from the sealed result. The proposer
+was not told; it worked from DEV, where the regression shows independently. The
+sealed split is nevertheless no longer fully unseen in that one respect.
+
+With that evidence three candidates repaired `broad_intent` at 1.20x to 1.27x cost,
+over the 1.15x cap. The owner kept the cap and stopped the experiment. Four of five
+holdout checks for `search-v2` remain.

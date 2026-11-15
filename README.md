@@ -177,6 +177,16 @@ The sealed check confirmed the overall gain and still rejected the release
 is the holdout doing its job: the candidate had been chosen after many looks at
 SELECTION, and the one unbiased look found a problem those looks missed.
 
+**Follow-up on the `broad_intent` regression.** It was visible on DEV all along: with
+long field rules in the tool description the agent ran one search where the champion
+ran three. DEV smoke now applies the constraint gate too, and attempt evidence
+contrasts each broken task with the champion's behaviour. In the next run three
+candidates repaired `broad_intent` (DEV +20 to +22 pp overall, `broad_intent` +2 to
++19 pp) but cost 1.20x to 1.27x against a 1.15x cap and were stopped on DEV. The owner
+kept the cap. The experiment ends with a measured trade-off, not a promotion: within
+this harness, the cheap candidates break broad requests and the good ones cost about
+20% more per task.
+
 ## How it works
 
 ```
