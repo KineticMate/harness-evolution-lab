@@ -11,12 +11,11 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    env:
-      # CI regenerates the public demo holdout from the seed. A real deployment
-      # mounts a private sealed split only into the release job, never into PR jobs.
-      HEL_SEALED_DIR: ${{ runner.temp }}/hel-sealed
     steps:
       - uses: actions/checkout@v4
+      # CI regenerates the public demo holdout from the seed. A real deployment
+      # mounts a private sealed split only into the release job, never into PR jobs.
+      - run: echo "HEL_SEALED_DIR=$RUNNER_TEMP/hel-sealed" >> "$GITHUB_ENV"
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
