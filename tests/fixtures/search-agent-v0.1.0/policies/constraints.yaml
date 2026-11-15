@@ -1,0 +1,5 @@
+# Handling of negative constraints such as "without pvc" or "latex-free".
+negation_handling: "off"
+negation_cues: [without, "no", not, non]
+suffix_cues: [free]
+match_fields: [material, title]

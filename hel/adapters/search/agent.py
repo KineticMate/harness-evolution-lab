@@ -1,0 +1,201 @@
+"""Deterministic search agent whose behaviour is fully driven by harness policies.
+
+Pipeline: constraint extraction -> routing -> query rewrite -> catalog_search ->
+constraint filter -> fallback -> diversification -> top-k. Every stage is a span.
+"""
+
+from __future__ import annotations
+
+import re
+from pathlib import Path
+from typing import Any
+
+from hel.adapters.search import diagnostics
+from hel.adapters.search.index import fixture_sha, make_tools
+from hel.adapters.search.policies import SearchPolicies, load_policies
+from hel.adapters.search.text import is_dimension, raw_tokens, stem, tokenize
+from hel.core.harness import Harness
+from hel.core.types import AgentOutput, Failure, ScoredRun, Span, TaskInput
+from hel.observability.recorder import TraceRecorder
+from hel.replay.gateway import Tool, ToolGateway
+
+
+def extract_constraints(query: str, policies: SearchPolicies) -> tuple[str, list[str]]:
+    """Return (query without the negated phrases, excluded stems)."""
+    cfg = policies.constraints
+    excluded: list[str] = []
+    remaining = query.lower()
+    if cfg.negation_cues:
+        cue = "|".join(re.escape(c) for c in cfg.negation_cues)
+        for match in re.finditer(rf"\b(?:{cue})\s+([a-z0-9]+)", remaining):
+            excluded.append(stem(match.group(1)))
+        remaining = re.sub(rf"\b(?:{cue})\s+[a-z0-9]+", " ", remaining)
+    if cfg.suffix_cues:
+        cue = "|".join(re.escape(c) for c in cfg.suffix_cues)
+        for match in re.finditer(rf"\b([a-z0-9]+)[\s-](?:{cue})\b", remaining):
+            excluded.append(stem(match.group(1)))
+        remaining = re.sub(rf"\b[a-z0-9]+[\s-](?:{cue})\b", " ", remaining)
+    return remaining, sorted(set(excluded))
+
+
+def classify_route(query: str, tokens: list[str], policies: SearchPolicies) -> tuple[str, str]:
+    routing = policies.routing
+    raw = set(raw_tokens(query))
+    attribute_terms = {stem(t) for t in routing.attribute_terms}
+    facts = {
+        "has_dimension": any(is_dimension(t) for t in tokens),
+        "has_attribute": any(t in attribute_terms for t in tokens),
+        "has_generic_cue": any(c in raw for c in routing.generic_cues),
+        "always": True,
+    }
+    for rule in routing.rules:
+        if facts[rule.when]:
+            return rule.route, rule.when
+    return routing.default_route, "default"
+
+
+def expand_terms(
+    tokens: list[str], policies: SearchPolicies
+) -> tuple[list[tuple[str, float]], list[str]]:
+    rewrite = policies.rewrite
+    terms: list[tuple[str, float]] = [(t, 1.0) for t in dict.fromkeys(tokens)]
+    present = {t for t, _ in terms}
+    added: list[str] = []
+    table = {stem(k): v for k, v in rewrite.expansions.items()}
+    for token in tokens:
+        for extra in table.get(token, []):
+            for piece in tokenize(extra):
+                if piece not in present and len(added) < rewrite.max_expansion_terms:
+                    present.add(piece)
+                    added.append(piece)
+                    terms.append((piece, rewrite.expansion_weight))
+    return terms, added
+
+
+def _search(
+    gateway: ToolGateway, terms: list[tuple[str, float]], policies: SearchPolicies
+) -> dict[str, Any]:
+    retrieval = policies.retrieval
+    return gateway.call(
+        "catalog_search",
+        {
+            "terms": [[t, w] for t, w in terms],
+            "field_weights": dict(retrieval.field_weights),
+            "k1": retrieval.k1,
+            "b": retrieval.b,
+            "pool": retrieval.candidate_pool,
+        },
+    )
+
+
+def _violates(item: dict[str, Any], excluded: list[str], fields: list[str]) -> bool:
+    haystack = set(tokenize(" ".join(str(item.get(f, "")) for f in fields)))
+    return any(term in haystack for term in excluded)
+
+
+def _diversify(items: list[dict[str, Any]], max_per_category: int) -> list[dict[str, Any]]:
+    counts: dict[str, int] = {}
+    head: list[dict[str, Any]] = []
+    tail: list[dict[str, Any]] = []
+    for item in items:
+        seen = counts.get(item["category"], 0)
+        if seen < max_per_category:
+            counts[item["category"]] = seen + 1
+            head.append(item)
+        else:
+            tail.append(item)
+    return head + tail
+
+
+class SearchAdapter:
+    agent_id = "search"
+    deterministic = True
+
+    def validate(self, harness: Harness) -> list[str]:
+        try:
+            load_policies(harness)
+        except Exception as exc:
+            return [str(exc)]
+        return []
+
+    def tools(self, fixture_dir: Path) -> dict[str, Tool]:
+        return make_tools(fixture_dir)
+
+    def fixture_sha(self, fixture_dir: Path) -> str:
+        return fixture_sha(fixture_dir)
+
+    def run(
+        self, task: TaskInput, harness: Harness, gateway: ToolGateway, recorder: TraceRecorder
+    ) -> AgentOutput:
+        policies = load_policies(harness)
+        with recorder.span("agent.run", input={"query": task.query}) as root:
+            query = task.query
+            excluded: list[str] = []
+            if policies.constraints.negation_handling != "off":
+                with recorder.span("constraint.extract", input={"query": query}) as span:
+                    query, excluded = extract_constraints(query, policies)
+                    span.output = {"query": query, "excluded": excluded}
+
+            tokens = tokenize(query)
+            with recorder.span("route.classify", input={"tokens": tokens}) as span:
+                route_name, matched = classify_route(task.query, tokens, policies)
+                span.output = {"route": route_name, "matched_rule": matched}
+            route = policies.routing.routes[route_name]
+
+            with recorder.span("query.rewrite", input={"tokens": tokens}) as span:
+                if route.expand:
+                    terms, added = expand_terms(tokens, policies)
+                else:
+                    terms, added = [(t, 1.0) for t in dict.fromkeys(tokens)], []
+                span.output = {"terms": terms, "added": added}
+
+            items = _search(gateway, terms, policies)["results"] if terms else []
+
+            fallback_used = False
+            fb = policies.fallback
+            weak = len(items) < fb.min_results or (
+                bool(items) and items[0]["score"] < fb.min_top_score
+            )
+            if fb.enabled and weak and tokens:
+                with recorder.span("fallback", input={"reason": "weak_results"}) as span:
+                    forced, _ = expand_terms(tokens, policies)
+                    if forced != terms:
+                        fallback_used = True
+                        best = {item["id"]: item for item in items}
+                        for item in _search(gateway, forced, policies)["results"]:
+                            if item["id"] not in best or item["score"] > best[item["id"]]["score"]:
+                                best[item["id"]] = item
+                        items = sorted(best.values(), key=lambda i: (-i["score"], i["id"]))
+                    span.output = {"used": fallback_used, "pool": len(items)}
+
+            if excluded:
+                with recorder.span("constraint.filter", input={"excluded": excluded}) as span:
+                    before = len(items)
+                    fields = [str(f) for f in policies.constraints.match_fields]
+                    items = [i for i in items if not _violates(i, excluded, fields)]
+                    span.output = {"removed": before - len(items)}
+
+            if route.diversify:
+                with recorder.span("rank.diversify", input={"max": route.max_per_category}) as span:
+                    items = _diversify(items, route.max_per_category)
+                    span.output = {"order": [i["id"] for i in items[: policies.retrieval.top_k]]}
+
+            top = items[: policies.retrieval.top_k]
+            output = AgentOutput(
+                results=[i["id"] for i in top],
+                metadata={
+                    "route": route_name,
+                    "excluded": excluded,
+                    "expanded_terms": added,
+                    "fallback_used": fallback_used,
+                    "categories": [i["category"] for i in top],
+                },
+            )
+            root.output = output.model_dump()
+            return output
+
+    def diagnose(self, scored: ScoredRun, spans: list[Span], fixture_dir: Path) -> Failure | None:
+        return diagnostics.diagnose(scored, spans, fixture_dir)
+
+    def artifact_hints(self) -> dict[str, list[str]]:
+        return diagnostics.ARTIFACT_HINTS

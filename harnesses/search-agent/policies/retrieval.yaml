@@ -1,0 +1,9 @@
+k1: 1.2
+b: 0.75
+field_weights:
+  title: 2.0
+  category: 1.0
+  description: 0.5
+  attributes: 1.0
+candidate_pool: 20
+top_k: 5

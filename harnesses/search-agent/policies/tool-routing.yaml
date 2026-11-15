@@ -1,0 +1,13 @@
+# First matching rule wins; otherwise default_route.
+default_route: precise
+rules: []
+routes:
+  precise:
+    expand: true
+    diversify: false
+  broad:
+    expand: true
+    diversify: true
+    max_per_category: 2
+attribute_terms: []
+generic_cues: []

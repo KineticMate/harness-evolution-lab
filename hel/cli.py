@@ -1,0 +1,377 @@
+"""``hel`` command line interface. Each stage of the loop is a separate command."""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from collections.abc import Callable
+from pathlib import Path
+from typing import Any
+
+from hel.control import release as release_service
+from hel.control.policy import load_gate
+from hel.core.adapter import get_adapter
+from hel.core.harness import HarnessError, load_harness, resolve_harness
+from hel.core.types import Task
+from hel.evaluation import report as report_io
+from hel.evaluation.compare import compare_paired
+from hel.evaluation.datasets import DatasetError, load_dataset, write_dataset
+from hel.evaluation.runner import (
+    evaluate,
+    execute,
+    load_capsule,
+    load_run,
+    load_spans,
+    summarize,
+)
+from hel.evaluation.scorers import score_run
+from hel.evolution import registry
+from hel.evolution.proposer import Proposer
+from hel.evolution.round import evolve
+from hel.evolution.selection import constraint_violations, evidence_gaps
+from hel.replay import engine as replay_engine
+
+DEFAULT_HARNESS = "harnesses/search-agent"
+DEFAULT_DATASET = "search-v1"
+
+
+def _find_task(dataset_id: str, task_id: str) -> tuple[Task, Path]:
+    for split in ("dev", "selection"):
+        dataset = load_dataset(dataset_id, split)
+        for task in dataset.tasks:
+            if task.id == task_id:
+                return task, dataset.fixture_dir
+    raise SystemExit(f"task {task_id!r} not found in dev or selection of {dataset_id}")
+
+
+def _proposer(harness_adapter: str, name: str) -> Proposer:
+    from hel.adapters import PROPOSERS
+
+    try:
+        return PROPOSERS[(harness_adapter, name)]()
+    except KeyError:
+        known = sorted(n for a, n in PROPOSERS if a == harness_adapter)
+        raise SystemExit(
+            f"unknown proposer {name!r} for {harness_adapter}; known: {known}"
+        ) from None
+
+
+# ------------------------------------------------------------------ commands
+
+
+def cmd_dataset_build(args: argparse.Namespace) -> int:
+    from hel.adapters.search import dataset_builder
+
+    catalog, splits = dataset_builder.build()
+    paths = write_dataset(
+        dataset_builder.DATASET_ID, dataset_builder.DATASET_VERSION, catalog, splits
+    )
+    print(f"Catalog: {len(catalog)} products")
+    for split, rows in splits.items():
+        families = len({r["family_id"] for r in rows})
+        print(f"{split:<10} {len(rows):>4} tasks in {families:>3} families")
+    print(f"Public splits: {paths['public']}")
+    print(f"Sealed split:  {paths['sealed']} (HEL_SEALED_DIR)")
+    return 0
+
+
+def cmd_harness_validate(args: argparse.Namespace) -> int:
+    harness = load_harness(Path(args.path))
+    errors = get_adapter(harness.manifest.adapter).validate(harness)
+    print(f"Harness: {harness.manifest.harness_id} {harness.manifest.version}")
+    print(f"SHA: sha256:{harness.sha}")
+    print(f"Mutable files: {', '.join(harness.manifest.allowed_mutations)}")
+    for error in errors:
+        print(f"ERROR: {error}")
+    print("Result: FAIL" if errors else "Result: PASS")
+    return 1 if errors else 0
+
+
+def cmd_run(args: argparse.Namespace) -> int:
+    harness = resolve_harness(args.harness)
+    task, fixture_dir = _find_task(args.dataset, args.task)
+    run = execute(task.to_input(), harness, fixture_dir, fixture_id=args.dataset, use_cache=False)
+    score = score_run(task, run)
+    print(f"Run: {run.run_id}")
+    print(f"Trace: {run.trace_id}")
+    print(f"Harness: sha256:{harness.short_sha}")
+    print(f"Capsule: {load_capsule(run.run_id).capsule_id}")
+    print(f"Status: {run.status}  tool calls: {run.tool_calls}  cost: {run.cost_units:.2f} units")
+    print(f"Results: {', '.join(run.output.results) if run.output else '-'}")
+    print(
+        f"Score: success={score.success} Recall@5={score.recall:.2f} MRR@5={score.mrr:.2f} "
+        f"forbidden_hits={score.forbidden_hits}"
+    )
+    return 0
+
+
+def cmd_runs_inspect(args: argparse.Namespace) -> int:
+    run = load_run(args.run_id)
+    spans = load_spans(args.run_id)
+    print(f"Run {run.run_id}  trace {run.trace_id}  task {run.task_id}  mode {run.mode}")
+    print(f"Harness sha256:{run.harness_sha[:12]}  fixture sha256:{run.fixture_sha[:12]}")
+    depth: dict[str, int] = {}
+    for span in spans:
+        level = depth.get(span.parent_span_id or "", -1) + 1
+        depth[span.span_id] = level
+        label = span.operation + (f" [{span.tool_name}]" if span.tool_name else "")
+        detail = ""
+        if span.operation == "tool.call" and isinstance(span.output, dict):
+            detail = f" -> {len(span.output.get('results', []))} results"
+        elif isinstance(span.output, dict) and span.operation != "agent.run":
+            detail = " -> " + ", ".join(f"{k}={v}" for k, v in list(span.output.items())[:3])
+        error = f"  ERROR {span.error_type}" if span.error_type else ""
+        print(
+            f"{'  ' * level}{span.span_id} {label} "
+            f"({span.duration_ms:.1f} ms, {span.cost_units:.2f}u){detail[:110]}{error}"
+        )
+    print(f"Output: {run.output.results if run.output else run.error}")
+    return 0
+
+
+def cmd_runs_diff(args: argparse.Namespace) -> int:
+    a, b = load_run(args.run_a), load_run(args.run_b)
+    print(f"A {a.run_id} harness {a.harness_sha[:12]} | B {b.run_id} harness {b.harness_sha[:12]}")
+    ra, rb = (a.output.results if a.output else []), (b.output.results if b.output else [])
+    for rank in range(max(len(ra), len(rb))):
+        left = ra[rank] if rank < len(ra) else "-"
+        right = rb[rank] if rank < len(rb) else "-"
+        print(f"  #{rank + 1}: {left:<6} {'==' if left == right else '!='} {right}")
+    ops_a = [s.operation for s in load_spans(a.run_id)]
+    ops_b = [s.operation for s in load_spans(b.run_id)]
+    print(f"Spans A: {' > '.join(ops_a)}")
+    print(f"Spans B: {' > '.join(ops_b)}")
+    print(f"Cost: {a.cost_units:.2f}u vs {b.cost_units:.2f}u")
+    return 0
+
+
+def cmd_replay_event(args: argparse.Namespace) -> int:
+    result = replay_engine.event_playback(args.run_id)
+    print(f"Capsule: {result.capsule_id}")
+    print(f"Playback: {result.events} events")
+    print(f"External tool calls: {result.live_tool_calls}")
+    print(f"Output identical: {result.output_matches}  Trace identical: {result.trace_matches}")
+    print(f"Result: {'PASS' if result.passed else 'FAIL'}")
+    return 0 if result.passed else 1
+
+
+def cmd_replay_rerun(args: argparse.Namespace) -> int:
+    harness = resolve_harness(args.harness)
+    original = load_run(args.run_id)
+    rerun = replay_engine.snapshot_rerun(args.run_id, harness)
+    print(f"Original: {original.run_id} harness {original.harness_sha[:12]}")
+    print(f"Rerun:    {rerun.run_id} harness {rerun.harness_sha[:12]} (same fixture snapshot)")
+    print(f"Original results: {original.output.results if original.output else '-'}")
+    print(f"Rerun results:    {rerun.output.results if rerun.output else '-'}")
+    return 0
+
+
+def cmd_eval_run(args: argparse.Namespace) -> int:
+    harness = resolve_harness(args.harness)
+    dataset = load_dataset(args.dataset, args.split)
+    tasks = dataset.tasks[: args.limit] if args.limit else dataset.tasks
+    scored = evaluate(harness, dataset, tasks)
+    print(f"Harness: sha256:{harness.short_sha}  split: {args.split}")
+    for key, value in summarize(scored).items():
+        print(f"{key}: {value}")
+    errors = [s for s in scored if s.run.status != "ok"]
+    print(f"runs_with_errors: {len(errors)}")
+    return 1 if errors else 0
+
+
+def cmd_eval_compare(args: argparse.Namespace) -> int:
+    baseline, candidate = resolve_harness(args.baseline), resolve_harness(args.candidate)
+    dataset = load_dataset(args.dataset, args.split)
+    report = compare_paired(baseline, candidate, dataset)
+    directory = report_io.save(report)
+    gate = load_gate().selection
+    violations = constraint_violations(report, gate)
+    gaps = [] if violations else evidence_gaps(report, gate)
+    decision = (
+        "REJECTED"
+        if violations
+        else "NEEDS_MORE_EVIDENCE"
+        if gaps
+        else "ELIGIBLE_FOR_RELEASE_CHECK"
+    )
+    print(f"Experiment: {report.experiment_id}")
+    print(f"Tasks: {report.n_tasks} in {report.n_families} families")
+    print(f"Baseline success: {report.success_baseline:.3f}")
+    print(f"Candidate success: {report.success_candidate:.3f}")
+    print(
+        f"Delta: {report.delta_pp:+.2f} pp, 95% CI [{report.ci95_pp[0]:+.2f}, "
+        f"{report.ci95_pp[1]:+.2f}] pp"
+    )
+    print(f"Cost multiplier: {report.cost_multiplier:.2f}")
+    print(f"Critical regressions: {len(report.critical_regressions)}")
+    for reason in violations + gaps:
+        print(f"  - {reason}")
+    print(f"Decision: {decision}")
+    print(f"Report: {directory / 'report.md'}")
+    return 0
+
+
+def cmd_evolve(args: argparse.Namespace) -> int:
+    harness = resolve_harness(args.harness)
+    outcome = evolve(
+        harness,
+        load_dataset(args.dataset, "dev"),
+        load_dataset(args.dataset, "selection"),
+        _proposer(harness.manifest.adapter, args.proposer),
+        load_gate(),
+        max_rounds=args.rounds,
+        count=args.candidates,
+    )
+    for n, result in enumerate(outcome.rounds, 1):
+        d = result.decision
+        print(f"Round {n}: champion {result.champion.short_sha} -> {d.decision}")
+        for v in d.verdicts:
+            sel = "-" if v.selection_delta_pp is None else f"{v.selection_delta_pp:+.1f} pp"
+            mark = "eligible" if v.eligible else f"rejected at {v.stage}"
+            print(f"  {v.proposal_id}  SELECTION {sel:>9}  {mark}")
+        print(f"  report: {result.directory / 'report.md'}")
+    print(f"Final harness: sha256:{outcome.final.short_sha}")
+    if outcome.final.sha == outcome.start.sha:
+        print("Decision: NO_CHANGE")
+    else:
+        print(f"Next: hel release check --candidate {outcome.final.short_sha}")
+    print(f"Evolution report: {outcome.directory / 'report.md'}")
+    return 0
+
+
+def cmd_release_check(args: argparse.Namespace) -> int:
+    baseline, candidate = resolve_harness(args.baseline), resolve_harness(args.candidate)
+    try:
+        record = release_service.request_release(baseline, candidate, args.dataset, load_gate())
+    except release_service.ReleaseError as exc:
+        print(f"Release check failed: {exc}")
+        return 1
+    h = record.holdout
+    print(f"Release: {record.release_id}")
+    print(f"Sealed holdout: {h.n_tasks} tasks in {h.n_families} families (aggregates only)")
+    print(f"Success: {h.success_baseline:.3f} -> {h.success_candidate:.3f} ({h.delta_pp:+.2f} pp)")
+    print(f"95% CI: [{h.ci95_pp[0]:+.2f}, {h.ci95_pp[1]:+.2f}] pp")
+    print(f"Holdout checks used: {record.queries_used}/{record.queries_budget}")
+    for reason in record.reasons:
+        print(f"  - {reason}")
+    print(f"Status: {record.status}")
+    print(f"PR body: {release_service.release_dir(record.release_id) / 'PR_BODY.md'}")
+    return 0 if record.passed else 1
+
+
+def cmd_release_approve(args: argparse.Namespace) -> int:
+    try:
+        harness = release_service.approve(args.release_id, args.reviewer, Path(args.target))
+    except release_service.ReleaseError as exc:
+        print(f"Refused: {exc}")
+        return 1
+    print(f"Promoted sha256:{harness.short_sha} into {args.target} (reviewer: {args.reviewer})")
+    print("Nothing was committed or deployed. Review `git diff`, then commit.")
+    return 0
+
+
+def cmd_release_rollback(args: argparse.Namespace) -> int:
+    harness = release_service.rollback(args.release_id, Path(args.target), args.reason)
+    print(f"Rolled back to sha256:{harness.short_sha} in {args.target}")
+    return 0
+
+
+def cmd_registry(args: argparse.Namespace) -> int:
+    for event in registry.history():
+        extra = {k: v for k, v in event.items() if k not in ("at", "harness_sha", "status")}
+        print(f"{event['at']}  {event['harness_sha'][:12]}  {event['status']:<14} {extra}")
+    return 0
+
+
+# ------------------------------------------------------------------ parser
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="hel", description="Harness Evolution Lab")
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    def add(
+        parent: Any, name: str, func: Callable[[argparse.Namespace], int], help_: str
+    ) -> argparse.ArgumentParser:
+        p: argparse.ArgumentParser = parent.add_parser(name, help=help_)
+        p.set_defaults(func=func)
+        return p
+
+    def group(name: str, help_: str) -> Any:
+        g = sub.add_parser(name, help=help_)
+        return g.add_subparsers(dest="subcommand", required=True)
+
+    dataset = group("dataset", "dataset registry")
+    add(dataset, "build", cmd_dataset_build, "generate the synthetic search-v1 benchmark")
+
+    harness = group("harness", "harness manifests")
+    add(harness, "validate", cmd_harness_validate, "validate a harness directory").add_argument(
+        "path", nargs="?", default=DEFAULT_HARNESS
+    )
+
+    run = add(sub, "run", cmd_run, "run one task and record a trace and capsule")
+    run.add_argument("--task", required=True)
+    run.add_argument("--harness", default=DEFAULT_HARNESS)
+    run.add_argument("--dataset", default=DEFAULT_DATASET)
+
+    runs = group("runs", "inspect recorded runs")
+    add(runs, "inspect", cmd_runs_inspect, "print the span tree").add_argument("run_id")
+    diff = add(runs, "diff", cmd_runs_diff, "compare two runs")
+    diff.add_argument("run_a")
+    diff.add_argument("run_b")
+
+    replay = group("replay", "replay recorded runs")
+    add(replay, "event", cmd_replay_event, "replay from the tool cassette").add_argument("run_id")
+    rerun = add(replay, "rerun", cmd_replay_rerun, "rerun on the same fixture snapshot")
+    rerun.add_argument("run_id")
+    rerun.add_argument("--harness", default=DEFAULT_HARNESS)
+
+    evaluation = group("eval", "evaluation")
+    for name, limit, help_ in (("smoke", 10, "quick DEV sanity run"), ("run", 0, "full split")):
+        p = add(evaluation, name, cmd_eval_run, help_)
+        p.add_argument("--harness", default=DEFAULT_HARNESS)
+        p.add_argument("--dataset", default=DEFAULT_DATASET)
+        p.add_argument("--split", default="dev", choices=["dev", "selection"])
+        p.add_argument("--limit", type=int, default=limit)
+    compare = add(evaluation, "compare", cmd_eval_compare, "paired baseline vs candidate")
+    compare.add_argument("--baseline", default=DEFAULT_HARNESS)
+    compare.add_argument("--candidate", required=True)
+    compare.add_argument("--dataset", default=DEFAULT_DATASET)
+    compare.add_argument("--split", default="selection", choices=["dev", "selection"])
+
+    evo = add(sub, "evolve", cmd_evolve, "diagnose, propose, test and select")
+    evo.add_argument("--harness", default=DEFAULT_HARNESS)
+    evo.add_argument("--dataset", default=DEFAULT_DATASET)
+    evo.add_argument("--rounds", type=int, default=4)
+    evo.add_argument("--candidates", type=int, default=5)
+    evo.add_argument("--proposer", default="heuristic")
+
+    rel = group("release", "sealed holdout, approval, rollback")
+    check = add(rel, "check", cmd_release_check, "run the sealed holdout for one candidate")
+    check.add_argument("--baseline", default=DEFAULT_HARNESS)
+    check.add_argument("--candidate", required=True)
+    check.add_argument("--dataset", default=DEFAULT_DATASET)
+    approve = add(rel, "approve", cmd_release_approve, "human approval: apply to working tree")
+    approve.add_argument("release_id")
+    approve.add_argument("--reviewer", required=True)
+    approve.add_argument("--target", default=DEFAULT_HARNESS)
+    rollback = add(rel, "rollback", cmd_release_rollback, "restore the previous champion")
+    rollback.add_argument("release_id")
+    rollback.add_argument("--target", default=DEFAULT_HARNESS)
+    rollback.add_argument("--reason", default="manual rollback")
+
+    add(sub, "registry", cmd_registry, "print the harness audit log")
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    try:
+        return int(args.func(args))
+    except (HarnessError, DatasetError, replay_engine.ReplayError, FileNotFoundError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,73 @@
+"""Shared fixtures: an isolated lab (repo copy, artifacts, sealed dir) per session."""
+
+from __future__ import annotations
+
+import os
+import shutil
+from pathlib import Path
+
+import pytest
+
+REPO = Path(__file__).resolve().parents[1]
+BASELINE = REPO / "tests" / "fixtures" / "search-agent-v0.1.0"
+
+
+@pytest.fixture(scope="session", autouse=True)
+def lab(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    root = tmp_path_factory.mktemp("lab")
+    # Tests start from a pinned baseline harness, not the live champion, so that
+    # promoting a release never changes what the suite measures.
+    shutil.copytree(REPO / "control", root / "control")
+    shutil.copytree(BASELINE, root / "harnesses" / "search-agent")
+    os.environ["HEL_ROOT"] = str(root)
+    os.environ["HEL_ARTIFACTS"] = str(root / "artifacts")
+    os.environ["HEL_SEALED_DIR"] = str(root / "sealed-store")
+    os.environ.pop("HEL_TRUSTED_RELEASE_RUNNER", None)
+
+    from hel.adapters.search import dataset_builder
+    from hel.evaluation.datasets import write_dataset
+
+    catalog, splits = dataset_builder.build()
+    write_dataset(dataset_builder.DATASET_ID, dataset_builder.DATASET_VERSION, catalog, splits)
+    return root
+
+
+@pytest.fixture()
+def harness_dir(lab: Path) -> Path:
+    return lab / "harnesses" / "search-agent"
+
+
+@pytest.fixture()
+def harness(harness_dir: Path):
+    from hel.core.harness import load_harness
+
+    return load_harness(harness_dir)
+
+
+@pytest.fixture(scope="session")
+def dev(lab: Path):
+    from hel.evaluation.datasets import load_dataset
+
+    return load_dataset("search-v1", "dev")
+
+
+@pytest.fixture(scope="session")
+def selection(lab: Path):
+    from hel.evaluation.datasets import load_dataset
+
+    return load_dataset("search-v1", "selection")
+
+
+@pytest.fixture()
+def variant(harness_dir: Path, tmp_path: Path):
+    """Factory: copy the baseline harness and overwrite some files."""
+    from hel.core.harness import load_harness
+
+    def make(edits: dict[str, str]):
+        target = tmp_path / f"variant-{len(list(tmp_path.iterdir()))}"
+        shutil.copytree(harness_dir, target)
+        for rel, text in edits.items():
+            (target / rel).write_text(text)
+        return load_harness(target)
+
+    return make
