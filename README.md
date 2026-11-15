@@ -120,6 +120,52 @@ The model's synonym table transferred better than the mined one (+5.3 pp against
 −1.3 pp) but the interval still includes zero, so the system did not select it. This
 is a single non-deterministic run; a rerun can propose something else.
 
+## Evolving a model-backed agent
+
+`harnesses/search-llm-agent` is a real agent: Claude Haiku 5.5 in a tool loop that
+decides what to search, reads results and submits five products. The harness is its
+system prompt, its tool description and a context policy; the model is frozen.
+
+```bash
+set -a; . ./.env; set +a; .venv/bin/hel evolve --harness harnesses/search-llm-agent --dataset search-v2 --proposer llm --candidates 3 --patience 3
+```
+
+Measured on 2026-11-15 (all numbers from live runs; see
+[ADR-0006](docs/adr/0006-stochastic-executors.md)):
+
+| Measurement | Result |
+|---|---|
+| Naive prompt on `search-v1` | 95.7% DEV, 93.3% SELECTION: saturated, so `search-v2` was built |
+| Naive prompt on `search-v2` | 76.8% DEV, 76.0% SELECTION |
+| Run-to-run noise (A/A) | below 1 pp on the mean; 2% of tasks flip |
+| Gate verdict on an identical harness, 1 run per task | rejected in 42% (SELECTION) and 75% (DEV) of pairs |
+| Same, 3 runs per task | rejected in 15% of splits |
+| Best candidates over five evolution runs | +17 to +19 pp on SELECTION, 95% CI about [+5, +32] |
+| Outcome | `NO_CHANGE` in every run |
+
+What the experiment shows:
+
+- **Harness edits change the agent's behaviour, measurably.** Making price and
+  availability visible took price-limit tasks from 0/12 to 12/12 on DEV and lifted
+  held-out success by about 19 pp, far outside the noise.
+- **Nothing was promoted, and that is the gate working.** Every strong candidate also
+  made held-out `size_fit` and `vocabulary` tasks worse (for example -28 pp and
+  -11 pp at three repeats), or exceeded the 1.10x cost cap. An average gain that
+  hurts a category of users is not shippable under the configured policy.
+- **Feedback helped but did not close the gap.** Told which DEV tasks its first
+  candidates broke, the proposer added a rule to filter only on stated constraints;
+  DEV regressions largely disappeared and the held-out gain rose from about +12 to
+  about +19 pp. The remaining regressions appear only on held-out families, which
+  the proposer may not inspect.
+- **The gate itself needed fixing first.** With one run per task it rejected an
+  identical harness most of the time. Scoring by pass rate over three runs fixed
+  most of that without touching a threshold.
+
+The closest candidate (`on_request_fields: [price, stock, material]` with guidance on
+when to ask): +19.4 pp, 95% CI [+7.2, +32.3], cost 1.13x, `size_fit` -5.6 pp,
+`vocabulary` -9.3 pp. Whether that trade is acceptable is a policy decision for a
+human, not something the loop decides.
+
 ## How it works
 
 ```
@@ -157,15 +203,16 @@ may change and caps patch size.
 
 | Command | Purpose |
 |---|---|
-| `hel dataset build` | Generate the benchmark; sealed split goes to `HEL_SEALED_DIR` |
+| `hel dataset build` | Generate `search-v1` and `search-v2`; sealed split goes to `HEL_SEALED_DIR` |
 | `hel harness validate [path]` | Schema-check a harness and print its SHA |
 | `hel run --task ID` | Run one task; prints run, trace and capsule IDs and the score |
 | `hel runs inspect RUN` / `hel runs diff A B` | Span tree; side-by-side of two runs |
 | `hel replay event RUN` | Replay from the cassette; asserts zero live tool calls |
 | `hel replay rerun RUN --harness REF` | Rerun on the same fixture snapshot under another harness |
 | `hel eval smoke` / `hel eval run --split dev` | Evaluate a harness |
+| `hel eval noise` | A/A run of one harness and the gate's verdict on it |
 | `hel eval compare --candidate REF` | Paired A/B with CI and a gate decision |
-| `hel evolve --rounds N` | Diagnose, propose, gate, select; writes round reports |
+| `hel evolve --rounds N` | Diagnose, propose, gate, select; `--resume`, `--patience` |
 | `hel release check --candidate REF` | Sealed holdout in a trusted subprocess; writes `PR_BODY.md` |
 | `hel release approve ID --reviewer NAME` | Apply the reviewed candidate to the working tree |
 | `hel release rollback ID` | Restore the previous champion |
@@ -217,9 +264,10 @@ in Polish) is the product brief. The decisions below are recorded in
 
 ## What is not built yet
 
-- **LLM-backed agent.** The executor is still deterministic, so an LLM proposer can
-  only turn the knobs the five policy files expose. Repeats per task and variance
-  handling only matter once the executor is stochastic.
+- **A promoted improvement of the model-backed agent.** The loop runs end to end on
+  it and has so far correctly refused every candidate. Likely next steps: more DEV
+  families in the small categories so regressions show up where the proposer can
+  see them, and more repeats to push the false-rejection rate below 15%.
 - **`checkpoint_fork` replay** and the **stateful digital twin** (P3).
 - **Canary, shadow traffic and automatic rollback triggers** (rest of P4). `approve`
   and `rollback` are manual and act on the working tree only.

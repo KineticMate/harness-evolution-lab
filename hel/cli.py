@@ -14,10 +14,11 @@ from hel.core.adapter import get_adapter
 from hel.core.harness import HarnessError, load_harness, resolve_harness
 from hel.core.types import Task
 from hel.evaluation import report as report_io
-from hel.evaluation.compare import compare_paired
+from hel.evaluation.compare import build_report, compare_paired
 from hel.evaluation.datasets import DatasetError, load_dataset, write_dataset
 from hel.evaluation.runner import (
     evaluate,
+    evaluate_repeats,
     execute,
     load_capsule,
     load_run,
@@ -27,7 +28,7 @@ from hel.evaluation.runner import (
 from hel.evaluation.scorers import score_run
 from hel.evolution import registry
 from hel.evolution.proposer import Proposer
-from hel.evolution.round import evolve
+from hel.evolution.round import evolve, prior_attempts
 from hel.evolution.selection import constraint_violations, evidence_gaps
 from hel.replay import engine as replay_engine
 
@@ -60,18 +61,17 @@ def _proposer(harness_adapter: str, name: str) -> Proposer:
 
 
 def cmd_dataset_build(args: argparse.Namespace) -> int:
-    from hel.adapters.search import dataset_builder
+    from hel.adapters.search import dataset_builder, dataset_v2
 
-    catalog, splits = dataset_builder.build()
-    paths = write_dataset(
-        dataset_builder.DATASET_ID, dataset_builder.DATASET_VERSION, catalog, splits
-    )
-    print(f"Catalog: {len(catalog)} products")
-    for split, rows in splits.items():
-        families = len({r["family_id"] for r in rows})
-        print(f"{split:<10} {len(rows):>4} tasks in {families:>3} families")
-    print(f"Public splits: {paths['public']}")
-    print(f"Sealed split:  {paths['sealed']} (HEL_SEALED_DIR)")
+    for module in (dataset_builder, dataset_v2):
+        catalog, splits = module.build()
+        paths = write_dataset(module.DATASET_ID, module.DATASET_VERSION, catalog, splits)
+        print(f"{module.DATASET_ID}: {len(catalog)} products")
+        for split, rows in splits.items():
+            families = len({r["family_id"] for r in rows})
+            print(f"  {split:<10} {len(rows):>4} tasks in {families:>3} families")
+        print(f"  public: {paths['public']}")
+        print(f"  sealed: {paths['sealed']} (HEL_SEALED_DIR)")
     return 0
 
 
@@ -96,7 +96,7 @@ def cmd_run(args: argparse.Namespace) -> int:
     print(f"Trace: {run.trace_id}")
     print(f"Harness: sha256:{harness.short_sha}")
     print(f"Capsule: {load_capsule(run.run_id).capsule_id}")
-    print(f"Status: {run.status}  tool calls: {run.tool_calls}  cost: {run.cost_units:.2f} units")
+    print(f"Status: {run.status}  tool calls: {run.tool_calls}  cost: {run.cost_units:.4g} units")
     print(f"Results: {', '.join(run.output.results) if run.output else '-'}")
     print(
         f"Score: success={score.success} Recall@5={score.recall:.2f} MRR@5={score.mrr:.2f} "
@@ -179,6 +179,35 @@ def cmd_eval_run(args: argparse.Namespace) -> int:
     return 1 if errors else 0
 
 
+def cmd_eval_noise(args: argparse.Namespace) -> int:
+    """A/A test: the same harness run twice. Any difference is run-to-run noise."""
+    harness = resolve_harness(args.harness)
+    dataset = load_dataset(args.dataset, args.split)
+    adapter = get_adapter(harness.manifest.adapter)
+    first = evaluate_repeats(harness, dataset)
+    second = evaluate_repeats(harness, dataset, offset=adapter.repeats)
+    report = build_report(first, second, dataset, deterministic=adapter.deterministic)
+    flips = report.wins + report.losses
+    print(
+        f"Harness: sha256:{harness.short_sha}  split: {args.split}  tasks: {report.n_tasks}  "
+        f"runs per task and side: {report.n_runs_per_task}"
+    )
+    violations = constraint_violations(report, load_gate().selection)
+    print(f"Gate verdict on this identical pair: {violations or 'no violation'}")
+    print(f"Run A success: {report.success_baseline:.3f}")
+    print(f"Run B success: {report.success_candidate:.3f}")
+    print(
+        f"A/A delta: {report.delta_pp:+.2f} pp, 95% CI [{report.ci95_pp[0]:+.2f}, "
+        f"{report.ci95_pp[1]:+.2f}] pp"
+    )
+    print(
+        f"Tasks whose pass rate differs: {flips}/{report.n_tasks} "
+        f"({100 * flips / max(1, report.n_tasks):.1f}%)"
+    )
+    print("A real improvement has to be clearly larger than this.")
+    return 0
+
+
 def cmd_eval_compare(args: argparse.Namespace) -> int:
     baseline, candidate = resolve_harness(args.baseline), resolve_harness(args.candidate)
     dataset = load_dataset(args.dataset, args.split)
@@ -221,6 +250,8 @@ def cmd_evolve(args: argparse.Namespace) -> int:
         load_gate(),
         max_rounds=args.rounds,
         count=args.candidates,
+        patience=args.patience,
+        history=prior_attempts(harness) if args.resume else None,
     )
     for n, result in enumerate(outcome.rounds, 1):
         d = result.decision
@@ -333,6 +364,10 @@ def build_parser() -> argparse.ArgumentParser:
         p.add_argument("--dataset", default=DEFAULT_DATASET)
         p.add_argument("--split", default="dev", choices=["dev", "selection"])
         p.add_argument("--limit", type=int, default=limit)
+    noise = add(evaluation, "noise", cmd_eval_noise, "A/A run-to-run noise of one harness")
+    noise.add_argument("--harness", default=DEFAULT_HARNESS)
+    noise.add_argument("--dataset", default=DEFAULT_DATASET)
+    noise.add_argument("--split", default="dev", choices=["dev", "selection"])
     compare = add(evaluation, "compare", cmd_eval_compare, "paired baseline vs candidate")
     compare.add_argument("--baseline", default=DEFAULT_HARNESS)
     compare.add_argument("--candidate", required=True)
@@ -345,6 +380,10 @@ def build_parser() -> argparse.ArgumentParser:
     evo.add_argument("--rounds", type=int, default=4)
     evo.add_argument("--candidates", type=int, default=5)
     evo.add_argument("--proposer", default="heuristic")
+    evo.add_argument("--patience", type=int, default=2, help="rounds without a winner")
+    evo.add_argument(
+        "--resume", action="store_true", help="start from attempts recorded by earlier runs"
+    )
 
     rel = group("release", "sealed holdout, approval, rollback")
     check = add(rel, "check", cmd_release_check, "run the sealed holdout for one candidate")

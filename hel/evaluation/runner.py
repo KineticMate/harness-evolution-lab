@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Literal
 
@@ -57,19 +58,20 @@ def execute(
     cassette: list[CassetteEntry] | None = None,
     adapter: AgentAdapter | None = None,
     use_cache: bool = True,
+    repeat: int = 0,
 ) -> RunRecord:
     """Run one task. The agent only ever sees ``TaskInput`` (no gold labels)."""
     adapter = adapter or get_adapter(harness.manifest.adapter)
     fixture_sha = adapter.fixture_sha(fixture_dir)
-    run_id = short_id("run", harness.sha, fixture_sha, task.task_id, task.query, mode)
+    parts = [harness.sha, fixture_sha, task.task_id, task.query, mode]
+    run_id = short_id("run", *parts, *([f"repeat{repeat}"] if repeat else []))
     directory = run_dir(run_id)
-    if (
-        use_cache
-        and adapter.deterministic
-        and mode == "fresh"
-        and (directory / "run.json").exists()
-    ):
-        return load_run(run_id)
+    if use_cache and mode == "fresh" and (directory / "run.json").exists():
+        cached = load_run(run_id)
+        # A recorded run is one sample of (harness, task, repeat). Failed samples of a
+        # stochastic executor are retried: they are often transient provider errors.
+        if adapter.deterministic or cached.status == "ok":
+            return cached
 
     trace_id = short_id("tr", run_id)
     recorder = TraceRecorder(
@@ -138,13 +140,40 @@ def execute(
 
 
 def evaluate(
-    harness: Harness, dataset: Dataset, tasks: list[Task] | None = None
+    harness: Harness, dataset: Dataset, tasks: list[Task] | None = None, *, repeat: int = 0
 ) -> list[ScoredRun]:
-    scored: list[ScoredRun] = []
-    for task in tasks if tasks is not None else dataset.tasks:
-        run = execute(task.to_input(), harness, dataset.fixture_dir, fixture_id=dataset.dataset_id)
-        scored.append(ScoredRun(task=task, run=run, score=score_run(task, run)))
-    return scored
+    tasks = tasks if tasks is not None else dataset.tasks
+    adapter = get_adapter(harness.manifest.adapter)
+    workers = adapter.max_workers
+
+    def one(task: Task) -> ScoredRun:
+        def attempt() -> RunRecord:
+            return execute(
+                task.to_input(),
+                harness,
+                dataset.fixture_dir,
+                fixture_id=dataset.dataset_id,
+                repeat=repeat,
+            )
+
+        run = attempt()
+        if run.status == "error" and not adapter.deterministic:
+            run = attempt()  # one retry: provider errors must not be scored as failures
+        return ScoredRun(task=task, run=run, score=score_run(task, run))
+
+    if workers <= 1:
+        return [one(task) for task in tasks]
+    snapshot_harness(harness)  # once, before threads race to create it
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        return list(pool.map(one, tasks))
+
+
+def evaluate_repeats(
+    harness: Harness, dataset: Dataset, *, offset: int = 0
+) -> list[list[ScoredRun]]:
+    """One list of scored runs per repeat; the count comes from the adapter."""
+    repeats = get_adapter(harness.manifest.adapter).repeats
+    return [evaluate(harness, dataset, repeat=offset + r) for r in range(repeats)]
 
 
 def summarize(scored: list[ScoredRun]) -> dict[str, float]:

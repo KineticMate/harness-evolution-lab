@@ -79,8 +79,10 @@ class ToolGateway:
     def calls(self) -> int:
         return len(self.recorded)
 
-    def call(self, name: str, args: dict[str, Any]) -> dict[str, Any]:
-        with self.recorder.span("tool.call", input={"tool": name, "args": args}) as span:
+    def call(
+        self, name: str, args: dict[str, Any], *, operation: str = "tool.call"
+    ) -> dict[str, Any]:
+        with self.recorder.span(operation, input={"tool": name, "args": args}) as span:
             span.tool_name = name
             if self.calls >= self.budgets.max_tool_calls:
                 raise BudgetExceeded(f"max_tool_calls={self.budgets.max_tool_calls} exceeded")

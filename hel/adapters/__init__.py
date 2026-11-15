@@ -4,14 +4,18 @@ from collections.abc import Callable
 
 from hel.adapters.search.agent import SearchAdapter
 from hel.adapters.search.proposer import SURFACE_GUIDE, HeuristicSearchProposer
+from hel.adapters.search_llm.agent import SURFACE_GUIDE as LLM_AGENT_GUIDE
+from hel.adapters.search_llm.agent import SearchLLMAdapter
 from hel.core.adapter import register
 from hel.evolution.llm_proposer import LLMProposer
 from hel.evolution.proposer import Proposer
 
 register(SearchAdapter())
+register(SearchLLMAdapter())
 
 # (adapter id, proposer name) -> factory
 PROPOSERS: dict[tuple[str, str], Callable[[], Proposer]] = {
     ("search", "heuristic"): HeuristicSearchProposer,
     ("search", "llm"): lambda: LLMProposer(SURFACE_GUIDE),
+    ("search-llm", "llm"): lambda: LLMProposer(LLM_AGENT_GUIDE),
 }

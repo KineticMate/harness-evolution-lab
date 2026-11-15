@@ -1,0 +1,54 @@
+# ADR-0006: Evaluating and evolving a model-backed agent
+
+Status: accepted, 2026-11-15
+
+## Context
+
+`search-llm` puts a language model (Claude Haiku 5.5, frozen) in a tool loop. Its
+harness is a system prompt, a tool description and a context policy. Three things
+that held for the deterministic agent stopped holding, and each was found by
+measurement, not assumed.
+
+1. `search-v1` is saturated: the naive prompt scores 95.7% on DEV. Nothing can be
+   shown on it.
+2. Runs differ. An A/A test (the same harness against itself) with one run per task
+   was rejected by the selection gate in 5 of 12 ordered pairs on SELECTION and 9 of
+   12 on DEV: one unlucky task in a category of 18 is already -5.6 pp.
+3. A proposer that never learns what its last candidate broke repeats the mistake.
+
+## Decision
+
+- **Model calls go through the ToolGateway** as the tool `model`. Requests and
+  responses are in the cassette, so `event_playback` replays a run with no provider
+  call and no API key.
+- **`search-v2`** keeps every v1 family and adds requests that depend on attributes
+  missing from the title: price, availability, size fit, material class and
+  combinations. Gold is still computed from attributes only.
+- **Repeats, not looser thresholds.** A stochastic adapter declares `repeats = 3`.
+  A task's score is its pass rate over the repeats; a critical task regresses when
+  its pass rate drops by 0.5 or more. `control/release_gate.yaml` is unchanged, and a
+  deterministic adapter (`repeats = 1`) behaves exactly as before.
+- **`hel eval noise`** runs the A/A comparison and prints the gate's verdict on it.
+- **Attempt history.** Each round hands the proposer its earlier attempts: diff,
+  prediction, measured DEV effect per category, examples of DEV tasks the attempt
+  broke, and the gate's reasons on held-out tasks. Held-out feedback is aggregate
+  only (category and size of a regression); cases never leave the Evaluation plane.
+  A proposer with `learns_from_history` gets `--patience` rounds without a winner.
+- **Per-search fields** (`on_request_fields`): the agent can ask for an attribute for
+  one search instead of the harness paying for it on every search.
+- Cost is USD from token usage. Latency is estimated from output tokens, because wall
+  time would add provider jitter to a gated metric.
+
+## Consequences
+
+- With 3 repeats the A/A false-rejection rate fell from 42% / 75% to 15% (3 of 20
+  three-against-three splits on each split). It is not zero: some tasks are unstable
+  across runs, so a candidate still has roughly a one-in-seven chance of being
+  rejected for noise. More repeats cost linearly.
+- Passing aggregate held-out reasons to the proposer treats SELECTION as an ordinary
+  validation set. It will be overfitted over many rounds; the sealed holdout remains
+  the only unbiased estimate and is still limited by the query ledger.
+- Evaluation cost is three times higher. The whole experiment below cost about
+  USD 6.5 in agent calls plus a few dollars of proposer calls.
+- Failed runs of a stochastic adapter are retried once and never cached, so a
+  provider error is not scored as a task failure.

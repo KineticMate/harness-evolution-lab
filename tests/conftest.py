@@ -19,16 +19,20 @@ def lab(tmp_path_factory: pytest.TempPathFactory) -> Path:
     # promoting a release never changes what the suite measures.
     shutil.copytree(REPO / "control", root / "control")
     shutil.copytree(BASELINE, root / "harnesses" / "search-agent")
+    shutil.copytree(
+        REPO / "harnesses" / "search-llm-agent", root / "harnesses" / "search-llm-agent"
+    )
     os.environ["HEL_ROOT"] = str(root)
     os.environ["HEL_ARTIFACTS"] = str(root / "artifacts")
     os.environ["HEL_SEALED_DIR"] = str(root / "sealed-store")
     os.environ.pop("HEL_TRUSTED_RELEASE_RUNNER", None)
 
-    from hel.adapters.search import dataset_builder
+    from hel.adapters.search import dataset_builder, dataset_v2
     from hel.evaluation.datasets import write_dataset
 
-    catalog, splits = dataset_builder.build()
-    write_dataset(dataset_builder.DATASET_ID, dataset_builder.DATASET_VERSION, catalog, splits)
+    for module in (dataset_builder, dataset_v2):
+        catalog, splits = module.build()
+        write_dataset(module.DATASET_ID, module.DATASET_VERSION, catalog, splits)
     return root
 
 
