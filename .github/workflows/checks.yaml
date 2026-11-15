@@ -1,0 +1,34 @@
+name: checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      # CI regenerates the public demo holdout from the seed. A real deployment
+      # mounts a private sealed split only into the release job, never into PR jobs.
+      HEL_SEALED_DIR: ${{ runner.temp }}/hel-sealed
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e '.[dev]'
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: mypy hel
+      - run: pytest -q
+      - run: hel dataset build
+      - name: Committed dataset matches the generator
+        run: git diff --exit-code -- datasets
+      - run: hel harness validate harnesses/search-agent
+      - run: hel eval smoke
+      - name: Full loop demo
+        run: HEL=hel scripts/demo.sh

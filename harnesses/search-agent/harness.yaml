@@ -1,0 +1,17 @@
+harness_id: search-agent
+schema_version: 1
+version: 0.1.0
+adapter: search
+# Only these files may be changed by a proposer. Enforced in code by the patcher.
+allowed_mutations:
+  - policies/query-rewrite.yaml
+  - policies/tool-routing.yaml
+  - policies/constraints.yaml
+  - policies/retrieval.yaml
+  - policies/fallback.yaml
+max_changed_files: 2
+max_patch_lines: 120
+budgets:
+  max_tool_calls: 4
+  max_cost_units: 10.0
+scoring_profile: ranked_retrieval_v1

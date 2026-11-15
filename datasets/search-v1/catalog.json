@@ -1,0 +1,1215 @@
+[
+  {
+    "attributes": {
+      "material": "cardboard",
+      "size": "150x100x80",
+      "wall": "single"
+    },
+    "category": "boxes",
+    "description": "Corrugated box for sending goods by courier.",
+    "id": "p001",
+    "kind": "box",
+    "title": "Cardboard shipping box 150x100x80 single wall"
+  },
+  {
+    "attributes": {
+      "material": "cardboard",
+      "size": "150x100x80",
+      "wall": "double"
+    },
+    "category": "boxes",
+    "description": "Corrugated box for sending goods by courier.",
+    "id": "p002",
+    "kind": "box",
+    "title": "Cardboard shipping box 150x100x80 double wall"
+  },
+  {
+    "attributes": {
+      "material": "cardboard",
+      "size": "200x150x100",
+      "wall": "single"
+    },
+    "category": "boxes",
+    "description": "Corrugated box for sending goods by courier.",
+    "id": "p003",
+    "kind": "box",
+    "title": "Cardboard shipping box 200x150x100 single wall"
+  },
+  {
+    "attributes": {
+      "material": "cardboard",
+      "size": "200x150x100",
+      "wall": "double"
+    },
+    "category": "boxes",
+    "description": "Corrugated box for sending goods by courier.",
+    "id": "p004",
+    "kind": "box",
+    "title": "Cardboard shipping box 200x150x100 double wall"
+  },
+  {
+    "attributes": {
+      "material": "cardboard",
+      "size": "300x200x150",
+      "wall": "single"
+    },
+    "category": "boxes",
+    "description": "Corrugated box for sending goods by courier.",
+    "id": "p005",
+    "kind": "box",
+    "title": "Cardboard shipping box 300x200x150 single wall"
+  },
+  {
+    "attributes": {
+      "material": "cardboard",
+      "size": "300x200x150",
+      "wall": "double"
+    },
+    "category": "boxes",
+    "description": "Corrugated box for sending goods by courier.",
+    "id": "p006",
+    "kind": "box",
+    "title": "Cardboard shipping box 300x200x150 double wall"
+  },
+  {
+    "attributes": {
+      "material": "cardboard",
+      "size": "400x300x200",
+      "wall": "single"
+    },
+    "category": "boxes",
+    "description": "Corrugated box for sending goods by courier.",
+    "id": "p007",
+    "kind": "box",
+    "title": "Cardboard shipping box 400x300x200 single wall"
+  },
+  {
+    "attributes": {
+      "material": "cardboard",
+      "size": "400x300x200",
+      "wall": "double"
+    },
+    "category": "boxes",
+    "description": "Corrugated box for sending goods by courier.",
+    "id": "p008",
+    "kind": "box",
+    "title": "Cardboard shipping box 400x300x200 double wall"
+  },
+  {
+    "attributes": {
+      "material": "cardboard",
+      "size": "500x400x300",
+      "wall": "single"
+    },
+    "category": "boxes",
+    "description": "Corrugated box for sending goods by courier.",
+    "id": "p009",
+    "kind": "box",
+    "title": "Cardboard shipping box 500x400x300 single wall"
+  },
+  {
+    "attributes": {
+      "material": "cardboard",
+      "size": "500x400x300",
+      "wall": "double"
+    },
+    "category": "boxes",
+    "description": "Corrugated box for sending goods by courier.",
+    "id": "p010",
+    "kind": "box",
+    "title": "Cardboard shipping box 500x400x300 double wall"
+  },
+  {
+    "attributes": {
+      "material": "cardboard",
+      "size": "600x400x400",
+      "wall": "single"
+    },
+    "category": "boxes",
+    "description": "Corrugated box for sending goods by courier.",
+    "id": "p011",
+    "kind": "box",
+    "title": "Cardboard shipping box 600x400x400 single wall"
+  },
+  {
+    "attributes": {
+      "material": "cardboard",
+      "size": "600x400x400",
+      "wall": "double"
+    },
+    "category": "boxes",
+    "description": "Corrugated box for sending goods by courier.",
+    "id": "p012",
+    "kind": "box",
+    "title": "Cardboard shipping box 600x400x400 double wall"
+  },
+  {
+    "attributes": {
+      "color": "brown",
+      "material": "paper",
+      "size": "150x215"
+    },
+    "category": "mailers",
+    "description": "Padded envelope with bubble lining for small items.",
+    "id": "p013",
+    "kind": "bubble_mailer",
+    "title": "Kraft bubble mailer 150x215"
+  },
+  {
+    "attributes": {
+      "color": "brown",
+      "material": "paper",
+      "size": "180x265"
+    },
+    "category": "mailers",
+    "description": "Padded envelope with bubble lining for small items.",
+    "id": "p014",
+    "kind": "bubble_mailer",
+    "title": "Kraft bubble mailer 180x265"
+  },
+  {
+    "attributes": {
+      "color": "brown",
+      "material": "paper",
+      "size": "240x330"
+    },
+    "category": "mailers",
+    "description": "Padded envelope with bubble lining for small items.",
+    "id": "p015",
+    "kind": "bubble_mailer",
+    "title": "Kraft bubble mailer 240x330"
+  },
+  {
+    "attributes": {
+      "color": "brown",
+      "material": "paper",
+      "size": "300x445"
+    },
+    "category": "mailers",
+    "description": "Padded envelope with bubble lining for small items.",
+    "id": "p016",
+    "kind": "bubble_mailer",
+    "title": "Kraft bubble mailer 300x445"
+  },
+  {
+    "attributes": {
+      "color": "grey",
+      "material": "polyethylene",
+      "size": "250x350"
+    },
+    "category": "mailers",
+    "description": "Lightweight plastic courier bag with self-seal strip.",
+    "id": "p017",
+    "kind": "poly_mailer",
+    "title": "Poly mailer bag 250x350"
+  },
+  {
+    "attributes": {
+      "color": "grey",
+      "material": "polyethylene",
+      "size": "350x450"
+    },
+    "category": "mailers",
+    "description": "Lightweight plastic courier bag with self-seal strip.",
+    "id": "p018",
+    "kind": "poly_mailer",
+    "title": "Poly mailer bag 350x450"
+  },
+  {
+    "attributes": {
+      "color": "grey",
+      "material": "polyethylene",
+      "size": "450x550"
+    },
+    "category": "mailers",
+    "description": "Lightweight plastic courier bag with self-seal strip.",
+    "id": "p019",
+    "kind": "poly_mailer",
+    "title": "Poly mailer bag 450x550"
+  },
+  {
+    "attributes": {
+      "material": "cardboard",
+      "size": "a5"
+    },
+    "category": "mailers",
+    "description": "Board-backed mailer that keeps documents flat.",
+    "id": "p020",
+    "kind": "board_envelope",
+    "title": "Rigid cardboard envelope a5"
+  },
+  {
+    "attributes": {
+      "material": "cardboard",
+      "size": "a4"
+    },
+    "category": "mailers",
+    "description": "Board-backed mailer that keeps documents flat.",
+    "id": "p021",
+    "kind": "board_envelope",
+    "title": "Rigid cardboard envelope a4"
+  },
+  {
+    "attributes": {
+      "material": "cardboard",
+      "size": "a3"
+    },
+    "category": "mailers",
+    "description": "Board-backed mailer that keeps documents flat.",
+    "id": "p022",
+    "kind": "board_envelope",
+    "title": "Rigid cardboard envelope a3"
+  },
+  {
+    "attributes": {
+      "material": "paper",
+      "size": "200x280"
+    },
+    "category": "mailers",
+    "description": "Mailer with recycled paper padding, kerbside recyclable.",
+    "id": "p023",
+    "kind": "paper_mailer",
+    "title": "Padded paper mailer 200x280"
+  },
+  {
+    "attributes": {
+      "material": "paper",
+      "size": "270x360"
+    },
+    "category": "mailers",
+    "description": "Mailer with recycled paper padding, kerbside recyclable.",
+    "id": "p024",
+    "kind": "paper_mailer",
+    "title": "Padded paper mailer 270x360"
+  },
+  {
+    "attributes": {
+      "color": "brown",
+      "material": "pvc",
+      "size": "48mm"
+    },
+    "category": "tape",
+    "description": "Strong adhesive tape for closing shipping boxes.",
+    "id": "p025",
+    "kind": "packing_tape",
+    "title": "Packing tape 48mm brown pvc"
+  },
+  {
+    "attributes": {
+      "color": "brown",
+      "material": "polypropylene",
+      "size": "48mm"
+    },
+    "category": "tape",
+    "description": "Strong adhesive tape for closing shipping boxes.",
+    "id": "p026",
+    "kind": "packing_tape",
+    "title": "Packing tape 48mm brown polypropylene"
+  },
+  {
+    "attributes": {
+      "color": "clear",
+      "material": "pvc",
+      "size": "48mm"
+    },
+    "category": "tape",
+    "description": "Strong adhesive tape for closing shipping boxes.",
+    "id": "p027",
+    "kind": "packing_tape",
+    "title": "Packing tape 48mm clear pvc"
+  },
+  {
+    "attributes": {
+      "color": "clear",
+      "material": "polypropylene",
+      "size": "48mm"
+    },
+    "category": "tape",
+    "description": "Strong adhesive tape for closing shipping boxes.",
+    "id": "p028",
+    "kind": "packing_tape",
+    "title": "Packing tape 48mm clear polypropylene"
+  },
+  {
+    "attributes": {
+      "color": "brown",
+      "material": "pvc",
+      "size": "72mm"
+    },
+    "category": "tape",
+    "description": "Strong adhesive tape for closing shipping boxes.",
+    "id": "p029",
+    "kind": "packing_tape",
+    "title": "Packing tape 72mm brown pvc"
+  },
+  {
+    "attributes": {
+      "color": "brown",
+      "material": "polypropylene",
+      "size": "72mm"
+    },
+    "category": "tape",
+    "description": "Strong adhesive tape for closing shipping boxes.",
+    "id": "p030",
+    "kind": "packing_tape",
+    "title": "Packing tape 72mm brown polypropylene"
+  },
+  {
+    "attributes": {
+      "color": "clear",
+      "material": "pvc",
+      "size": "72mm"
+    },
+    "category": "tape",
+    "description": "Strong adhesive tape for closing shipping boxes.",
+    "id": "p031",
+    "kind": "packing_tape",
+    "title": "Packing tape 72mm clear pvc"
+  },
+  {
+    "attributes": {
+      "color": "clear",
+      "material": "polypropylene",
+      "size": "72mm"
+    },
+    "category": "tape",
+    "description": "Strong adhesive tape for closing shipping boxes.",
+    "id": "p032",
+    "kind": "packing_tape",
+    "title": "Packing tape 72mm clear polypropylene"
+  },
+  {
+    "attributes": {
+      "color": "brown",
+      "material": "paper",
+      "size": "50mm"
+    },
+    "category": "tape",
+    "description": "Paper packing tape with natural rubber adhesive.",
+    "id": "p033",
+    "kind": "packing_tape",
+    "title": "Kraft paper tape 50mm brown"
+  },
+  {
+    "attributes": {
+      "color": "brown",
+      "material": "paper",
+      "size": "70mm"
+    },
+    "category": "tape",
+    "description": "Paper packing tape with natural rubber adhesive.",
+    "id": "p034",
+    "kind": "packing_tape",
+    "title": "Kraft paper tape 70mm brown"
+  },
+  {
+    "attributes": {
+      "color": "red",
+      "material": "pvc",
+      "size": "48mm"
+    },
+    "category": "tape",
+    "description": "Warning tape printed with FRAGILE for delicate shipments.",
+    "id": "p035",
+    "kind": "fragile_tape",
+    "title": "Fragile printed tape 48mm pvc"
+  },
+  {
+    "attributes": {
+      "color": "red",
+      "material": "polypropylene",
+      "size": "48mm"
+    },
+    "category": "tape",
+    "description": "Warning tape printed with FRAGILE for delicate shipments.",
+    "id": "p036",
+    "kind": "fragile_tape",
+    "title": "Fragile printed tape 48mm polypropylene"
+  },
+  {
+    "attributes": {
+      "material": "polyethylene"
+    },
+    "category": "void fill",
+    "description": "Air bubble cushioning for wrapping breakable goods.",
+    "id": "p037",
+    "kind": "bubble_wrap",
+    "title": "Bubble wrap roll 500mm x 10m"
+  },
+  {
+    "attributes": {
+      "material": "polyethylene"
+    },
+    "category": "void fill",
+    "description": "Large roll of air bubble cushioning for wrapping breakable goods.",
+    "id": "p038",
+    "kind": "bubble_wrap",
+    "title": "Bubble wrap roll 1000mm x 50m"
+  },
+  {
+    "attributes": {
+      "material": "paper"
+    },
+    "category": "void fill",
+    "description": "Paper for wrapping items and filling empty space in boxes.",
+    "id": "p039",
+    "kind": "packing_paper",
+    "title": "Kraft packing paper roll 600mm"
+  },
+  {
+    "attributes": {
+      "material": "paper"
+    },
+    "category": "void fill",
+    "description": "Expanding paper cushioning, an alternative to bubble wrap.",
+    "id": "p040",
+    "kind": "packing_paper",
+    "title": "Honeycomb paper wrap roll 500mm"
+  },
+  {
+    "attributes": {
+      "material": "starch"
+    },
+    "category": "void fill",
+    "description": "Compostable cushioning chips that protect goods in transit.",
+    "id": "p041",
+    "kind": "peanuts",
+    "title": "Biodegradable packing peanuts 50L"
+  },
+  {
+    "attributes": {
+      "material": "polystyrene"
+    },
+    "category": "void fill",
+    "description": "Lightweight cushioning chips that protect goods in transit.",
+    "id": "p042",
+    "kind": "peanuts",
+    "title": "Polystyrene packing peanuts 100L"
+  },
+  {
+    "attributes": {
+      "material": "polyethylene"
+    },
+    "category": "void fill",
+    "description": "Inflatable cushions for filling empty space in boxes.",
+    "id": "p043",
+    "kind": "air_pillow",
+    "title": "Air pillow film roll 200mm"
+  },
+  {
+    "attributes": {
+      "material": "polyethylene"
+    },
+    "category": "void fill",
+    "description": "Thin foam for protecting surfaces of breakable goods.",
+    "id": "p044",
+    "kind": "foam",
+    "title": "Foam sheets 300x400 pack 100"
+  },
+  {
+    "attributes": {
+      "material": "paper"
+    },
+    "category": "void fill",
+    "description": "Decorative paper shred for filling gift and shipping boxes.",
+    "id": "p045",
+    "kind": "paper_filler",
+    "title": "Shredded paper filler 1kg"
+  },
+  {
+    "attributes": {
+      "color": "clear",
+      "material": "lldpe"
+    },
+    "category": "stretch film",
+    "description": "Film for securing goods on a pallet.",
+    "id": "p046",
+    "kind": "stretch_film",
+    "title": "Stretch film hand roll 500mm clear"
+  },
+  {
+    "attributes": {
+      "color": "black",
+      "material": "lldpe"
+    },
+    "category": "stretch film",
+    "description": "Opaque film for securing goods on a pallet.",
+    "id": "p047",
+    "kind": "stretch_film",
+    "title": "Stretch film hand roll 500mm black"
+  },
+  {
+    "attributes": {
+      "material": "lldpe"
+    },
+    "category": "stretch film",
+    "description": "Narrow film for bundling small items together.",
+    "id": "p048",
+    "kind": "stretch_film",
+    "title": "Mini stretch film 100mm with handle"
+  },
+  {
+    "attributes": {
+      "material": "lldpe"
+    },
+    "category": "stretch film",
+    "description": "Film for automatic pallet wrapping machines.",
+    "id": "p049",
+    "kind": "stretch_film",
+    "title": "Machine pallet wrap roll 500mm"
+  },
+  {
+    "attributes": {
+      "material": "pvc"
+    },
+    "category": "stretch film",
+    "description": "Thin clinging film for covering trays and goods.",
+    "id": "p050",
+    "kind": "cling_film",
+    "title": "PVC cling film 300mm"
+  },
+  {
+    "attributes": {
+      "material": "paper",
+      "size": "100x150"
+    },
+    "category": "labels",
+    "description": "Direct thermal labels for courier address printing.",
+    "id": "p051",
+    "kind": "shipping_label",
+    "title": "Thermal shipping labels 100x150 roll 500"
+  },
+  {
+    "attributes": {
+      "material": "paper",
+      "size": "100x100"
+    },
+    "category": "labels",
+    "description": "Direct thermal labels for courier address printing.",
+    "id": "p052",
+    "kind": "shipping_label",
+    "title": "Thermal shipping labels 100x100 roll 500"
+  },
+  {
+    "attributes": {
+      "material": "paper",
+      "size": "a4"
+    },
+    "category": "labels",
+    "description": "Self-adhesive labels for laser and inkjet printers.",
+    "id": "p053",
+    "kind": "address_label",
+    "title": "Address labels a4 sheet 21 per sheet"
+  },
+  {
+    "attributes": {
+      "material": "paper",
+      "size": "a4"
+    },
+    "category": "labels",
+    "description": "Large self-adhesive labels for laser and inkjet printers.",
+    "id": "p054",
+    "kind": "address_label",
+    "title": "Address labels a4 sheet 8 per sheet"
+  },
+  {
+    "attributes": {
+      "material": "paper"
+    },
+    "category": "labels",
+    "description": "Red handle-with-care stickers for delicate shipments.",
+    "id": "p055",
+    "kind": "warning_sticker",
+    "title": "Fragile warning stickers roll 250"
+  },
+  {
+    "attributes": {
+      "material": "paper"
+    },
+    "category": "labels",
+    "description": "Orientation arrow stickers for outgoing shipments.",
+    "id": "p056",
+    "kind": "warning_sticker",
+    "title": "This way up stickers roll 250"
+  },
+  {
+    "attributes": {
+      "material": "paper"
+    },
+    "category": "labels",
+    "description": "Small labels for marking folders and binders.",
+    "id": "p057",
+    "kind": "file_label",
+    "title": "File folder labels pack 200"
+  },
+  {
+    "attributes": {
+      "material": "paper",
+      "size": "50x25"
+    },
+    "category": "labels",
+    "description": "Thermal transfer labels for product codes.",
+    "id": "p058",
+    "kind": "barcode_label",
+    "title": "Barcode labels 50x25 roll 1000"
+  },
+  {
+    "attributes": {
+      "material": "paper"
+    },
+    "category": "labels",
+    "description": "Low-tack labels for pricing retail goods.",
+    "id": "p059",
+    "kind": "price_label",
+    "title": "Removable price labels roll 1000"
+  },
+  {
+    "attributes": {
+      "material": "polyethylene",
+      "size": "a6"
+    },
+    "category": "labels",
+    "description": "Self-adhesive pouch that holds the invoice on a box.",
+    "id": "p060",
+    "kind": "doc_pouch",
+    "title": "Document enclosed pouches a6 pack 250"
+  },
+  {
+    "attributes": {
+      "material": "paper",
+      "size": "a4"
+    },
+    "category": "office paper",
+    "description": "White paper for printers and copiers.",
+    "id": "p061",
+    "kind": "copy_paper",
+    "title": "Copy paper a4 80gsm 500 sheets"
+  },
+  {
+    "attributes": {
+      "material": "paper",
+      "size": "a3"
+    },
+    "category": "office paper",
+    "description": "White large format paper for printers and copiers.",
+    "id": "p062",
+    "kind": "copy_paper",
+    "title": "Copy paper a3 80gsm 500 sheets"
+  },
+  {
+    "attributes": {
+      "material": "paper",
+      "size": "a4"
+    },
+    "category": "office paper",
+    "description": "Recycled paper for printers and copiers.",
+    "id": "p063",
+    "kind": "copy_paper",
+    "title": "Recycled copy paper a4 80gsm 500 sheets"
+  },
+  {
+    "attributes": {
+      "material": "paper",
+      "size": "a4"
+    },
+    "category": "office paper",
+    "description": "Heavy smooth paper for printers, ideal for invoices.",
+    "id": "p064",
+    "kind": "copy_paper",
+    "title": "Premium copy paper a4 100gsm 500 sheets"
+  },
+  {
+    "attributes": {
+      "material": "paper",
+      "size": "a4"
+    },
+    "category": "office paper",
+    "description": "Glossy coated paper for inkjet photo printing.",
+    "id": "p065",
+    "kind": "photo_paper",
+    "title": "Photo paper glossy a4 pack 50"
+  },
+  {
+    "attributes": {
+      "material": "paper",
+      "size": "a4"
+    },
+    "category": "office paper",
+    "description": "Tinted paper for notices and flyers.",
+    "id": "p066",
+    "kind": "coloured_paper",
+    "title": "Coloured paper a4 assorted 250 sheets"
+  },
+  {
+    "attributes": {
+      "material": "paper",
+      "size": "80mm"
+    },
+    "category": "office paper",
+    "description": "Till rolls for receipt printers.",
+    "id": "p067",
+    "kind": "receipt_roll",
+    "title": "Thermal receipt rolls 80mm pack 20"
+  },
+  {
+    "attributes": {
+      "color": "blue",
+      "material": "plastic"
+    },
+    "category": "pens",
+    "description": "Everyday pen with medium tip.",
+    "id": "p068",
+    "kind": "ballpoint",
+    "title": "Ballpoint pen blue pack 50"
+  },
+  {
+    "attributes": {
+      "color": "black",
+      "material": "plastic"
+    },
+    "category": "pens",
+    "description": "Everyday pen with medium tip.",
+    "id": "p069",
+    "kind": "ballpoint",
+    "title": "Ballpoint pen black pack 50"
+  },
+  {
+    "attributes": {
+      "color": "red",
+      "material": "plastic"
+    },
+    "category": "pens",
+    "description": "Everyday pen with medium tip.",
+    "id": "p070",
+    "kind": "ballpoint",
+    "title": "Ballpoint pen red pack 50"
+  },
+  {
+    "attributes": {
+      "color": "black",
+      "material": "plastic"
+    },
+    "category": "pens",
+    "description": "Smooth gel ink pen with fine tip.",
+    "id": "p071",
+    "kind": "gel_pen",
+    "title": "Gel pen black pack 12"
+  },
+  {
+    "attributes": {
+      "color": "black",
+      "material": "plastic"
+    },
+    "category": "markers",
+    "description": "Bullet tip marker that writes on boxes and plastic.",
+    "id": "p072",
+    "kind": "permanent_marker",
+    "title": "Permanent marker black pack 10"
+  },
+  {
+    "attributes": {
+      "color": "red",
+      "material": "plastic"
+    },
+    "category": "markers",
+    "description": "Bullet tip marker that writes on boxes and plastic.",
+    "id": "p073",
+    "kind": "permanent_marker",
+    "title": "Permanent marker red pack 10"
+  },
+  {
+    "attributes": {
+      "material": "plastic"
+    },
+    "category": "markers",
+    "description": "Dry-wipe markers for whiteboards.",
+    "id": "p074",
+    "kind": "whiteboard_marker",
+    "title": "Whiteboard marker assorted pack 4"
+  },
+  {
+    "attributes": {
+      "color": "yellow",
+      "material": "plastic"
+    },
+    "category": "highlighters",
+    "description": "Chisel tip highlighter for marking text.",
+    "id": "p075",
+    "kind": "highlighter",
+    "title": "Highlighter yellow pack 10"
+  },
+  {
+    "attributes": {
+      "material": "plastic"
+    },
+    "category": "highlighters",
+    "description": "Chisel tip highlighters in six colours.",
+    "id": "p076",
+    "kind": "highlighter",
+    "title": "Highlighter assorted pack 6"
+  },
+  {
+    "attributes": {
+      "material": "wood"
+    },
+    "category": "pencils",
+    "description": "Graphite pencil with eraser tip.",
+    "id": "p077",
+    "kind": "pencil",
+    "title": "Pencil hb pack 12"
+  },
+  {
+    "attributes": {
+      "material": "plastic"
+    },
+    "category": "pencils",
+    "description": "Refillable pencil with fine lead.",
+    "id": "p078",
+    "kind": "pencil",
+    "title": "Mechanical pencil 0.5mm"
+  },
+  {
+    "attributes": {
+      "color": "blue",
+      "material": "pvc",
+      "size": "a4"
+    },
+    "category": "binders",
+    "description": "Two-ring binder for punched documents.",
+    "id": "p079",
+    "kind": "ring_binder",
+    "title": "Ring binder a4 blue pvc cover"
+  },
+  {
+    "attributes": {
+      "color": "black",
+      "material": "pvc",
+      "size": "a4"
+    },
+    "category": "binders",
+    "description": "Two-ring binder for punched documents.",
+    "id": "p080",
+    "kind": "ring_binder",
+    "title": "Ring binder a4 black pvc cover"
+  },
+  {
+    "attributes": {
+      "material": "cardboard",
+      "size": "a4"
+    },
+    "category": "binders",
+    "description": "Two-ring binder for punched documents, made of recycled board.",
+    "id": "p081",
+    "kind": "ring_binder",
+    "title": "Ring binder a4 recycled cardboard"
+  },
+  {
+    "attributes": {
+      "material": "polypropylene",
+      "size": "a4"
+    },
+    "category": "binders",
+    "description": "Wide spine file for large volumes of documents.",
+    "id": "p082",
+    "kind": "lever_arch",
+    "title": "Lever arch file a4 polypropylene"
+  },
+  {
+    "attributes": {
+      "material": "polypropylene",
+      "size": "a4"
+    },
+    "category": "folders",
+    "description": "Press-stud folder that keeps loose documents together.",
+    "id": "p083",
+    "kind": "doc_wallet",
+    "title": "Document wallet a4 polypropylene pack 5"
+  },
+  {
+    "attributes": {
+      "material": "cardboard",
+      "size": "a4"
+    },
+    "category": "folders",
+    "description": "Hanging folders for filing cabinets.",
+    "id": "p084",
+    "kind": "suspension_file",
+    "title": "Suspension files a4 manilla pack 50"
+  },
+  {
+    "attributes": {
+      "material": "pvc",
+      "size": "a4"
+    },
+    "category": "sheet protectors",
+    "description": "Clear punched sleeves that protect documents in binders.",
+    "id": "p085",
+    "kind": "sheet_protector",
+    "title": "Sheet protectors a4 pvc pack 100"
+  },
+  {
+    "attributes": {
+      "material": "polypropylene",
+      "size": "a4"
+    },
+    "category": "sheet protectors",
+    "description": "Clear punched sleeves that protect documents in binders.",
+    "id": "p086",
+    "kind": "sheet_protector",
+    "title": "Sheet protectors a4 polypropylene pack 100"
+  },
+  {
+    "attributes": {
+      "material": "cardboard",
+      "size": "a4"
+    },
+    "category": "dividers",
+    "description": "Index tabs for separating sections in binders.",
+    "id": "p087",
+    "kind": "divider",
+    "title": "Dividers a4 10 part cardboard"
+  },
+  {
+    "attributes": {
+      "material": "cardboard"
+    },
+    "category": "archive",
+    "description": "Lidded box for long-term document storage.",
+    "id": "p088",
+    "kind": "archive_box",
+    "title": "Archive storage box cardboard"
+  },
+  {
+    "attributes": {
+      "material": "metal"
+    },
+    "category": "desk tools",
+    "description": "Desktop stapler for up to 30 sheets.",
+    "id": "p089",
+    "kind": "stapler",
+    "title": "Stapler full strip metal"
+  },
+  {
+    "attributes": {
+      "material": "metal"
+    },
+    "category": "desk tools",
+    "description": "Standard staples.",
+    "id": "p090",
+    "kind": "staples",
+    "title": "Staples 26/6 box 5000"
+  },
+  {
+    "attributes": {
+      "material": "metal"
+    },
+    "category": "desk tools",
+    "description": "General purpose office scissors.",
+    "id": "p091",
+    "kind": "scissors",
+    "title": "Scissors 210mm stainless steel"
+  },
+  {
+    "attributes": {
+      "material": "plastic"
+    },
+    "category": "dispensers",
+    "description": "Holds small rolls of office tape.",
+    "id": "p092",
+    "kind": "tape_dispenser",
+    "title": "Desk tape dispenser weighted"
+  },
+  {
+    "attributes": {
+      "material": "metal",
+      "size": "48mm"
+    },
+    "category": "dispensers",
+    "description": "Hand-held dispenser for closing shipping boxes quickly.",
+    "id": "p093",
+    "kind": "tape_gun",
+    "title": "Packing tape dispenser gun 48mm"
+  },
+  {
+    "attributes": {
+      "material": "metal"
+    },
+    "category": "desk tools",
+    "description": "Retractable blade for opening boxes.",
+    "id": "p094",
+    "kind": "cutter",
+    "title": "Box cutter safety knife"
+  },
+  {
+    "attributes": {
+      "color": "yellow",
+      "material": "paper"
+    },
+    "category": "notes",
+    "description": "Repositionable notes for reminders.",
+    "id": "p095",
+    "kind": "sticky_notes",
+    "title": "Sticky notes 76x76 yellow pack 12"
+  },
+  {
+    "attributes": {
+      "material": "metal"
+    },
+    "category": "desk tools",
+    "description": "Steel paper clips.",
+    "id": "p096",
+    "kind": "paper_clips",
+    "title": "Paper clips 33mm box 1000"
+  },
+  {
+    "attributes": {
+      "color": "clear",
+      "material": "polypropylene",
+      "size": "19mm"
+    },
+    "category": "office tape",
+    "description": "Matt writable tape for paper and envelopes.",
+    "id": "p097",
+    "kind": "office_tape",
+    "title": "Invisible tape 19mm x 33m"
+  },
+  {
+    "attributes": {
+      "material": "polypropylene",
+      "size": "12mm"
+    },
+    "category": "office tape",
+    "description": "Tape with adhesive on both sides for mounting.",
+    "id": "p098",
+    "kind": "office_tape",
+    "title": "Double sided tape 12mm x 33m"
+  },
+  {
+    "attributes": {
+      "material": "fabric"
+    },
+    "category": "cleaning",
+    "description": "Anti-static wipes for monitors and keyboards.",
+    "id": "p099",
+    "kind": "wipes",
+    "title": "Screen cleaning wipes tub 100"
+  },
+  {
+    "attributes": {
+      "material": "liquid"
+    },
+    "category": "cleaning",
+    "description": "Cleaner for desks and worktops.",
+    "id": "p100",
+    "kind": "spray",
+    "title": "Multi surface cleaning spray 750ml"
+  },
+  {
+    "attributes": {
+      "material": "liquid"
+    },
+    "category": "hygiene",
+    "description": "Alcohol hand gel with pump dispenser.",
+    "id": "p101",
+    "kind": "sanitizer",
+    "title": "Hand sanitizer gel 500ml"
+  },
+  {
+    "attributes": {
+      "material": "paper"
+    },
+    "category": "hygiene",
+    "description": "Absorbent towels for kitchens and washrooms.",
+    "id": "p102",
+    "kind": "paper_towel",
+    "title": "Paper towels roll pack 6"
+  },
+  {
+    "attributes": {
+      "material": "polyethylene"
+    },
+    "category": "cleaning",
+    "description": "Refuse sacks for office waste bins.",
+    "id": "p103",
+    "kind": "bin_liner",
+    "title": "Bin liners 50L roll 50"
+  },
+  {
+    "attributes": {
+      "material": "fabric"
+    },
+    "category": "cleaning",
+    "description": "Washable cloths for dusting and polishing.",
+    "id": "p104",
+    "kind": "cloth",
+    "title": "Microfibre cloths pack 10"
+  },
+  {
+    "attributes": {
+      "material": "pvc",
+      "size": "m"
+    },
+    "category": "gloves",
+    "description": "Disposable gloves for light duty tasks.",
+    "id": "p105",
+    "kind": "gloves",
+    "title": "Vinyl gloves pvc powder free box 100 size m"
+  },
+  {
+    "attributes": {
+      "color": "blue",
+      "material": "nitrile",
+      "size": "m"
+    },
+    "category": "gloves",
+    "description": "Disposable gloves resistant to oils and chemicals.",
+    "id": "p106",
+    "kind": "gloves",
+    "title": "Nitrile gloves blue box 100 size m"
+  },
+  {
+    "attributes": {
+      "material": "latex",
+      "size": "m"
+    },
+    "category": "gloves",
+    "description": "Disposable gloves with high elasticity.",
+    "id": "p107",
+    "kind": "gloves",
+    "title": "Latex gloves box 100 size m"
+  },
+  {
+    "attributes": {
+      "material": "pvc",
+      "size": "l"
+    },
+    "category": "gloves",
+    "description": "Disposable gloves for light duty tasks.",
+    "id": "p108",
+    "kind": "gloves",
+    "title": "Vinyl gloves pvc powder free box 100 size l"
+  },
+  {
+    "attributes": {
+      "color": "blue",
+      "material": "nitrile",
+      "size": "l"
+    },
+    "category": "gloves",
+    "description": "Disposable gloves resistant to oils and chemicals.",
+    "id": "p109",
+    "kind": "gloves",
+    "title": "Nitrile gloves blue box 100 size l"
+  },
+  {
+    "attributes": {
+      "material": "latex",
+      "size": "l"
+    },
+    "category": "gloves",
+    "description": "Disposable gloves with high elasticity.",
+    "id": "p110",
+    "kind": "gloves",
+    "title": "Latex gloves box 100 size l"
+  }
+]

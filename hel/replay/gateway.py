@@ -1,0 +1,130 @@
+"""ToolGateway: the single choke point between an agent and its tools.
+
+Modes
+-----
+``live``    call the real (fixture-backed) tool and record a cassette entry.
+``replay``  serve outputs from a cassette; a missing entry is an error and no tool
+            implementation is ever invoked.
+
+Write tools are denied unless explicitly allowed, budgets are enforced here so a
+runaway harness cannot block the queue, and every call becomes a ``tool.call`` span.
+"""
+
+from __future__ import annotations
+
+from collections import defaultdict, deque
+from collections.abc import Callable
+from dataclasses import dataclass
+from typing import Any, Literal
+
+from hel.core.types import Budgets, CassetteEntry
+from hel.core.util import canonical_json, sha256_text
+from hel.observability.recorder import TraceRecorder
+
+
+class ToolError(RuntimeError):
+    pass
+
+
+class ToolDenied(ToolError):
+    pass
+
+
+class BudgetExceeded(ToolError):
+    pass
+
+
+class CassetteMiss(ToolError):
+    pass
+
+
+@dataclass(frozen=True)
+class Tool:
+    """A tool returns ``{"output": ..., "latency_ms": float, "cost_units": float}``."""
+
+    name: str
+    fn: Callable[[dict[str, Any]], dict[str, Any]]
+    writes: bool = False
+
+
+def args_hash(tool: str, args: dict[str, Any]) -> str:
+    return sha256_text(tool + "\n" + canonical_json(args))[:16]
+
+
+class ToolGateway:
+    def __init__(
+        self,
+        *,
+        tools: dict[str, Tool],
+        recorder: TraceRecorder,
+        budgets: Budgets,
+        mode: Literal["live", "replay"] = "live",
+        cassette: list[CassetteEntry] | None = None,
+        allow_writes: bool = False,
+    ):
+        self.tools = tools
+        self.recorder = recorder
+        self.budgets = budgets
+        self.mode = mode
+        self.allow_writes = allow_writes
+        self.recorded: list[CassetteEntry] = []
+        self.live_calls = 0
+        self.cost_units = 0.0
+        self.latency_ms = 0.0
+        self._replay: dict[str, deque[CassetteEntry]] = defaultdict(deque)
+        for entry in cassette or []:
+            self._replay[entry.args_hash].append(entry)
+
+    @property
+    def calls(self) -> int:
+        return len(self.recorded)
+
+    def call(self, name: str, args: dict[str, Any]) -> dict[str, Any]:
+        with self.recorder.span("tool.call", input={"tool": name, "args": args}) as span:
+            span.tool_name = name
+            if self.calls >= self.budgets.max_tool_calls:
+                raise BudgetExceeded(f"max_tool_calls={self.budgets.max_tool_calls} exceeded")
+            key = args_hash(name, args)
+            if self.mode == "replay":
+                queue = self._replay.get(key)
+                if not queue:
+                    raise CassetteMiss(f"no recorded call for {name} args_hash={key}")
+                source = queue.popleft()
+                output, latency, cost, writes = (
+                    source.output,
+                    source.latency_ms,
+                    source.cost_units,
+                    source.writes,
+                )
+            else:
+                tool = self.tools.get(name)
+                if tool is None:
+                    raise ToolError(f"unknown tool: {name}")
+                if tool.writes and not self.allow_writes:
+                    raise ToolDenied(f"write tool {name} is denied in this mode")
+                result = tool.fn(args)
+                self.live_calls += 1
+                output = result["output"]
+                latency = float(result.get("latency_ms", 0.0))
+                cost = float(result.get("cost_units", 0.0))
+                writes = tool.writes
+            entry = CassetteEntry(
+                call_id=f"call_{self.calls + 1:03d}",
+                seq=self.calls + 1,
+                tool=name,
+                args_hash=key,
+                args=args,
+                output=output,
+                latency_ms=latency,
+                cost_units=cost,
+                writes=writes,
+            )
+            self.recorded.append(entry)
+            self.cost_units += cost
+            self.latency_ms += latency
+            span.duration_ms = latency
+            span.cost_units = cost
+            span.output = output
+            if self.cost_units > self.budgets.max_cost_units:
+                raise BudgetExceeded(f"max_cost_units={self.budgets.max_cost_units} exceeded")
+            return output

@@ -1,0 +1,13 @@
+{
+  "checksums": {
+    "catalog.json": "8e743b8835417aa56f34e072cad97467b9f7215beaf83c63ac24998db538cb2e",
+    "dev.jsonl": "ffe4ce0f65bc4d50033f9c11aeeec2e75258062550ac270d70b88155789466b1",
+    "selection.jsonl": "203671e80d0085968d942d2895eb635538228467727a8e8720cc2865aadecd8c"
+  },
+  "counts": {
+    "dev": 117,
+    "selection": 75
+  },
+  "id": "search-v1",
+  "version": "2026-11-15"
+}

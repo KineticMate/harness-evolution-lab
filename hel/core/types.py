@@ -1,0 +1,283 @@
+"""Typed contracts shared by every plane.
+
+The types are deliberately split by trust level:
+
+* ``TaskInput`` is the only task view the Execution plane ever receives.
+* ``Task`` carries gold labels and is only handled by the Evaluation plane.
+* ``Proposal`` is pure data (file contents), never executable code.
+"""
+
+from __future__ import annotations
+
+from typing import Any, Literal
+
+from pydantic import BaseModel, ConfigDict, Field
+
+Split = Literal["dev", "selection", "sealed"]
+RunStatus = Literal["ok", "error", "budget_exceeded", "tool_denied"]
+
+
+class Model(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+
+# --------------------------------------------------------------------------- tasks
+
+
+class Task(Model):
+    """A golden task. Gold fields must never reach the agent."""
+
+    id: str
+    family_id: str  # near-paraphrases share a family; a family never spans splits
+    category: str  # coarse task type, used for per-category regression checks
+    split: Split
+    dataset_version: str
+    query: str
+    relevant_groups: list[list[str]]  # a group is hit when any member is returned
+    forbidden: list[str] = Field(default_factory=list)
+    pass_threshold: float = 1.0
+    critical: bool = False
+
+    def to_input(self) -> TaskInput:
+        return TaskInput(task_id=self.id, query=self.query)
+
+
+class TaskInput(Model):
+    task_id: str
+    query: str
+
+
+# --------------------------------------------------------------------------- harness
+
+
+class Budgets(Model):
+    max_tool_calls: int = 4
+    max_cost_units: float = 10.0
+
+
+class HarnessManifest(Model):
+    harness_id: str
+    schema_version: int = 1
+    version: str
+    adapter: str
+    allowed_mutations: list[str]
+    max_changed_files: int = 2
+    max_patch_lines: int = 120
+    budgets: Budgets = Budgets()
+    scoring_profile: str = "ranked_retrieval_v1"
+
+
+# --------------------------------------------------------------------------- runs
+
+
+class Span(Model):
+    schema_version: str = "1.0"
+    trace_id: str
+    span_id: str
+    parent_span_id: str | None
+    seq: int
+    run_id: str
+    task_id: str
+    harness_sha: str
+    operation: str
+    tool_name: str | None = None
+    input: Any = None
+    output: Any = None
+    duration_ms: float = 0.0
+    cost_units: float = 0.0
+    error_type: str | None = None
+
+
+class CassetteEntry(Model):
+    call_id: str
+    seq: int
+    tool: str
+    args_hash: str
+    args: dict[str, Any]
+    output: dict[str, Any]
+    latency_ms: float
+    cost_units: float
+    writes: bool = False
+
+
+class AgentOutput(Model):
+    results: list[str]
+    metadata: dict[str, Any] = Field(default_factory=dict)
+
+
+class RunRecord(Model):
+    run_id: str
+    trace_id: str
+    task_id: str
+    harness_sha: str
+    fixture_sha: str
+    mode: str
+    status: RunStatus
+    output: AgentOutput | None = None
+    error: str | None = None
+    cost_units: float = 0.0
+    latency_ms: float = 0.0
+    tool_calls: int = 0
+    live_tool_calls: int = 0
+
+
+class ReplayCapsule(Model):
+    schema_version: int = 1
+    capsule_id: str
+    run_id: str
+    trace_id: str
+    task_input: TaskInput
+    harness_sha: str
+    harness_snapshot: str  # path relative to the artifact root
+    fixture_id: str
+    fixture_sha: str
+    cassette: str
+    events: str
+    recorded_output: AgentOutput | None
+    recorded_status: RunStatus
+    environment: dict[str, Any] = Field(default_factory=dict)
+
+
+# --------------------------------------------------------------------------- evaluation
+
+
+class Score(Model):
+    success: bool
+    recall: float
+    mrr: float
+    forbidden_hits: int
+    hit_groups: int
+    n_groups: int
+
+
+class ScoredRun(Model):
+    task: Task
+    run: RunRecord
+    score: Score
+
+
+class Failure(Model):
+    failure_id: str
+    run_id: str
+    trace_id: str
+    task_id: str
+    family_id: str
+    category: str  # failure code from the taxonomy
+    severity: Literal["low", "medium", "high", "critical"]
+    summary: str
+    evidence: dict[str, Any] = Field(default_factory=dict)
+
+
+class FailureCluster(Model):
+    cluster_id: str
+    category: str
+    count: int
+    sample_size: int
+    severity: str
+    trace_ids: list[str]
+    observed_pattern: str
+    linked_artifacts: list[str]
+    examples: list[dict[str, Any]]
+
+
+class EvidencePack(Model):
+    harness_sha: str
+    dataset: dict[str, Any]
+    baseline_metrics: dict[str, float]
+    clusters: list[FailureCluster]
+    constraints: dict[str, Any]
+
+
+# --------------------------------------------------------------------------- evolution
+
+
+class PredictedEffect(Model):
+    metric: str = "success"
+    expected_delta_pp: float
+    target_failure: str
+    possible_regressions: list[str] = Field(default_factory=list)
+
+
+class Proposal(Model):
+    proposal_id: str
+    base_harness_sha: str
+    mechanism: str
+    hypothesis: str
+    predicted_effect: PredictedEffect
+    evidence_trace_ids: list[str]
+    edits: dict[str, str]  # relative path -> full new file content
+
+
+class CategoryDelta(Model):
+    n: int
+    success_baseline: float
+    success_candidate: float
+    delta_pp: float
+
+
+class TaskDelta(Model):
+    task_id: str
+    family_id: str
+    category: str
+    critical: bool
+    baseline_success: bool
+    candidate_success: bool
+    baseline_recall: float
+    candidate_recall: float
+    baseline_cost: float
+    candidate_cost: float
+    baseline_run: str
+    candidate_run: str
+
+
+class PairedReport(Model):
+    experiment_id: str
+    baseline_sha: str
+    candidate_sha: str
+    dataset: dict[str, Any]
+    n_tasks: int
+    n_families: int
+    n_runs_per_task: int
+    success_baseline: float
+    success_candidate: float
+    delta_pp: float
+    ci95_pp: tuple[float, float]
+    ci_method: str
+    recall_baseline: float
+    recall_candidate: float
+    mrr_baseline: float
+    mrr_candidate: float
+    cost_multiplier: float
+    p95_latency_multiplier: float
+    wins: int
+    losses: int
+    ties: int
+    hard_failures: int
+    critical_regressions: list[str]
+    per_category: dict[str, CategoryDelta]
+    per_task: list[TaskDelta]
+    warnings: list[str] = Field(default_factory=list)
+
+
+class CandidateVerdict(Model):
+    proposal_id: str
+    candidate_sha: str | None
+    stage: Literal["static_gate", "dev_smoke", "selection", "eligible"]
+    eligible: bool
+    reasons: list[str]
+    dev_delta_pp: float | None = None
+    selection_delta_pp: float | None = None
+    selection_ci95_pp: tuple[float, float] | None = None
+    cost_multiplier: float | None = None
+    predicted_delta_pp: float | None = None
+    experiment_id: str | None = None
+
+
+class SelectionDecision(Model):
+    round_id: str
+    champion_sha: str
+    decision: Literal["WINNER", "NO_CHANGE"]
+    winner_proposal_id: str | None
+    winner_sha: str | None
+    rationale: str
+    verdicts: list[CandidateVerdict]

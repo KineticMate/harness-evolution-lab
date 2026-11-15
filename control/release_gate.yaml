@@ -1,0 +1,15 @@
+# Control-plane policy. Lives outside every harness directory, so no proposal can
+# edit it: the patcher only writes files listed in a harness's allowed_mutations.
+# Thresholds are starting points to calibrate, not universal standards.
+selection:
+  min_improvement_pp: 2.0
+  require_ci_lower_bound_above_zero: true
+  max_cost_multiplier: 1.10
+  max_p95_latency_multiplier: 1.10
+  max_critical_regressions: 0
+  max_category_regression_pp: 5.0
+  max_hard_failures: 0
+release:
+  min_holdout_delta_pp: 0.0
+  max_holdout_queries: 5
+  human_approval: required

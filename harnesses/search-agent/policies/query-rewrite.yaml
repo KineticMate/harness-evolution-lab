@@ -1,0 +1,6 @@
+# Query expansion table: user term -> additional catalog terms.
+expansions:
+  pack: [box]
+  parcel: [box]
+expansion_weight: 0.5
+max_expansion_terms: 8
