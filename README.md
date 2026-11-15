@@ -141,7 +141,7 @@ Measured on 2026-11-15 (all numbers from live runs; see
 | Gate verdict on an identical harness, 1 run per task | rejected in 42% (SELECTION) and 75% (DEV) of pairs |
 | Same, 3 runs per task | rejected in 15% of splits |
 | Best candidates over five evolution runs | +17 to +19 pp on SELECTION, 95% CI about [+5, +32] |
-| Outcome | `NO_CHANGE` in every run |
+| Outcome under the original limits | `NO_CHANGE` in every run |
 
 What the experiment shows:
 
@@ -161,10 +161,21 @@ What the experiment shows:
   identical harness most of the time. Scoring by pass rate over three runs fixed
   most of that without touching a threshold.
 
-The closest candidate (`on_request_fields: [price, stock, material]` with guidance on
-when to ask): +19.4 pp, 95% CI [+7.2, +32.3], cost 1.13x, `size_fit` -5.6 pp,
-`vocabulary` -9.3 pp. Whether that trade is acceptable is a policy decision for a
-human, not something the loop decides.
+**Gate relaxed, then the sealed holdout said no.** After these runs the owner raised
+two limits in `control/release_gate.yaml` (cost cap 1.10x to 1.15x, category
+regression budget 5 pp to 10 pp). One recorded candidate then became eligible:
+`on_request_fields: [price, stock, material]` plus guidance on when to ask.
+
+| Split | Baseline | Candidate | Delta | 95% CI | Cost |
+|---|---:|---:|---:|---|---:|
+| SELECTION (129 tasks, 3 runs each) | 0.752 | 0.946 | +19.4 pp | [+7.2, +32.3] | 1.13x |
+| SEALED (87 tasks, 3 runs each) | 0.774 | 0.954 | +18.0 pp | [+2.7, +34.1] | 1.17x |
+
+The sealed check confirmed the overall gain and still rejected the release
+(`REJECTED_HOLDOUT`): cost 1.17x is over the new cap, and `broad_intent` fell by
+16.7 pp, a regression that SELECTION had not shown. The champion is unchanged. This
+is the holdout doing its job: the candidate had been chosen after many looks at
+SELECTION, and the one unbiased look found a problem those looks missed.
 
 ## How it works
 

@@ -52,3 +52,12 @@ measurement, not assumed.
   USD 6.5 in agent calls plus a few dollars of proposer calls.
 - Failed runs of a stochastic adapter are retried once and never cached, so a
   provider error is not scored as a task failure.
+
+## Addendum: limits relaxed by the owner, release still refused
+
+On 2026-11-15 the owner raised `max_cost_multiplier` to 1.15 and
+`max_category_regression_pp` to 10.0. One recorded candidate became eligible on
+SELECTION (+19.4 pp, cost 1.13x). The sealed holdout measured +18.0 pp
+(95% CI [+2.7, +34.1]) but cost 1.17x and a -16.7 pp regression in `broad_intent`,
+so the release was rejected and nothing was promoted. One of five holdout checks for
+`search-v2` is used.

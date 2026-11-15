@@ -4,10 +4,14 @@
 selection:
   min_improvement_pp: 2.0
   require_ci_lower_bound_above_zero: true
-  max_cost_multiplier: 1.10
+  # Raised from 1.10 on 2026-11-15 by Mateusz Kin after the search-llm experiment: the
+  # best candidate cost 1.13x, about USD 0.00004 more per task.
+  max_cost_multiplier: 1.15
   max_p95_latency_multiplier: 1.10
   max_critical_regressions: 0
-  max_category_regression_pp: 5.0
+  # Raised from 5.0 on 2026-11-15 by Mateusz Kin: accept a regression of up to 10 pp in
+  # one task category in exchange for a large overall gain (see ADR-0006).
+  max_category_regression_pp: 10.0
   max_hard_failures: 0
 release:
   min_holdout_delta_pp: 0.0
