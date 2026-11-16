@@ -311,3 +311,7 @@ tests/               unit, end-to-end and security tests
 docs/adr/            architecture decision records
 scripts/demo.sh      the full loop in one command
 ```
+
+## License
+
+Apache License 2.0. See [LICENSE](LICENSE).
