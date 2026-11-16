@@ -90,3 +90,9 @@ round as expensive as the last would exceed the budget; the first version stoppe
 Two runs, USD 3.15, `NO_CHANGE`. The closest candidate passed DEV (+18.0 pp, cost
 1.04x) and failed SELECTION on families whose only matching product is unavailable.
 No sealed check was used; four of five remain.
+
+Decision (owner, 2026-11-16): gold labels stay as they are. A matching product is a
+correct answer to a request that does not mention availability, whatever its stock
+status. The proposer guide states this rule. It was prompted by the SELECTION
+diagnosis above, so SELECTION informed the guide once, as a product rule rather than
+as cases.

@@ -201,9 +201,10 @@ The cost profile worked: instead of extra searches the proposer put several prod
 kinds into one query, and for the first time a candidate repaired `broad_intent` within
 the cost cap. The held-out regressions concentrate in a few families whose only
 matching product is out of stock or discontinued: a candidate that always shows
-`stock` drops such items even when the user did not ask about availability. Whether
-an out-of-stock item is a correct answer to "labels for a 100x150 printer" is a
-product decision about the benchmark, not something the loop should settle.
+`stock` drops such items even when the user did not ask about availability. The owner
+decided the labels stay: when a request does not mention availability, a matching
+product is a correct answer whatever its stock status. The candidate was rightly
+rejected.
 
 ## How it works
 

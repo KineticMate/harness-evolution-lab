@@ -327,6 +327,9 @@ reasoning text, verbose final answers) raise p95 even when mean cost is flat.
 
 Success per task: enough of the wanted product kinds appear among the 5 submitted items and
 no forbidden item (one that violates a negative constraint stated by the user) is submitted.
+Availability is a constraint only when the user asks for it ("in stock", "available now",
+"can ship today"). Otherwise a matching product is a correct answer whatever its stock
+status, including "out of stock" and "discontinued", and leaving it out is a failure.
 Tasks include broad needs that require several different product kinds, exact product
 lookups, requests for several variants of one product, requests phrased with words the
 catalog does not use, and requests with constraints on material, size, price or availability,
