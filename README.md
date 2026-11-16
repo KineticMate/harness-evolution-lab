@@ -88,6 +88,38 @@ Caveats: the benchmark is synthetic, cost and latency are simulated by the fixtu
 tools, and the bundled proposer is rule-based. These numbers demonstrate the
 machinery, not the quality of any real agent.
 
+## LLM proposer (optional)
+
+`hel evolve --proposer llm` replaces the rule-based proposer with one call to
+`claude-opus-5-5` per round. It gets the same DEV Evidence Pack and mutable files and
+its answers go through the same patcher, gates and holdout.
+
+```bash
+.venv/bin/pip install -e '.[llm]'
+```
+
+```bash
+set -a; . ./.env; set +a; .venv/bin/hel evolve --proposer llm --harness tests/fixtures/search-agent-v0.1.0
+```
+
+Credentials come from the environment (`ANTHROPIC_API_KEY`, for example from a
+git-ignored `.env`). One live run on 2026-11-15, from the same baseline:
+
+| Round | Candidate (model's own label, shortened) | Predicted | DEV | SELECTION | 95% CI | Verdict |
+|---:|---|---:|---:|---:|---|---|
+| 1 | negative-constraint filter | +15.0 pp | +22.2 pp | +20.0 pp | [+4.0, +36.0] | winner |
+| 1 | synonym and intent expansions | +7.0 pp | +13.7 pp | +1.3 pp | [+0.0, +4.0] | rejected |
+| 1 | generic-cue routing | +3.0 pp | +0.0 pp | – | – | rejected at DEV smoke |
+| 1 | field weights and wider pool | +1.5 pp | +1.7 pp | +0.0 pp | [+0.0, +0.0] | rejected |
+| 2 | synonym and intent expansions | +8.0 pp | +16.2 pp | +5.3 pp | [+0.0, +14.7] | needs more evidence |
+| 2 | generic-cue routing | +2.5 pp | +0.0 pp | – | – | rejected at DEV smoke |
+| 2 | field weights and wider pool | +1.5 pp | +1.7 pp | +0.0 pp | [+0.0, +0.0] | rejected |
+
+The end state equals the rule-based run: one change selected, +20.0 pp on SELECTION.
+The model's synonym table transferred better than the mined one (+5.3 pp against
+−1.3 pp) but the interval still includes zero, so the system did not select it. This
+is a single non-deterministic run; a rerun can propose something else.
+
 ## How it works
 
 ```
@@ -185,9 +217,9 @@ in Polish) is the product brief. The decisions below are recorded in
 
 ## What is not built yet
 
-- **LLM-backed agent and proposer.** The `Proposer` protocol is ready for one; the
-  bundled proposer is rule-based. Repeats per task and variance handling only matter
-  once the executor is stochastic.
+- **LLM-backed agent.** The executor is still deterministic, so an LLM proposer can
+  only turn the knobs the five policy files expose. Repeats per task and variance
+  handling only matter once the executor is stochastic.
 - **`checkpoint_fork` replay** and the **stateful digital twin** (P3).
 - **Canary, shadow traffic and automatic rollback triggers** (rest of P4). `approve`
   and `rollback` are manual and act on the working tree only.

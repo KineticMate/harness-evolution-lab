@@ -20,6 +20,37 @@ from hel.core.types import FailureCluster, PredictedEffect, Proposal
 from hel.core.util import short_id
 from hel.evolution.proposer import ProposerContext
 
+# What an LLM proposer needs to know about the editable surface. Field names and
+# ranges mirror hel/adapters/search/policies.py; unknown keys are rejected.
+SURFACE_GUIDE = """The executor is a product search agent over a fixed catalog. It returns 5 items.
+Pipeline: constraint extraction -> routing -> query rewrite -> catalog_search (field-weighted
+BM25 over title/category/description/attributes) -> constraint filter -> fallback ->
+diversification -> top 5. Tokens are lower-cased and lightly stemmed (plural s, -ing, -ed).
+
+policies/query-rewrite.yaml
+  expansions: {term: [extra terms]}  a query token adds these terms to the search
+  expansion_weight: 0..1             weight of added terms (original terms weigh 1)
+  max_expansion_terms: 0..16
+policies/tool-routing.yaml
+  default_route: name of a route
+  rules: [{when: has_dimension|has_attribute|has_generic_cue|always, route: name}]  first match
+  routes: {name: {expand: bool, diversify: bool, max_per_category: 1..5}}
+  attribute_terms: [words]  has_attribute is true when a query token is one of them
+  generic_cues: [words]     has_generic_cue is true when the raw query contains one
+policies/constraints.yaml
+  negation_handling: "off"|filter    filter removes items matching a negated term
+  negation_cues: [words before the term]   suffix_cues: [words after the term]
+  match_fields: subset of [material, title]
+policies/retrieval.yaml
+  k1: 0.1..3   b: 0..1   field_weights: {title, category, description, attributes}
+  candidate_pool: 5..50   top_k: 1..5
+policies/fallback.yaml
+  enabled: bool  min_results: 0..20  min_top_score: >=0  strategy: force_expand
+  when the first search is weak, search again with expansions forced on
+
+Success per task: enough of the wanted product kinds appear in the top 5 and no
+forbidden item (one that violates a stated negative constraint) appears."""
+
 GENERIC_CUE_CANDIDATES = ["something", "stuff", "things", "supplies", "need", "what"]
 _NOISE = {"pack", "roll", "box", "sheet", "size", "per", "x"}
 

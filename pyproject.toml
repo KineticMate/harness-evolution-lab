@@ -11,6 +11,7 @@ requires-python = ">=3.11"
 dependencies = ["pydantic>=2.6", "pyyaml>=6.0"]
 
 [project.optional-dependencies]
+llm = ["anthropic>=2.8"]
 dev = ["pytest>=8", "ruff>=0.6", "mypy>=1.10", "types-PyYAML"]
 
 [project.scripts]
@@ -35,3 +36,7 @@ plugins = ["pydantic.mypy"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[[tool.mypy.overrides]]
+module = "anthropic"  # optional dependency (extra "llm")
+ignore_missing_imports = true

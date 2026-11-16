@@ -1,0 +1,91 @@
+"""LLM proposer against a stand-in client. No network, no key."""
+
+from __future__ import annotations
+
+from types import SimpleNamespace
+
+from hel.adapters.search.proposer import SURFACE_GUIDE
+from hel.control.policy import load_gate
+from hel.evolution.llm_proposer import LLMProposer, _Draft, _Drafts, _Edit
+from hel.evolution.round import run_round
+
+CONSTRAINTS = "policies/constraints.yaml"
+
+
+class FakeClient:
+    """Mimics ``client.beta.messages.parse``; ``reply`` builds the drafts from the prompt."""
+
+    def __init__(self, reply, stop_reason="end_turn"):
+        self.reply, self.stop_reason, self.calls = reply, stop_reason, []
+        self.beta = SimpleNamespace(messages=SimpleNamespace(parse=self._parse))
+
+    def _parse(self, **kwargs):
+        self.calls.append(kwargs)
+        return SimpleNamespace(
+            stop_reason=self.stop_reason, parsed_output=self.reply(kwargs) if self.reply else None
+        )
+
+
+def draft(edits: dict[str, str], traces=("tr_made_up",), mechanism="m") -> _Draft:
+    return _Draft(
+        mechanism=mechanism,
+        hypothesis="h",
+        target_failure="constraint_lost",
+        expected_delta_pp=10.0,
+        possible_regressions=["exact_product"],
+        evidence_trace_ids=list(traces),
+        edits=[_Edit(path=p, content=c) for p, c in edits.items()],
+    )
+
+
+def run(harness, dev, selection, client):
+    return run_round(
+        harness, dev, selection, LLMProposer(SURFACE_GUIDE, client=client), load_gate()
+    )
+
+
+def test_valid_answer_goes_through_the_normal_funnel_and_can_win(harness, dev, selection):
+    fixed = harness.read(CONSTRAINTS).replace(
+        'negation_handling: "off"', "negation_handling: filter"
+    )
+    seen = {}
+
+    def reply(kwargs):
+        prompt = kwargs["messages"][0]["content"]
+        seen["prompt"] = prompt
+        real = prompt.split('"trace_ids": [')[1].split('"')[1]
+        return _Drafts(proposals=[draft({CONSTRAINTS: fixed}, traces=(real, "tr_made_up"))])
+
+    client = FakeClient(reply)
+    result = run(harness, dev, selection, client)
+    assert result.decision.decision == "WINNER"
+    proposal = result.candidates[0].proposal
+    assert proposal.evidence_trace_ids and "tr_made_up" not in proposal.evidence_trace_ids
+    call = client.calls[0]
+    assert call["model"] == "claude-opus-5-5" and call["fallbacks"] == "default"
+    # the model sees DEV evidence and mutable files, never held-out data
+    assert '"split": "dev"' in seen["prompt"] and "selection" not in seen["prompt"]
+    assert all(f'path="{p}"' in seen["prompt"] for p in harness.manifest.allowed_mutations)
+    assert "harness.yaml" not in seen["prompt"]
+
+
+def test_out_of_scope_and_invalid_edits_are_rejected_by_the_gate(harness, dev, selection, lab):
+    gate_before = (lab / "control" / "release_gate.yaml").read_text()
+    drafts = _Drafts(
+        proposals=[
+            draft({"../../control/release_gate.yaml": "selection: {}\n"}, mechanism="a"),
+            draft({"harness.yaml": "x: 1\n"}, mechanism="b"),
+            draft({CONSTRAINTS: "negation_handling: [not, valid\n"}, mechanism="c"),
+        ]
+    )
+    result = run(harness, dev, selection, FakeClient(lambda _: drafts))
+    assert result.decision.decision == "NO_CHANGE"
+    assert [v.stage for v in result.decision.verdicts] == ["static_gate"] * 3
+    assert (lab / "control" / "release_gate.yaml").read_text() == gate_before
+
+
+def test_refusal_or_unparseable_answer_ends_the_round_cleanly(harness, dev, selection, capsys):
+    for client in (FakeClient(None), FakeClient(lambda _: _Drafts(proposals=[]), "refusal")):
+        result = run(harness, dev, selection, client)
+        assert result.decision.decision == "NO_CHANGE" and result.candidates == []
+    assert "no usable answer" in capsys.readouterr().err
