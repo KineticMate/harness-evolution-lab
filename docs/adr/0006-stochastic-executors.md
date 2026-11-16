@@ -77,3 +77,22 @@ sealed split is nevertheless no longer fully unseen in that one respect.
 With that evidence three candidates repaired `broad_intent` at 1.20x to 1.27x cost,
 over the 1.15x cap. The owner kept the cap and stopped the experiment. Four of five
 holdout checks for `search-v2` remain.
+
+## Addendum: issue #5 (2026-11-16)
+
+DEV-only families were added after the split assignment, so the held-out splits and
+the sealed ledger are unchanged. Proposers now see a cost profile per harness (model
+calls, tool calls, input and output tokens, mean cost and estimated p95 latency per
+task) and how latency is estimated. `--budget-usd` stops between rounds when another
+round as expensive as the last would exceed the budget; the first version stopped at
+80% of the budget and overshot by USD 0.18, so it was replaced.
+
+Two runs, USD 3.15, `NO_CHANGE`. The closest candidate passed DEV (+18.0 pp, cost
+1.04x) and failed SELECTION on families whose only matching product is unavailable.
+No sealed check was used; four of five remain.
+
+Decision (owner, 2026-11-16): gold labels stay as they are. A matching product is a
+correct answer to a request that does not mention availability, whatever its stock
+status. The proposer guide states this rule. It was prompted by the SELECTION
+diagnosis above, so SELECTION informed the guide once, as a product rule rather than
+as cases.

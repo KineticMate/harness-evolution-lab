@@ -220,6 +220,7 @@ class Attempt(Model):
     outcome: str
     dev_delta_pp: float | None = None
     dev_cost_multiplier: float | None = None
+    dev_cost_profile: dict[str, float] = Field(default_factory=dict)
     dev_delta_by_category_pp: dict[str, float] = Field(default_factory=dict)
     dev_regressions: list[dict[str, Any]] = Field(default_factory=list)
 

@@ -312,12 +312,24 @@ policies/context.yaml
                                 agent only uses it well if the prompt or the tool
                                 description says when to ask for which field.
 
-Cost is the agent's token usage: a longer prompt, more results per search, more fields and
-more turns all cost more, and a candidate whose mean cost exceeds the baseline by more than
-the configured cap is rejected regardless of quality.
+Cost is the agent's token usage. Every model turn resends the whole conversation so far,
+so each extra turn pays again for the system prompt, the tool descriptions and every earlier
+search result; input tokens therefore grow quickly with turns and with result size. Output
+tokens cost five times as much as input tokens. The agent may issue several catalog_search
+calls in one model turn; that is much cheaper than spreading the same searches over several
+turns. A longer prompt, more results per search and more fields also cost more, and a
+candidate whose mean cost exceeds the baseline by more than the configured cap is rejected
+regardless of quality.
+
+Latency is estimated per model call as 200 ms plus 4 ms per output token, summed over the
+task, and the gate caps the 95th percentile across tasks. Long replies on a few tasks (long
+reasoning text, verbose final answers) raise p95 even when mean cost is flat.
 
 Success per task: enough of the wanted product kinds appear among the 5 submitted items and
 no forbidden item (one that violates a negative constraint stated by the user) is submitted.
+Availability is a constraint only when the user asks for it ("in stock", "available now",
+"can ship today"). Otherwise a matching product is a correct answer whatever its stock
+status, including "out of stock" and "discontinued", and leaving it out is a failure.
 Tasks include broad needs that require several different product kinds, exact product
 lookups, requests for several variants of one product, requests phrased with words the
 catalog does not use, and requests with constraints on material, size, price or availability,

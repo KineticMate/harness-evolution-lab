@@ -22,6 +22,9 @@ from hel.core.util import canonical_json, short_id
 from hel.evolution.proposer import ProposerContext
 
 MODEL = "claude-opus-5-5"
+FULL_HISTORY = 8  # most recent attempts sent in full; older ones as one line
+# USD per million tokens (input, output) for the proposer's spend counter.
+PRICES = {"claude-opus-5-5": (4.0, 20.0)}
 
 SYSTEM = """You improve an agent harness: the declarative policy files around a fixed \
 executor. You never change code, tests, scorers or gates, and you cannot.
@@ -71,6 +74,7 @@ class LLMProposer:
         self.model = model
         self.name = f"llm-{model}"
         self._client = client
+        self.spent_usd = 0.0  # running total of this proposer's API spend
 
     def _get_client(self) -> Any:
         if self._client is None:
@@ -89,7 +93,30 @@ class LLMProposer:
         )
         history = ""
         if context.history:
-            attempts = json.dumps([a.model_dump() for a in context.history], indent=1)
+            recent = context.history[-FULL_HISTORY:]
+            older = (
+                context.history[: -FULL_HISTORY or None]
+                if len(context.history) > FULL_HISTORY
+                else []
+            )
+            # Older attempts as one line each, to keep the prompt (and its cost) bounded.
+            summary = [
+                {
+                    "proposal_id": a.proposal_id,
+                    "mechanism": a.mechanism,
+                    "dev_delta_pp": a.dev_delta_pp,
+                    "dev_cost_multiplier": a.dev_cost_multiplier,
+                    "outcome": a.outcome,
+                }
+                for a in older
+            ]
+            attempts = json.dumps(
+                {
+                    "older_attempts_summary": summary,
+                    "recent_attempts": [a.model_dump() for a in recent],
+                },
+                indent=1,
+            )
             history = (
                 f"<history>\n{attempts}\n</history>\n\n"
                 "The history lists earlier proposals in this run with their diff, the measured "
@@ -116,6 +143,14 @@ class LLMProposer:
             messages=[{"role": "user", "content": self._prompt(context, count)}],
             output_format=_Drafts,
         )
+        usage = getattr(response, "usage", None)
+        if usage is not None:
+            price_in, price_out = PRICES.get(self.model, PRICES[MODEL])
+            # A refusal fallback may bill another model; this counts every token at the
+            # proposer model's price.
+            self.spent_usd += (
+                (usage.input_tokens or 0) * price_in + (usage.output_tokens or 0) * price_out
+            ) / 1e6
         drafts = response.parsed_output
         if response.stop_reason != "end_turn" or drafts is None:
             print(

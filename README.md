@@ -187,6 +187,25 @@ kept the cap. The experiment ends with a measured trade-off, not a promotion: wi
 this harness, the cheap candidates break broad requests and the good ones cost about
 20% more per task.
 
+**Issue #5: two more runs under a hard budget (2026-11-16).** DEV gained seven
+families in the smallest categories (SELECTION and SEALED unchanged), the evidence
+gained a per-task cost profile, and `hel evolve --budget-usd` stops between rounds.
+Spend: USD 3.15 of a USD 4 budget. Outcome: `NO_CHANGE`.
+
+| Best candidate | DEV | DEV cost | SELECTION | Blocked by |
+|---|---:|---:|---:|---|
+| one multi-kind query for broad needs, shorter replies | +18.4 pp | 1.07x | – | estimated p95 latency 1.18x (cap 1.10x), on DEV |
+| same design, filters applied silently | +18.0 pp | 1.04x | +14.5 pp, CI [+0.8, +28.9] | `size_fit` -33 pp, `vocabulary` -24 pp, `broad_intent` -11 pp on SELECTION |
+
+The cost profile worked: instead of extra searches the proposer put several product
+kinds into one query, and for the first time a candidate repaired `broad_intent` within
+the cost cap. The held-out regressions concentrate in a few families whose only
+matching product is out of stock or discontinued: a candidate that always shows
+`stock` drops such items even when the user did not ask about availability. The owner
+decided the labels stay: when a request does not mention availability, a matching
+product is a correct answer whatever its stock status. The candidate was rightly
+rejected.
+
 ## How it works
 
 ```

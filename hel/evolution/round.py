@@ -7,6 +7,8 @@ The proposer never receives anything derived from SELECTION or SEALED.
 
 from __future__ import annotations
 
+import sys
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -27,6 +29,7 @@ from hel.evaluation import report as report_io
 from hel.evaluation.compare import build_report
 from hel.evaluation.datasets import Dataset
 from hel.evaluation.runner import evaluate_repeats, load_spans
+from hel.evaluation.statistics import percentile
 from hel.evolution import registry
 from hel.evolution.evidence import analyze
 from hel.evolution.patcher import Candidate, materialize
@@ -34,6 +37,31 @@ from hel.evolution.proposer import Proposer, ProposerContext
 from hel.evolution.selection import constraint_violations, decide, evidence_gaps
 
 MAX_REGRESSION_EXAMPLES = 6
+
+
+def cost_profile(scored: list[ScoredRun]) -> dict[str, float]:
+    """Where a harness spends, per task: model calls, tool calls and tokens.
+
+    Read from the recorded spans, so it works for cached runs. Token counts exist only
+    for model-backed adapters, whose model replies carry ``usage``.
+    """
+    totals = {"model_calls": 0.0, "tool_calls": 0.0, "input_tokens": 0.0, "output_tokens": 0.0}
+    for item in scored:
+        for span in load_spans(item.run.run_id):
+            if span.operation == "model.call":
+                totals["model_calls"] += 1
+                usage = span.output.get("usage", {}) if isinstance(span.output, dict) else {}
+                totals["input_tokens"] += usage.get("input_tokens", 0)
+                totals["output_tokens"] += usage.get("output_tokens", 0)
+            elif span.operation == "tool.call":
+                totals["tool_calls"] += 1
+    n = max(1, len(scored))
+    profile = {f"mean_{key}_per_task": round(value / n, 1) for key, value in totals.items()}
+    profile["mean_cost_usd_per_task"] = round(sum(s.run.cost_units for s in scored) / n, 7)
+    profile["p95_latency_ms_per_task"] = round(
+        percentile([s.run.latency_ms for s in scored], 0.95), 1
+    )
+    return profile
 
 
 @dataclass
@@ -78,7 +106,13 @@ def run_round(
     failures, evidence = analyze(champion, dev, dev_champion[0], adapter)
     # The limits a candidate must meet are policy, not secrets: show them.
     evidence = evidence.model_copy(
-        update={"constraints": {**evidence.constraints, "gate": gate.selection.model_dump()}}
+        update={
+            "constraints": {
+                **evidence.constraints,
+                "gate": gate.selection.model_dump(),
+                "champion_cost_profile_dev": cost_profile(dev_champion[0]),
+            }
+        }
     )
     write_json(directory / "evidence.json", evidence.model_dump())
     write_json(directory / "failures.json", [f.model_dump() for f in failures])
@@ -255,6 +289,7 @@ def run_round(
                 update={
                     "dev_delta_pp": dev_report.delta_pp,
                     "dev_cost_multiplier": dev_report.cost_multiplier,
+                    "dev_cost_profile": cost_profile(dev_candidate[0]),
                     "dev_delta_by_category_pp": {
                         name: c.delta_pp for name, c in dev_report.per_category.items()
                     },
@@ -363,6 +398,7 @@ def evolve(
     count: int = 5,
     patience: int = 2,
     history: list[Attempt] | None = None,
+    should_stop: Callable[[], str | None] | None = None,
 ) -> EvolutionResult:
     start = champion
     rounds: list[RoundResult] = []
@@ -372,6 +408,10 @@ def evolve(
         result = run_round(champion, dev, selection, proposer, gate, count=count, history=history)
         rounds.append(result)
         history = history + result.attempts
+        reason = should_stop() if should_stop else None
+        if reason:
+            print(f"stopping after round {len(rounds)}: {reason}", file=sys.stderr)
+            break
         if result.winner is not None:
             champion, stalled = result.winner, 0
             continue
@@ -421,7 +461,8 @@ def prior_attempts(champion: Harness, gate: GatePolicy) -> list[Attempt]:
     current gate from their saved reports (for --resume)."""
     root = artifact_root()
     found: dict[str, Attempt] = {}
-    for path in sorted((root / "rounds").glob("*/attempts.json")):
+    # oldest first, so "recent" in the proposer prompt means recent
+    for path in sorted((root / "rounds").glob("*/attempts.json"), key=lambda p: p.stat().st_mtime):
         verdicts = {
             v["proposal_id"]: v for v in read_json(path.parent / "decision.json")["verdicts"]
         }

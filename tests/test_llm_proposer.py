@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
+import pytest
+
 from hel.adapters.search.proposer import SURFACE_GUIDE
 from hel.control.policy import load_gate
 from hel.evolution.llm_proposer import LLMProposer, _Draft, _Drafts, _Edit
@@ -89,3 +91,18 @@ def test_refusal_or_unparseable_answer_ends_the_round_cleanly(harness, dev, sele
         result = run(harness, dev, selection, client)
         assert result.decision.decision == "NO_CHANGE" and result.candidates == []
     assert "no usable answer" in capsys.readouterr().err
+
+
+def test_proposer_counts_its_own_spend(harness, dev, selection):
+    client = FakeClient(lambda _: _Drafts(proposals=[]))
+    original = client._parse
+
+    def with_usage(**kwargs):
+        response = original(**kwargs)
+        response.usage = SimpleNamespace(input_tokens=10_000, output_tokens=2_000)
+        return response
+
+    client.beta.messages.parse = with_usage
+    proposer = LLMProposer(SURFACE_GUIDE, client=client)
+    run_round(harness, dev, selection, proposer, load_gate())
+    assert proposer.spent_usd == pytest.approx((10_000 * 4.0 + 2_000 * 20.0) / 1e6)
