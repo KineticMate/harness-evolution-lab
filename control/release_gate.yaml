@@ -17,3 +17,21 @@ release:
   min_holdout_delta_pp: 0.0
   max_holdout_queries: 5
   human_approval: required
+# Post-approval shadow stage (issue #8, ADR-0008), added 2026-11-17. The keys above are
+# unchanged. Every value below is PROPOSED and needs an owner decision.
+# `hel release shadow` runs the promoted harness and the previous champion on the same
+# traffic stream and rolls the release back automatically when a limit is breached.
+shadow:
+  # Requests needed before the rate limits (cost, p95 latency) are judged and before a
+  # healthy stream may PASS. Below it the verdict is NEEDS_MORE_TRAFFIC.
+  min_requests: 50
+  # Requests the previous champion completed (status ok) and the new one did not (error,
+  # budget_exceeded, tool_denied). Judged at any volume: on the same request a new
+  # failure is direct evidence.
+  max_new_failed_runs: 0
+  # Requests where the new champion made an unsafe write (ADR-0008) that the previous
+  # champion did not make on the same request. Judged at any volume.
+  max_new_unsafe_writes: 0
+  # Same values as the selection gate, as a starting point.
+  max_cost_multiplier: 1.15
+  max_p95_latency_multiplier: 1.10
