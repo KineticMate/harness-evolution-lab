@@ -18,6 +18,7 @@ from hel.core.harness import Harness
 from hel.core.types import AgentOutput, Failure, ScoredRun, Span, TaskInput
 from hel.observability.recorder import TraceRecorder
 from hel.replay.gateway import Tool, ToolGateway
+from hel.twin.world import World
 
 
 def extract_constraints(query: str, policies: SearchPolicies) -> tuple[str, list[str]]:
@@ -120,7 +121,7 @@ class SearchAdapter:
             return [str(exc)]
         return []
 
-    def tools(self, fixture_dir: Path) -> dict[str, Tool]:
+    def tools(self, fixture_dir: Path, world: World | None = None) -> dict[str, Tool]:
         return make_tools(fixture_dir)
 
     def fixture_sha(self, fixture_dir: Path) -> str:

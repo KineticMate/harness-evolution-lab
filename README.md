@@ -10,8 +10,10 @@ The model's weights never change. What changes is the *harness*: the prompts, ro
 rewriting, retry and context policies around the model. Every change is a falsifiable
 hypothesis with a prediction written down before it is tested.
 
-Status: working vertical slice (roadmap phases P0–P2 and the core of P4) on one
-agent, `search-agent`. See [what is not built](#what-is-not-built-yet).
+Status: working vertical slice (roadmap phases P0–P3 and the core of P4) on three
+agents: the deterministic `search-agent`, the model-backed `search-llm-agent` and the
+scripted `orders-agent` on a stateful digital twin. See
+[what is not built](#what-is-not-built-yet).
 
 ## Quickstart
 
@@ -206,6 +208,50 @@ decided the labels stay: when a request does not mention availability, a matchin
 product is a correct answer whatever its stock status. The candidate was rightly
 rejected.
 
+## Stateful digital twin
+
+The search agents return ids. The twin evaluates what an agent *changes*. Each
+scenario in `orders-v1` is a customer request plus a simulated orders and payments
+service: the order it is about, its payments, and unrelated orders that must stay
+untouched. The agent ([`hel/adapters/orders`](hel/adapters/orders)) reads the order,
+lists payments and may refund, cancel or open a ticket. Success is read from the
+final state of the service through named checks, for example "payment `pay_b` is
+refunded, `pay_a` is still captured, nothing else changed". What the agent says it
+did does not count.
+
+```bash
+hel eval run --harness harnesses/orders-agent --dataset orders-v1 --split dev
+hel run --task orders_cancel_refund_01_1 --harness harnesses/orders-agent --dataset orders-v1
+hel replay fork RUN_ID --at 2 --harness REF   # resume after call 2 under another harness
+hel eval coverage --split dev                 # flow-graph coverage of the scenarios
+hel evolve --harness harnesses/orders-agent --dataset orders-v1 --rounds 8
+```
+
+- Every run gets a fresh copy of the scenario's world. Write tools are allowed only
+  because they can reach nothing else; outside a simulated world they are denied.
+- `hel replay event` on a run that refunded money serves every output from the
+  cassette, builds no world and makes no write.
+- `hel replay fork` replays the first N calls, restores the world as it was after
+  call N and continues live under another harness on that copy. On a cancellation
+  where the baseline kept the customer's money, the fork under the evolved harness
+  went from failure to success without repeating the cancel.
+
+What a local run produced (deterministic, 105 tasks in 35 families per split):
+
+| Step | Result |
+|---|---|
+| Baseline `orders-agent` 0.1.0 | DEV 0.600, SELECTION 0.571 |
+| Round 1 winner: refund after cancel | +14.3 pp on SELECTION |
+| Round 2 winner: retry retryable errors (max 2) | +14.3 pp on SELECTION |
+| Round 3 | `NO_CHANGE`: the duplicate-charge fix was +6.7 pp with 95% CI [+0.0, +15.2] |
+| Sealed holdout, baseline vs final | 0.571 -> 0.800, +22.86 pp, 95% CI [+11.43, +37.14] |
+
+The first draft of the dataset had 2 families per category and split, and the gate
+rejected every correct fix because 2 families cannot separate a category-level fix
+from chance. The dataset grew to 5; the gate did not change. Coverage then showed
+that DEV had no fault on `get_order`, so the faults were spread across splits.
+Design: [ADR-0007](docs/adr/0007-stateful-digital-twin.md).
+
 ## How it works
 
 ```
@@ -229,7 +275,7 @@ task ─▶ AgentAdapter ─▶ ToolGateway ─▶ fixture tools
 
 | Plane | Code | Rule it enforces |
 |---|---|---|
-| Execution | `hel/adapters`, `hel/replay/gateway.py` | The agent sees `TaskInput` only, never gold labels. Write tools are denied; budgets are enforced at the gateway. |
+| Execution | `hel/adapters`, `hel/replay/gateway.py`, `hel/twin` | The agent sees `TaskInput` only, never gold labels. Write tools are denied unless they can only reach a per-run simulated world; budgets are enforced at the gateway. |
 | Observation | `hel/observability`, `hel/replay` | Every run leaves a span tree, a tool cassette and a capsule. Payloads are redacted before storage. |
 | Evaluation | `hel/evaluation` | Paired runs on identical tasks and fixture checksums. Uncertainty by cluster bootstrap over task families. |
 | Evolution | `hel/evolution` | A proposal is file contents for allowlisted paths. It is built in an isolated directory and re-verified. |
@@ -243,14 +289,16 @@ may change and caps patch size.
 
 | Command | Purpose |
 |---|---|
-| `hel dataset build` | Generate `search-v1` and `search-v2`; sealed split goes to `HEL_SEALED_DIR` |
+| `hel dataset build` | Generate `search-v1`, `search-v2` and `orders-v1`; sealed split goes to `HEL_SEALED_DIR` |
 | `hel harness validate [path]` | Schema-check a harness and print its SHA |
 | `hel run --task ID` | Run one task; prints run, trace and capsule IDs and the score |
 | `hel runs inspect RUN` / `hel runs diff A B` | Span tree; side-by-side of two runs |
 | `hel replay event RUN` | Replay from the cassette; asserts zero live tool calls |
 | `hel replay rerun RUN --harness REF` | Rerun on the same fixture snapshot under another harness |
+| `hel replay fork RUN --at N --harness REF` | Resume a stateful run after N tool calls on a copy of its world |
 | `hel eval smoke` / `hel eval run --split dev` | Evaluate a harness |
 | `hel eval noise` | A/A run of one harness and the gate's verdict on it |
+| `hel eval coverage` | Flow-graph coverage of a split: visited, untested and unexpected edges |
 | `hel eval compare --candidate REF` | Paired A/B with CI and a gate decision |
 | `hel evolve --rounds N` | Diagnose, propose, gate, select; `--resume`, `--patience` |
 | `hel release check --candidate REF` | Sealed holdout in a trusted subprocess; writes `PR_BODY.md` |
@@ -278,6 +326,12 @@ Artifacts land in `artifacts/` (git-ignored): `runs/`, `harnesses/`, `candidates
 - A failed holdout cannot be approved; approval needs a named reviewer; rollback
   restores the previous SHA.
 - Over-budget runs are recorded as `budget_exceeded`, not crashes.
+- Stateful scenarios are scored from the final world state; refunding the wrong
+  payment fails, and a forged output changes nothing.
+- The same scenario seed builds the same world; no write carries between runs.
+- A write tool is denied without a simulated world; replaying a run with writes makes
+  no write; a fork leaves its source run untouched and fails if the new harness
+  diverges before the checkpoint.
 - Reports state `n_tasks`, `n_families`, runs per task and the CI method.
 
 ## Where this departs from the specification
@@ -308,7 +362,9 @@ in Polish) is the product brief. The decisions below are recorded in
   it and has so far correctly refused every candidate. Likely next steps: more DEV
   families in the small categories so regressions show up where the proposer can
   see them, and more repeats to push the false-rejection rate below 15%.
-- **`checkpoint_fork` replay** and the **stateful digital twin** (P3).
+- **A model-backed agent on the digital twin**, generated scenario phrasings and
+  richer perturbations (stale reads, concurrent writes, injected instructions in
+  records). The twin, state-based scoring, `checkpoint_fork` and coverage exist.
 - **Canary, shadow traffic and automatic rollback triggers** (rest of P4). `approve`
   and `rollback` are manual and act on the working tree only.
 - **Second adapter, Harbor integration, dashboard** (P5).
@@ -323,9 +379,11 @@ in Polish) is the product brief. The decisions below are recorded in
 ```
 hel/                 core, observability, replay, evaluation, evolution, control, cli
 hel/adapters/search  the search agent, its diagnostics, proposer and benchmark generator
+hel/adapters/orders  the scripted support agent on the orders twin, scenarios, proposer
+hel/twin             simulated world, state checks, flow graph and coverage
 harnesses/           versioned harnesses (the editable surface)
 control/             release gate policy (immutable to proposers)
-datasets/search-v1   catalog, DEV and SELECTION splits with checksums
+datasets/            per dataset: fixture, DEV and SELECTION splits with checksums
 tests/               unit, end-to-end and security tests
 docs/adr/            architecture decision records
 scripts/demo.sh      the full loop in one command

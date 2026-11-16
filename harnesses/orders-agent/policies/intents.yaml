@@ -1,0 +1,11 @@
+# Intent rules for the orders agent. The first rule with a phrase that occurs in the
+# lower-cased request wins. A request that matches no rule gets no action.
+rules:
+  - intent: duplicate_charge
+    any: [charged twice, double charge, duplicate]
+  - intent: cancel
+    any: [cancel]
+  - intent: refund
+    any: [refund, money back]
+  - intent: status
+    any: [where is, status, track]

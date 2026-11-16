@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 Split = Literal["dev", "selection", "sealed"]
 RunStatus = Literal["ok", "error", "budget_exceeded", "tool_denied"]
@@ -24,6 +24,47 @@ class Model(BaseModel):
 # --------------------------------------------------------------------------- tasks
 
 
+class Check(Model):
+    """One named assertion on the final world state.
+
+    ``check`` names an entry of the trusted registry in ``hel.twin.checks``; scenario
+    text is never evaluated as code.
+    """
+
+    check: str
+    args: dict[str, Any] = Field(default_factory=dict)
+
+    @model_validator(mode="after")
+    def _known(self) -> Check:
+        from hel.twin.checks import CHECKS  # local import: hel.twin depends on this module
+
+        if self.check not in CHECKS:
+            raise ValueError(f"unknown check {self.check!r}; known: {sorted(CHECKS)}")
+        return self
+
+
+class Perturbation(Model):
+    """A fault injected by the simulated service, e.g. a timeout on the first call."""
+
+    tool: str
+    kind: Literal["error", "latency"]
+    error: str = "timeout"
+    times: int = Field(1, ge=1)  # the first N calls of the tool are affected
+    latency_ms: float = Field(0.0, ge=0.0)
+
+
+class WorldSpec(Model):
+    """The initial state of a simulated world for one scenario.
+
+    The agent never sees it; it observes the world only through tools. ``seed`` is the
+    generator seed the state was built from: the same seed yields the same state.
+    """
+
+    seed: int
+    state: dict[str, dict[str, dict[str, Any]]]  # table -> record id -> record
+    perturbations: list[Perturbation] = Field(default_factory=list)
+
+
 class Task(Model):
     """A golden task. Gold fields must never reach the agent."""
 
@@ -33,10 +74,14 @@ class Task(Model):
     split: Split
     dataset_version: str
     query: str
-    relevant_groups: list[list[str]]  # a group is hit when any member is returned
+    relevant_groups: list[list[str]] = Field(default_factory=list)  # hit when any is returned
     forbidden: list[str] = Field(default_factory=list)
     pass_threshold: float = 1.0
     critical: bool = False
+    # Stateful scenarios (digital twin): the world the tools act on, and assertions on
+    # its final state. A task with checks is scored from the final state, not the output.
+    world: WorldSpec | None = None
+    checks: list[Check] = Field(default_factory=list)
 
     def to_input(self) -> TaskInput:
         return TaskInput(task_id=self.id, query=self.query)
@@ -105,6 +150,13 @@ class AgentOutput(Model):
     metadata: dict[str, Any] = Field(default_factory=dict)
 
 
+class WorldOutcome(Model):
+    """What a run left behind in its simulated world."""
+
+    final_state: dict[str, dict[str, dict[str, Any]]]
+    events: list[dict[str, Any]]  # one per committed write, in order
+
+
 class RunRecord(Model):
     run_id: str
     trace_id: str
@@ -119,6 +171,7 @@ class RunRecord(Model):
     latency_ms: float = 0.0
     tool_calls: int = 0
     live_tool_calls: int = 0
+    world: WorldOutcome | None = None
 
 
 class ReplayCapsule(Model):
@@ -136,6 +189,8 @@ class ReplayCapsule(Model):
     recorded_output: AgentOutput | None
     recorded_status: RunStatus
     environment: dict[str, Any] = Field(default_factory=dict)
+    world: WorldSpec | None = None  # initial world of a stateful scenario
+    checkpoints: str | None = None  # world.json: state after every tool call
 
 
 # --------------------------------------------------------------------------- evaluation
@@ -148,6 +203,7 @@ class Score(Model):
     forbidden_hits: int
     hit_groups: int
     n_groups: int
+    failed_checks: list[str] = Field(default_factory=list)
 
 
 class ScoredRun(Model):

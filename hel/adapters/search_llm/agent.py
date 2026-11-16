@@ -26,6 +26,7 @@ from hel.core.harness import Harness
 from hel.core.types import AgentOutput, Failure, ScoredRun, Span, TaskInput
 from hel.observability.recorder import TraceRecorder
 from hel.replay.gateway import Tool, ToolGateway
+from hel.twin.world import World
 
 SYSTEM = "prompts/system.md"
 TOOL_DESCRIPTION = "prompts/tool-catalog-search.md"
@@ -122,7 +123,7 @@ class SearchLLMAdapter:
 
     # ------------------------------------------------------------ tools
 
-    def tools(self, fixture_dir: Path) -> dict[str, Tool]:
+    def tools(self, fixture_dir: Path, world: World | None = None) -> dict[str, Tool]:
         catalog = make_tools(fixture_dir)["catalog_search"]
 
         def search(args: dict[str, Any]) -> dict[str, Any]:

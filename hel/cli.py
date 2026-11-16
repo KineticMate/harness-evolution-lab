@@ -12,8 +12,8 @@ from hel.control import release as release_service
 from hel.control.policy import load_gate
 from hel.core.adapter import get_adapter
 from hel.core.harness import HarnessError, load_harness, resolve_harness
-from hel.core.types import Task
-from hel.core.util import artifact_root, read_json
+from hel.core.types import RunRecord, Task
+from hel.core.util import artifact_root, read_json, write_json
 from hel.evaluation import report as report_io
 from hel.evaluation.compare import build_report, compare_paired
 from hel.evaluation.datasets import DatasetError, load_dataset, write_dataset
@@ -32,6 +32,7 @@ from hel.evolution.proposer import Proposer
 from hel.evolution.round import evolve, prior_attempts
 from hel.evolution.selection import constraint_violations, evidence_gaps
 from hel.replay import engine as replay_engine
+from hel.twin.flow import coverage, path_of
 
 DEFAULT_HARNESS = "harnesses/search-agent"
 DEFAULT_DATASET = "search-v1"
@@ -62,12 +63,15 @@ def _proposer(harness_adapter: str, name: str) -> Proposer:
 
 
 def cmd_dataset_build(args: argparse.Namespace) -> int:
+    from hel.adapters.orders import scenarios
     from hel.adapters.search import dataset_builder, dataset_v2
 
-    for module in (dataset_builder, dataset_v2):
+    for module in (dataset_builder, dataset_v2, scenarios):
         catalog, splits = module.build()
         paths = write_dataset(module.DATASET_ID, module.DATASET_VERSION, catalog, splits)
-        print(f"{module.DATASET_ID}: {len(catalog)} products")
+        what = "products" if isinstance(catalog, list) else "tools"
+        size = len(catalog) if isinstance(catalog, list) else len(catalog.get("tools", {}))
+        print(f"{module.DATASET_ID}: {size} {what}")
         for split, rows in splits.items():
             families = len({r["family_id"] for r in rows})
             print(f"  {split:<10} {len(rows):>4} tasks in {families:>3} families")
@@ -91,7 +95,14 @@ def cmd_harness_validate(args: argparse.Namespace) -> int:
 def cmd_run(args: argparse.Namespace) -> int:
     harness = resolve_harness(args.harness)
     task, fixture_dir = _find_task(args.dataset, args.task)
-    run = execute(task.to_input(), harness, fixture_dir, fixture_id=args.dataset, use_cache=False)
+    run = execute(
+        task.to_input(),
+        harness,
+        fixture_dir,
+        fixture_id=args.dataset,
+        use_cache=False,
+        world=task.world,
+    )
     score = score_run(task, run)
     print(f"Run: {run.run_id}")
     print(f"Trace: {run.trace_id}")
@@ -99,11 +110,26 @@ def cmd_run(args: argparse.Namespace) -> int:
     print(f"Capsule: {load_capsule(run.run_id).capsule_id}")
     print(f"Status: {run.status}  tool calls: {run.tool_calls}  cost: {run.cost_units:.4g} units")
     print(f"Results: {', '.join(run.output.results) if run.output else '-'}")
+    if task.checks:
+        _print_world(run)
+        print(f"Score: success={score.success} checks passed {score.hit_groups}/{score.n_groups}")
+        for failed in score.failed_checks:
+            print(f"  FAILED {failed}")
+        return 0
     print(
         f"Score: success={score.success} Recall@5={score.recall:.2f} MRR@5={score.mrr:.2f} "
         f"forbidden_hits={score.forbidden_hits}"
     )
     return 0
+
+
+def _print_world(run: RunRecord) -> None:
+    if run.world is None:
+        print("World: none (no simulated world in this mode)")
+        return
+    print(f"World writes: {len(run.world.events)}")
+    for event in run.world.events:
+        print(f"  {event['seq']}. {event['operation']} {event['table']}/{event['id']}")
 
 
 def cmd_runs_inspect(args: argparse.Namespace) -> int:
@@ -127,6 +153,8 @@ def cmd_runs_inspect(args: argparse.Namespace) -> int:
             f"({span.duration_ms:.1f} ms, {span.cost_units:.2f}u){detail[:110]}{error}"
         )
     print(f"Output: {run.output.results if run.output else run.error}")
+    if run.world is not None:
+        _print_world(run)
     return 0
 
 
@@ -164,6 +192,55 @@ def cmd_replay_rerun(args: argparse.Namespace) -> int:
     print(f"Rerun:    {rerun.run_id} harness {rerun.harness_sha[:12]} (same fixture snapshot)")
     print(f"Original results: {original.output.results if original.output else '-'}")
     print(f"Rerun results:    {rerun.output.results if rerun.output else '-'}")
+    return 0
+
+
+def cmd_replay_fork(args: argparse.Namespace) -> int:
+    harness = resolve_harness(args.harness)
+    original = load_run(args.run_id)
+    fork = replay_engine.checkpoint_fork(args.run_id, harness, args.at)
+    print(f"Original: {original.run_id} harness {original.harness_sha[:12]}")
+    print(
+        f"Fork:     {fork.run_id} harness {fork.harness_sha[:12]} from checkpoint after call "
+        f"{args.at} (first {args.at} calls replayed, {fork.live_tool_calls} live)"
+    )
+    print(f"Status: {fork.status}{f'  {fork.error}' if fork.error else ''}")
+    _print_world(fork)
+    task, _ = _find_task(load_capsule(args.run_id).fixture_id, original.task_id)
+    if task.checks:
+        before, after = score_run(task, original), score_run(task, fork)
+        print(f"Score: original success={before.success}  fork success={after.success}")
+    return 0 if fork.status == "ok" else 1
+
+
+def cmd_eval_coverage(args: argparse.Namespace) -> int:
+    harness = resolve_harness(args.harness)
+    adapter = get_adapter(harness.manifest.adapter)
+    graph_fn = getattr(adapter, "flow_graph", None)
+    if graph_fn is None:
+        print(f"error: adapter {adapter.agent_id!r} declares no flow graph", file=sys.stderr)
+        return 2
+    dataset = load_dataset(args.dataset, args.split)
+    scored = evaluate(harness, dataset)
+    paths = {s.task.id: path_of(s.run, load_spans(s.run.run_id)) for s in scored}
+    report = coverage(graph_fn(), paths)
+    print(f"Harness: sha256:{harness.short_sha}  split: {args.split}  scenarios: {len(paths)}")
+    print(f"Nodes visited: {report.nodes_visited}/{report.nodes_total}")
+    print(f"Edges visited: {report.edges_visited}/{report.edges_total}")
+    for a, b in report.untested_edges:
+        print(f"  untested: {a} -> {b}")
+    for a, b in report.unexpected_edges:
+        print(f"  unexpected: {a} -> {b}")
+    by_category: dict[str, set[str]] = {}
+    for s in scored:
+        by_category.setdefault(s.task.category, set()).add(" -> ".join(paths[s.task.id]))
+    for category, seen in sorted(by_category.items()):
+        print(f"{category}:")
+        for path in sorted(seen):
+            print(f"  {path}")
+    if args.out:
+        write_json(Path(args.out), report.to_dict())
+        print(f"Report: {args.out}")
     return 0
 
 
@@ -367,7 +444,7 @@ def build_parser() -> argparse.ArgumentParser:
         return g.add_subparsers(dest="subcommand", required=True)
 
     dataset = group("dataset", "dataset registry")
-    add(dataset, "build", cmd_dataset_build, "generate the synthetic search-v1 benchmark")
+    add(dataset, "build", cmd_dataset_build, "generate the synthetic benchmarks")
 
     harness = group("harness", "harness manifests")
     add(harness, "validate", cmd_harness_validate, "validate a harness directory").add_argument(
@@ -390,6 +467,10 @@ def build_parser() -> argparse.ArgumentParser:
     rerun = add(replay, "rerun", cmd_replay_rerun, "rerun on the same fixture snapshot")
     rerun.add_argument("run_id")
     rerun.add_argument("--harness", default=DEFAULT_HARNESS)
+    fork = add(replay, "fork", cmd_replay_fork, "resume a stateful run from a checkpoint")
+    fork.add_argument("run_id")
+    fork.add_argument("--at", type=int, required=True, help="calls to replay first")
+    fork.add_argument("--harness", default=DEFAULT_HARNESS)
 
     evaluation = group("eval", "evaluation")
     for name, limit, help_ in (("smoke", 10, "quick DEV sanity run"), ("run", 0, "full split")):
@@ -402,6 +483,11 @@ def build_parser() -> argparse.ArgumentParser:
     noise.add_argument("--harness", default=DEFAULT_HARNESS)
     noise.add_argument("--dataset", default=DEFAULT_DATASET)
     noise.add_argument("--split", default="dev", choices=["dev", "selection"])
+    cov = add(evaluation, "coverage", cmd_eval_coverage, "flow-graph coverage of a split")
+    cov.add_argument("--harness", default="harnesses/orders-agent")
+    cov.add_argument("--dataset", default="orders-v1")
+    cov.add_argument("--split", default="dev", choices=["dev", "selection"])
+    cov.add_argument("--out", default=None, help="write the report as JSON")
     compare = add(evaluation, "compare", cmd_eval_compare, "paired baseline vs candidate")
     compare.add_argument("--baseline", default=DEFAULT_HARNESS)
     compare.add_argument("--candidate", required=True)

@@ -1,0 +1,13 @@
+{
+  "checksums": {
+    "catalog.json": "e97de8a009223e343fe44e6ad0622715b9638531d18dd5120615e9f357fc7960",
+    "dev.jsonl": "16015a2bd0c3da41c911c4f997f72753294a31d23088dd70b0953161b9131f56",
+    "selection.jsonl": "0702d72de22f02186568ea995270cd1d11c62c0a247cef8bd8542b6063ffefa0"
+  },
+  "counts": {
+    "dev": 105,
+    "selection": 105
+  },
+  "id": "orders-v1",
+  "version": "2026-11-16"
+}

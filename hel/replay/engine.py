@@ -6,8 +6,11 @@
 ``snapshot_rerun``  runs a (possibly different) harness live against the *same*
                     fixture snapshot, verified by checksum.
 
-``checkpoint_fork`` is intentionally not implemented yet: the search agent has a
-single linear pass and no mutable world state to fork from.
+``checkpoint_fork`` resumes a recorded run of a stateful scenario after N tool
+                    calls with a (possibly different) harness: the first N calls are
+                    served from the cassette, the world is restored to its recorded
+                    checkpoint after call N, and the rest runs live on that copy. A
+                    harness that diverges before the checkpoint fails the fork.
 """
 
 from __future__ import annotations
@@ -19,7 +22,14 @@ from hel.core.harness import Harness, load_harness
 from hel.core.types import RunRecord
 from hel.core.util import artifact_root
 from hel.evaluation.datasets import public_dir
-from hel.evaluation.runner import execute, load_capsule, load_cassette, load_spans
+from hel.evaluation.runner import (
+    Fork,
+    execute,
+    load_capsule,
+    load_cassette,
+    load_spans,
+    load_world,
+)
 
 
 class ReplayError(RuntimeError):
@@ -77,4 +87,42 @@ def snapshot_rerun(run_id: str, harness: Harness) -> RunRecord:
             "fixture snapshot changed since the capsule was recorded; "
             "a rerun would not be comparable"
         )
-    return execute(capsule.task_input, harness, fixture_dir, fixture_id=capsule.fixture_id)
+    return execute(
+        capsule.task_input,
+        harness,
+        fixture_dir,
+        fixture_id=capsule.fixture_id,
+        world=capsule.world,
+    )
+
+
+def checkpoint_fork(run_id: str, harness: Harness, at: int) -> RunRecord:
+    """Resume ``run_id`` after ``at`` tool calls under ``harness``."""
+    capsule = load_capsule(run_id)
+    if capsule.world is None or capsule.checkpoints is None:
+        raise ReplayError("the run has no simulated world to fork from")
+    fixture_dir = public_dir(capsule.fixture_id)
+    if get_adapter(harness.manifest.adapter).fixture_sha(fixture_dir) != capsule.fixture_sha:
+        raise ReplayError("fixture snapshot changed since the capsule was recorded")
+    world = load_world(run_id)
+    checkpoints = world["checkpoints"]
+    point = next((c for c in checkpoints if c["seq"] == at), None)
+    if point is None:
+        known = [c["seq"] for c in checkpoints]
+        raise ReplayError(f"no checkpoint after call {at}; recorded: {known}")
+    return execute(
+        capsule.task_input,
+        harness,
+        fixture_dir,
+        fixture_id=capsule.fixture_id,
+        mode="checkpoint_fork",
+        cassette=load_cassette(run_id)[:at],
+        world=capsule.world,
+        fork=Fork(
+            source_run=run_id,
+            at=at,
+            state=point["state"],
+            events=world["events"][: point["events"]],
+            checkpoints=[c for c in checkpoints if c["seq"] <= at],
+        ),
+    )
