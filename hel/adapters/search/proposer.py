@@ -67,6 +67,7 @@ def _dump(data: dict[str, Any], original: str = "") -> str:
 
 class HeuristicSearchProposer:
     name = "heuristic-search-v1"
+    learns_from_history = False
 
     def propose(self, context: ProposerContext, count: int) -> list[Proposal]:
         clusters = {c.category: c for c in context.evidence.clusters}

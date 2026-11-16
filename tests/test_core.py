@@ -178,10 +178,35 @@ def test_runs_are_isolated_from_each_other(harness, dev):
 # ---------------------------------------------------------------- datasets
 
 
-def test_committed_dataset_is_reproducible_from_the_generator(lab):
-    committed = read_json(REPO / "datasets" / "search-v1" / "MANIFEST.json")
+@pytest.mark.parametrize("dataset_id", ["search-v1", "search-v2"])
+def test_committed_dataset_is_reproducible_from_the_generator(lab, dataset_id):
+    committed = read_json(REPO / "datasets" / dataset_id / "MANIFEST.json")
     for name, checksum in committed["checksums"].items():
-        assert sha256_file(lab / "datasets" / "search-v1" / name) == checksum, name
+        assert sha256_file(lab / "datasets" / dataset_id / name) == checksum, name
+
+
+def test_v2_adds_attribute_constraints_with_gold_from_attributes(lab):
+    dataset = load_dataset("search-v2", "dev")
+    catalog = {p["id"]: p for p in read_json(lab / "datasets" / "search-v2" / "catalog.json")}
+    assert all({"price", "stock"} <= set(p["attributes"]) for p in catalog.values())
+    checked = 0
+    for task in dataset.tasks:
+        if task.category == "in_stock":
+            assert all(
+                catalog[i]["attributes"]["stock"] == "in stock" for i in task.relevant_groups[0]
+            )
+            assert task.forbidden and all(
+                catalog[i]["attributes"]["stock"] != "in stock" for i in task.forbidden
+            )
+            checked += 1
+        if task.category == "price_limit":
+            limit = float(task.query.split("£")[1])
+            assert all(catalog[i]["attributes"]["price"] <= limit for i in task.relevant_groups[0])
+            assert task.forbidden and all(
+                catalog[i]["attributes"]["price"] > limit for i in task.forbidden
+            )
+            checked += 1
+    assert checked >= 20
 
 
 def test_families_never_span_splits(dev, selection, monkeypatch):

@@ -20,7 +20,9 @@ from hel.replay.gateway import Tool, ToolGateway
 
 class AgentAdapter(Protocol):
     agent_id: str
-    deterministic: bool  # deterministic executors may be cached by (harness, task)
+    deterministic: bool  # False: one run is one sample; reports say so
+    repeats: int  # runs per task in a comparison; >1 averages out run-to-run noise
+    max_workers: int  # tasks evaluated concurrently (model-backed agents are I/O bound)
 
     def validate(self, harness: Harness) -> list[str]:
         """Static checks on harness files. Returns human-readable errors."""

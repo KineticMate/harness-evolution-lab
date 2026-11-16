@@ -110,6 +110,8 @@ def _diversify(items: list[dict[str, Any]], max_per_category: int) -> list[dict[
 class SearchAdapter:
     agent_id = "search"
     deterministic = True
+    repeats = 1
+    max_workers = 1
 
     def validate(self, harness: Harness) -> list[str]:
         try:

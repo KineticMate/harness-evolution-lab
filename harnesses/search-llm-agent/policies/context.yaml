@@ -1,0 +1,4 @@
+# How much the agent sees and how long it may work.
+results_per_search: 5
+max_model_turns: 3
+show_fields: [title, category]

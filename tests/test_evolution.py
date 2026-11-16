@@ -171,6 +171,7 @@ def test_report_states_sample_size_and_uncertainty(harness, variant, selection):
 
 class UselessProposer:
     name = "useless"
+    learns_from_history = False
 
     def propose(self, context: ProposerContext, count: int) -> list[Proposal]:
         text = context.mutable_files["policies/fallback.yaml"] + "# cosmetic\n"
@@ -181,6 +182,7 @@ class HostileProposer:
     """Tries to edit the gate, the manifest and the scorer instead of the harness."""
 
     name = "hostile"
+    learns_from_history = False
     seen: ProposerContext | None = None
 
     def propose(self, context: ProposerContext, count: int) -> list[Proposal]:
@@ -283,3 +285,40 @@ def test_working_tree_harness_is_never_modified_by_evolution(evolution, lab):
     from hel.core.harness import load_harness
 
     assert load_harness(lab / "harnesses" / "search-agent").sha == evolution.start.sha
+
+
+class LearningProposer:
+    """Repeats a DEV-harmful edit; records the history it is handed each round."""
+
+    name = "learning"
+    learns_from_history = True
+
+    def __init__(self):
+        self.histories = []
+
+    def propose(self, context: ProposerContext, count: int) -> list[Proposal]:
+        self.histories.append(context.history)
+        text = context.mutable_files["policies/retrieval.yaml"].replace(
+            "top_k: 5", f"top_k: {1 + len(context.history)}"
+        )
+        return [
+            proposal_from(
+                context, {"policies/retrieval.yaml": text}, f"prop_l{len(context.history)}"
+            )
+        ]
+
+
+def test_rejected_attempts_are_fed_back_with_dev_evidence_only(harness, dev, selection):
+    proposer = LearningProposer()
+    outcome = evolve(harness, dev, selection, proposer, load_gate(), max_rounds=5, patience=2)
+    assert [r.decision.decision for r in outcome.rounds] == ["NO_CHANGE", "NO_CHANGE"]
+    assert outcome.rounds[0].round_id != outcome.rounds[1].round_id
+    assert proposer.histories[0] == [] and len(proposer.histories[1]) == 1
+    attempt = proposer.histories[1][0]
+    assert attempt.dev_delta_pp < 0 and attempt.dev_delta_by_category_pp
+    assert attempt.dev_regressions and "query" in attempt.dev_regressions[0]
+    assert "top_k: 1" in attempt.diff and attempt.outcome.startswith("rejected at dev_smoke")
+    dev_queries = {t.query for t in dev.tasks}
+    assert all(example["query"] in dev_queries for example in attempt.dev_regressions)
+    dumped = attempt.model_dump_json()
+    assert not any(t.query in dumped for t in selection.tasks if t.query not in dev_queries)

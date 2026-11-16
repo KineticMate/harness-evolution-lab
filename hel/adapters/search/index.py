@@ -77,6 +77,7 @@ class CatalogIndex:
                 "title": product["title"],
                 "category": product["category"],
                 "material": product["attributes"].get("material", ""),
+                "attributes": product["attributes"],
             }
             for score, pid, product in scored[:pool]
         ]

@@ -9,21 +9,31 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Any
 
 from hel.control.policy import GatePolicy
 from hel.core.adapter import get_adapter
 from hel.core.harness import Harness, snapshot_harness
-from hel.core.types import CandidateVerdict, EvidencePack, PairedReport, SelectionDecision
-from hel.core.util import artifact_root, short_id, write_json
+from hel.core.types import (
+    Attempt,
+    CandidateVerdict,
+    EvidencePack,
+    PairedReport,
+    ScoredRun,
+    SelectionDecision,
+)
+from hel.core.util import artifact_root, read_json, short_id, write_json
 from hel.evaluation import report as report_io
 from hel.evaluation.compare import build_report
 from hel.evaluation.datasets import Dataset
-from hel.evaluation.runner import evaluate
+from hel.evaluation.runner import evaluate_repeats, load_spans
 from hel.evolution import registry
 from hel.evolution.evidence import analyze
 from hel.evolution.patcher import Candidate, materialize
 from hel.evolution.proposer import Proposer, ProposerContext
 from hel.evolution.selection import constraint_violations, decide, evidence_gaps
+
+MAX_REGRESSION_EXAMPLES = 6
 
 
 @dataclass
@@ -36,6 +46,7 @@ class RoundResult:
     decision: SelectionDecision
     selection_reports: dict[str, PairedReport] = field(default_factory=dict)
     winner: Harness | None = None
+    attempts: list[Attempt] = field(default_factory=list)
 
 
 def run_round(
@@ -46,16 +57,29 @@ def run_round(
     gate: GatePolicy,
     *,
     count: int = 5,
+    history: list[Attempt] | None = None,
 ) -> RoundResult:
+    history = history or []
     if dev.split != "dev" or selection.split != "selection":
         raise ValueError("run_round needs the dev and selection splits")
     adapter = get_adapter(champion.manifest.adapter)
-    round_id = short_id("rnd", champion.sha, dev.checksum, selection.checksum, proposer.name)
+    round_id = short_id(
+        "rnd",
+        champion.sha,
+        dev.checksum,
+        selection.checksum,
+        proposer.name,
+        *[a.proposal_id for a in history],
+    )
     directory = artifact_root() / "rounds" / round_id
     snapshot_harness(champion)
 
-    dev_champion = evaluate(champion, dev)
-    failures, evidence = analyze(champion, dev, dev_champion, adapter)
+    dev_champion = evaluate_repeats(champion, dev)
+    failures, evidence = analyze(champion, dev, dev_champion[0], adapter)
+    # The limits a candidate must meet are policy, not secrets: show them.
+    evidence = evidence.model_copy(
+        update={"constraints": {**evidence.constraints, "gate": gate.selection.model_dump()}}
+    )
     write_json(directory / "evidence.json", evidence.model_dump())
     write_json(directory / "failures.json", [f.model_dump() for f in failures])
 
@@ -64,13 +88,16 @@ def run_round(
         manifest=champion.manifest,
         base_harness_sha=champion.sha,
         mutable_files={rel: champion.files[rel] for rel in champion.manifest.allowed_mutations},
+        history=history,
     )
     proposals = proposer.propose(context, count)
-    selection_champion = evaluate(champion, selection)
+    selection_champion = evaluate_repeats(champion, selection)
 
     candidates: list[Candidate] = []
     verdicts: list[CandidateVerdict] = []
     reports: dict[str, PairedReport] = {}
+    dev_results: dict[str, tuple[PairedReport, list[list[ScoredRun]]]] = {}
+    outcomes: dict[str, str] = {}
     for proposal in proposals:
         write_json(directory / "proposals" / f"{proposal.proposal_id}.json", proposal.model_dump())
         candidate = materialize(champion, proposal)
@@ -92,13 +119,19 @@ def run_round(
         sha = candidate.harness.sha
         registry.record(sha, "VALIDATED", proposal_id=proposal.proposal_id, parent_sha=champion.sha)
 
-        dev_report = build_report(dev_champion, evaluate(candidate.harness, dev), dev)
+        dev_candidate = evaluate_repeats(candidate.harness, dev)
+        dev_report = build_report(
+            dev_champion, dev_candidate, dev, deterministic=adapter.deterministic
+        )
         report_io.save(dev_report)
+        dev_results[proposal.proposal_id] = (dev_report, dev_candidate)
         smoke: list[str] = []
-        if dev_report.hard_failures:
-            smoke.append(f"{dev_report.hard_failures} DEV runs ended in error or over budget")
         if dev_report.delta_pp <= 0:
             smoke.append(f"no improvement on DEV ({dev_report.delta_pp:+.2f} pp)")
+        # A regression already visible on DEV must not be waved through to SELECTION.
+        smoke.extend(
+            f"on DEV: {reason}" for reason in constraint_violations(dev_report, gate.selection)
+        )
         if smoke:
             registry.record(sha, "REJECTED", stage="dev_smoke", reasons=smoke)
             verdicts.append(
@@ -116,13 +149,24 @@ def run_round(
 
         registry.record(sha, "CANDIDATE", proposal_id=proposal.proposal_id)
         sel_report = build_report(
-            selection_champion, evaluate(candidate.harness, selection), selection
+            selection_champion,
+            evaluate_repeats(candidate.harness, selection),
+            selection,
+            deterministic=adapter.deterministic,
         )
         report_io.save(sel_report)
         reports[proposal.proposal_id] = sel_report
         violations = constraint_violations(sel_report, gate.selection)
         gaps = [] if violations else evidence_gaps(sel_report, gate.selection)
         reasons = violations + gaps
+        # Held-out feedback is aggregate only (gate reasons per task category), the way a
+        # validation set is normally used. Cases never leave the Evaluation plane, and the
+        # sealed holdout stays the unbiased check.
+        outcomes[proposal.proposal_id] = (
+            "rejected on held-out tasks: " + "; ".join(reasons)
+            if reasons
+            else "passed every gate on held-out tasks"
+        )
         verdicts.append(
             CandidateVerdict(
                 proposal_id=proposal.proposal_id,
@@ -160,6 +204,65 @@ def run_round(
             parent_sha=champion.sha,
         )
     write_json(directory / "decision.json", decision.model_dump())
+
+    by_id = {v.proposal_id: v for v in verdicts}
+    attempts: list[Attempt] = []
+    for candidate in candidates:
+        proposal = candidate.proposal
+        verdict = by_id[proposal.proposal_id]
+        attempt = Attempt(
+            proposal_id=proposal.proposal_id,
+            base_harness_sha=champion.sha,
+            mechanism=proposal.mechanism,
+            hypothesis=proposal.hypothesis,
+            diff=candidate.diff,
+            predicted_delta_pp=proposal.predicted_effect.expected_delta_pp,
+            outcome=(
+                "selected as the new champion"
+                if proposal.proposal_id == decision.winner_proposal_id
+                else outcomes.get(
+                    proposal.proposal_id,
+                    f"rejected at {verdict.stage}: {'; '.join(verdict.reasons)}",
+                )
+            ),
+        )
+        if proposal.proposal_id in dev_results:
+            dev_report, dev_candidate = dev_results[proposal.proposal_id]
+            regressed = [
+                (before, after)
+                for before, after in zip(dev_champion[0], dev_candidate[0], strict=True)
+                if before.score.success and not after.score.success
+            ]
+            examples: list[dict[str, Any]] = []
+            seen_families: set[str] = set()
+            for before, item in regressed:
+                if item.task.family_id in seen_families or len(examples) >= MAX_REGRESSION_EXAMPLES:
+                    continue
+                failure = adapter.diagnose(item, load_spans(item.run.run_id), dev.fixture_dir)
+                if failure is not None:
+                    seen_families.add(item.task.family_id)
+                    examples.append(
+                        {
+                            "failure": failure.category,
+                            **failure.evidence,
+                            # the same task under the champion, which passed it
+                            "champion_behaviour": before.run.output.metadata
+                            if before.run.output
+                            else None,
+                        }
+                    )
+            attempt = attempt.model_copy(
+                update={
+                    "dev_delta_pp": dev_report.delta_pp,
+                    "dev_cost_multiplier": dev_report.cost_multiplier,
+                    "dev_delta_by_category_pp": {
+                        name: c.delta_pp for name, c in dev_report.per_category.items()
+                    },
+                    "dev_regressions": examples,
+                }
+            )
+        attempts.append(attempt)
+    write_json(directory / "attempts.json", [a.model_dump() for a in attempts])
     result = RoundResult(
         round_id=round_id,
         directory=directory,
@@ -168,6 +271,7 @@ def run_round(
         candidates=candidates,
         decision=decision,
         selection_reports=reports,
+        attempts=attempts,
         winner=winner,
     )
     (directory / "report.md").write_text(round_markdown(result))
@@ -257,21 +361,34 @@ def evolve(
     *,
     max_rounds: int = 4,
     count: int = 5,
+    patience: int = 2,
+    history: list[Attempt] | None = None,
 ) -> EvolutionResult:
     start = champion
     rounds: list[RoundResult] = []
+    history = list(history or [])
+    stalled = 0
     for _ in range(max_rounds):
-        result = run_round(champion, dev, selection, proposer, gate, count=count)
+        result = run_round(champion, dev, selection, proposer, gate, count=count, history=history)
         rounds.append(result)
-        if result.winner is None:
+        history = history + result.attempts
+        if result.winner is not None:
+            champion, stalled = result.winner, 0
+            continue
+        stalled += 1
+        # A proposer that learns from its rejected attempts gets `patience` rounds without
+        # a winner; one that would repeat itself stops at the first NO_CHANGE.
+        if not proposer.learns_from_history or stalled >= patience:
             break
-        champion = result.winner
     evolution_id = short_id("evo", start.sha, champion.sha, dev.checksum, selection.checksum)
     directory = artifact_root() / "evolution" / evolution_id
     cumulative = None
     if champion.sha != start.sha:
         cumulative = build_report(
-            evaluate(start, selection), evaluate(champion, selection), selection
+            evaluate_repeats(start, selection),
+            evaluate_repeats(champion, selection),
+            selection,
+            deterministic=get_adapter(start.manifest.adapter).deterministic,
         )
         report_io.save(cumulative)
     outcome = EvolutionResult(evolution_id, directory, start, champion, rounds, cumulative)
@@ -297,6 +414,45 @@ def evolve(
     )
     (directory / "report.md").write_text(evolution_markdown(outcome))
     return outcome
+
+
+def prior_attempts(champion: Harness, gate: GatePolicy) -> list[Attempt]:
+    """Attempts recorded by earlier runs against this champion, re-judged under the
+    current gate from their saved reports (for --resume)."""
+    root = artifact_root()
+    found: dict[str, Attempt] = {}
+    for path in sorted((root / "rounds").glob("*/attempts.json")):
+        verdicts = {
+            v["proposal_id"]: v for v in read_json(path.parent / "decision.json")["verdicts"]
+        }
+        for row in read_json(path):
+            attempt = Attempt.model_validate(row)
+            verdict = verdicts.get(attempt.proposal_id)
+            if attempt.base_harness_sha != champion.sha or verdict is None:
+                continue
+            budget = gate.selection.max_category_regression_pp
+            on_dev = [
+                f"on DEV: category {name} regressed by {delta:.1f} pp"
+                for name, delta in attempt.dev_delta_by_category_pp.items()
+                if delta < -budget
+            ]
+            report_path = root / "experiments" / str(verdict.get("experiment_id")) / "report.json"
+            if on_dev:
+                outcome = "rejected: " + "; ".join(on_dev)
+            elif verdict["stage"] in ("selection", "eligible") and report_path.is_file():
+                report = PairedReport.model_validate(read_json(report_path))
+                reasons = constraint_violations(report, gate.selection) or evidence_gaps(
+                    report, gate.selection
+                )
+                outcome = (
+                    "rejected on held-out tasks: " + "; ".join(reasons)
+                    if reasons
+                    else "passed every gate on held-out tasks"
+                )
+            else:
+                outcome = attempt.outcome
+            found[attempt.proposal_id] = attempt.model_copy(update={"outcome": outcome})
+    return list(found.values())
 
 
 def evolution_markdown(outcome: EvolutionResult) -> str:

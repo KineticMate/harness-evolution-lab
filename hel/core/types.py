@@ -208,6 +208,22 @@ class Proposal(Model):
     edits: dict[str, str]  # relative path -> full new file content
 
 
+class Attempt(Model):
+    """What happened to an earlier proposal. Built from DEV only, plus a coarse verdict."""
+
+    proposal_id: str
+    base_harness_sha: str
+    mechanism: str
+    hypothesis: str
+    diff: str
+    predicted_delta_pp: float
+    outcome: str
+    dev_delta_pp: float | None = None
+    dev_cost_multiplier: float | None = None
+    dev_delta_by_category_pp: dict[str, float] = Field(default_factory=dict)
+    dev_regressions: list[dict[str, Any]] = Field(default_factory=list)
+
+
 class CategoryDelta(Model):
     n: int
     success_baseline: float
@@ -220,8 +236,8 @@ class TaskDelta(Model):
     family_id: str
     category: str
     critical: bool
-    baseline_success: bool
-    candidate_success: bool
+    baseline_success: float  # pass rate over the repeats (0 or 1 with a single run)
+    candidate_success: float
     baseline_recall: float
     candidate_recall: float
     baseline_cost: float
