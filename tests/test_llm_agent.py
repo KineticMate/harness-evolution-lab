@@ -246,3 +246,35 @@ def test_a_regression_visible_on_dev_stops_the_candidate_before_selection(
     example = result.attempts[0].dev_regressions[0]
     assert example["champion_behaviour"]["submitted"] is True  # contrast with the champion
     assert result.evidence.constraints["gate"]["max_cost_multiplier"] == 1.15
+
+
+def test_cost_profile_reads_model_and_tool_calls_from_spans(agent, llm_harness, dev):
+    from hel.evolution.round import cost_profile
+
+    scored = evaluate(llm_harness, dev, dev.tasks[:4])
+    profile = cost_profile(scored)
+    # scripted agent: two model calls and one search per task, USAGE tokens per call
+    assert profile["mean_model_calls_per_task"] == 2.0
+    assert profile["mean_tool_calls_per_task"] == 1.0
+    assert profile["mean_input_tokens_per_task"] == 2000.0
+    assert profile["mean_output_tokens_per_task"] == 200.0
+    assert profile["mean_cost_usd_per_task"] == pytest.approx(2 * (1000 * 0.10 + 100 * 0.50) / 1e6)
+
+
+def test_evolution_stops_between_rounds_when_told_to(agent, llm_harness, dev, selection):
+    from hel.evolution.round import evolve
+
+    class Twice(PromptProposer):
+        learns_from_history = True
+
+    calls = []
+
+    def stop():
+        calls.append(1)
+        return "budget nearly used"
+
+    lenient = GatePolicy(selection=SelectionGate(min_improvement_pp=1000))
+    outcome = evolve(
+        llm_harness, dev, selection, Twice(), lenient, max_rounds=5, patience=5, should_stop=stop
+    )
+    assert len(outcome.rounds) == 1 and calls == [1]

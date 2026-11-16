@@ -13,6 +13,7 @@ from hel.control.policy import load_gate
 from hel.core.adapter import get_adapter
 from hel.core.harness import HarnessError, load_harness, resolve_harness
 from hel.core.types import Task
+from hel.core.util import artifact_root, read_json
 from hel.evaluation import report as report_io
 from hel.evaluation.compare import build_report, compare_paired
 from hel.evaluation.datasets import DatasetError, load_dataset, write_dataset
@@ -240,18 +241,51 @@ def cmd_eval_compare(args: argparse.Namespace) -> int:
     return 0
 
 
+def recorded_agent_spend() -> float:
+    """USD of every recorded run in the artifact store (cached runs cost nothing again)."""
+    total = 0.0
+    for path in (artifact_root() / "runs").glob("*/run.json"):
+        total += float(read_json(path).get("cost_units", 0.0))
+    return total
+
+
 def cmd_evolve(args: argparse.Namespace) -> int:
     harness = resolve_harness(args.harness)
+    proposer = _proposer(harness.manifest.adapter, args.proposer)
+    stop = None
+    if args.budget_usd is not None:
+        if get_adapter(harness.manifest.adapter).deterministic:
+            raise SystemExit("--budget-usd counts USD; it applies to model-backed adapters")
+        baseline_spend = recorded_agent_spend()
+
+        def spent() -> float:
+            agent = recorded_agent_spend() - baseline_spend
+            return agent + float(getattr(proposer, "spent_usd", 0.0))
+
+        previous = [0.0]
+
+        def stop_check() -> str | None:
+            used = spent()
+            last_round = used - previous[0]
+            previous[0] = used
+            print(f"spend so far: USD {used:.3f} of {args.budget_usd:.2f}", file=sys.stderr)
+            # stop if another round as expensive as the last one would exceed the budget
+            if used + last_round > args.budget_usd:
+                return f"another round would exceed the budget (USD {used:.2f} spent)"
+            return None
+
+        stop = stop_check
     outcome = evolve(
         harness,
         load_dataset(args.dataset, "dev"),
         load_dataset(args.dataset, "selection"),
-        _proposer(harness.manifest.adapter, args.proposer),
+        proposer,
         load_gate(),
         max_rounds=args.rounds,
         count=args.candidates,
         patience=args.patience,
         history=prior_attempts(harness, load_gate()) if args.resume else None,
+        should_stop=stop,
     )
     for n, result in enumerate(outcome.rounds, 1):
         d = result.decision
@@ -381,6 +415,12 @@ def build_parser() -> argparse.ArgumentParser:
     evo.add_argument("--candidates", type=int, default=5)
     evo.add_argument("--proposer", default="heuristic")
     evo.add_argument("--patience", type=int, default=2, help="rounds without a winner")
+    evo.add_argument(
+        "--budget-usd",
+        type=float,
+        default=None,
+        help="stop between rounds when another round would exceed this (agent + proposer)",
+    )
     evo.add_argument(
         "--resume", action="store_true", help="start from attempts recorded by earlier runs"
     )

@@ -319,9 +319,114 @@ def assign_splits(tasks: list[dict[str, Any]]) -> list[dict[str, Any]]:
     ]
 
 
+def build_dev_extension(products: list[Product]) -> list[dict[str, Any]]:
+    """Extra families for the smallest DEV categories (issue #5).
+
+    They are appended to DEV after the split assignment, so SELECTION and SEALED stay
+    byte-identical and the sealed ledger keeps counting. None of them mirrors the
+    template of a held-out family (no a3/a4 paper, no 100x100 labels, no tape widths).
+    """
+    g = _Gold(products)
+    by_id = {p["id"]: p for p in products}
+    tasks: list[dict[str, Any]] = []
+
+    def attr(pid: str, key: str) -> Any:
+        return by_id[pid]["attributes"].get(key)
+
+    def family(category: str, slug: str, queries: list[str], keep: Keep, ids: list[str]) -> None:
+        relevant = [i for i in ids if keep(i)]
+        forbidden = [i for i in ids if not keep(i)]
+        if not relevant or not forbidden:
+            raise ValueError(f"extension family {slug} must keep and exclude something")
+        for n, query in enumerate(queries, 1):
+            tasks.append(
+                {
+                    "id": f"{category}.{slug}.{n}",
+                    "family_id": f"{category}/{slug}",
+                    "category": category,
+                    "query": query,
+                    "relevant_groups": [relevant],
+                    "forbidden": forbidden,
+                    "pass_threshold": 1.0,
+                    "critical": False,
+                    "split": "dev",
+                    "dataset_version": DATASET_VERSION,
+                }
+            )
+
+    def size_is(value: str) -> Keep:
+        return lambda i: attr(i, "size") == value
+
+    family(
+        "size_fit",
+        "box_300x200x150",
+        [
+            "a box that fits a 300x200x150 item",
+            "carton sized for a 300x200x150 parcel",
+            "shipping box for goods measuring 300x200x150",
+        ],
+        size_is("300x200x150"),
+        g.ids("box"),
+    )
+    family(
+        "size_fit",
+        "bubble_240x330",
+        [
+            "padded envelope for an item that needs 240x330",
+            "bubble mailer big enough for 240x330",
+            "kraft mailer in the 240x330 size",
+        ],
+        size_is("240x330"),
+        g.ids("bubble_mailer"),
+    )
+    family(
+        "size_fit",
+        "poly_350x450",
+        [
+            "courier bag for a folded jumper, 350x450",
+            "350x450 grey mailing bag",
+            "poly bag in size 350x450 for clothing",
+        ],
+        size_is("350x450"),
+        g.ids("poly_mailer"),
+    )
+    family(
+        "size_fit",
+        "board_a4",
+        [
+            "rigid envelope that keeps a4 certificates flat",
+            "stiff card mailer for a4 documents",
+            "board-backed envelope sized for a4 sheets",
+        ],
+        size_is("a4"),
+        g.ids("board_envelope"),
+    )
+
+    def not_plastic(i: str) -> bool:
+        return attr(i, "material") not in PLASTICS
+
+    for slug, kinds, phrase in (
+        ("folders", ("doc_wallet", "suspension_file"), "folders for paperwork"),
+        ("pencils", ("pencil",), "pencils"),
+        ("labels", ("shipping_label", "address_label", "doc_pouch"), "labels for parcels"),
+    ):
+        family(
+            "material_class",
+            slug,
+            [
+                f"plastic-free {phrase}",
+                f"{phrase} without any plastic",
+                f"{phrase} made of paper, card or wood, no plastic",
+            ],
+            not_plastic,
+            g.ids(kinds),
+        )
+    return tasks
+
+
 def build() -> tuple[list[Product], dict[str, list[dict[str, Any]]]]:
     catalog = build_catalog_v2()
-    tasks = assign_splits(build_tasks_v2(catalog))
+    tasks = assign_splits(build_tasks_v2(catalog)) + build_dev_extension(catalog)
     splits: dict[str, list[dict[str, Any]]] = {"dev": [], "selection": [], "sealed": []}
     for task in tasks:
         splits[task["split"]].append(task)
