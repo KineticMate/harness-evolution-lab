@@ -252,6 +252,31 @@ from chance. The dataset grew to 5; the gate did not change. Coverage then showe
 that DEV had no fault on `get_order`, so the faults were spread across splits.
 Design: [ADR-0007](docs/adr/0007-stateful-digital-twin.md).
 
+## Model-backed agent on the twin
+
+`harnesses/orders-llm-agent` puts Claude Haiku 5.5 (frozen) on the same orders twin:
+the model gets the request and the five service tools with strict schemas, decides
+what to read and change, and ends with `finish(intent, reply)`. The harness is a
+system prompt, one description per tool (`prompts/tools.yaml`) and a context policy
+(`max_model_turns`, `mark_tool_output_as_data`). Success is the final state of the
+service, as for the scripted agent; cost is the model's tokens in USD.
+([`hel/adapters/orders_llm`](hel/adapters/orders_llm),
+[ADR-0011](docs/adr/0011-model-backed-orders-agent.md))
+
+It is built and tested with a scripted stand-in model only. A live run is pending the
+owner's approval. Estimated, not measured: about USD 0.06 per DEV pass (105 tasks) and
+USD 0.17-0.20 per DEV evaluation with 3 repeats, at most about USD 0.45; the estimate
+comes from the stand-in's transcripts and matches the tokens per call of recorded
+`search-llm` runs.
+
+```bash
+.venv/bin/python scripts/orders_llm_dry_run.py   # stand-in model, no key, no spend
+# live, needs ANTHROPIC_API_KEY and approval for spend:
+hel eval run --harness harnesses/orders-llm-agent --dataset orders-v1 --split dev
+hel eval noise --harness harnesses/orders-llm-agent --dataset orders-v1 --split dev
+hel evolve --harness harnesses/orders-llm-agent --dataset orders-v1 --proposer llm --rounds 3 --candidates 3 --patience 3 --budget-usd 5
+```
+
 ## How it works
 
 ```
@@ -334,6 +359,10 @@ Artifacts land in `artifacts/` (git-ignored): `runs/`, `harnesses/`, `candidates
   no write; a fork leaves its source run untouched and fails if the new harness
   diverges before the checkpoint.
 - Reports state `n_tasks`, `n_families`, runs per task and the CI method.
+- The model-backed orders agent: replaying a run with refunds calls neither the model
+  nor a tool; a fork serves the recorded model and tool calls and then calls the model
+  live; an instruction planted in an order note, if obeyed, fails the state checks and
+  is flagged as a foreign write by the shadow monitor.
 - A shadow run of a promoted harness that breaks requests or makes new unsafe writes
   rolls the release back automatically and records the reason in the registry; a
   healthy one passes; a stream below `min_requests` gives `NEEDS_MORE_TRAFFIC`.
@@ -371,9 +400,11 @@ in Polish) is the product brief. The decisions below are recorded in
   it and has so far correctly refused every candidate. Likely next steps: more DEV
   families in the small categories so regressions show up where the proposer can
   see them, and more repeats to push the false-rejection rate below 15%.
-- **A model-backed agent on the digital twin**, generated scenario phrasings and
-  richer perturbations (stale reads, concurrent writes, injected instructions in
-  records). The twin, state-based scoring, `checkpoint_fork` and coverage exist.
+- **A live run of the model-backed agent on the digital twin.** `orders-llm` is built
+  and tested with a stand-in model; its live evaluation awaits approval for spend
+  ([ADR-0011](docs/adr/0011-model-backed-orders-agent.md)). Also missing: generated
+  scenario phrasings and richer perturbations in the dataset (stale reads, concurrent
+  writes, injected instructions in records; the last exists only as a test).
 - **Canary on live traffic.** There is no production traffic. `hel release shadow`
   compares a promoted harness with the previous one on a stream generated from DEV
   wording and rolls back automatically; its thresholds are proposed, not decided
@@ -392,6 +423,7 @@ in Polish) is the product brief. The decisions below are recorded in
 hel/                 core, observability, replay, evaluation, evolution, control, cli
 hel/adapters/search  the search agent, its diagnostics, proposer and benchmark generator
 hel/adapters/orders  the scripted support agent on the orders twin, scenarios, proposer
+hel/adapters/orders_llm  the model-backed support agent on the orders twin, stand-in model
 hel/twin             simulated world, state checks, flow graph and coverage
 harnesses/           versioned harnesses (the editable surface)
 control/             release gate policy (immutable to proposers)

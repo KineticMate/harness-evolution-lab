@@ -11,6 +11,7 @@ import pytest
 REPO = Path(__file__).resolve().parents[1]
 BASELINE = REPO / "tests" / "fixtures" / "search-agent-v0.1.0"
 ORDERS_BASELINE = REPO / "tests" / "fixtures" / "orders-agent-v0.1.0"
+ORDERS_LLM_BASELINE = REPO / "tests" / "fixtures" / "orders-llm-agent-v0.1.0"
 
 
 @pytest.fixture(scope="session", autouse=True)
@@ -21,6 +22,7 @@ def lab(tmp_path_factory: pytest.TempPathFactory) -> Path:
     shutil.copytree(REPO / "control", root / "control")
     shutil.copytree(BASELINE, root / "harnesses" / "search-agent")
     shutil.copytree(ORDERS_BASELINE, root / "harnesses" / "orders-agent")
+    shutil.copytree(ORDERS_LLM_BASELINE, root / "harnesses" / "orders-llm-agent")
     shutil.copytree(
         REPO / "harnesses" / "search-llm-agent", root / "harnesses" / "search-llm-agent"
     )
