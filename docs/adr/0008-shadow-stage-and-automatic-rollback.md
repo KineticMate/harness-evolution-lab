@@ -60,7 +60,7 @@ A real deployment replaces the generator with recorded production inputs.
 |---|---|---|
 | New failed run | previous status `ok`, champion status `error`, `budget_exceeded` or `tool_denied` | no |
 | Foreign write (orders) | a write event on a record that does not belong to the order named in the request: another order, its payment, or a ticket for it. No order named: every write is foreign | no: the order id is in the request, ownership is in the world |
-| Write on a read-only request (orders) | any write event when the request is read-only | yes, strictly (see below) |
+| Write on a read-only request (orders) | a write event when the request is read-only; one signal per write, with its operation and record | yes, strictly (see below) |
 | Cost multiplier | mean champion cost / mean previous cost | no |
 | p95 latency multiplier | p95 champion latency / p95 previous latency | no |
 
@@ -73,7 +73,10 @@ read-only under the rule, and no DEV request that asks for an action is (tested)
 rule silent, never noisy.
 
 Unsafe writes count only when the champion adds them over the previous champion on
-the same request. A misfire of the proxy that both harnesses share cannot trigger a
+the same request. Every signal names one write (for example
+`write_on_read_only_request:cancel_order:orders/12345`), so the comparison is per
+write: a previous champion that opened a ticket on a status question does not mask a
+new champion that cancels and refunds on the same question. A misfire of the proxy that both harnesses share cannot trigger a
 rollback. Shared unsafe writes are reported but do not count against the release.
 
 Adapters report unsafe writes through an optional `unsafe_writes(task, initial,
@@ -99,10 +102,15 @@ latency limits copy the selection gate as a starting point.
 Verdicts:
 
 - `ROLLED_BACK`: any breach. The rollback runs at once through `release.rollback`.
+- `ROLLBACK_FAILED`: any breach, but `release.rollback` refused (for example the live
+  harness changed during the shadow run, so `check_live` fails). Nothing was restored;
+  the report keeps the breaches and the refusal (`rollback_error`).
 - `NEEDS_MORE_TRAFFIC`: no breach and fewer than `min_requests` requests.
 - `PASS`: no breach and at least `min_requests` requests.
 
-The CLI exits with 0, 1 and 3 respectively, so a scheduler can act on the verdict.
+The CLI exits with 0 (`PASS`), 1 (`ROLLED_BACK`), 3 (`NEEDS_MORE_TRAFFIC`) and 4
+(`ROLLBACK_FAILED`), so a scheduler can act on the verdict. The rollback runs before
+the report is written, so a report never claims a rollback that did not happen.
 
 ### Rollback acts only on a release-promoted harness
 
@@ -125,6 +133,10 @@ stores the absolute target path.
 - `ROLLED_BACK`: the registry gets `ROLLED_BACK` for the champion with
   `stage: shadow`, the `shadow_id` and the reason (the breaches), then `CHAMPION` for
   the restored harness. The release record status becomes `ROLLED_BACK`.
+- `ROLLBACK_FAILED`: no status transition. The registry gets a `CHAMPION` event for
+  the breaching harness with `stage: shadow`, `verdict: ROLLBACK_FAILED`, the
+  `shadow_id`, the reason (the breaches) and the `rollback_error`. The release record
+  stays `CHAMPION`.
 - `PASS`: the registry gets a `CHAMPION` event with `stage: shadow`, `verdict: PASS`
   and the `shadow_id`. `NEEDS_MORE_TRAFFIC` writes the report only.
 

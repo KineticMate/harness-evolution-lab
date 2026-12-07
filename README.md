@@ -304,7 +304,7 @@ may change and caps patch size.
 | `hel release check --candidate REF` | Sealed holdout in a trusted subprocess; writes `PR_BODY.md` |
 | `hel release approve ID --reviewer NAME` | Apply the reviewed candidate to the working tree |
 | `hel release rollback ID` | Restore the previous champion |
-| `hel release shadow ID` | Shadow-run a promoted release against the previous champion; PASS, ROLLED_BACK (automatic) or NEEDS_MORE_TRAFFIC |
+| `hel release shadow ID` | Shadow-run a promoted release against the previous champion; PASS, ROLLED_BACK (automatic), ROLLBACK_FAILED or NEEDS_MORE_TRAFFIC |
 | `hel registry` | Audit log of harness status transitions |
 
 `REF` is a harness directory or a SHA prefix of a snapshot under `artifacts/harnesses/`.

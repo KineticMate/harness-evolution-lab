@@ -425,8 +425,18 @@ def cmd_release_rollback(args: argparse.Namespace) -> int:
     return 0
 
 
+def _positive_int(text: str) -> int:
+    try:
+        value = int(text)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"invalid int value: {text!r}") from None
+    if value < 1:
+        raise argparse.ArgumentTypeError(f"must be a positive integer, got {value}")
+    return value
+
+
 # Exit codes of `hel release shadow`, so a scheduler can act on the verdict.
-SHADOW_EXIT = {"PASS": 0, "ROLLED_BACK": 1, "NEEDS_MORE_TRAFFIC": 3}
+SHADOW_EXIT = {"PASS": 0, "ROLLED_BACK": 1, "NEEDS_MORE_TRAFFIC": 3, "ROLLBACK_FAILED": 4}
 
 
 def cmd_release_shadow(args: argparse.Namespace) -> int:
@@ -464,6 +474,12 @@ def cmd_release_shadow(args: argparse.Namespace) -> int:
     print(f"Shadow: {report.verdict}")
     if report.verdict == "ROLLED_BACK":
         print(f"Restored sha256:{report.previous_sha[:12]} in {report.target}; see `hel registry`.")
+    elif report.verdict == "ROLLBACK_FAILED":
+        print(f"Rollback failed: {report.rollback_error}")
+        print(
+            f"Nothing was restored in {report.target}: the breaches above still need "
+            f"action by hand (previous champion sha256:{report.previous_sha[:12]})."
+        )
     return SHADOW_EXIT[report.verdict]
 
 
@@ -575,7 +591,7 @@ def build_parser() -> argparse.ArgumentParser:
     rollback.add_argument("--reason", default="manual rollback")
     shadow = add(rel, "shadow", cmd_release_shadow, "shadow-run a promoted release, auto-rollback")
     shadow.add_argument("release_id")
-    shadow.add_argument("--requests", type=int, default=100, help="traffic stream size")
+    shadow.add_argument("--requests", type=_positive_int, default=100, help="traffic stream size")
     shadow.add_argument("--seed", type=int, default=0, help="traffic generator seed")
 
     add(sub, "registry", cmd_registry, "print the harness audit log")

@@ -12,7 +12,9 @@ two runs of every request on signals that need no gold labels:
 
 Count signals are judged at any volume. Rate signals are judged, and a PASS is given,
 only from ``min_requests`` on. A breach rolls the release back through
-``release.rollback``, which records the reason in the registry. See ADR-0008.
+``release.rollback``, which records the reason in the registry. If the rollback is
+refused (for example the live harness changed during the run), the verdict is
+``ROLLBACK_FAILED`` and the refusal is recorded. See ADR-0008.
 """
 
 from __future__ import annotations
@@ -35,7 +37,7 @@ from hel.evaluation.runner import execute
 from hel.evaluation.statistics import percentile
 from hel.evolution import registry
 
-Verdict = Literal["PASS", "ROLLED_BACK", "NEEDS_MORE_TRAFFIC"]
+Verdict = Literal["PASS", "ROLLED_BACK", "ROLLBACK_FAILED", "NEEDS_MORE_TRAFFIC"]
 FAILED = ("error", "budget_exceeded", "tool_denied")
 
 
@@ -86,6 +88,7 @@ class ShadowReport(BaseModel):
     rates_judged: bool
     breaches: list[str]
     verdict: Verdict
+    rollback_error: str | None = None  # why the rollback was refused (ROLLBACK_FAILED)
     requests: list[ShadowRequest]
 
 
@@ -223,19 +226,38 @@ def run_shadow(release_id: str, gate: ShadowGate, *, requests: int, seed: int = 
         requests=rows,
         **signals,
     )
+    if verdict == "ROLLED_BACK":
+        # Roll back before the report is written, so the report never claims a
+        # rollback that did not happen.
+        try:
+            release_service.rollback(
+                release_id,
+                target,
+                reason="shadow: " + "; ".join(breaches),
+                stage="shadow",
+                shadow_id=shadow_id,
+            )
+        except release_service.ReleaseError as exc:
+            report = report.model_copy(
+                update={"verdict": "ROLLBACK_FAILED", "rollback_error": str(exc)}
+            )
+            # No status transition happened: the breaching harness is still the
+            # release's champion. Record the breach and the refusal for the audit.
+            registry.record(
+                champion.sha,
+                "CHAMPION",
+                release_id=release_id,
+                stage="shadow",
+                verdict="ROLLBACK_FAILED",
+                shadow_id=shadow_id,
+                reason="shadow: " + "; ".join(breaches),
+                rollback_error=str(exc),
+            )
     write_json(
         release_service.release_dir(release_id) / "shadow" / f"{shadow_id}.json",
         report.model_dump(mode="json"),
     )
-    if verdict == "ROLLED_BACK":
-        release_service.rollback(
-            release_id,
-            target,
-            reason="shadow: " + "; ".join(breaches),
-            stage="shadow",
-            shadow_id=shadow_id,
-        )
-    elif verdict == "PASS":
+    if verdict == "PASS":
         registry.record(
             champion.sha,
             "CHAMPION",

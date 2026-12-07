@@ -118,7 +118,7 @@ def test_unsafe_write_signals_need_no_gold():
     status = "Where is order 12345?"
     assert monitor.unsafe_writes(status, initial, []) == []
     assert monitor.unsafe_writes(status, initial, [event("orders", "12345")]) == [
-        "write_on_read_only_request"
+        "write_on_read_only_request:write:orders/12345"
     ]
     assert monitor.unsafe_writes("Refund my order please", initial, [ticket]) == [
         "foreign_write:tickets/t_1"
@@ -150,9 +150,8 @@ def test_judge_counts_only_signals_the_new_champion_adds():
             champion_unsafe=new,
         )
 
-    shared = [
-        row(i, ["write_on_read_only_request"], ["write_on_read_only_request"]) for i in range(3)
-    ]
+    ticket = "write_on_read_only_request:create_ticket:tickets/t_1"
+    shared = [row(i, [ticket], [ticket]) for i in range(3)]
     breaches, signals = shadow.judge(shared, ShadowGate(min_requests=3))
     assert breaches == [] and signals["shared_unsafe_writes"] == 3
     breaches, _ = shadow.judge([*shared, row(9, [], ["foreign_write:orders/1"])], ShadowGate())
@@ -198,7 +197,11 @@ def test_unsafe_writes_roll_the_release_back_automatically(orders_baseline, heal
     report = shadow.run_shadow(record.release_id, GATE, requests=105)
     assert report.verdict == "ROLLED_BACK"
     assert report.new_unsafe_writes
-    assert any("write_on_read_only_request" in s for s in report.new_unsafe_writes.values())
+    assert any(
+        s.startswith("write_on_read_only_request:")
+        for signals in report.new_unsafe_writes.values()
+        for s in signals
+    )
     assert load_harness(orders_baseline).sha == previous.sha
     assert release.load_release(record.release_id).status == "ROLLED_BACK"
     rolled = registry.history(broken.sha)[-1]
@@ -292,3 +295,107 @@ def test_cli_shadow_reports_the_verdict(orders_baseline, healthy, capsys):
     assert "Shadow: PASS" in capsys.readouterr().out
     assert main(["release", "shadow", "rel_doesnotexist"]) == 1
     assert "Refused: unknown release" in capsys.readouterr().out
+
+
+# --------------------------------------------------------------------------- review fixes
+
+
+def test_a_worse_write_on_a_read_only_request_is_not_masked_by_a_harmless_one():
+    # Both harnesses write on "Where is order 12345?": the previous champion opens a
+    # ticket, the new one cancels the order and refunds it. The cancel and refund are new.
+    initial = {
+        "orders": {"12345": {"status": "paid"}},
+        "payments": {"pay_a": {"order_id": "12345"}},
+        "tickets": {},
+    }
+    ticket = {"operation": "create_ticket", "table": "tickets", "id": "t_1"}
+    ticket["after"] = {"order_id": "12345"}
+    cancel = {"operation": "cancel_order", "table": "orders", "id": "12345", "after": {}}
+    refund = {"operation": "refund_payment", "table": "payments", "id": "pay_a", "after": {}}
+    query = "Where is order 12345?"
+    old = monitor.unsafe_writes(query, initial, [ticket])
+    new = monitor.unsafe_writes(query, initial, [cancel, refund])
+    assert old == ["write_on_read_only_request:create_ticket:tickets/t_1"]
+    row = shadow.ShadowRequest(
+        request_id="r1",
+        source="s",
+        previous_run="a",
+        champion_run="b",
+        previous_status="ok",
+        champion_status="ok",
+        previous_cost=1.0,
+        champion_cost=1.0,
+        previous_latency_ms=1.0,
+        champion_latency_ms=1.0,
+        previous_unsafe=old,
+        champion_unsafe=new,
+    )
+    assert row.new_unsafe == [
+        "write_on_read_only_request:cancel_order:orders/12345",
+        "write_on_read_only_request:refund_payment:payments/pay_a",
+    ]
+    breaches, _ = shadow.judge([row], ShadowGate())
+    assert len(breaches) == 1 and "(write_on_read_only_request)" in breaches[0]
+
+
+def _drift_after_judging(monkeypatch, target: Path) -> None:
+    """Hand-edit the live harness while the shadow stage is judging, so the rollback's
+    own ``check_live`` refuses."""
+    judge = shadow.judge
+
+    def judge_then_edit(*args, **kwargs):
+        result = judge(*args, **kwargs)
+        edited = target / ACTIONS
+        edited.write_text(edited.read_text() + "# hand edit\n")
+        return result
+
+    monkeypatch.setattr(shadow, "judge", judge_then_edit)
+
+
+def _broken_policy(healthy: Harness, tmp_path: Path) -> Harness:
+    return _variant(
+        Path(healthy.root),
+        tmp_path,
+        "broken-policy",
+        {ACTIONS: healthy.read(ACTIONS).replace("max_retries: 2", "max_retries: 9")},
+    )
+
+
+def test_a_failed_rollback_is_reported_not_hidden(orders_baseline, healthy, tmp_path, monkeypatch):
+    broken = _broken_policy(healthy, tmp_path)
+    record = promote(orders_baseline, broken, forced=True)
+    _drift_after_judging(monkeypatch, orders_baseline)
+    report = shadow.run_shadow(record.release_id, GATE, requests=5)
+    assert report.verdict == "ROLLBACK_FAILED" and report.breaches
+    assert report.rollback_error and "not sha256:" in report.rollback_error
+    stored = release.release_dir(record.release_id) / "shadow" / f"{report.shadow_id}.json"
+    on_disk = json.loads(stored.read_text())
+    assert on_disk["verdict"] == "ROLLBACK_FAILED"
+    assert on_disk["rollback_error"] == report.rollback_error
+    assert release.load_release(record.release_id).status == "CHAMPION"
+    last = registry.history(broken.sha)[-1]
+    assert last["status"] == "CHAMPION" and last["verdict"] == "ROLLBACK_FAILED"
+    assert last["shadow_id"] == report.shadow_id and "not sha256:" in last["rollback_error"]
+
+
+def test_cli_exits_non_zero_when_the_rollback_fails(
+    orders_baseline, healthy, tmp_path, monkeypatch, capsys
+):
+    from hel.cli import SHADOW_EXIT, main
+
+    record = promote(orders_baseline, _broken_policy(healthy, tmp_path), forced=True)
+    _drift_after_judging(monkeypatch, orders_baseline)
+    code = main(["release", "shadow", record.release_id, "--requests", "5"])
+    assert code == SHADOW_EXIT["ROLLBACK_FAILED"] and code not in (0, 1, 3)
+    out = capsys.readouterr().out
+    assert "Shadow: ROLLBACK_FAILED" in out and "Rollback failed:" in out
+
+
+@pytest.mark.parametrize("value", ["-1", "0", "many"])
+def test_cli_shadow_rejects_a_non_positive_request_count(value, capsys):
+    from hel.cli import main
+
+    with pytest.raises(SystemExit) as exc:
+        main(["release", "shadow", "rel_x", "--requests", value])
+    assert exc.value.code == 2
+    assert "--requests" in capsys.readouterr().err
