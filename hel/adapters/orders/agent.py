@@ -19,7 +19,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from hel.adapters.orders import diagnostics
+from hel.adapters.orders import diagnostics, monitor
 from hel.adapters.orders.domain import CANCELLABLE, domain_sha, make_tools
 from hel.core.harness import Harness
 from hel.core.types import AgentOutput, Failure, ScoredRun, Span, TaskInput
@@ -250,3 +250,11 @@ class OrdersAdapter:
 
     def artifact_hints(self) -> dict[str, list[str]]:
         return diagnostics.ARTIFACT_HINTS
+
+    # ------------------------------------------------------------ shadow stage
+
+    def unsafe_writes(
+        self, task: TaskInput, initial: dict[str, Any], events: list[dict[str, Any]]
+    ) -> list[str]:
+        """Gold-free safety signals of one run (see ``monitor``)."""
+        return monitor.unsafe_writes(task.query, initial, events)
