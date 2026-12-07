@@ -490,6 +490,22 @@ def cmd_registry(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_dashboard_build(args: argparse.Namespace) -> int:
+    from hel.dashboard import build
+
+    out = Path(args.out) if args.out else artifact_root() / "dashboard"
+    try:
+        result = build(artifact_root(), out, all_runs=args.all_runs)
+    except ValueError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    print(f"Dashboard: {result.out / 'index.html'}")
+    print(f"Pages: {result.pages} ({result.runs} run traces, {result.diffs} run diffs)")
+    if result.problems:
+        print(f"Unreadable artifacts skipped: {len(result.problems)}")
+    return 0
+
+
 # ------------------------------------------------------------------ parser
 
 
@@ -595,6 +611,15 @@ def build_parser() -> argparse.ArgumentParser:
     shadow.add_argument("--seed", type=int, default=0, help="traffic generator seed")
 
     add(sub, "registry", cmd_registry, "print the harness audit log")
+
+    dash = group("dashboard", "static HTML dashboard over the artifact store")
+    dash_build = add(dash, "build", cmd_dashboard_build, "write a self-contained HTML site")
+    dash_build.add_argument("--out", default=None, help="default: artifacts/dashboard")
+    dash_build.add_argument(
+        "--all-runs",
+        action="store_true",
+        help="render every recorded run and every experiment pair, not only changed ones",
+    )
     return parser
 
 

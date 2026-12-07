@@ -252,6 +252,35 @@ from chance. The dataset grew to 5; the gate did not change. Coverage then showe
 that DEV had no fault on `get_order`, so the faults were spread across splits.
 Design: [ADR-0007](docs/adr/0007-stateful-digital-twin.md).
 
+## Dashboard
+
+```bash
+hel dashboard build            # writes artifacts/dashboard/index.html
+open artifacts/dashboard/index.html
+```
+
+A static, self-contained HTML site generated from the artifact store: no server, no
+database, no network. Inline CSS and JS only, light and dark mode, readable on a phone.
+It reads files and executes no agent.
+
+| View | What it shows |
+|---|---|
+| Experiments | Paired reports: tasks, families, runs per task, delta, 95% CI, cost and p95 latency multipliers, gate verdict, per-category deltas, the tasks whose outcome changed |
+| Evolution | Evolution runs and rounds: failure clusters, proposals with the prediction written before testing, DEV and SELECTION deltas, verdicts and `NO_CHANGE` reasons, a prediction-calibration chart |
+| Releases, Registry | Sealed holdout aggregates, gate reasons, lineage, patch; the audit log with a filter |
+| Runs | Span tree with tool arguments and outputs; for twin runs the world writes, the state after each call and the fork source |
+| Run diff | Baseline and candidate side by side: results, tool calls, world writes, final state |
+| Flow coverage | Visited, untested and unexpected flow-graph edges per harness and split, from recorded runs |
+
+Trace and diff pages are pre-generated for every task whose outcome changed in an
+experiment, every trace a round cites as evidence and every run outside experiments;
+`--all-runs` renders everything. After `scripts/demo.sh` the site has 870 pages
+(532 traces, 291 diffs), 14 MB, built in about 4 seconds. All untrusted text is escaped
+and each page has a Content-Security-Policy that blocks any script but its own. The
+SEALED split appears only as the aggregates the release record stores; a test checks
+that no sealed task id or query reaches any generated file.
+Design: [ADR-0009](docs/adr/0009-static-dashboard.md).
+
 ## How it works
 
 ```
@@ -306,11 +335,13 @@ may change and caps patch size.
 | `hel release rollback ID` | Restore the previous champion |
 | `hel release shadow ID` | Shadow-run a promoted release against the previous champion; PASS, ROLLED_BACK (automatic), ROLLBACK_FAILED or NEEDS_MORE_TRAFFIC |
 | `hel registry` | Audit log of harness status transitions |
+| `hel dashboard build [--out DIR]` | Static HTML dashboard of experiments, rounds, releases, traces, diffs and coverage |
 
 `REF` is a harness directory or a SHA prefix of a snapshot under `artifacts/harnesses/`.
 
 Artifacts land in `artifacts/` (git-ignored): `runs/`, `harnesses/`, `candidates/`,
-`experiments/`, `rounds/`, `evolution/`, `releases/`, `registry.jsonl`.
+`experiments/`, `rounds/`, `evolution/`, `releases/`, `registry.jsonl`, and the
+generated `dashboard/`.
 
 ## Guarantees that are tested
 
@@ -322,6 +353,8 @@ Artifacts land in `artifacts/` (git-ignored): `runs/`, `harnesses/`, `candidates
 - A hostile proposer ends the round in `NO_CHANGE` and leaves the gate file untouched.
 - The sealed split cannot be loaded outside the release runner; its task IDs, queries
   and traces never appear in shared artifacts; the query budget is enforced.
+- No sealed task id or query appears in any dashboard page, and `<script>` in a span
+  output is rendered as text.
 - Deliberately broken harnesses are rejected by the gate.
 - A candidate that overfits DEV is rejected on SELECTION.
 - A failed holdout cannot be approved; approval needs a named reviewer; rollback
@@ -364,6 +397,9 @@ in Polish) is the product brief. The decisions below are recorded in
   ([ADR-0005](docs/adr/0005-sealed-holdout.md))
 - **Shadow stage instead of canary**, on a traffic stream built from DEV wording, with
   signals that need no gold labels. ([ADR-0008](docs/adr/0008-shadow-stage-and-automatic-rollback.md))
+- **A static HTML dashboard instead of a Next.js application.** Generated from the
+  artifact store by plain Python templates; no server or new dependency.
+  ([ADR-0009](docs/adr/0009-static-dashboard.md))
 
 ## What is not built yet
 
@@ -379,7 +415,8 @@ in Polish) is the product brief. The decisions below are recorded in
   wording and rolls back automatically; its thresholds are proposed, not decided
   ([ADR-0008](docs/adr/0008-shadow-stage-and-automatic-rollback.md)). Rollback still
   acts on the working tree.
-- **Second adapter, Harbor integration, dashboard** (P5).
+- **Second adapter, Harbor integration** (P5), and the dashboard beyond its first
+  static views: trends across releases, Pareto and Sankey charts, a scenario library.
 - **OS-level isolation.** The sealed split is protected by process separation and a
   separate directory, not by IAM. The bundled demo holdout is regenerable from a
   public seed, so it is not secret; a real deployment supplies its own.
@@ -393,6 +430,7 @@ hel/                 core, observability, replay, evaluation, evolution, control
 hel/adapters/search  the search agent, its diagnostics, proposer and benchmark generator
 hel/adapters/orders  the scripted support agent on the orders twin, scenarios, proposer
 hel/twin             simulated world, state checks, flow graph and coverage
+hel/dashboard        static HTML dashboard generated from the artifact store
 harnesses/           versioned harnesses (the editable surface)
 control/             release gate policy (immutable to proposers)
 datasets/            per dataset: fixture, DEV and SELECTION splits with checksums
