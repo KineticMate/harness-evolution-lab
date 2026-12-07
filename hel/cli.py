@@ -425,8 +425,18 @@ def cmd_release_rollback(args: argparse.Namespace) -> int:
     return 0
 
 
+def _positive_int(text: str) -> int:
+    try:
+        value = int(text)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"invalid int value: {text!r}") from None
+    if value < 1:
+        raise argparse.ArgumentTypeError(f"must be a positive integer, got {value}")
+    return value
+
+
 # Exit codes of `hel release shadow`, so a scheduler can act on the verdict.
-SHADOW_EXIT = {"PASS": 0, "ROLLED_BACK": 1, "NEEDS_MORE_TRAFFIC": 3}
+SHADOW_EXIT = {"PASS": 0, "ROLLED_BACK": 1, "NEEDS_MORE_TRAFFIC": 3, "ROLLBACK_FAILED": 4}
 
 
 def cmd_release_shadow(args: argparse.Namespace) -> int:
@@ -464,6 +474,12 @@ def cmd_release_shadow(args: argparse.Namespace) -> int:
     print(f"Shadow: {report.verdict}")
     if report.verdict == "ROLLED_BACK":
         print(f"Restored sha256:{report.previous_sha[:12]} in {report.target}; see `hel registry`.")
+    elif report.verdict == "ROLLBACK_FAILED":
+        print(f"Rollback failed: {report.rollback_error}")
+        print(
+            f"Nothing was restored in {report.target}: the breaches above still need "
+            f"action by hand (previous champion sha256:{report.previous_sha[:12]})."
+        )
     return SHADOW_EXIT[report.verdict]
 
 
@@ -471,6 +487,22 @@ def cmd_registry(args: argparse.Namespace) -> int:
     for event in registry.history():
         extra = {k: v for k, v in event.items() if k not in ("at", "harness_sha", "status")}
         print(f"{event['at']}  {event['harness_sha'][:12]}  {event['status']:<14} {extra}")
+    return 0
+
+
+def cmd_dashboard_build(args: argparse.Namespace) -> int:
+    from hel.dashboard import build
+
+    out = Path(args.out) if args.out else artifact_root() / "dashboard"
+    try:
+        result = build(artifact_root(), out, all_runs=args.all_runs)
+    except ValueError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    print(f"Dashboard: {result.out / 'index.html'}")
+    print(f"Pages: {result.pages} ({result.runs} run traces, {result.diffs} run diffs)")
+    if result.problems:
+        print(f"Unreadable artifacts skipped: {len(result.problems)}")
     return 0
 
 
@@ -575,10 +607,19 @@ def build_parser() -> argparse.ArgumentParser:
     rollback.add_argument("--reason", default="manual rollback")
     shadow = add(rel, "shadow", cmd_release_shadow, "shadow-run a promoted release, auto-rollback")
     shadow.add_argument("release_id")
-    shadow.add_argument("--requests", type=int, default=100, help="traffic stream size")
+    shadow.add_argument("--requests", type=_positive_int, default=100, help="traffic stream size")
     shadow.add_argument("--seed", type=int, default=0, help="traffic generator seed")
 
     add(sub, "registry", cmd_registry, "print the harness audit log")
+
+    dash = group("dashboard", "static HTML dashboard over the artifact store")
+    dash_build = add(dash, "build", cmd_dashboard_build, "write a self-contained HTML site")
+    dash_build.add_argument("--out", default=None, help="default: artifacts/dashboard")
+    dash_build.add_argument(
+        "--all-runs",
+        action="store_true",
+        help="render every recorded run and every experiment pair, not only changed ones",
+    )
     return parser
 
 
