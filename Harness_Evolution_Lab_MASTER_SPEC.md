@@ -111,9 +111,7 @@ W abstrakcie AHE raportuje **pass@1 na Terminal-Bench 2: 69,7% → 77,0% w 10 it
 
 ## 2.2. Plurai Simulation: podobieństwo i granice
 
-![Screenshot strony Plurai przesłany przez użytkownika](assets/plurai_reference_user_screenshot.png)
-
-*Rys. 1. Oryginalny screenshot Plurai udostępniony w tej rozmowie. Zachowany w pakiecie jako materiał referencyjny UX, nie jako własny projekt HEL.*
+*Referencyjny interfejs Plurai Simulation: zobacz [stronę producenta](https://www.plurai.ai/). Zrzut ekranu usunięto z repozytorium, bo licencja projektu go nie obejmuje.*
 
 Według dokumentacji producenta [Plurai Simulation](https://docs.plurai.ai/):
 
@@ -160,7 +158,7 @@ Publiczny [plurai-ai/intellagent](https://github.com/plurai-ai/intellagent) (Apa
 
 # 3. Galeria screenów, diagramów i wykresów
 
-Poniższe wizualizacje są dołączone lokalnie w `assets/`. Wykonane na potrzeby dokumentu diagrams, wykresy i mockup UI to **nasze projekty koncepcyjne**, nie zrzuty ekranu z gotowej aplikacji. Oryginalny screenshot użytkownika jest oznaczony oddzielnie w sekcji 2.2.
+Poniższe wizualizacje są dołączone lokalnie w `assets/`. Wykonane na potrzeby dokumentu diagrams, wykresy i mockup UI to **nasze projekty koncepcyjne**, nie zrzuty ekranu z gotowej aplikacji. Sekcja 2.2 odsyła do strony producenta zamiast do zrzutu ekranu.
 
 ### Diagram A — architektura systemu
 
