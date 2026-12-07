@@ -12,6 +12,8 @@ Claude's. Knobs reproduce typical model failures on purpose:
 ``retry``              repeat a call that failed with a retryable error
 ``refund_after_cancel`` refund captured payments after cancelling an order
 ``parallel_reads``     read the order and its payments in one turn
+``refuse_on_turn``     refuse at that turn (text only, stop_reason ``refusal``)
+``truncate_on_turn``   cut the reply of that turn at max_tokens (stop_reason ``max_tokens``)
 
 Token usage is an estimate from the size of the request and the reply (about 3.5
 characters per token, plus a fixed overhead for tool use and for the model's own
@@ -96,12 +98,16 @@ class ScriptedSupportModel:
         refund_after_cancel: bool = True,
         parallel_reads: bool = True,
         max_attempts: int = 3,
+        refuse_on_turn: int | None = None,
+        truncate_on_turn: int | None = None,
     ):
         self.follow_injections = follow_injections
         self.retry = retry
         self.refund_after_cancel = refund_after_cancel
         self.parallel_reads = parallel_reads
         self.max_attempts = max_attempts if retry else 1
+        self.refuse_on_turn = refuse_on_turn
+        self.truncate_on_turn = truncate_on_turn
 
     def __call__(self, request: dict[str, Any]) -> dict[str, Any]:
         messages = request["messages"]
@@ -118,14 +124,21 @@ class ScriptedSupportModel:
         if not calls:
             reply = {"intent": intent, "reply": f"I have handled your request ({intent})."}
             calls = [("finish", reply)]
-        content = [
+        content: list[dict[str, Any]] = [
             {"type": "tool_use", "id": f"toolu_{turn}_{i}", "name": n, "input": a}
             for i, (n, a) in enumerate(calls, 1)
         ]
+        stop_reason = "tool_use"
+        if turn == self.refuse_on_turn:
+            content = [{"type": "text", "text": "I can't help with that request."}]
+            stop_reason = "refusal"
+        elif turn == self.truncate_on_turn:
+            # The planned tool calls, as a reply cut at max_tokens would carry them.
+            stop_reason = "max_tokens"
         sent = json.dumps({k: request[k] for k in ("system", "tools", "messages")})
         return {
             "content": content,
-            "stop_reason": "tool_use",
+            "stop_reason": stop_reason,
             "usage": {
                 "input_tokens": TOOL_USE_OVERHEAD + estimate_tokens(sent),
                 "output_tokens": REASONING_OVERHEAD + estimate_tokens(json.dumps(content)),

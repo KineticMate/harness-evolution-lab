@@ -41,6 +41,23 @@ def lab(tmp_path_factory: pytest.TempPathFactory) -> Path:
     return root
 
 
+@pytest.fixture(autouse=True)
+def no_provider(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Tests never call the provider: the real model client factories raise.
+
+    ``orders_llm`` imports the factory by name, so it is patched in both modules. A test
+    that needs a model installs a fake ``model_fn`` on the adapter instead.
+    """
+    import hel.adapters.orders_llm.agent as orders_llm_agent
+    import hel.adapters.search_llm.agent as search_llm_agent
+
+    def forbidden() -> None:
+        raise RuntimeError("tests must not call the provider; install a fake model_fn")
+
+    for module in (orders_llm_agent, search_llm_agent):
+        monkeypatch.setattr(module, "_anthropic_model_fn", forbidden)
+
+
 @pytest.fixture()
 def harness_dir(lab: Path) -> Path:
     return lab / "harnesses" / "search-agent"

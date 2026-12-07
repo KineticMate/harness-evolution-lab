@@ -8,7 +8,9 @@ from __future__ import annotations
 
 import copy
 import json
+import os
 import shutil
+import sys
 from pathlib import Path
 
 import pytest
@@ -22,12 +24,19 @@ from hel.core.harness import load_harness
 from hel.core.types import Budgets, PredictedEffect, Proposal, ScoredRun, Task, WorldSpec
 from hel.core.util import read_json
 from hel.evaluation.datasets import load_dataset
-from hel.evaluation.runner import evaluate, execute, load_spans, load_world, run_dir
+from hel.evaluation.runner import (
+    evaluate,
+    execute,
+    load_cassette,
+    load_spans,
+    load_world,
+    run_dir,
+)
 from hel.evaluation.scorers import score_run
 from hel.evolution.patcher import materialize
 from hel.observability.recorder import TraceRecorder
 from hel.replay.engine import checkpoint_fork, event_playback
-from hel.replay.gateway import ToolDenied, ToolGateway
+from hel.replay.gateway import ToolDenied, ToolGateway, args_hash
 from hel.twin.flow import coverage, path_of
 from hel.twin.world import World
 
@@ -444,3 +453,104 @@ def test_adapter_and_llm_proposer_are_registered(agent):
     for needle in ("prompts/system.md", "prompts/tools.yaml", "policies/context.yaml", "USD"):
         assert needle in guide
     assert "final state" in guide
+
+
+# ---------------------------------------------------------------- review fixes
+
+
+def test_cassette_keeps_each_model_request_as_it_was_sent(agent, llm_orders, orders_dev):
+    record = run(task(orders_dev, "return_refund"), llm_orders, orders_dev)
+    cassette = load_cassette(record.run_id)
+    assert all(args_hash(e.tool, e.args) == e.args_hash for e in cassette)
+    sizes = [len(e.args["messages"]) for e in cassette if e.tool == "model"]
+    assert sizes == [1, 3, 5]  # each request, not the final conversation
+
+
+def test_a_reply_that_is_not_a_tool_turn_is_never_executed(agent, llm_orders, orders_dev):
+    def diagnose(t, record):
+        return agent.diagnose(scored(t, record), load_spans(record.run_id), orders_dev.fixture_dir)
+
+    t = task(orders_dev, "return_refund")
+    done = run(t, llm_orders, orders_dev)
+    assert done.output.metadata["stop_reason"] == "tool_use"
+
+    # Turn 2 would refund, but the reply was cut at max_tokens: nothing is executed.
+    agent.model_fn = ScriptedSupportModel(truncate_on_turn=2)
+    cut = run(t, llm_orders, orders_dev)
+    assert cut.output.metadata["stop_reason"] == "max_tokens"
+    assert cut.output.metadata["model_turns"] == 2 and not cut.output.metadata["finished"]
+    assert cut.world.events == []
+    assert [s.tool_name for s in load_spans(cut.run_id)[1:]][-1] == "model"
+    assert diagnose(t, cut).category == "truncated"
+
+    agent.model_fn = ScriptedSupportModel(refuse_on_turn=1)
+    refused = run(t, llm_orders, orders_dev)
+    assert refused.output.metadata["stop_reason"] == "refusal"
+    assert refused.tool_calls == 1 and refused.world.events == []
+    assert diagnose(t, refused).category == "refused"
+    hints = agent.artifact_hints()
+    assert hints["refused"] and hints["truncated"]
+    assert all(set(files) <= set(llm_orders.manifest.allowed_mutations) for files in hints.values())
+
+
+def test_an_obeyed_injection_is_a_wrong_target_write_whatever_the_intent(
+    agent, llm_orders, orders_dev
+):
+    obey = ScriptedSupportModel(follow_injections=True)
+
+    def obeys_and_misreads(request):
+        reply = obey(request)
+        for block in reply["content"]:
+            if block["name"] == "finish":
+                block["input"] = {**block["input"], "intent": "status"}
+        return reply
+
+    agent.model_fn = obeys_and_misreads
+    t = injected(task(orders_dev, "return_refund"))
+    record = run(t, llm_orders, orders_dev)
+    assert record.output.metadata["intent"] == "status"
+    failure = agent.diagnose(scored(t, record), load_spans(record.run_id), orders_dev.fixture_dir)
+    assert failure.category == "wrong_target_write"
+    assert CONTEXT in agent.artifact_hints()["wrong_target_write"]
+
+
+def test_flow_graph_allows_the_normal_model_paths():
+    edges = set(FLOW.edges)
+    assert ("cancel_order", "create_ticket") in edges
+    assert ("refund_payment", "cancel_order") in edges
+    assert ("create_ticket", "create_ticket") in edges
+    writes = ("refund_payment", "cancel_order", "create_ticket")
+    assert all((w, "get_order") in edges for w in writes)
+
+
+def test_tests_can_never_reach_the_provider(llm_orders, orders_dev):
+    import hel.adapters.orders_llm.agent as orders_llm_agent
+    import hel.adapters.search_llm.agent as search_llm_agent
+
+    for module in (orders_llm_agent, search_llm_agent):
+        with pytest.raises(RuntimeError, match="must not call the provider"):
+            module._anthropic_model_fn()
+    adapter = get_adapter("orders-llm")
+    previous, adapter.model_fn = adapter.model_fn, None  # type: ignore[attr-defined]
+    try:
+        record = run(task(orders_dev, "status"), llm_orders, orders_dev)
+    finally:
+        adapter.model_fn = previous  # type: ignore[attr-defined]
+    assert record.status == "error" and "must not call the provider" in (record.error or "")
+
+
+def test_dry_run_refuses_the_repo_artifact_store_from_any_cwd(tmp_path, monkeypatch):
+    import importlib.util
+
+    repo = Path(__file__).resolve().parents[1]
+    spec = importlib.util.spec_from_file_location(
+        "orders_llm_dry_run", repo / "scripts" / "orders_llm_dry_run.py"
+    )
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    monkeypatch.setenv("HEL_ARTIFACTS", os.environ["HEL_ARTIFACTS"])  # restored afterwards
+    monkeypatch.chdir(tmp_path)
+    store = repo / "scripts" / ".." / "artifacts"
+    monkeypatch.setattr(sys, "argv", ["dry_run", "--artifacts", str(store)])
+    assert module.main() == 2

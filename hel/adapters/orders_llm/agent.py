@@ -103,11 +103,15 @@ FLOW = FlowGraph(
         ("cancel_order", "cancel_order"),  # retry
         ("cancel_order", "list_payments"),
         ("cancel_order", "refund_payment"),
+        ("cancel_order", "create_ticket"),
         ("cancel_order", "end"),
         ("refund_payment", "refund_payment"),
         ("refund_payment", "list_payments"),
+        ("refund_payment", "cancel_order"),
         ("refund_payment", "end"),
+        ("create_ticket", "create_ticket"),  # retry
         ("create_ticket", "end"),
+        *((w, "get_order") for w in WRITES),  # re-read to confirm a change
     ),
 )
 
@@ -224,6 +228,7 @@ class OrdersLLMAdapter:
         written: list[str] = []
         tool_errors: list[str] = []
         turns = 0
+        stop_reason: str | None = None
         with recorder.span("agent.run", input={"query": task.query}) as root:
             while finished is None and turns < context.max_model_turns:
                 turns += 1
@@ -240,6 +245,11 @@ class OrdersLLMAdapter:
                     operation="model.call",
                 )
                 messages.append({"role": "assistant", "content": reply["content"]})
+                stop_reason = reply.get("stop_reason")
+                if stop_reason != "tool_use":
+                    # end_turn, a refusal or a reply cut at max_tokens: tool calls in it
+                    # may be incomplete or unintended, so none of them is executed.
+                    break
                 calls = [b for b in reply["content"] if b.get("type") == "tool_use"]
                 if not calls:
                     break
@@ -269,6 +279,7 @@ class OrdersLLMAdapter:
                     "finished": finished is not None,
                     "reply": finished["reply"] if finished else None,
                     "model_turns": turns,
+                    "stop_reason": stop_reason,
                     "tool_errors": tool_errors,
                 },
             )

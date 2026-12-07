@@ -30,10 +30,11 @@ def main() -> int:
     parser.add_argument("--sequential-reads", action="store_true")
     args = parser.parse_args()
 
-    repo = Path.cwd().resolve()
+    # The real store is the repo's, whatever the current directory is.
+    store = (Path(__file__).resolve().parents[1] / "artifacts").resolve()
     artifacts = Path(args.artifacts or tempfile.mkdtemp(prefix="hel-orders-llm-dry-"))
-    if artifacts.resolve() == (repo / "artifacts").resolve():
-        print("error: use a throwaway artifact dir, not ./artifacts", file=sys.stderr)
+    if artifacts.resolve() == store:
+        print(f"error: use a throwaway artifact dir, not {store}", file=sys.stderr)
         return 2
     os.environ["HEL_ARTIFACTS"] = str(artifacts)
 

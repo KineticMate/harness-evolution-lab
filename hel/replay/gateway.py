@@ -15,6 +15,7 @@ runaway harness cannot block the queue, and every call becomes a ``tool.call`` s
 
 from __future__ import annotations
 
+import json
 from collections import defaultdict, deque
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -142,7 +143,10 @@ class ToolGateway:
                 seq=self.calls + 1,
                 tool=name,
                 args_hash=key,
-                args=args,
+                # A canonical deep copy: the caller may keep mutating what it passed
+                # (an agent appends to its message list), and the entry must keep the
+                # request as it was sent, so that its args still hash to args_hash.
+                args=json.loads(canonical_json(args)),
                 output=output,
                 latency_ms=latency,
                 cost_units=cost,

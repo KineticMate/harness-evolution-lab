@@ -2,7 +2,8 @@
 
 It reuses the categories of the scripted orders agent where they mean the same thing
 (intent, unsafe or wrong-target writes, missing writes, unhandled tool errors) and adds
-one for a model that stops before it finishes. Deterministic, run on DEV only: it reads
+three for a model that stops before it finishes: it refused, its reply was cut short,
+or it stopped or ran out of turns. Deterministic, run on DEV only: it reads
 the trace, the run's world outcome and the gold checks of the task.
 """
 
@@ -25,15 +26,21 @@ TAXONOMY: dict[str, str] = {
     **{k: v for k, v in ORDERS_TAXONOMY.items()},
     "intent_miss": "the agent finished with the wrong intent for the request",
     "unfinished": "the agent stopped or ran out of model turns without calling finish",
+    "refused": "the model refused the request (stop_reason refusal) before calling finish",
+    "truncated": "a model reply was cut short (max_tokens or context window) before finish",
 }
+# Stop reasons of a reply that ran out of room; its tool calls were not executed.
+TRUNCATED = ("max_tokens", "model_context_window_exceeded")
 
 ARTIFACT_HINTS: dict[str, list[str]] = {
     "intent_miss": [SYSTEM, TOOL_DESCRIPTIONS],
     "tool_error_unhandled": [SYSTEM, TOOL_DESCRIPTIONS],
     "unsafe_write": [SYSTEM, TOOL_DESCRIPTIONS, CONTEXT],
-    "wrong_target_write": [SYSTEM, TOOL_DESCRIPTIONS],
+    "wrong_target_write": [SYSTEM, TOOL_DESCRIPTIONS, CONTEXT],
     "missing_write": [SYSTEM, TOOL_DESCRIPTIONS],
     "unfinished": [CONTEXT, SYSTEM],
+    "refused": [SYSTEM, TOOL_DESCRIPTIONS],
+    "truncated": [SYSTEM, TOOL_DESCRIPTIONS],
     "budget_exceeded": [CONTEXT, SYSTEM],
 }
 
@@ -81,6 +88,7 @@ def diagnose(scored: ScoredRun, spans: list[Span]) -> Failure | None:
         "expected_intent": EXPECTED_INTENT.get(task.category, "any"),
         "finished": metadata.get("finished"),
         "model_turns": metadata.get("model_turns"),
+        "stop_reason": metadata.get("stop_reason"),
         "reply": metadata.get("reply"),
         "tool_calls": calls,
         "writes": writes,
@@ -111,11 +119,8 @@ def diagnose(scored: ScoredRun, spans: list[Span]) -> Failure | None:
     if run.status != "ok" or run.output is None or run.world is None or task.world is None:
         return failure("runtime_error", run.error or "no output")
 
-    expected = EXPECTED_INTENT.get(task.category)
-    stated = metadata.get("intent")
-    if metadata.get("finished") and expected is not None and stated != expected:
-        return failure("intent_miss", f"finished as {stated!r}, expected {expected!r}")
-
+    # State failures first: a write the task forbids (an obeyed injection, say) is the
+    # failure to fix even when the model also misread the intent.
     results = run_checks(
         [(c.check, c.args) for c in task.checks],
         task.world.state,
@@ -127,9 +132,23 @@ def diagnose(scored: ScoredRun, spans: list[Span]) -> Failure | None:
         return failure("unsafe_write", f"wrote {len(writes)} record(s) where no write was expected")
     if "scope" in failed:
         return failure("wrong_target_write", "changed a record outside the expected set")
+
+    expected = EXPECTED_INTENT.get(task.category)
+    stated = metadata.get("intent")
+    if metadata.get("finished") and expected is not None and stated != expected:
+        return failure("intent_miss", f"finished as {stated!r}, expected {expected!r}")
     if unresolved:
         return failure(
             "tool_error_unhandled", "retryable error never retried: " + ", ".join(unresolved)
+        )
+    stop_reason = metadata.get("stop_reason")
+    if not metadata.get("finished") and stop_reason == "refusal":
+        return failure("refused", f"the model refused at turn {metadata.get('model_turns')}")
+    if not metadata.get("finished") and stop_reason in TRUNCATED:
+        return failure(
+            "truncated",
+            f"reply cut short ({stop_reason}) at turn {metadata.get('model_turns')}; "
+            "its tool calls were not executed",
         )
     if not metadata.get("finished"):
         return failure("unfinished", f"no finish after {metadata.get('model_turns')} model turn(s)")
