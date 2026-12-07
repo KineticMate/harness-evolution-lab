@@ -82,6 +82,8 @@ class ToolGateway:
         self._replay: dict[str, deque[CassetteEntry]] = defaultdict(deque)
         for entry in cassette or []:
             self._replay[entry.args_hash].append(entry)
+        # A fork replays its prefix by position: call i must be the recorded call i.
+        self._prefix = list(cassette or []) if mode == "fork" else []
 
     @property
     def calls(self) -> int:
@@ -98,11 +100,24 @@ class ToolGateway:
             replaying = self.mode == "replay" or (
                 self.mode == "fork" and self.calls < self.replay_prefix
             )
-            if replaying:
+            if replaying and self.mode == "fork":
+                expected = self._prefix[self.calls] if self.calls < len(self._prefix) else None
+                if expected is None or expected.args_hash != key:
+                    want = f"{expected.tool} args_hash={expected.args_hash}" if expected else "none"
+                    raise CassetteMiss(
+                        f"diverged before the fork checkpoint at call {self.calls + 1}: "
+                        f"got {name} args_hash={key}, recorded {want}"
+                    )
+                output, latency, cost, writes = (
+                    expected.output,
+                    expected.latency_ms,
+                    expected.cost_units,
+                    expected.writes,
+                )
+            elif replaying:
                 queue = self._replay.get(key)
                 if not queue:
-                    where = " before the fork checkpoint" if self.mode == "fork" else ""
-                    raise CassetteMiss(f"no recorded call for {name} args_hash={key}{where}")
+                    raise CassetteMiss(f"no recorded call for {name} args_hash={key}")
                 source = queue.popleft()
                 output, latency, cost, writes = (
                     source.output,
