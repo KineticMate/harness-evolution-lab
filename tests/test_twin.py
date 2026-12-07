@@ -18,7 +18,14 @@ from hel.core.harness import load_harness
 from hel.core.types import Budgets, Check, Task
 from hel.core.util import read_json
 from hel.evaluation.datasets import load_dataset
-from hel.evaluation.runner import evaluate, execute, load_spans, load_world, run_dir
+from hel.evaluation.runner import (
+    evaluate,
+    execute,
+    load_cassette,
+    load_spans,
+    load_world,
+    run_dir,
+)
 from hel.evaluation.scorers import score_run
 from hel.evolution.evidence import analyze
 from hel.evolution.proposer import ProposerContext
@@ -242,6 +249,34 @@ def test_fork_fails_when_the_new_harness_diverges_before_the_checkpoint(orders_d
     assert diverged.status == "error" and "before the fork checkpoint" in (diverged.error or "")
     resumed = checkpoint_fork(earliest.run_id, latest, at=2)
     assert resumed.status == "ok" and score_run(t, resumed).success
+
+
+def test_fork_fails_when_the_new_harness_stops_before_the_checkpoint(orders_dev, orders_variant):
+    t = task(orders_dev, "cancel_refund")
+    full = run(t, orders_variant(cancel={"refund_payments": True}), orders_dev)
+    assert score_run(t, full).success
+    naive = orders_variant(cancel={"refund_payments": False})
+    assert not score_run(t, run(t, naive, orders_dev)).success
+    # The restored world already holds the refund; a harness that never makes that
+    # call must not be credited with it.
+    fork = checkpoint_fork(full.run_id, naive, at=full.tool_calls)
+    assert fork.status == "error" and "diverged" in (fork.error or "")
+
+
+def test_fork_does_not_refire_faults_that_fired_in_the_prefix(orders_dev, orders_variant):
+    harness = orders_variant(retry={"max_retries": 2})
+    t = next(
+        x
+        for x in orders_dev.tasks
+        if x.category == "transient_error" and x.world.perturbations[0].times == 2
+    )
+    source = run(t, harness, orders_dev)
+    assert source.status == "ok" and score_run(t, source).success
+    calls = load_cassette(source.run_id)
+    first_fault = next(e.seq for e in calls if isinstance(e.output, dict) and "error" in e.output)
+    fork = checkpoint_fork(source.run_id, harness, at=first_fault)
+    assert fork.status == "ok" and score_run(t, fork).success
+    assert fork.tool_calls == source.tool_calls  # the same harness reproduces its run
 
 
 # ---------------------------------------------------------------- perturbations, coverage

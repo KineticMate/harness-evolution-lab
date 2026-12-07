@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
@@ -140,7 +141,8 @@ def execute(
     if not replaying:
         tools = adapter.tools(fixture_dir, sim)
         if sim is not None and world is not None:
-            tools = perturb(tools, world.perturbations)
+            prefix_calls = Counter(e.tool for e in (cassette or [])[:prefix])
+            tools = perturb(tools, world.perturbations, dict(prefix_calls))
     gateway = ToolGateway(
         tools=tools,
         recorder=recorder,
@@ -162,6 +164,11 @@ def execute(
         status, error = "tool_denied", str(exc)
     except Exception as exc:  # an agent crash is a run outcome, not a harness crash
         status, error = "error", f"{type(exc).__name__}: {exc}"
+    if status == "ok" and gateway.calls < prefix:
+        # The restored world holds the effects of all ``prefix`` recorded calls; a
+        # harness that made fewer of them must not be credited with the rest.
+        status = "error"
+        error = f"diverged: made {gateway.calls} of the {prefix} calls before the fork point"
 
     record = RunRecord(
         run_id=run_id,

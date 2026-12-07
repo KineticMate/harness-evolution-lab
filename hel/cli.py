@@ -196,7 +196,10 @@ def cmd_replay_rerun(args: argparse.Namespace) -> int:
 
 
 def cmd_replay_fork(args: argparse.Namespace) -> int:
-    harness = resolve_harness(args.harness)
+    if args.harness is None:  # default: the harness that recorded the run
+        harness = load_harness(artifact_root() / load_capsule(args.run_id).harness_snapshot)
+    else:
+        harness = resolve_harness(args.harness)
     original = load_run(args.run_id)
     fork = replay_engine.checkpoint_fork(args.run_id, harness, args.at)
     print(f"Original: {original.run_id} harness {original.harness_sha[:12]}")
@@ -486,7 +489,7 @@ def build_parser() -> argparse.ArgumentParser:
     fork = add(replay, "fork", cmd_replay_fork, "resume a stateful run from a checkpoint")
     fork.add_argument("run_id")
     fork.add_argument("--at", type=int, required=True, help="calls to replay first")
-    fork.add_argument("--harness", default=DEFAULT_HARNESS)
+    fork.add_argument("--harness", default=None, help="default: the run's own harness")
 
     evaluation = group("eval", "evaluation")
     for name, limit, help_ in (("smoke", 10, "quick DEV sanity run"), ("run", 0, "full split")):

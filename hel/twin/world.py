@@ -84,13 +84,20 @@ class World:
         return copy.deepcopy(self._state.get(table, {}))
 
 
-def perturb(tools: dict[str, Tool], perturbations: list[Perturbation]) -> dict[str, Tool]:
+def perturb(
+    tools: dict[str, Tool],
+    perturbations: list[Perturbation],
+    already_called: dict[str, int] | None = None,
+) -> dict[str, Tool]:
     """Wrap tools so the simulated service misbehaves as the scenario says.
 
     An ``error`` perturbation answers the first ``times`` calls of a tool with
     ``{"error": ..., "retryable": true}`` without touching the world; ``latency`` adds
-    to the reported latency of the first ``times`` calls.
+    to the reported latency of the first ``times`` calls. ``already_called`` counts
+    calls made before this point (a fork's replayed prefix), so a fault that already
+    fired there does not fire again.
     """
+    already_called = already_called or {}
     by_tool: dict[str, list[Perturbation]] = defaultdict(list)
     for p in perturbations:
         by_tool[p.tool].append(p)
@@ -98,7 +105,7 @@ def perturb(tools: dict[str, Tool], perturbations: list[Perturbation]) -> dict[s
         return tools
 
     def wrap(tool: Tool, faults: list[Perturbation]) -> Tool:
-        calls = 0
+        calls = already_called.get(tool.name, 0)
 
         def fn(args: dict[str, Any]) -> dict[str, Any]:
             nonlocal calls
