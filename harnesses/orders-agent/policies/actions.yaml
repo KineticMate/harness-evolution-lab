@@ -1,0 +1,6 @@
+# What the orders agent does for each intent. See hel/adapters/orders/agent.py for the
+# schema. Version 0.1.0 is a deliberately naive starting point for evolution.
+retry: {max_retries: 2}
+duplicate_charge: {refund: earliest}
+cancel: {refund_payments: true, when_not_cancellable: ticket}
+on_unknown_order: stop

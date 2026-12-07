@@ -16,6 +16,7 @@ from hel.core.harness import Harness
 from hel.core.types import AgentOutput, Failure, ScoredRun, Span, TaskInput
 from hel.observability.recorder import TraceRecorder
 from hel.replay.gateway import Tool, ToolGateway
+from hel.twin.world import World
 
 
 class AgentAdapter(Protocol):
@@ -27,7 +28,9 @@ class AgentAdapter(Protocol):
     def validate(self, harness: Harness) -> list[str]:
         """Static checks on harness files. Returns human-readable errors."""
 
-    def tools(self, fixture_dir: Path) -> dict[str, Tool]: ...
+    def tools(self, fixture_dir: Path, world: World | None = None) -> dict[str, Tool]:
+        """Tools for one run. Stateful adapters bind them to ``world``, a fresh copy of
+        the scenario's simulated world; stateless adapters ignore it."""
 
     def fixture_sha(self, fixture_dir: Path) -> str: ...
 

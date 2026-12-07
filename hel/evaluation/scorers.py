@@ -4,16 +4,56 @@
 * ``mrr``     reciprocal rank of the first returned item that belongs to any group.
 * ``success`` strict pass: recall >= task threshold AND no forbidden item returned
               AND the run finished cleanly. This is the headline binary metric.
+
+Stateful scenarios (profile ``world_state_v1``, tasks with ``checks``) are scored
+from the final world state, never from what the agent says it did:
+
+* ``success`` every check passes and the run finished cleanly
+* ``recall``  share of checks that pass (``hit_groups`` of ``n_groups``)
+* ``mrr``     always 0; there is no ranking
 """
 
 from __future__ import annotations
 
 from hel.core.types import RunRecord, Score, Task
+from hel.twin.checks import label, run_checks
 
 TOP_K = 5
 
 
+def score_world(task: Task, run: RunRecord) -> Score:
+    n = len(task.checks)
+    if run.status != "ok" or run.world is None or task.world is None:
+        return Score(
+            success=False,
+            recall=0.0,
+            mrr=0.0,
+            forbidden_hits=0,
+            hit_groups=0,
+            n_groups=n,
+            failed_checks=[label(c.check, c.args) for c in task.checks],
+        )
+    results = run_checks(
+        [(c.check, c.args) for c in task.checks],
+        task.world.state,
+        run.world.final_state,
+        run.world.events,
+    )
+    failed = [r.label for r in results if not r.passed]
+    return Score(
+        success=not failed,
+        recall=round((n - len(failed)) / max(1, n), 6),
+        mrr=0.0,
+        forbidden_hits=0,
+        hit_groups=n - len(failed),
+        n_groups=n,
+        failed_checks=failed,
+    )
+
+
 def score_run(task: Task, run: RunRecord) -> Score:
+    if task.checks:
+        return score_world(task, run)
     n_groups = len(task.relevant_groups)
     if run.status != "ok" or run.output is None:
         return Score(

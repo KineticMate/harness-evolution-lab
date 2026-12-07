@@ -1,0 +1,14 @@
+harness_id: orders-agent
+schema_version: 1
+version: 0.1.0
+adapter: orders
+# Only these files may be changed by a proposer. Enforced in code by the patcher.
+allowed_mutations:
+  - policies/intents.yaml
+  - policies/actions.yaml
+max_changed_files: 1
+max_patch_lines: 60
+budgets:
+  max_tool_calls: 12
+  max_cost_units: 10.0
+scoring_profile: world_state_v1

@@ -178,7 +178,7 @@ def test_runs_are_isolated_from_each_other(harness, dev):
 # ---------------------------------------------------------------- datasets
 
 
-@pytest.mark.parametrize("dataset_id", ["search-v1", "search-v2"])
+@pytest.mark.parametrize("dataset_id", ["search-v1", "search-v2", "orders-v1"])
 def test_committed_dataset_is_reproducible_from_the_generator(lab, dataset_id):
     committed = read_json(REPO / "datasets" / dataset_id / "MANIFEST.json")
     for name, checksum in committed["checksums"].items():

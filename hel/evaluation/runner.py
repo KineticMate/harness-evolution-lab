@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass
 from pathlib import Path
-from typing import Literal
+from typing import Any, Literal
 
 from hel.core.adapter import AgentAdapter, get_adapter
 from hel.core.harness import Harness, snapshot_harness
@@ -18,14 +20,37 @@ from hel.core.types import (
     Span,
     Task,
     TaskInput,
+    WorldOutcome,
+    WorldSpec,
 )
-from hel.core.util import artifact_root, read_json, read_jsonl, short_id, write_json, write_jsonl
+from hel.core.util import (
+    artifact_root,
+    canonical_json,
+    read_json,
+    read_jsonl,
+    sha256_text,
+    short_id,
+    write_json,
+    write_jsonl,
+)
 from hel.evaluation.datasets import Dataset
 from hel.evaluation.scorers import score_run
 from hel.observability.recorder import REDACTION_POLICY_VERSION, TraceRecorder
 from hel.replay.gateway import BudgetExceeded, ToolDenied, ToolGateway
+from hel.twin.world import World, perturb
 
-Mode = Literal["fresh", "event_playback", "snapshot_rerun"]
+Mode = Literal["fresh", "event_playback", "snapshot_rerun", "checkpoint_fork"]
+
+
+@dataclass(frozen=True)
+class Fork:
+    """Resume a recorded run after ``at`` tool calls, from the world as it was then."""
+
+    source_run: str
+    at: int
+    state: dict[str, dict[str, dict[str, Any]]]
+    events: list[dict[str, Any]]
+    checkpoints: list[dict[str, Any]]  # the source run's checkpoints up to ``at``
 
 
 def run_dir(run_id: str) -> Path:
@@ -48,6 +73,12 @@ def load_cassette(run_id: str) -> list[CassetteEntry]:
     return [CassetteEntry.model_validate(r) for r in read_jsonl(run_dir(run_id) / "cassette.jsonl")]
 
 
+def load_world(run_id: str) -> dict[str, Any]:
+    """Initial state, checkpoint after every tool call, final state and write events."""
+    data: dict[str, Any] = read_json(run_dir(run_id) / "world.json")
+    return data
+
+
 def execute(
     task: TaskInput,
     harness: Harness,
@@ -59,11 +90,24 @@ def execute(
     adapter: AgentAdapter | None = None,
     use_cache: bool = True,
     repeat: int = 0,
+    world: WorldSpec | None = None,
+    fork: Fork | None = None,
 ) -> RunRecord:
-    """Run one task. The agent only ever sees ``TaskInput`` (no gold labels)."""
+    """Run one task. The agent only ever sees ``TaskInput`` (no gold labels).
+
+    With ``world`` the tools act on a fresh simulated world built from it, and write
+    tools are allowed because they can only reach that copy. ``event_playback`` never
+    builds a world: every output, writes included, comes from the cassette.
+    """
     adapter = adapter or get_adapter(harness.manifest.adapter)
     fixture_sha = adapter.fixture_sha(fixture_dir)
+    if (mode == "checkpoint_fork") != (fork is not None):
+        raise ValueError("checkpoint_fork needs a fork point, and only it takes one")
     parts = [harness.sha, fixture_sha, task.task_id, task.query, mode]
+    if world is not None:
+        parts.append(sha256_text(canonical_json(world.model_dump())))
+    if fork is not None:
+        parts.append(f"fork:{fork.source_run}:{fork.at}")
     run_id = short_id("run", *parts, *([f"repeat{repeat}"] if repeat else []))
     directory = run_dir(run_id)
     if use_cache and mode == "fresh" and (directory / "run.json").exists():
@@ -78,12 +122,36 @@ def execute(
         trace_id=trace_id, run_id=run_id, task_id=task.task_id, harness_sha=harness.sha
     )
     replaying = mode == "event_playback"
+    sim = World(world.state) if world is not None and not replaying else None
+    checkpoints: list[dict[str, Any]] = []
+    if sim is not None:
+        if fork is not None:
+            sim.restore(fork.state, fork.events)
+            checkpoints = list(fork.checkpoints)
+        else:
+            checkpoints = [{"seq": 0, "state": sim.snapshot(), "events": 0}]
+    prefix = fork.at if fork is not None else 0
+
+    def checkpoint(entry: CassetteEntry) -> None:
+        if sim is not None and entry.seq > prefix:
+            events = len(sim.events())
+            checkpoints.append({"seq": entry.seq, "state": sim.snapshot(), "events": events})
+
+    tools = {}
+    if not replaying:
+        tools = adapter.tools(fixture_dir, sim)
+        if sim is not None and world is not None:
+            prefix_calls = Counter(e.tool for e in (cassette or [])[:prefix])
+            tools = perturb(tools, world.perturbations, dict(prefix_calls))
     gateway = ToolGateway(
-        tools={} if replaying else adapter.tools(fixture_dir),
+        tools=tools,
         recorder=recorder,
         budgets=harness.manifest.budgets,
-        mode="replay" if replaying else "live",
+        mode="replay" if replaying else ("fork" if fork is not None else "live"),
         cassette=cassette,
+        allow_writes=sim is not None,
+        replay_prefix=prefix,
+        after_call=checkpoint,
     )
     status: RunStatus = "ok"
     output: AgentOutput | None = None
@@ -96,6 +164,11 @@ def execute(
         status, error = "tool_denied", str(exc)
     except Exception as exc:  # an agent crash is a run outcome, not a harness crash
         status, error = "error", f"{type(exc).__name__}: {exc}"
+    if status == "ok" and gateway.calls < prefix:
+        # The restored world holds the effects of all ``prefix`` recorded calls; a
+        # harness that made fewer of them must not be credited with the rest.
+        status = "error"
+        error = f"diverged: made {gateway.calls} of the {prefix} calls before the fork point"
 
     record = RunRecord(
         run_id=run_id,
@@ -111,11 +184,23 @@ def execute(
         latency_ms=round(gateway.latency_ms, 3),
         tool_calls=gateway.calls,
         live_tool_calls=gateway.live_calls,
+        world=WorldOutcome(final_state=sim.snapshot(), events=sim.events()) if sim else None,
     )
     snapshot = snapshot_harness(harness)
     write_json(directory / "run.json", record.model_dump())
     write_jsonl(directory / "spans.jsonl", [s.model_dump() for s in recorder.ordered()])
     write_jsonl(directory / "cassette.jsonl", [e.model_dump() for e in gateway.recorded])
+    if sim is not None and world is not None:
+        write_json(
+            directory / "world.json",
+            {
+                "initial": world.state,
+                "checkpoints": checkpoints,
+                "final": sim.snapshot(),
+                "events": sim.events(),
+                **({"forked_from": {"run": fork.source_run, "at": fork.at}} if fork else {}),
+            },
+        )
     capsule = ReplayCapsule(
         capsule_id=short_id("rc", run_id),
         run_id=run_id,
@@ -134,6 +219,8 @@ def execute(
             "redaction_policy_version": REDACTION_POLICY_VERSION,
             "latency_and_cost": "simulated by fixture tools",
         },
+        world=world,
+        checkpoints=f"runs/{run_id}/world.json" if sim is not None else None,
     )
     write_json(directory / "capsule.json", capsule.model_dump())
     return record
@@ -154,6 +241,7 @@ def evaluate(
                 dataset.fixture_dir,
                 fixture_id=dataset.dataset_id,
                 repeat=repeat,
+                world=task.world,
             )
 
         run = attempt()

@@ -83,7 +83,7 @@ def load_dataset(dataset_id: str, split: Split) -> Dataset:
 def write_dataset(
     dataset_id: str,
     version: str,
-    catalog: list[dict[str, Any]],
+    catalog: Any,  # the fixture every task of the dataset shares (catalog, service contract)
     splits: dict[str, list[dict[str, Any]]],
 ) -> dict[str, Path]:
     """Write public splits into the repo and the sealed split outside of it."""
