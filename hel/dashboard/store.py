@@ -14,8 +14,9 @@ from pathlib import Path
 from typing import Any
 
 import yaml
-from pydantic import ValidationError
+from pydantic import BaseModel, ConfigDict, ValidationError
 
+from hel.control.release import ReleaseRecord
 from hel.core.types import (
     Attempt,
     EvidencePack,
@@ -80,6 +81,22 @@ RELEASE_FIELDS = (
     "reviewer",
     "target",
 )
+
+
+class ShadowSummary(BaseModel):
+    """Shape check for the shadow-check fields the dashboard formats as numbers or lists."""
+
+    cost_multiplier: float | None = None
+    p95_latency_multiplier: float | None = None
+    breaches: list[Any] | None = None
+
+
+class RegistryEvent(BaseModel):
+    """Shape check for a registry line; other keys are kept as details."""
+
+    model_config = ConfigDict(extra="allow")
+    harness_sha: str
+    status: str
 
 
 @dataclass
@@ -237,12 +254,12 @@ class Store:
     def _load_releases(self) -> None:
         for path in self._children("releases"):
             try:
-                raw = read_json(path / "release.json")
-            except (OSError, ValueError) as exc:
+                raw = ReleaseRecord.model_validate(read_json(path / "release.json")).model_dump()
+            except (OSError, ValueError, ValidationError) as exc:
                 self._problem(path, exc)
                 continue
             holdout = raw.get("holdout") or {}
-            view = {k: raw.get(k) for k in RELEASE_FIELDS}
+            view: dict[str, Any] = {k: raw.get(k) for k in RELEASE_FIELDS}
             view["holdout"] = {k: holdout.get(k) for k in HOLDOUT_AGGREGATES}
             view["holdout"]["dataset"] = {
                 k: (holdout.get("dataset") or {}).get(k)
@@ -276,11 +293,13 @@ class Store:
         for path in sorted(directory.glob("*.json")):
             try:
                 raw = read_json(path)
-            except (OSError, ValueError) as exc:
+                if not isinstance(raw, dict):
+                    raise ValueError("a shadow check is not an object")
+                ShadowSummary.model_validate({k: raw.get(k) for k in ShadowSummary.model_fields})
+            except (OSError, ValueError, ValidationError) as exc:
                 self._problem(path, exc)
                 continue
-            if isinstance(raw, dict):
-                checks.append({k: raw.get(k) for k in SHADOW_FIELDS})
+            checks.append({k: raw.get(k) for k in SHADOW_FIELDS})
         return checks
 
     def _load_registry(self) -> None:
@@ -292,13 +311,26 @@ class Store:
                 continue
             try:
                 event = json.loads(line)
-            except ValueError as exc:
+                if isinstance(event, dict):
+                    RegistryEvent.model_validate(event)
+            except (ValueError, ValidationError) as exc:
                 self._problem(path, exc)
                 continue
             if isinstance(event, dict):
                 self.registry.append(event)
 
     # -------------------------------------------------------------- runs
+
+    def run_key(self, run_id: str) -> tuple[str, str, str, str] | None:
+        """``(mode, harness_sha, task_id, fixture_sha)`` from run.json alone, without
+        loading or caching spans, or None if the record cannot be read."""
+        if run_id not in self.run_ids:
+            return None
+        try:
+            r = RunRecord.model_validate(read_json(self.root / "runs" / run_id / "run.json"))
+        except (OSError, ValueError, ValidationError):
+            return None  # reported when (and if) the run is loaded for a page
+        return r.mode, r.harness_sha, r.task_id, r.fixture_sha
 
     def run(self, run_id: str) -> RunData | None:
         if run_id in self._runs:

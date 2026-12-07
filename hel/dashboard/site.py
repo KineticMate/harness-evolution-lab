@@ -177,15 +177,33 @@ class Site:
             for proposal in rnd.proposals.values():
                 traces += proposal.evidence_trace_ids
             self.run_pages.update(store.trace_to_run[t] for t in traces if t in store.trace_to_run)
-        # Runs outside every experiment (single runs, replays, forks) are always shown.
-        self.run_pages.update(store.run_ids - referenced)
         if self.all_runs:
             self.run_pages = set(store.run_ids)
+        else:
+            self.run_pages.update(self._standalone_runs(referenced))
         for run_id in list(self.run_pages):
             data = store.run(run_id)
             source = (data.world or {}).get("forked_from", {}) if data else {}
             if isinstance(source, dict) and source.get("run") in store.run_ids:
                 self.run_pages.add(str(source["run"]))
+
+    def _standalone_runs(self, referenced: set[str]) -> set[str]:
+        """Runs outside every experiment (single runs, replays, forks); they always get a
+        page. A report references only the first repeat of each task, so an unreferenced
+        ``fresh`` run with the key of a referenced one is a later repeat, not standalone.
+        Only run.json is read here: repeats are never loaded with their spans."""
+        store = self.store
+        covered: set[tuple[str, str, str]] = set()
+        for run_id in referenced:
+            key = store.run_key(run_id)
+            if key is not None:
+                covered.add(key[1:])
+        standalone: set[str] = set()
+        for run_id in store.run_ids - referenced:
+            key = store.run_key(run_id)
+            if key is None or key[0] != "fresh" or key[1:] not in covered:
+                standalone.add(run_id)
+        return standalone
 
     def _verdict(self, exp: PairedReport, cumulative: dict[str, str]) -> Verdict:
         recorded = self.round_of_experiment.get(exp.experiment_id)
@@ -271,13 +289,27 @@ class Site:
             cls="grid",
         )
         latest_status: dict[str, dict[str, Any]] = {}
+        # Promotion records CHAMPION only for the new sha, so the replaced champion of
+        # the same harness keeps CHAMPION as its last event. Only the latest CHAMPION
+        # per harness_id is shown as such; earlier ones are shown as SUPERSEDED.
+        champion_of: dict[str, str] = {}
         for event in s.registry:
-            latest_status[str(event.get("harness_sha"))] = event
-        champions = [
-            [self.harness(sha), badge(str(e.get("status")), "good"), e.get("at", "")]
-            for sha, e in latest_status.items()
-            if e.get("status") in ("CHAMPION", "RELEASE_READY", "ROLLED_BACK")
-        ]
+            sha = str(event.get("harness_sha"))
+            latest_status[sha] = event
+            if event.get("status") == "CHAMPION":
+                champion_of[str(s.manifests.get(sha, {}).get("harness_id") or sha)] = sha
+        champions: list[list[Child]] = []
+        for sha, e in latest_status.items():
+            status = str(e.get("status"))
+            if status not in ("CHAMPION", "RELEASE_READY", "ROLLED_BACK"):
+                continue
+            harness_id = str(s.manifests.get(sha, {}).get("harness_id") or sha)
+            if status == "CHAMPION" and champion_of.get(harness_id) != sha:
+                champions.append(
+                    [self.harness(sha), badge("SUPERSEDED", "neutral"), e.get("at", "")]
+                )
+            else:
+                champions.append([self.harness(sha), badge(status, "good"), e.get("at", "")])
         evo_rows = [self._evolution_row(e) for e in s.evolutions[:5]]
         body = [
             tag("h1", "Harness Evolution Lab"),
@@ -1684,6 +1716,8 @@ def build(root: Path, out: Path, *, all_runs: bool = False) -> BuildResult:
     build created it (it carries a marker file), so a mistyped path deletes nothing.
     """
     out = out.resolve()
+    if out.exists() and not out.is_dir():
+        raise ValueError(f"{out} exists and is not a directory")
     if out.exists() and not (out / MARKER).is_file() and any(out.iterdir()):
         raise ValueError(f"{out} exists and was not created by `hel dashboard build`")
     store = Store.load(root)

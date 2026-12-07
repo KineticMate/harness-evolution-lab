@@ -18,6 +18,8 @@ from hel.core.harness import load_harness
 from hel.core.types import RunRecord
 from hel.core.util import artifact_root, write_json, write_jsonl
 from hel.dashboard import build
+from hel.dashboard.site import Site
+from hel.dashboard.store import Store
 from hel.evaluation.datasets import load_dataset, public_dir, sealed_dir
 from hel.evaluation.runner import evaluate
 from hel.evolution.round import evolve
@@ -326,3 +328,129 @@ def test_ids_from_file_contents_never_become_paths(store: Path, tmp_path: Path):
     assert not list(tmp_path.parent.rglob("escaped*"))
     assert not list((out / "exp").glob("*")) if (out / "exp").exists() else True
     assert result.problems == ["experiments/exp_0000000000aa: ValueError"]
+
+
+def _write_run(root: Path, run_id: str, harness_sha: str, task_id: str, mode: str) -> None:
+    run = RunRecord(
+        run_id=run_id,
+        trace_id=f"tr_{run_id[4:]}",
+        task_id=task_id,
+        harness_sha=harness_sha,
+        fixture_sha="f" * 64,
+        mode=mode,
+        status="ok",
+    )
+    write_json(root / "runs" / run_id / "run.json", run.model_dump())
+
+
+def test_repeats_of_experiment_runs_get_no_page_and_are_not_loaded(store: Path, tmp_path: Path):
+    root = tmp_path / "artifacts"
+    base, cand = "a" * 64, "c" * 64
+    runs = {
+        "run_000001": (base, "t1", "fresh"),  # repeat 0: referenced by the experiment
+        "run_000002": (cand, "t1", "fresh"),
+        "run_000003": (base, "t1", "fresh"),  # repeat 1: same key, not referenced
+        "run_000004": (cand, "t1", "fresh"),
+        "run_000005": (base, "t1", "checkpoint_fork"),  # a fork of an experiment run
+        "run_000006": (base, "t2", "fresh"),  # a single run outside every experiment
+    }
+    for run_id, (sha, task_id, mode) in runs.items():
+        _write_run(root, run_id, sha, task_id, mode)
+    report = json.loads(next(store.glob("experiments/*/report.json")).read_text())
+    row = {
+        **report["per_task"][0],
+        "task_id": "t1",
+        "baseline_success": 1.0,
+        "candidate_success": 1.0,
+        "baseline_run": "run_000001",
+        "candidate_run": "run_000002",
+    }
+    write_json(
+        root / "experiments" / "exp_0000000000ab" / "report.json",
+        {
+            **report,
+            "experiment_id": "exp_0000000000ab",
+            "dataset": {**report["dataset"], "split": "dev"},
+            "baseline_sha": base,
+            "candidate_sha": cand,
+            "n_runs_per_task": 2,
+            "per_task": [row],
+        },
+    )
+    site = Site(Store.load(root))
+    site.render()
+    assert site.run_pages == {"run_000005", "run_000006"}
+    loaded = {run_id for run_id, data in site.store._runs.items() if data is not None}
+    assert loaded <= site.run_pages
+
+
+def test_only_the_latest_champion_of_a_harness_is_shown_as_champion(tmp_path: Path):
+    root = tmp_path / "artifacts"
+    old, new, other = "1" * 64, "2" * 64, "3" * 64
+    for sha, version in ((old, "1.0.0"), (new, "1.1.0")):
+        manifest = root / "harnesses" / sha / "harness.yaml"
+        manifest.parent.mkdir(parents=True)
+        manifest.write_text(f"harness_id: orders-agent\nversion: {version}\n")
+    events = [(old, "CHAMPION"), (new, "RELEASE_READY"), (new, "CHAMPION"), (other, "CHAMPION")]
+    (root / "registry.jsonl").write_text(
+        "".join(
+            json.dumps({"at": "now", "harness_sha": s, "status": st}) + "\n" for s, st in events
+        )
+    )
+    build(root, tmp_path / "site")
+    index = (tmp_path / "site" / "index.html").read_text()
+    assert index.count(">CHAMPION</span>") == 2  # the new orders-agent and the other harness
+    assert index.count(">SUPERSEDED</span>") == 1
+
+
+def test_out_pointing_to_a_file_is_refused(tmp_path: Path):
+    out = tmp_path / "site.html"
+    out.write_text("keep me")
+    with pytest.raises(ValueError, match="not a directory"):
+        build(tmp_path / "artifacts", out)
+    assert out.read_text() == "keep me"
+
+
+@pytest.mark.parametrize(
+    "case",
+    ["release_list", "per_category_list", "success_string", "breaches_int", "registry_sha_list"],
+)
+def test_unexpected_shapes_are_skipped_as_problems(store: Path, tmp_path: Path, case: str):
+    root = tmp_path / "artifacts"
+    rel = root / "releases" / "rel_00000000beef"
+    record = json.loads(next(store.glob("releases/*/release.json")).read_text())
+    record["release_id"] = rel.name
+    holdout = record["holdout"]
+    if case == "release_list":
+        write_json(rel / "release.json", [record])
+    elif case == "per_category_list":
+        bad = {**holdout, "per_category": list(holdout["per_category"].values())}
+        write_json(rel / "release.json", {**record, "holdout": bad})
+    elif case == "success_string":
+        write_json(
+            rel / "release.json", {**record, "holdout": {**holdout, "success_baseline": "x"}}
+        )
+    else:
+        write_json(rel / "release.json", record)
+    if case == "breaches_int":
+        write_json(
+            rel / "shadow" / "shd_000000000001.json",
+            {"shadow_id": "shd_000000000001", "verdict": "FAIL", "breaches": 5},
+        )
+    (root / "registry.jsonl").write_text(
+        json.dumps({"at": "now", "harness_sha": "a" * 64, "status": "CHAMPION"})
+        + "\n"
+        + (
+            json.dumps({"at": "now", "harness_sha": ["a" * 64], "status": "CHAMPION"}) + "\n"
+            if case == "registry_sha_list"
+            else ""
+        )
+    )
+    result = build(root, tmp_path / "site")
+    where = {
+        "breaches_int": "releases/rel_00000000beef/shadow/shd_000000000001.json",
+        "registry_sha_list": "registry.jsonl",
+    }.get(case, "releases/rel_00000000beef")
+    assert len(result.problems) == 1 and result.problems[0].startswith(where + ":"), result.problems
+    releases = (tmp_path / "site" / "releases.html").read_text()
+    assert ("rel_00000000beef" in releases) == (case in ("breaches_int", "registry_sha_list"))
