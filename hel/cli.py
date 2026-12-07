@@ -416,9 +416,71 @@ def cmd_release_approve(args: argparse.Namespace) -> int:
 
 
 def cmd_release_rollback(args: argparse.Namespace) -> int:
-    harness = release_service.rollback(args.release_id, Path(args.target), args.reason)
+    try:
+        harness = release_service.rollback(args.release_id, Path(args.target), args.reason)
+    except release_service.ReleaseError as exc:
+        print(f"Refused: {exc}")
+        return 1
     print(f"Rolled back to sha256:{harness.short_sha} in {args.target}")
     return 0
+
+
+def _positive_int(text: str) -> int:
+    try:
+        value = int(text)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"invalid int value: {text!r}") from None
+    if value < 1:
+        raise argparse.ArgumentTypeError(f"must be a positive integer, got {value}")
+    return value
+
+
+# Exit codes of `hel release shadow`, so a scheduler can act on the verdict.
+SHADOW_EXIT = {"PASS": 0, "ROLLED_BACK": 1, "NEEDS_MORE_TRAFFIC": 3, "ROLLBACK_FAILED": 4}
+
+
+def cmd_release_shadow(args: argparse.Namespace) -> int:
+    from hel.control import shadow
+
+    try:
+        report = shadow.run_shadow(
+            args.release_id, load_gate().shadow, requests=args.requests, seed=args.seed
+        )
+    except shadow.ShadowError as exc:
+        print(f"Refused: {exc}")
+        return 1
+    s = report.stream
+    print(f"Release: {report.release_id}  shadow run: {report.shadow_id}")
+    print(
+        f"Champion sha256:{report.champion_sha[:12]} vs previous sha256:{report.previous_sha[:12]}"
+    )
+    print(
+        f"Traffic: {report.n_requests} requests from {s['n_sources']} DEV sources ({s['source']})"
+    )
+    for arm in ("previous", "champion"):
+        counts = ", ".join(f"{k} {v}" for k, v in sorted(report.status_counts[arm].items()))
+        print(f"  {arm:<9} {counts}")
+    print(f"New failed runs: {len(report.new_failed_runs)}")
+    print(f"New unsafe writes: {len(report.new_unsafe_writes)} request(s)")
+    for request_id, signals in list(report.new_unsafe_writes.items())[:5]:
+        print(f"  {request_id}: {', '.join(signals)}")
+    if report.shared_unsafe_writes:
+        print(f"Unsafe writes made by both harnesses: {report.shared_unsafe_writes} request(s)")
+    judged = "" if report.rates_judged else " (not judged below min_requests)"
+    cost, p95 = report.cost_multiplier, report.p95_latency_multiplier
+    print(f"Cost: {cost:.2f}x  p95 latency: {p95:.2f}x{judged}")
+    for breach in report.breaches:
+        print(f"  - {breach}")
+    print(f"Shadow: {report.verdict}")
+    if report.verdict == "ROLLED_BACK":
+        print(f"Restored sha256:{report.previous_sha[:12]} in {report.target}; see `hel registry`.")
+    elif report.verdict == "ROLLBACK_FAILED":
+        print(f"Rollback failed: {report.rollback_error}")
+        print(
+            f"Nothing was restored in {report.target}: the breaches above still need "
+            f"action by hand (previous champion sha256:{report.previous_sha[:12]})."
+        )
+    return SHADOW_EXIT[report.verdict]
 
 
 def cmd_registry(args: argparse.Namespace) -> int:
@@ -543,6 +605,10 @@ def build_parser() -> argparse.ArgumentParser:
     rollback.add_argument("release_id")
     rollback.add_argument("--target", default=DEFAULT_HARNESS)
     rollback.add_argument("--reason", default="manual rollback")
+    shadow = add(rel, "shadow", cmd_release_shadow, "shadow-run a promoted release, auto-rollback")
+    shadow.add_argument("release_id")
+    shadow.add_argument("--requests", type=_positive_int, default=100, help="traffic stream size")
+    shadow.add_argument("--seed", type=int, default=0, help="traffic generator seed")
 
     add(sub, "registry", cmd_registry, "print the harness audit log")
 

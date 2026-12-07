@@ -333,6 +333,7 @@ may change and caps patch size.
 | `hel release check --candidate REF` | Sealed holdout in a trusted subprocess; writes `PR_BODY.md` |
 | `hel release approve ID --reviewer NAME` | Apply the reviewed candidate to the working tree |
 | `hel release rollback ID` | Restore the previous champion |
+| `hel release shadow ID` | Shadow-run a promoted release against the previous champion; PASS, ROLLED_BACK (automatic), ROLLBACK_FAILED or NEEDS_MORE_TRAFFIC |
 | `hel registry` | Audit log of harness status transitions |
 | `hel dashboard build [--out DIR]` | Static HTML dashboard of experiments, rounds, releases, traces, diffs and coverage |
 
@@ -366,6 +367,12 @@ generated `dashboard/`.
   no write; a fork leaves its source run untouched and fails if the new harness
   diverges before the checkpoint.
 - Reports state `n_tasks`, `n_families`, runs per task and the CI method.
+- A shadow run of a promoted harness that breaks requests or makes new unsafe writes
+  rolls the release back automatically and records the reason in the registry; a
+  healthy one passes; a stream below `min_requests` gives `NEEDS_MORE_TRAFFIC`.
+- Rollback acts only on a harness a known release promoted, in the directory it was
+  applied to, while it still holds the promoted SHA. The shadow traffic stream holds no
+  SELECTION or SEALED family or query.
 
 ## Where this departs from the specification
 
@@ -388,6 +395,8 @@ in Polish) is the product brief. The decisions below are recorded in
   ([ADR-0004](docs/adr/0004-selection-statistics.md))
 - **Sealed holdout as a separate process with a ledger**, not a separate service.
   ([ADR-0005](docs/adr/0005-sealed-holdout.md))
+- **Shadow stage instead of canary**, on a traffic stream built from DEV wording, with
+  signals that need no gold labels. ([ADR-0008](docs/adr/0008-shadow-stage-and-automatic-rollback.md))
 - **A static HTML dashboard instead of a Next.js application.** Generated from the
   artifact store by plain Python templates; no server or new dependency.
   ([ADR-0009](docs/adr/0009-static-dashboard.md))
@@ -401,8 +410,11 @@ in Polish) is the product brief. The decisions below are recorded in
 - **A model-backed agent on the digital twin**, generated scenario phrasings and
   richer perturbations (stale reads, concurrent writes, injected instructions in
   records). The twin, state-based scoring, `checkpoint_fork` and coverage exist.
-- **Canary, shadow traffic and automatic rollback triggers** (rest of P4). `approve`
-  and `rollback` are manual and act on the working tree only.
+- **Canary on live traffic.** There is no production traffic. `hel release shadow`
+  compares a promoted harness with the previous one on a stream generated from DEV
+  wording and rolls back automatically; its thresholds are proposed, not decided
+  ([ADR-0008](docs/adr/0008-shadow-stage-and-automatic-rollback.md)). Rollback still
+  acts on the working tree.
 - **Second adapter, Harbor integration** (P5), and the dashboard beyond its first
   static views: trends across releases, Pareto and Sankey charts, a scenario library.
 - **OS-level isolation.** The sealed split is protected by process separation and a

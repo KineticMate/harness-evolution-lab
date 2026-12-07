@@ -50,7 +50,42 @@ def release_dir(release_id: str) -> Path:
 
 
 def load_release(release_id: str) -> ReleaseRecord:
-    return ReleaseRecord.model_validate(read_json(release_dir(release_id) / "release.json"))
+    path = release_dir(release_id) / "release.json"
+    if not path.is_file():
+        raise ReleaseError(f"unknown release {release_id!r}")
+    return ReleaseRecord.model_validate(read_json(path))
+
+
+def release_target(record: ReleaseRecord) -> Path:
+    """The harness directory a release was applied to by ``approve``."""
+    if record.target is None:
+        raise ReleaseError(f"release {record.release_id} was never applied to a harness")
+    return Path(record.target).resolve()
+
+
+def check_live(record: ReleaseRecord, target: Path | None = None) -> Path:
+    """Refuse unless ``target`` holds exactly the harness this release promoted.
+
+    Rollback and the shadow stage act only on a harness that a known release put in
+    place, and only while it is still there unchanged. ``target`` defaults to the
+    directory the release was applied to. Returns that directory.
+    """
+    if record.status != "CHAMPION":
+        raise ReleaseError(
+            f"release {record.release_id} is {record.status}, not a promoted CHAMPION"
+        )
+    target = target or release_target(record)
+    if target.resolve() != release_target(record):
+        raise ReleaseError(
+            f"release {record.release_id} was applied to {record.target}, not to {target}"
+        )
+    current = load_harness(target).sha
+    if current != record.candidate_sha:
+        raise ReleaseError(
+            f"{target} holds sha256:{current[:12]}, not sha256:{record.candidate_sha[:12]} "
+            f"promoted by release {record.release_id}"
+        )
+    return target.resolve()
 
 
 def lineage(baseline_sha: str, candidate_sha: str) -> list[dict[str, Any]]:
@@ -232,20 +267,24 @@ def approve(release_id: str, reviewer: str, target: Path) -> Harness:
     write_json(
         release_dir(release_id) / "release.json",
         record.model_copy(
-            update={"status": "CHAMPION", "reviewer": reviewer, "target": str(target)}
+            update={"status": "CHAMPION", "reviewer": reviewer, "target": str(target.resolve())}
         ).model_dump(),
     )
     registry.record(promoted.sha, "CHAMPION", release_id=release_id, reviewer=reviewer)
     return promoted
 
 
-def rollback(release_id: str, target: Path, reason: str) -> Harness:
+def rollback(release_id: str, target: Path, reason: str, **details: Any) -> Harness:
+    """Restore the champion a release replaced. ``details`` go into the registry."""
     record = load_release(release_id)
+    check_live(record, target)
     restored = _restore(record.baseline_sha, target)
     write_json(
         release_dir(release_id) / "release.json",
         record.model_copy(update={"status": "ROLLED_BACK"}).model_dump(),
     )
-    registry.record(record.candidate_sha, "ROLLED_BACK", release_id=release_id, reason=reason)
+    registry.record(
+        record.candidate_sha, "ROLLED_BACK", release_id=release_id, reason=reason, **details
+    )
     registry.record(restored.sha, "CHAMPION", release_id=release_id, reason="rollback")
     return restored

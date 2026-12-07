@@ -632,3 +632,32 @@ def build() -> tuple[dict[str, Any], dict[str, list[dict[str, Any]]]]:
                     }
                 )
     return domain_fixture(), splits
+
+
+def build_traffic(n: int, seed: int = 0) -> list[dict[str, Any]]:
+    """A gold-free request stream for the shadow stage (ADR-0008).
+
+    Requests reuse the wording of DEV families only, so nothing from SELECTION or
+    SEALED reaches the stream. Every request gets a fresh world from its own seed: new
+    order ids, amounts and payments. Rows carry the request and its world, never checks.
+    """
+    dev_families = [
+        (f"orders_{category}_{f_index + 1:02d}", category, templates, options)
+        for category, families in all_families().items()
+        for f_index, (templates, options) in enumerate(families)
+        if SPLIT_ORDER[f_index % len(SPLIT_ORDER)] == "dev"
+    ]
+    rows: list[dict[str, Any]] = []
+    for i in range(n):
+        family_id, category, templates, options = dev_families[i % len(dev_families)]
+        world, _gold, oid = _build_task(category, options, _seed("traffic", seed, family_id, i))
+        template = templates[(i // len(dev_families)) % len(templates)]
+        rows.append(
+            {
+                "id": f"traffic_{seed}_{i + 1:04d}",
+                "source": family_id,
+                "query": template.format(o=oid),
+                "world": world,
+            }
+        )
+    return rows
