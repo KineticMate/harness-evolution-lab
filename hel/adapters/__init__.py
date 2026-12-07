@@ -5,6 +5,8 @@ from collections.abc import Callable
 from hel.adapters.orders.agent import OrdersAdapter
 from hel.adapters.orders.proposer import SURFACE_GUIDE as ORDERS_GUIDE
 from hel.adapters.orders.proposer import HeuristicOrdersProposer
+from hel.adapters.orders_llm.agent import SURFACE_GUIDE as ORDERS_LLM_GUIDE
+from hel.adapters.orders_llm.agent import OrdersLLMAdapter
 from hel.adapters.search.agent import SearchAdapter
 from hel.adapters.search.proposer import SURFACE_GUIDE, HeuristicSearchProposer
 from hel.adapters.search_llm.agent import SURFACE_GUIDE as LLM_AGENT_GUIDE
@@ -16,6 +18,7 @@ from hel.evolution.proposer import Proposer
 register(SearchAdapter())
 register(SearchLLMAdapter())
 register(OrdersAdapter())
+register(OrdersLLMAdapter())
 
 # (adapter id, proposer name) -> factory
 PROPOSERS: dict[tuple[str, str], Callable[[], Proposer]] = {
@@ -24,4 +27,5 @@ PROPOSERS: dict[tuple[str, str], Callable[[], Proposer]] = {
     ("search-llm", "llm"): lambda: LLMProposer(LLM_AGENT_GUIDE),
     ("orders", "heuristic"): HeuristicOrdersProposer,
     ("orders", "llm"): lambda: LLMProposer(ORDERS_GUIDE),
+    ("orders-llm", "llm"): lambda: LLMProposer(ORDERS_LLM_GUIDE),
 }

@@ -11,6 +11,7 @@ import pytest
 REPO = Path(__file__).resolve().parents[1]
 BASELINE = REPO / "tests" / "fixtures" / "search-agent-v0.1.0"
 ORDERS_BASELINE = REPO / "tests" / "fixtures" / "orders-agent-v0.1.0"
+ORDERS_LLM_BASELINE = REPO / "tests" / "fixtures" / "orders-llm-agent-v0.1.0"
 
 
 @pytest.fixture(scope="session", autouse=True)
@@ -21,6 +22,7 @@ def lab(tmp_path_factory: pytest.TempPathFactory) -> Path:
     shutil.copytree(REPO / "control", root / "control")
     shutil.copytree(BASELINE, root / "harnesses" / "search-agent")
     shutil.copytree(ORDERS_BASELINE, root / "harnesses" / "orders-agent")
+    shutil.copytree(ORDERS_LLM_BASELINE, root / "harnesses" / "orders-llm-agent")
     shutil.copytree(
         REPO / "harnesses" / "search-llm-agent", root / "harnesses" / "search-llm-agent"
     )
@@ -37,6 +39,23 @@ def lab(tmp_path_factory: pytest.TempPathFactory) -> Path:
         catalog, splits = module.build()
         write_dataset(module.DATASET_ID, module.DATASET_VERSION, catalog, splits)
     return root
+
+
+@pytest.fixture(autouse=True)
+def no_provider(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Tests never call the provider: the real model client factories raise.
+
+    ``orders_llm`` imports the factory by name, so it is patched in both modules. A test
+    that needs a model installs a fake ``model_fn`` on the adapter instead.
+    """
+    import hel.adapters.orders_llm.agent as orders_llm_agent
+    import hel.adapters.search_llm.agent as search_llm_agent
+
+    def forbidden() -> None:
+        raise RuntimeError("tests must not call the provider; install a fake model_fn")
+
+    for module in (orders_llm_agent, search_llm_agent):
+        monkeypatch.setattr(module, "_anthropic_model_fn", forbidden)
 
 
 @pytest.fixture()
