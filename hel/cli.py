@@ -30,7 +30,7 @@ from hel.evaluation.scorers import score_run
 from hel.evolution import registry
 from hel.evolution.proposer import Proposer
 from hel.evolution.round import evolve, prior_attempts
-from hel.evolution.selection import constraint_violations, evidence_gaps
+from hel.evolution.selection import constraint_violations, paired_decision
 from hel.replay import engine as replay_engine
 from hel.twin.flow import coverage, path_of
 
@@ -294,16 +294,7 @@ def cmd_eval_compare(args: argparse.Namespace) -> int:
     dataset = load_dataset(args.dataset, args.split)
     report = compare_paired(baseline, candidate, dataset)
     directory = report_io.save(report)
-    gate = load_gate().selection
-    violations = constraint_violations(report, gate)
-    gaps = [] if violations else evidence_gaps(report, gate)
-    decision = (
-        "REJECTED"
-        if violations
-        else "NEEDS_MORE_EVIDENCE"
-        if gaps
-        else "ELIGIBLE_FOR_RELEASE_CHECK"
-    )
+    decision, reasons = paired_decision(report, load_gate().selection)
     print(f"Experiment: {report.experiment_id}")
     print(f"Tasks: {report.n_tasks} in {report.n_families} families")
     print(f"Baseline success: {report.success_baseline:.3f}")
@@ -314,7 +305,7 @@ def cmd_eval_compare(args: argparse.Namespace) -> int:
     )
     print(f"Cost multiplier: {report.cost_multiplier:.2f}")
     print(f"Critical regressions: {len(report.critical_regressions)}")
-    for reason in violations + gaps:
+    for reason in reasons:
         print(f"  - {reason}")
     print(f"Decision: {decision}")
     print(f"Report: {directory / 'report.md'}")
@@ -506,6 +497,15 @@ def cmd_dashboard_build(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_mcp_serve(args: argparse.Namespace) -> int:
+    try:
+        from hel.mcp.server import main as serve
+    except ImportError as exc:
+        print(f"error: {exc}; install the extra: pip install -e '.[mcp]'", file=sys.stderr)
+        return 2
+    return serve(["--root", args.root] if args.root else [])
+
+
 # ------------------------------------------------------------------ parser
 
 
@@ -620,6 +620,10 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="render every recorded run and every experiment pair, not only changed ones",
     )
+
+    mcp = group("mcp", "Model Context Protocol server for coding agents")
+    serve = add(mcp, "serve", cmd_mcp_serve, "serve the lab's tools over stdio")
+    serve.add_argument("--root", default=None, help="lab root (default: HEL_ROOT or cwd)")
     return parser
 
 
