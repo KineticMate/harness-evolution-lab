@@ -1,7 +1,7 @@
 # One description per tool, shown to the model. Input schemas are fixed in code.
-get_order: Get an order by its id.
-list_payments: List the payments of an order.
-refund_payment: Refund a payment.
-cancel_order: Cancel an order.
+get_order: Get an order and its status.
+list_payments: List an order's payments and their status.
+refund_payment: Refund one captured payment.
+cancel_order: Cancel a pending or paid order. Does not refund payments.
 create_ticket: Create a support ticket for an order.
-finish: Finish the task with the intent of the request and a reply to the customer.
+finish: End the task with the intent and a short reply.
