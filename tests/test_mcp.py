@@ -7,6 +7,7 @@ from ``hel.adapters.orders_llm.fake``; no test reaches the provider.
 
 from __future__ import annotations
 
+import os
 import shutil
 from pathlib import Path
 from typing import Any
@@ -59,7 +60,7 @@ def refused(name: str, arguments: dict[str, Any]) -> str:
 @pytest.fixture()
 def llm_copy(lab: Path, tmp_path: Path) -> str:
     """A fresh orders-llm harness SHA, so no cached run can stand in for a model call."""
-    target = tmp_path / "orders-llm-copy"
+    target = lab / "harnesses" / f"orders-llm-copy-{tmp_path.name}"  # inside the lab root
     shutil.copytree(lab / ORDERS_LLM, target)
     system = target / "prompts" / "system.md"
     system.write_text(system.read_text() + f"\n<!-- {tmp_path.name} -->\n")
@@ -242,6 +243,57 @@ def test_spend_is_metered_under_a_generous_cap(llm_copy: str, scripted_model: An
     assert 0 < spend["spent_usd"] < 5.0
     assert result["warnings"] == []
     assert result["summary"]["n_tasks"] == 2
+
+
+def test_unpriced_model_is_refused_before_any_call(llm_copy: str) -> None:
+    model_yaml = Path(llm_copy) / "policies" / "model.yaml"
+    model_yaml.write_text(
+        model_yaml.read_text().replace("claude-haiku-5-5", "claude-unpriced-model")
+    )
+    calls: list[dict[str, Any]] = []
+    adapter = get_adapter("orders-llm")
+    previous = adapter.model_fn  # type: ignore[attr-defined]
+    fake = ScriptedSupportModel()
+
+    def counting(request: dict[str, Any]) -> dict[str, Any]:
+        calls.append(request)
+        return fake(request)
+
+    adapter.model_fn = counting  # type: ignore[attr-defined]
+    try:
+        result = ok(
+            "eval_run",
+            {"harness": llm_copy, "dataset": "orders-v1", "limit": 2, "max_usd": 1e-9},
+        )
+    finally:
+        adapter.model_fn = previous  # type: ignore[attr-defined]
+    assert calls == []
+    assert result["spend"]["unpriced_models"] == ["claude-unpriced-model"]
+    assert any("no price" in w for w in result["warnings"])
+
+
+def test_harness_paths_stay_inside_the_lab_root(lab: Path, tmp_path: Path) -> None:
+    outside = tmp_path / "outside"
+    shutil.copytree(lab / SEARCH, outside)
+    (outside / "secret.txt").write_text("not for the store")
+    for ref in (str(outside), os.path.relpath(outside, lab)):
+        assert "outside the lab root" in refused(
+            "eval_run", {"harness": ref, "dataset": "search-v1", "limit": 1}
+        )
+
+
+def test_a_broken_harness_does_not_break_the_listing(lab: Path) -> None:
+    broken = lab / "harnesses" / "zz-broken"
+    broken.mkdir()
+    (broken / "harness.yaml").write_text("adapter: [unclosed\n")
+    try:
+        rows = ok("list_harnesses")["harnesses"]
+        assert any(r["path"].endswith("zz-broken") and "error" in r for r in rows)
+        assert "while parsing" in refused(
+            "eval_run", {"harness": "harnesses/zz-broken", "dataset": "search-v1"}
+        )
+    finally:
+        shutil.rmtree(broken)
 
 
 def test_cli_exposes_the_server() -> None:

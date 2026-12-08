@@ -14,6 +14,7 @@ from functools import wraps
 from pathlib import Path
 from typing import Annotated, Any, Literal, ParamSpec
 
+import yaml
 from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from mcp_types import ToolAnnotations
@@ -70,6 +71,7 @@ LAB_ERRORS = (
     FileNotFoundError,
     KeyError,
     ValueError,
+    yaml.YAMLError,
 )
 
 

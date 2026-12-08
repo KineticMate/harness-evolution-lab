@@ -28,8 +28,10 @@ the same services behind a surface that encodes the lab's rules.
 - **The sealed split is unreachable.** The split argument is an enum of `dev` and
   `selection`; the service refuses any other split even in a process that holds
   `HEL_TRUSTED_RELEASE_RUNNER`; the server drops that flag at start. Dataset ids must
-  be ones `list_datasets` reports, and run ids must match `run_<12 hex>`, so no
-  argument becomes a path outside the stores.
+  be ones `list_datasets` reports, run ids must match `run_<12 hex>`, and a harness
+  directory must lie inside the lab root and outside the sealed store (loading a
+  harness reads and snapshots every file under it), so no argument becomes a path
+  outside the stores.
 - **No tool approves, promotes, rolls back or runs the sealed holdout.** Those stay
   human steps on the CLI. `evolve` returns a candidate SHA and the CLI command a human
   runs next, and never writes to the harness directory.
@@ -37,7 +39,8 @@ the same services behind a surface that encodes the lab's rules.
   runs live only when the call passes `max_usd`. For the duration of the call the
   adapter's `model_fn` is replaced by a guard that checks the running total before
   each model call, adds the cost from the reply's token usage and the price table,
-  and raises once the cap is used up. The result reports the cap, the spend, the
+  and raises once the cap is used up. A model missing from the price table is refused
+  before its first call, because its spend could not be counted. The result reports the cap, the spend, the
   number of calls made and refused, and marks an incomplete measurement; `compare`
   then saves no report and gives decision `INCOMPLETE`. `evolve` refuses stochastic
   adapters and uses only the heuristic proposer, so no tool call spends money on a

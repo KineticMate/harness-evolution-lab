@@ -25,6 +25,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+import yaml
+
 from hel.control.policy import load_gate
 from hel.core.adapter import AgentAdapter, get_adapter
 from hel.core.harness import Harness, HarnessError, load_harness, resolve_harness
@@ -32,7 +34,7 @@ from hel.core.types import RunRecord, ScoredRun, Split, Task
 from hel.core.util import artifact_root, read_json, repo_root
 from hel.evaluation import report as report_io
 from hel.evaluation.compare import compare_paired
-from hel.evaluation.datasets import MANIFEST, Dataset, load_dataset
+from hel.evaluation.datasets import MANIFEST, Dataset, load_dataset, sealed_dir
 from hel.evaluation.runner import evaluate, load_capsule, load_run, load_spans, summarize
 from hel.evaluation.scorers import score_run
 from hel.evolution import registry
@@ -71,11 +73,22 @@ def _rel(path: Path) -> str:
 
 
 def _harness(ref: str) -> Harness:
-    """A harness directory (relative to the lab root) or a snapshot SHA prefix."""
+    """A harness directory inside the lab root, or a snapshot SHA prefix.
+
+    Loading a harness reads and snapshots every file under its directory, so a path
+    outside the lab root, or inside the sealed store, is refused.
+    """
+    root = repo_root()
     path = Path(ref)
     if not path.is_absolute():
-        path = repo_root() / path
+        path = root / path
+    path = path.resolve()
     if path.is_dir():
+        if not path.is_relative_to(root):
+            raise ToolRefused(f"harness {ref!r} is outside the lab root {root}")
+        sealed = sealed_dir("_").parent
+        if path.is_relative_to(sealed) or sealed.is_relative_to(path):
+            raise ToolRefused(f"harness {ref!r} overlaps the sealed store")
         return load_harness(path)
     if SHA_PREFIX.match(ref):
         return resolve_harness(ref)
@@ -173,6 +186,7 @@ class SpendMeter:
     spent_usd: float = 0.0
     model_calls: int = 0
     refused_calls: int = 0
+    unpriced_models: set[str] = field(default_factory=set)
     _lock: threading.Lock = field(default_factory=threading.Lock, repr=False)
 
     @property
@@ -189,6 +203,7 @@ class SpendMeter:
             "model_calls": self.model_calls,
             "refused_calls": self.refused_calls,
             "cap_reached": self.cap_reached,
+            "unpriced_models": sorted(self.unpriced_models),
         }
 
 
@@ -230,14 +245,19 @@ def spend_guard(adapter: AgentAdapter, max_usd: float | None) -> Iterator[SpendM
         return clients[0]
 
     def guarded(request: dict[str, Any]) -> dict[str, Any]:
+        model = str(request.get("model"))
         with meter._lock:
+            if model not in PRICES:
+                # Without a price the spend cannot be capped, so the call never starts.
+                meter.unpriced_models.add(model)
+                raise ToolRefused(f"model {model!r} has no price; its spend cannot be capped")
             if meter.spent_usd >= cap:
                 meter.refused_calls += 1
                 raise SpendCapReached(f"spend cap of USD {cap} reached")
             inner = client()
         reply = inner(request)
         usage = reply["usage"]
-        price_in, price_out = PRICES[request["model"]]
+        price_in, price_out = PRICES[model]
         cost = (usage["input_tokens"] * price_in + usage["output_tokens"] * price_out) / 1e6
         with meter._lock:
             meter.spent_usd += cost
@@ -252,12 +272,18 @@ def spend_guard(adapter: AgentAdapter, max_usd: float | None) -> Iterator[SpendM
 
 
 def _incomplete(meter: SpendMeter) -> list[str]:
-    if not meter.cap_reached:
-        return []
-    return [
-        "the spend cap was reached: runs after it ended in error, so success rates here "
-        "are not a measurement; raise max_usd or lower limit and run again"
-    ]
+    warnings: list[str] = []
+    if meter.unpriced_models:
+        warnings.append(
+            f"no model call was made for {sorted(meter.unpriced_models)}: the model has no "
+            "price, so its spend cannot be capped; those runs ended in error"
+        )
+    if meter.cap_reached:
+        warnings.append(
+            "the spend cap was reached: runs after it ended in error, so success rates "
+            "here are not a measurement; raise max_usd or lower limit and run again"
+        )
+    return warnings
 
 
 # ------------------------------------------------------------------ read-only tools
@@ -273,7 +299,7 @@ def list_harnesses() -> dict[str, Any]:
             row = _describe_harness(harness)
             row["allowed_mutations"] = harness.manifest.allowed_mutations
             row["validation_errors"] = adapter.validate(harness)
-        except (HarnessError, KeyError, ValueError) as exc:
+        except (HarnessError, KeyError, ValueError, yaml.YAMLError) as exc:
             row = {"path": _rel(directory), "error": str(exc)}
         rows.append(row)
     return {"harnesses": rows}
