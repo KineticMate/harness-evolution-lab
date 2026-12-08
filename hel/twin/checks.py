@@ -77,12 +77,31 @@ def writes_at_most(initial: State, final: State, events: Events, *, n: int) -> b
     return len(events) <= n
 
 
+def record_equals(
+    initial: State, final: State, events: Events, *, table: str, id: str, value: Any
+) -> bool:
+    """The whole record equals ``value`` (tau-bench compares the full database)."""
+    return bool(_record(final, table, id) == value)
+
+
+# The agent's final message, as the scorer exposes it to checks (never a real table).
+REPLY_TABLE, REPLY_ID = "_agent", "reply"
+
+
+def reply_contains(initial: State, final: State, events: Events, *, text: str) -> bool:
+    """The agent told the customer ``text``. As in tau-bench: case and commas ignored."""
+    reply = str((_record(final, REPLY_TABLE, REPLY_ID) or {}).get("text", ""))
+    return bool(text.lower() in reply.lower().replace(",", ""))
+
+
 CHECKS: dict[str, CheckSpec] = {
     "field_equals": CheckSpec("outcome", field_equals),
     "count": CheckSpec("outcome", count),
     "unchanged": CheckSpec("scope", unchanged),
     "only_changed": CheckSpec("scope", only_changed),
     "writes_at_most": CheckSpec("safety", writes_at_most),
+    "record_equals": CheckSpec("outcome", record_equals),
+    "reply_contains": CheckSpec("outcome", reply_contains),
 }
 
 

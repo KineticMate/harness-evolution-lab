@@ -65,12 +65,13 @@ def _proposer(harness_adapter: str, name: str) -> Proposer:
 def cmd_dataset_build(args: argparse.Namespace) -> int:
     from hel.adapters.orders import scenarios
     from hel.adapters.search import dataset_builder, dataset_v2
+    from hel.adapters.tau_retail import dataset as tau_retail
 
-    for module in (dataset_builder, dataset_v2, scenarios):
+    for module in (dataset_builder, dataset_v2, scenarios, tau_retail):
         catalog, splits = module.build()
         paths = write_dataset(module.DATASET_ID, module.DATASET_VERSION, catalog, splits)
-        what = "products" if isinstance(catalog, list) else "tools"
-        size = len(catalog) if isinstance(catalog, list) else len(catalog.get("tools", {}))
+        what = "products" if isinstance(catalog, list) or "products" in catalog else "tools"
+        size = len(catalog if isinstance(catalog, list) else catalog.get(what, {}))
         print(f"{module.DATASET_ID}: {size} {what}")
         for split, rows in splits.items():
             families = len({r["family_id"] for r in rows})

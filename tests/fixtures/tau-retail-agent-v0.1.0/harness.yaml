@@ -1,0 +1,16 @@
+harness_id: tau-retail-agent
+schema_version: 1
+version: 0.1.0
+adapter: tau-retail-sdk
+# Only these files may be changed by a proposer. policies/model.yaml is not listed:
+# the solver model and its turn limit are frozen.
+allowed_mutations:
+  - prompts/system.md
+  - prompts/policy.md
+  - prompts/tools.yaml
+max_changed_files: 2
+max_patch_lines: 150
+budgets:
+  max_tool_calls: 30      # retail tool calls per task
+  max_cost_units: 0.50    # USD per task, as reported by the Agent SDK (max_budget_usd)
+scoring_profile: world_state_v1

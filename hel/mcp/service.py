@@ -15,6 +15,7 @@ agent:
 
 from __future__ import annotations
 
+import dataclasses
 import re
 import sys
 import threading
@@ -23,7 +24,7 @@ from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import yaml
 
@@ -229,6 +230,10 @@ def spend_guard(adapter: AgentAdapter, max_usd: float | None) -> Iterator[SpendM
 
     cap = float(max_usd)
     meter = SpendMeter(cap_usd=cap)
+    if hasattr(adapter, "agent_fn"):  # an agent framework that owns its model calls
+        with _agent_guard(adapter, meter, cap):
+            yield meter
+        return
     ModelFn = Callable[[dict[str, Any]], dict[str, Any]]
     previous: ModelFn | None = getattr(adapter, "model_fn", None)
     clients: list[ModelFn] = []
@@ -269,6 +274,54 @@ def spend_guard(adapter: AgentAdapter, max_usd: float | None) -> Iterator[SpendM
         yield meter
     finally:
         adapter.model_fn = previous  # type: ignore[attr-defined]
+
+
+@contextmanager
+def _agent_guard(adapter: AgentAdapter, meter: SpendMeter, cap: float) -> Iterator[None]:
+    """Cap an adapter whose framework makes its own model calls (the Agent SDK).
+
+    Its model calls cannot be intercepted one by one, so the cap is applied per run:
+    a run starts only while spend is below the cap, its own budget is lowered to what is
+    left, and its reported cost is added when it ends. Runs already in flight finish,
+    so spend can pass the cap by at most what ``max_workers - 1`` runs spend.
+    """
+    from hel.adapters.tau_retail.agent import AgentRequest, AgentResult
+
+    previous = getattr(adapter, "agent_fn", None)
+    agents: list[Callable[[AgentRequest], AgentResult]] = []
+
+    def inner() -> Callable[[AgentRequest], AgentResult]:
+        if previous is not None:
+            return cast(Callable[[AgentRequest], AgentResult], previous)
+        if not agents:
+            # Looked up at call time, so a patched factory (tests) is honoured.
+            factory: Callable[[], Callable[[AgentRequest], AgentResult]] = sys.modules[
+                type(adapter).__module__
+            ]._sdk_agent_fn
+            agents.append(factory())
+        return agents[0]
+
+    def guarded(request: AgentRequest) -> AgentResult:
+        with meter._lock:
+            left = cap - meter.spent_usd
+            if left <= 0:
+                meter.refused_calls += 1
+                raise SpendCapReached(f"spend cap of USD {cap} reached")
+            agent = inner()
+        budget = min(request.max_budget_usd, left)
+        result = agent(dataclasses.replace(request, max_budget_usd=budget))
+        with meter._lock:
+            meter.spent_usd += result.cost_usd
+            meter.model_calls += result.num_turns
+            if result.stop == "max_budget" and budget < request.max_budget_usd:
+                meter.refused_calls += 1  # stopped by what was left of the cap
+        return result
+
+    adapter.agent_fn = guarded  # type: ignore[attr-defined]
+    try:
+        yield
+    finally:
+        adapter.agent_fn = previous  # type: ignore[attr-defined]
 
 
 def _incomplete(meter: SpendMeter) -> list[str]:

@@ -301,3 +301,44 @@ def test_cli_exposes_the_server() -> None:
 
     args = build_parser().parse_args(["mcp", "serve"])
     assert args.func.__name__ == "cmd_mcp_serve"
+
+
+@pytest.fixture()
+def tau_copy(lab: Path, tmp_path: Path) -> str:
+    """A fresh tau-retail harness SHA inside the lab root."""
+    target = lab / "harnesses" / f"tau-retail-copy-{tmp_path.name}"
+    shutil.copytree(lab / "harnesses" / "tau-retail-agent", target)
+    system = target / "prompts" / "system.md"
+    system.write_text(system.read_text() + f"\n<!-- {tmp_path.name} -->\n")
+    return str(target)
+
+
+@pytest.fixture()
+def scripted_retail_agent():
+    from hel.adapters.tau_retail.fake import ScriptedRetailAgent
+
+    adapter = get_adapter("tau-retail-sdk")
+    previous = adapter.agent_fn  # type: ignore[attr-defined]
+    adapter.agent_fn = ScriptedRetailAgent()  # type: ignore[attr-defined]
+    yield adapter
+    adapter.agent_fn = previous  # type: ignore[attr-defined]
+
+
+def test_agent_sdk_runs_need_a_spend_cap(tau_copy: str) -> None:
+    args = {"harness": tau_copy, "dataset": "tau-retail-v1", "limit": 1}
+    assert "pass max_usd" in refused("eval_run", args)
+
+
+def test_agent_sdk_spend_is_capped_per_run(tau_copy: str, scripted_retail_agent: Any) -> None:
+    fake = scripted_retail_agent.agent_fn
+    args = {"harness": tau_copy, "dataset": "tau-retail-v1", "limit": 8, "max_usd": 0.004}
+    spend = ok("eval_run", args)["spend"]
+    assert spend["cap_reached"] is True
+    assert spend["refused_calls"] >= 1
+    # Runs start only below the cap; in-flight runs may finish past it.
+    assert 0.004 <= spend["spent_usd"] < 0.004 + 4 * 0.05
+    assert scripted_retail_agent.agent_fn is fake
+
+    generous = ok("eval_run", {**args, "limit": 2, "max_usd": 5.0})
+    assert generous["spend"]["cap_reached"] is False
+    assert generous["summary"]["success"] == 1.0
