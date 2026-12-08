@@ -13,10 +13,13 @@ dependencies = ["pydantic>=2.6", "pyyaml>=6.0"]
 
 [project.optional-dependencies]
 llm = ["anthropic>=2.8"]
-dev = ["pytest>=8", "ruff>=0.6", "mypy>=1.10", "types-PyYAML"]
+mcp = ["mcp>=2.3,<3"]
+# The MCP SDK is in dev so that CI type-checks and tests the server.
+dev = ["pytest>=8", "ruff>=0.6", "mypy>=1.10", "types-PyYAML", "mcp>=2.3,<3"]
 
 [project.scripts]
 hel = "hel.cli:main"
+hel-mcp = "hel.mcp.server:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["hel"]

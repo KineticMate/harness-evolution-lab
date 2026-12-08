@@ -306,6 +306,51 @@ SEALED split appears only as the aggregates the release record stores; a test ch
 that no sealed task id or query reaches any generated file.
 Design: [ADR-0009](docs/adr/0009-static-dashboard.md).
 
+## MCP server for coding agents
+
+`hel mcp serve` (or `hel-mcp`) is a stdio [MCP](https://modelcontextprotocol.io) server
+that lets a coding agent such as Claude Code drive the loop through tools instead of
+parsing CLI text. It needs the optional extra:
+
+```bash
+.venv/bin/pip install -e '.[mcp]'
+claude mcp add hel -- "$PWD/.venv/bin/hel-mcp" --root "$PWD"
+```
+
+Add `--scope project` to write the entry to `.mcp.json` for everyone who clones the
+repository. `--root` is the lab root (default: `HEL_ROOT` or the working directory);
+harness arguments are paths relative to it or snapshot SHA prefixes.
+
+| Tool | What it does |
+|---|---|
+| `list_harnesses`, `list_datasets` | Harnesses with adapter, SHA, mutable files and validation errors; datasets with DEV and SELECTION counts |
+| `eval_run` | Run a harness on DEV or SELECTION; metrics plus the failed runs |
+| `show_run` | One run: status, output, score, span summary, world writes |
+| `replay_event` | Replay a run from its cassette; asserts no live call and an identical trace |
+| `replay_fork` | Resume a stateful run after N calls on its recorded world, under another harness |
+| `diagnose` | Failure clusters on DEV with severity, example traces and the linked harness files |
+| `compare` | Paired baseline vs candidate: delta, 95% CI, cost, regressions, gate decision |
+| `evolve` | Rounds of propose, test and select, for deterministic adapters only |
+| `registry_log` | The harness audit log |
+
+The rules the CLI leaves to the operator are enforced by the server, because the caller
+is an agent:
+
+- Only DEV and SELECTION are reachable; the split argument is an enum of those two, the
+  service refuses anything else, and the server process drops the trusted-runner flag at
+  start. There is no tool for the sealed holdout, release approval, promotion, rollback
+  or the shadow stage: those stay human steps on the CLI.
+- `evolve` runs only deterministic adapters with their heuristic proposer.
+- Model-backed adapters (`search-llm`, `orders-llm`) run live only when the call passes
+  `max_usd`. The cap is checked before every model call and the result reports what was
+  spent; once it is reached, later calls fail and the result is marked incomplete.
+  Calls already in flight still finish, so spend can pass the cap by at most one call
+  per worker. Cached runs cost nothing.
+
+Tool logic lives in `hel/mcp/service.py` and imports nothing from the SDK; the server
+in `hel/mcp/server.py` only declares arguments and maps lab errors to tool errors.
+Design: [ADR-0012](docs/adr/0012-mcp-server.md).
+
 ## How it works
 
 ```
@@ -361,6 +406,7 @@ may change and caps patch size.
 | `hel release shadow ID` | Shadow-run a promoted release against the previous champion; PASS, ROLLED_BACK (automatic), ROLLBACK_FAILED or NEEDS_MORE_TRAFFIC |
 | `hel registry` | Audit log of harness status transitions |
 | `hel dashboard build [--out DIR]` | Static HTML dashboard of experiments, rounds, releases, traces, diffs and coverage |
+| `hel mcp serve [--root DIR]` | Stdio MCP server with the loop's tools for a coding agent (extra `.[mcp]`) |
 
 `REF` is a harness directory or a SHA prefix of a snapshot under `artifacts/harnesses/`.
 
@@ -402,6 +448,10 @@ generated `dashboard/`.
 - Rollback acts only on a harness a known release promoted, in the directory it was
   applied to, while it still holds the promoted SHA. The shadow traffic stream holds no
   SELECTION or SEALED family or query.
+- The MCP server has no release, approval, rollback or sealed tool; it refuses the
+  sealed split even in a process holding the trusted flag; a model-backed adapter
+  without `max_usd` is refused before any model call; a spend cap stops model calls
+  once it is used up; `evolve` leaves the harness directory unchanged.
 
 ## Where this departs from the specification
 
@@ -463,6 +513,7 @@ hel/adapters/orders  the scripted support agent on the orders twin, scenarios, p
 hel/adapters/orders_llm  the model-backed support agent on the orders twin, stand-in model
 hel/twin             simulated world, state checks, flow graph and coverage
 hel/dashboard        static HTML dashboard generated from the artifact store
+hel/mcp              MCP server: the loop as tools for a coding agent
 harnesses/           versioned harnesses (the editable surface)
 control/             release gate policy (immutable to proposers)
 datasets/            per dataset: fixture, DEV and SELECTION splits with checksums

@@ -44,6 +44,17 @@ def evidence_gaps(report: PairedReport, gate: SelectionGate) -> list[str]:
     return reasons
 
 
+def paired_decision(report: PairedReport, gate: SelectionGate) -> tuple[str, list[str]]:
+    """Verdict of one paired comparison under the selection gate, with its reasons."""
+    violations = constraint_violations(report, gate)
+    if violations:
+        return "REJECTED", violations
+    gaps = evidence_gaps(report, gate)
+    if gaps:
+        return "NEEDS_MORE_EVIDENCE", gaps
+    return "ELIGIBLE_FOR_RELEASE_CHECK", []
+
+
 def decide(
     round_id: str,
     champion_sha: str,
