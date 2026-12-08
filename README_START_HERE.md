@@ -11,7 +11,6 @@
 ## Zawartość
 
 - `Harness_Evolution_Lab_MASTER_SPEC.md` — główna, kompletna specyfikacja.
-- `assets/plurai_reference_user_screenshot.png` — screenshot Plurai dostarczony w rozmowie.
 - `assets/01..08_*.png` — autorskie diagramy, wykresy i koncept UI.
 - `assets/01..08_*.svg` — wersje wektorowe powyższych wizualizacji.
 - `examples/*.yaml` — przykładowe manifesty i scenariusze (szkice kontraktów).
