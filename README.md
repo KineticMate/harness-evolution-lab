@@ -11,8 +11,11 @@ rewriting, retry and context policies around the model. Every change is a falsif
 hypothesis with a prediction written down before it is tested.
 
 Status: working vertical slice (roadmap phases P0–P3 and the core of P4) on three
-agents: the deterministic `search-agent`, the model-backed `search-llm-agent` and the
-scripted `orders-agent` on a stateful digital twin. See
+agents: the deterministic `search-agent`, the model-backed `search-llm-agent`, and the
+scripted `orders-agent` and model-backed `orders-llm-agent` on a stateful digital twin.
+On `orders-llm-agent` the loop found a prompt change that raised strict success on the
+sealed holdout from 0.711 to 1.000 (+28.9 pp, 95% CI [+16.2, +43.5]); see
+[the twin agent](#model-backed-agent-on-the-twin). See
 [what is not built](#what-is-not-built-yet).
 
 ## Quickstart
@@ -263,11 +266,36 @@ service, as for the scripted agent; cost is the model's tokens in USD.
 ([`hel/adapters/orders_llm`](hel/adapters/orders_llm),
 [ADR-0011](docs/adr/0011-model-backed-orders-agent.md))
 
-It is built and tested with a scripted stand-in model only. A live run is pending the
-owner's approval. Estimated, not measured: about USD 0.06 per DEV pass (105 tasks) and
-USD 0.17-0.20 per DEV evaluation with 3 repeats, at most about USD 0.45; the estimate
-comes from the stand-in's transcripts and matches the tokens per call of recorded
-`search-llm` runs.
+Tests use a scripted stand-in model only. The live results below come from local runs
+on 2026-12-08 with the real model; the artifacts are in the local store, not in git.
+
+**Baseline (`5504f62d8861`, version 0.1.0), one DEV pass:** strict success 0.714
+(75/105) for USD 0.053 and 273 model calls, no run errors. Failures by category:
+`cancel_blocked` 0/15 (the agent says it cannot cancel but does not open the ticket),
+`transient_error` 6/15 (opens a ticket instead of retrying a timeout),
+`return_refund` 11/15, `cancel_refund` 13/15 (cancels without refunding). Diagnosis
+grouped them as `missing_write` 26, `wrong_target_write` 3, `unfinished` 1.
+
+**Evolution (`hel evolve ... --budget-usd 5`, 3 rounds, about USD 2.72 for agent and
+proposer together):**
+
+| Round | Decision | What happened |
+|---:|---|---|
+| 1 | `NO_CHANGE` | A decision table in the system prompt gained +27.9 pp on DEV but cost 1.15x; rules in the tool descriptions regressed `cancel_refund` by -64 pp (the model read "cancel" as "cancel and refund"); a generic "act, do not offer" principle gained +32.4 pp on SELECTION but cost 1.16x. |
+| 2 | `WINNER` | The proposer read the round-1 rejections: a compact table, minimal tool descriptions with the key preconditions, and no text outside tool calls. SELECTION 0.670 -> 1.000, +33.0 pp, 95% CI [+19.7, +47.9], cost 1.10x. |
+| 3 | `NO_CHANGE` | DEV was at 100%; a context-policy change gave -0.32 pp and was rejected. |
+
+**Sealed holdout (`hel release check`, release `rel_4a5ea0d1baed`):** 105 tasks in 35
+families, 3 runs per task. Strict success 0.711 -> 1.000, +28.89 pp, 95% CI
+[+16.19, +43.49] pp, cost 1.10x. A human approved the release and the change is in
+`harnesses/orders-llm-agent/prompts/` (rollback: `hel release rollback rel_4a5ea0d1baed`).
+
+What this does and does not show: the gain held on tasks the loop never saw, and the
+holdout estimate (+28.9 pp) is close to the biased SELECTION one (+33.0 pp). The
+holdout uses the same request types as DEV and SELECTION (issue #17), so it shows
+generalisation to new orders and phrasings of known request types, not to new request
+types. The winning prompt lists exactly those types. These are single evaluations; run
+`hel eval noise` before you compare a later candidate against this one.
 
 ```bash
 .venv/bin/python scripts/orders_llm_dry_run.py   # stand-in model, no key, no spend
@@ -482,15 +510,16 @@ in Polish) is the product brief. The decisions below are recorded in
 
 ## What is not built yet
 
-- **A promoted improvement of the model-backed agent.** The loop runs end to end on
-  it and has so far correctly refused every candidate. Likely next steps: more DEV
+- **A promoted improvement of `search-llm-agent`.** The loop runs end to end on it and
+  has so far correctly refused every candidate. (`orders-llm-agent` has one, see
+  [the twin agent](#model-backed-agent-on-the-twin).) Likely next steps: more DEV
   families in the small categories so regressions show up where the proposer can
   see them, and more repeats to push the false-rejection rate below 15%.
-- **A live run of the model-backed agent on the digital twin.** `orders-llm` is built
-  and tested with a stand-in model; its live evaluation awaits approval for spend
-  ([ADR-0011](docs/adr/0011-model-backed-orders-agent.md)). Also missing: generated
-  scenario phrasings and richer perturbations in the dataset (stale reads, concurrent
-  writes, injected instructions in records; the last exists only as a test).
+- **Harder scenarios for the model-backed twin agent.** `orders-llm` now has a
+  holdout-confirmed improvement, but its request types are shared across splits
+  (issue #17). Missing: held-out request types, generated scenario phrasings and
+  richer perturbations (stale reads, concurrent writes, injected instructions in
+  records; the last exists only as a test).
 - **Canary on live traffic.** There is no production traffic. `hel release shadow`
   compares a promoted harness with the previous one on a stream generated from DEV
   wording and rolls back automatically; its thresholds are proposed, not decided
