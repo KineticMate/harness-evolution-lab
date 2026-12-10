@@ -63,10 +63,10 @@ def _proposer(harness_adapter: str, name: str) -> Proposer:
 
 
 def cmd_dataset_build(args: argparse.Namespace) -> int:
-    from hel.adapters.orders import scenarios
+    from hel.adapters.orders import scenarios, scenarios_v2
     from hel.adapters.search import dataset_builder, dataset_v2
 
-    for module in (dataset_builder, dataset_v2, scenarios):
+    for module in (dataset_builder, dataset_v2, scenarios, scenarios_v2):
         catalog, splits = module.build()
         paths = write_dataset(module.DATASET_ID, module.DATASET_VERSION, catalog, splits)
         what = "products" if isinstance(catalog, list) else "tools"
@@ -387,6 +387,12 @@ def cmd_release_check(args: argparse.Namespace) -> int:
     print(f"Sealed holdout: {h.n_tasks} tasks in {h.n_families} families (aggregates only)")
     print(f"Success: {h.success_baseline:.3f} -> {h.success_candidate:.3f} ({h.delta_pp:+.2f} pp)")
     print(f"95% CI: [{h.ci95_pp[0]:+.2f}, {h.ci95_pp[1]:+.2f}] pp")
+    for name, stratum in h.per_stratum.items():
+        print(
+            f"  {name}: {stratum.success_baseline:.3f} -> {stratum.success_candidate:.3f} "
+            f"({stratum.delta_pp:+.2f} pp, 95% CI [{stratum.ci95_pp[0]:+.2f}, "
+            f"{stratum.ci95_pp[1]:+.2f}] pp, {stratum.n} tasks)"
+        )
     print(f"Holdout checks used: {record.queries_used}/{record.queries_budget}")
     for reason in record.reasons:
         print(f"  - {reason}")

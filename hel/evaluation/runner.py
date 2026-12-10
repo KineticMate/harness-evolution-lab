@@ -266,6 +266,10 @@ def evaluate_repeats(
 
 def summarize(scored: list[ScoredRun]) -> dict[str, float]:
     n = max(1, len(scored))
+    by_stratum: dict[str, list[bool]] = {}
+    for s in scored:
+        if s.task.stratum is not None:
+            by_stratum.setdefault(s.task.stratum, []).append(s.score.success)
     return {
         "n_tasks": len(scored),
         "success": round(sum(s.score.success for s in scored) / n, 4),
@@ -273,4 +277,8 @@ def summarize(scored: list[ScoredRun]) -> dict[str, float]:
         "mrr_at_5": round(sum(s.score.mrr for s in scored) / n, 4),
         "mean_cost_units": round(sum(s.run.cost_units for s in scored) / n, 4),
         "mean_latency_ms": round(sum(s.run.latency_ms for s in scored) / n, 3),
+        **{
+            f"success[{stratum}]": round(sum(values) / len(values), 4)
+            for stratum, values in sorted(by_stratum.items())
+        },
     }
