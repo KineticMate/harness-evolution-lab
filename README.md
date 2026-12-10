@@ -383,6 +383,88 @@ small model (Claude Haiku 5.5): a prompt that helps a small model can hold a str
 one back, and that was not measured. The dataset was written by someone who had read
 the promoted prompt; no task was tuned to it, but that is not a blind design.
 
+### Model tiers: does the harness still help a stronger model?
+
+Rules that help a small model can add nothing to a stronger one, or hold it back.
+`hel eval tiers` runs one pair of harnesses on several solver models and reports the
+harness effect per model ([ADR-0015](docs/adr/0015-model-tier-study.md)):
+
+```bash
+PAIR="--baseline tests/fixtures/orders-llm-agent-v0.1.0 --candidate harnesses/orders-llm-agent"
+MODELS=claude-haiku-5-5,claude-sonnet-5-5,claude-opus-5-5
+hel eval tiers $PAIR --dataset orders-v2 --models $MODELS --estimate              # no model call
+hel eval tiers $PAIR --dataset orders-v2 --models $MODELS --families 1 --max-usd 8  # pilot
+hel eval tiers $PAIR --dataset orders-v2 --models $MODELS --max-usd 40             # full split
+```
+
+Each tier runs the two harnesses with only `policies/model.yaml` changed. Prompts, tool
+descriptions, effort and `max_tokens` stay as they are, and the cost budget of a task is
+scaled by the price ratio so that a stronger model has the same token allowance. Per
+model the study reports both success rates, the delta with its interval, the strata,
+cost per run, and `helps`, `hurts` or `no measurable effect`. Every tier after the
+first also reports its delta minus the first tier's delta, paired by task. Refusals,
+replies cut at `max_tokens` and budget stops are counted per tier. No fallback model
+is used: a refusal is a failed run of the tier that refused. The study is saved under
+`artifacts/studies/`.
+
+**Pilot, local live run on 2026-12-10.** 30 tasks in 10 families (`--families 1`),
+3 runs per task and harness, naive prompt `5504f62d8861` against the promoted prompt
+`963ad7a3fdd2`, study `tiers_64e7fcbd217f`. Spend USD 5.65; `--estimate` had said
+USD 6.18.
+
+| Model | Naive | Promoted | Delta | 95% CI | Delta vs Haiku | USD per run (naive, promoted) |
+|---|---:|---:|---:|---|---|---|
+| Claude Haiku 5.5 | 0.800 | 1.000 | +20.00 pp | [+0.00, +50.00] | reference | 0.00055, 0.00060 |
+| Claude Sonnet 5.5 | 0.833 | 1.000 | +16.67 pp | [+0.00, +40.00] | -3.33 pp [-10.00, +0.00] | 0.00988, 0.01086 |
+| Claude Opus 5.5 | 0.767 | 1.000 | +23.33 pp | [+0.00, +46.67] | +3.33 pp [-10.00, +20.00] | 0.02002, 0.02205 |
+
+What it shows. The promoted prompt scores 1.000 on every tier, with no refusal, no
+reply cut at `max_tokens` and no budget stop: nothing suggests that it holds a stronger
+model back. The naive prompt fails in the same place on every tier: `cancel_refund` is
+0 of 9 runs on all three models and `cancel_blocked` is 0.00, 0.33 and 0.33. Both need
+a rule of the shop that the naive prompt does not state (refund the payment after a
+cancel; open a ticket when the order has shipped). A stronger model does not guess a
+rule it was not given: Claude Opus 5.5 cancelled the order and told the customer that
+no refund had been started. It also failed two `transient_error` tasks by opening a
+ticket for a return the records did not show, where the policy says refund.
+
+What it does not show. With 10 families every interval touches zero, so every tier
+reads `no measurable effect`: this is a smoke signal, and the full split (about USD 23
+more for both models at the measured cost per run) would be the measurement. More
+important, the pair does not separate two things the promoted prompt does: it states
+the shop's rules, and it prescribes the turns. The naive prompt lacks both.
+
+**Third arm: the rules as written, and no prescribed turns.**
+`tests/fixtures/orders-llm-agent-policy-only` is the naive harness with the nine rules
+of `SHOP_POLICY` added to its system prompt. Same pilot, policy-only prompt
+`59187211c38f` against the promoted prompt, study `tiers_4effb585c137`, local live run
+on 2026-12-10, USD 3.20:
+
+| Model | Policy only | Promoted | Delta | 95% CI | Delta vs Haiku | Cost of promoted |
+|---|---:|---:|---:|---|---|---:|
+| Claude Haiku 5.5 | 0.967 | 1.000 | +3.33 pp | [+0.00, +10.00] | reference | 0.93x |
+| Claude Sonnet 5.5 | 0.967 | 1.000 | +3.33 pp | [+0.00, +10.00] | +0.00 pp [+0.00, +0.00] | 0.94x |
+| Claude Opus 5.5 | 0.967 | 1.000 | +3.33 pp | [+0.00, +10.00] | +0.00 pp [+0.00, +0.00] | 0.94x |
+
+- **Most of the promoted prompt's gain is information.** On the same 30 tasks the
+  naive prompt scores 0.77 to 0.83, the plain policy 0.967 and the promoted prompt
+  1.000, on every model, the small one included.
+- **The prescribed turns are neither a crutch nor a cage here.** The gap between the
+  plain policy and the promoted prompt is the same on all three models.
+- **What the loop's prompt adds over the plain policy** is a 6 to 7% lower cost (it is
+  shorter) and one task.
+- **That one task is a label that the policy does not settle.** "Can I still cancel
+  order 51342?" for a shipped order: all three models answered the question and wrote
+  nothing (rule 6, a question needs no write); the dataset expects a ticket (rule 2).
+  The promoted prompt passes because its table sends every cancel of a shipped order to
+  a ticket. One of the 150 SELECTION tasks has this wording. The dataset was not
+  changed: a new build changes the checksum under the recorded results.
+
+Limits: 10 families and one run of the study, so the intervals touch zero. The
+policy-only prompt is the dataset's own rule text handed to the agent. It is a
+reference point, not a candidate that the loop produced, and it was not sent to the
+gate.
+
 ## Dashboard
 
 ```bash
@@ -505,6 +587,7 @@ may change and caps patch size.
 | `hel eval noise` | A/A run of one harness and the gate's verdict on it |
 | `hel eval coverage` | Flow-graph coverage of a split: visited, untested and unexpected edges |
 | `hel eval compare --candidate REF` | Paired A/B with CI and a gate decision |
+| `hel eval tiers --baseline REF --candidate REF --models A,B` | The same pair on several solver models; `--estimate` prices it without a model call, `--max-usd` caps a live study |
 | `hel evolve --rounds N` | Diagnose, propose, gate, select; `--resume`, `--patience` |
 | `hel release check --candidate REF` | Sealed holdout in a trusted subprocess; writes `PR_BODY.md` |
 | `hel release approve ID --reviewer NAME` | Apply the reviewed candidate to the working tree |
@@ -517,8 +600,8 @@ may change and caps patch size.
 `REF` is a harness directory or a SHA prefix of a snapshot under `artifacts/harnesses/`.
 
 Artifacts land in `artifacts/` (git-ignored): `runs/`, `harnesses/`, `candidates/`,
-`experiments/`, `rounds/`, `evolution/`, `releases/`, `registry.jsonl`, and the
-generated `dashboard/`.
+`experiments/`, `studies/`, `rounds/`, `evolution/`, `releases/`, `registry.jsonl`, and
+the generated `dashboard/`.
 
 ## Guarantees that are tested
 
@@ -597,9 +680,14 @@ in Polish) is the product brief. The decisions below are recorded in
   0.997 on the sealed split of `orders-v2`, held-out kinds included
   ([ADR-0014](docs/adr/0014-held-out-situations.md)), so the twin can no longer rank
   a better harness for Claude Haiku 5.5. Missing: situations hard enough to leave
-  room, the same harness pair on a stronger model, a rule that accepts a candidate
-  that is as good and cheaper (the gate only accepts gains), generated scenario
-  phrasings, stale reads and concurrent writes, and strata in the dashboard.
+  room, a rule that accepts a candidate that is as good and cheaper (the gate only
+  accepts gains), generated scenario phrasings, stale reads and concurrent writes,
+  and strata in the dashboard. The same harness pair on stronger models has a tool
+  (`hel eval tiers`, [ADR-0015](docs/adr/0015-model-tier-study.md)) and two 30-task
+  pilots, one of them against a policy-only prompt; the full split has not been run.
+  The pilots say that the twin mostly measures whether the agent was told the shop's
+  rules, so a benchmark that hands the policy to every agent is the better place to
+  measure a harness.
 - **Canary on live traffic.** There is no production traffic. `hel release shadow`
   compares a promoted harness with the previous one on a stream generated from DEV
   wording and rolls back automatically; its thresholds are proposed, not decided

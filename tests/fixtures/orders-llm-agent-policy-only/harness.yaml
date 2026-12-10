@@ -1,0 +1,16 @@
+harness_id: orders-llm-agent
+schema_version: 1
+version: 0.1.0-policy-only
+adapter: orders-llm
+# Only these files may be changed by a proposer. policies/model.yaml is not listed:
+# the solver model and its settings are frozen.
+allowed_mutations:
+  - prompts/system.md
+  - prompts/tools.yaml
+  - policies/context.yaml
+max_changed_files: 2
+max_patch_lines: 120
+budgets:
+  max_tool_calls: 24      # model calls and service calls together
+  max_cost_units: 0.05    # USD per task
+scoring_profile: world_state_v1

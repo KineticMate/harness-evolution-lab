@@ -79,6 +79,40 @@ def load_world(run_id: str) -> dict[str, Any]:
     return data
 
 
+def _run_id(
+    harness: Harness,
+    fixture_sha: str,
+    task: TaskInput,
+    mode: Mode,
+    world: WorldSpec | None,
+    fork: Fork | None,
+    repeat: int,
+) -> str:
+    parts = [harness.sha, fixture_sha, task.task_id, task.query, mode]
+    if world is not None:
+        parts.append(sha256_text(canonical_json(world.model_dump())))
+    if fork is not None:
+        parts.append(f"fork:{fork.source_run}:{fork.at}")
+    return short_id("run", *parts, *([f"repeat{repeat}"] if repeat else []))
+
+
+def recorded_run(
+    task: Task, harness: Harness, dataset: Dataset, *, repeat: int = 0
+) -> RunRecord | None:
+    """The recorded fresh run ``evaluate`` would reuse for this sample, if there is one.
+
+    Nothing is executed. A failed sample of a stochastic executor does not count: it is
+    run again, so it is not a result yet.
+    """
+    adapter = get_adapter(harness.manifest.adapter)
+    fixture_sha = adapter.fixture_sha(dataset.fixture_dir)
+    run_id = _run_id(harness, fixture_sha, task.to_input(), "fresh", task.world, None, repeat)
+    if not (run_dir(run_id) / "run.json").exists():
+        return None
+    run = load_run(run_id)
+    return run if adapter.deterministic or run.status == "ok" else None
+
+
 def execute(
     task: TaskInput,
     harness: Harness,
@@ -103,12 +137,7 @@ def execute(
     fixture_sha = adapter.fixture_sha(fixture_dir)
     if (mode == "checkpoint_fork") != (fork is not None):
         raise ValueError("checkpoint_fork needs a fork point, and only it takes one")
-    parts = [harness.sha, fixture_sha, task.task_id, task.query, mode]
-    if world is not None:
-        parts.append(sha256_text(canonical_json(world.model_dump())))
-    if fork is not None:
-        parts.append(f"fork:{fork.source_run}:{fork.at}")
-    run_id = short_id("run", *parts, *([f"repeat{repeat}"] if repeat else []))
+    run_id = _run_id(harness, fixture_sha, task, mode, world, fork, repeat)
     directory = run_dir(run_id)
     if use_cache and mode == "fresh" and (directory / "run.json").exists():
         cached = load_run(run_id)
