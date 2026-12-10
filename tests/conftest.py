@@ -31,11 +31,11 @@ def lab(tmp_path_factory: pytest.TempPathFactory) -> Path:
     os.environ["HEL_SEALED_DIR"] = str(root / "sealed-store")
     os.environ.pop("HEL_TRUSTED_RELEASE_RUNNER", None)
 
-    from hel.adapters.orders import scenarios
+    from hel.adapters.orders import scenarios, scenarios_v2
     from hel.adapters.search import dataset_builder, dataset_v2
     from hel.evaluation.datasets import write_dataset
 
-    for module in (dataset_builder, dataset_v2, scenarios):
+    for module in (dataset_builder, dataset_v2, scenarios, scenarios_v2):
         catalog, splits = module.build()
         write_dataset(module.DATASET_ID, module.DATASET_VERSION, catalog, splits)
     return root

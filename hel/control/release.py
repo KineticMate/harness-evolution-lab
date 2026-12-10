@@ -222,6 +222,7 @@ def pr_body(record: ReleaseRecord, baseline: Harness, candidate: Harness, diff: 
         f"95% CI of the delta: [{h.ci95_pp[0]:+.2f}, {h.ci95_pp[1]:+.2f}] pp. "
         f"Holdout checks used: {record.queries_used}/{record.queries_budget}.",
         "",
+        *([*report_io.stratum_table(h)[1:], ""] if h.per_stratum else []),
         "### Release gates",
         "",
         "- [x] Static validation and mutation allowlist",

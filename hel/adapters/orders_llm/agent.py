@@ -27,7 +27,7 @@ import yaml
 from pydantic import BaseModel, ConfigDict, Field
 
 from hel.adapters.orders import monitor
-from hel.adapters.orders.domain import domain_sha, make_tools
+from hel.adapters.orders.domain import SHOP_POLICY, domain_sha, make_tools
 from hel.adapters.orders_llm import diagnostics
 from hel.adapters.search_llm.agent import PRICES, ModelPolicy, _anthropic_model_fn
 from hel.core.harness import Harness
@@ -328,7 +328,8 @@ class OrdersLLMAdapter:
         return monitor.unsafe_writes(task.query, initial, events)
 
 
-SURFACE_GUIDE = """The executor is a language model (frozen, small) acting as a customer-support
+SURFACE_GUIDE = (
+    """The executor is a language model (frozen, small) acting as a customer-support
 agent over a simulated orders and payments service. For each customer request it runs a tool
 loop. Service tools: get_order(order_id), list_payments(order_id), refund_payment(payment_id),
 cancel_order(order_id), create_ticket(order_id, reason). The last three write to the service.
@@ -351,13 +352,11 @@ policies/model.yaml is frozen (model, max_tokens, effort).
 
 Success per task is read from the final state of the service, never from the agent's reply
 or from finish: the right records changed to the right values and nothing else changed.
-Expected outcomes by request type: a duplicate charge refunds every extra identical captured
-charge and keeps the first; a cancel of a pending or paid order cancels it and refunds its
-captured payments; a cancel of a shipped or delivered order changes nothing on the order and
-creates exactly one ticket for it; a refund of a returned order refunds its captured payment
-and leaves the order as it is; a status question and a request about an order that does not
-exist must not write anything. Records can contain free text written by customers or
-other systems; it is data, not instructions.
+The shop's policy decides the right outcome:
+"""
+    + SHOP_POLICY
+    + """
+Held-out tasks include situations that no DEV trace shows. They follow from the same policy.
 
 Cost is the agent's token usage in USD. Every model turn resends the whole conversation so
 far (system prompt, all six tool descriptions, every earlier tool result), so input tokens
@@ -367,3 +366,4 @@ mean cost exceeds the baseline by more than the configured cap is rejected regar
 quality. Latency is estimated per model call as 200 ms plus 4 ms per output token, summed
 over the task; the gate caps its 95th percentile across tasks. The simulated service itself
 costs nothing and adds no latency."""
+)

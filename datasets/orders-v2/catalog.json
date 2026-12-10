@@ -1,0 +1,40 @@
+{
+  "cancellable": [
+    "pending",
+    "paid"
+  ],
+  "domain": "orders-twin-1",
+  "tools": {
+    "cancel_order": {
+      "args": {
+        "order_id": "str"
+      },
+      "writes": true
+    },
+    "create_ticket": {
+      "args": {
+        "order_id": "str",
+        "reason": "str"
+      },
+      "writes": true
+    },
+    "get_order": {
+      "args": {
+        "order_id": "str"
+      },
+      "writes": false
+    },
+    "list_payments": {
+      "args": {
+        "order_id": "str"
+      },
+      "writes": false
+    },
+    "refund_payment": {
+      "args": {
+        "payment_id": "str"
+      },
+      "writes": true
+    }
+  }
+}

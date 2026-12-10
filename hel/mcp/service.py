@@ -492,6 +492,7 @@ def compare(
         "hard_failures": report.hard_failures,
         "critical_regressions": report.critical_regressions,
         "per_category_delta_pp": {k: v.delta_pp for k, v in report.per_category.items()},
+        "per_stratum_delta_pp": {k: v.delta_pp for k, v in report.per_stratum.items()},
         "decision": decision,
         "reasons": reasons,
         "warnings": report.warnings,

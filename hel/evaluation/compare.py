@@ -6,7 +6,7 @@ from collections import defaultdict
 
 from hel.core.adapter import get_adapter
 from hel.core.harness import Harness
-from hel.core.types import CategoryDelta, PairedReport, ScoredRun, TaskDelta
+from hel.core.types import CategoryDelta, PairedReport, ScoredRun, StratumDelta, TaskDelta
 from hel.core.util import short_id
 from hel.evaluation.datasets import Dataset
 from hel.evaluation.runner import evaluate_repeats
@@ -69,6 +69,7 @@ def build_report(
             task_id=first.task.id,
             family_id=first.task.family_id,
             category=first.task.category,
+            stratum=first.task.stratum,
             critical=first.task.critical,
             baseline_success=round(rate(base, index), 4),
             candidate_success=round(rate(cand, index), 4),
@@ -161,9 +162,33 @@ def build_report(
             )
             for category, items in sorted(by_category.items())
         },
+        per_stratum=_per_stratum(rows),
         per_task=rows,
         warnings=warnings,
     )
+
+
+def _per_stratum(rows: list[TaskDelta]) -> dict[str, StratumDelta]:
+    by_stratum: dict[str, list[TaskDelta]] = defaultdict(list)
+    for row in rows:
+        if row.stratum is not None:
+            by_stratum[row.stratum].append(row)
+    out: dict[str, StratumDelta] = {}
+    for stratum, items in sorted(by_stratum.items()):
+        base = _mean([r.baseline_success for r in items])
+        cand = _mean([r.candidate_success for r in items])
+        low, high = cluster_bootstrap_ci(
+            [(r.family_id, r.candidate_success - r.baseline_success) for r in items]
+        )
+        out[stratum] = StratumDelta(
+            n=len(items),
+            n_families=len({r.family_id for r in items}),
+            success_baseline=round(base, 4),
+            success_candidate=round(cand, 4),
+            delta_pp=round(100 * (cand - base), 2),
+            ci95_pp=(round(100 * low, 2), round(100 * high, 2)),
+        )
+    return out
 
 
 def compare_paired(baseline: Harness, candidate: Harness, dataset: Dataset) -> PairedReport:

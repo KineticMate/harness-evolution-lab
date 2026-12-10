@@ -78,6 +78,10 @@ class Task(Model):
     forbidden: list[str] = Field(default_factory=list)
     pass_threshold: float = 1.0
     critical: bool = False
+    # Named slice of a dataset that reports aggregate on its own, e.g. how exposed the
+    # evolution loop was to this kind of task (``orders-v2``: seen, unseen_by_proposer,
+    # unseen_by_loop). None: the dataset has no strata.
+    stratum: str | None = None
     # Stateful scenarios (digital twin): the world the tools act on, and assertions on
     # its final state. A task with checks is scored from the final state, not the output.
     world: WorldSpec | None = None
@@ -288,10 +292,20 @@ class CategoryDelta(Model):
     delta_pp: float
 
 
+class StratumDelta(Model):
+    n: int
+    n_families: int
+    success_baseline: float
+    success_candidate: float
+    delta_pp: float
+    ci95_pp: tuple[float, float]  # family-cluster bootstrap within the stratum
+
+
 class TaskDelta(Model):
     task_id: str
     family_id: str
     category: str
+    stratum: str | None = None
     critical: bool
     baseline_success: float  # pass rate over the repeats (0 or 1 with a single run)
     candidate_success: float
@@ -328,6 +342,7 @@ class PairedReport(Model):
     hard_failures: int
     critical_regressions: list[str]
     per_category: dict[str, CategoryDelta]
+    per_stratum: dict[str, StratumDelta] = Field(default_factory=dict)
     per_task: list[TaskDelta]
     warnings: list[str] = Field(default_factory=list)
 

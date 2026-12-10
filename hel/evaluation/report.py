@@ -47,9 +47,28 @@ def markdown(report: PairedReport, title: str = "Paired evaluation") -> str:
             f"| {name} | {cat.n} | {cat.success_baseline:.2f} | {cat.success_candidate:.2f} "
             f"| {cat.delta_pp:+.1f} pp |"
         )
+    lines += stratum_table(report)
     if report.warnings:
         lines += ["", "**Caveats**", ""] + [f"- {w}" for w in report.warnings]
     return "\n".join(lines) + "\n"
+
+
+def stratum_table(report: PairedReport) -> list[str]:
+    """Markdown lines for the per-stratum results; empty for a dataset without strata."""
+    if not report.per_stratum:
+        return []
+    lines = [
+        "",
+        "| Stratum | n | Families | Baseline | Candidate | Delta | 95% CI |",
+        "|---|---:|---:|---:|---:|---:|---|",
+    ]
+    for name, s in report.per_stratum.items():
+        lines.append(
+            f"| {name} | {s.n} | {s.n_families} | {s.success_baseline:.3f} "
+            f"| {s.success_candidate:.3f} | {s.delta_pp:+.2f} pp "
+            f"| [{s.ci95_pp[0]:+.2f}, {s.ci95_pp[1]:+.2f}] pp |"
+        )
+    return lines
 
 
 def save(report: PairedReport, directory: Path | None = None, *, per_task: bool = True) -> Path:
