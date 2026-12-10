@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import sys
 from collections.abc import Callable
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -16,7 +17,7 @@ from hel.core.types import RunRecord, Task
 from hel.core.util import artifact_root, read_json, write_json
 from hel.evaluation import report as report_io
 from hel.evaluation.compare import build_report, compare_paired
-from hel.evaluation.datasets import DatasetError, load_dataset, write_dataset
+from hel.evaluation.datasets import Dataset, DatasetError, load_dataset, write_dataset
 from hel.evaluation.runner import (
     evaluate,
     evaluate_repeats,
@@ -312,6 +313,63 @@ def cmd_eval_compare(args: argparse.Namespace) -> int:
     return 0
 
 
+def _first_families(dataset: Dataset, per_category: int) -> Dataset:
+    """A balanced pilot: the first ``per_category`` families of every category."""
+    families: dict[str, list[str]] = {}
+    for task in dataset.tasks:
+        seen = families.setdefault(task.category, [])
+        if task.family_id not in seen:
+            seen.append(task.family_id)
+    keep = {f for seen in families.values() for f in sorted(seen)[:per_category]}
+    return replace(dataset, tasks=[t for t in dataset.tasks if t.family_id in keep])
+
+
+def cmd_eval_tiers(args: argparse.Namespace) -> int:
+    """The same harness pair on several solver models: does the harness still help?"""
+    from hel.evaluation import tiers
+    from hel.mcp.service import ToolRefused, spend_guard
+
+    baseline, candidate = resolve_harness(args.baseline), resolve_harness(args.candidate)
+    dataset = load_dataset(args.dataset, args.split)
+    if args.families:
+        dataset = _first_families(dataset, args.families)
+    models = [m.strip() for m in args.models.split(",") if m.strip()]
+    try:
+        if args.estimate:
+            rows = tiers.estimate(baseline, candidate, dataset, models)
+            print(f"Tasks: {len(dataset.tasks)}  split: {args.split}  no model is called")
+            for row in rows:
+                usd = "no recorded run to price from" if row.usd is None else f"USD {row.usd:.2f}"
+                print(f"{row.model}: {row.runs - row.recorded} of {row.runs} runs to make, {usd}")
+            known = [row.usd for row in rows if row.usd is not None]
+            if len(known) < len(rows):
+                print("Estimated total: unknown. Run the pair once on its own model first.")
+            else:
+                print(f"Estimated total: USD {sum(known):.2f} (same token usage per run assumed)")
+            return 0
+        adapter = get_adapter(baseline.manifest.adapter)
+        with spend_guard(adapter, args.max_usd) as meter:
+            study, reports = tiers.tier_study(baseline, candidate, dataset, models)
+    except (tiers.TierError, ToolRefused) as exc:
+        raise SystemExit(str(exc)) from exc
+    spend = meter.report()
+    if spend.get("live_model"):
+        print(f"Spend: USD {spend['spent_usd']:.3f} of {spend['cap_usd']:.2f}")
+    if meter.cap_reached or meter.unpriced_models:
+        print("INCOMPLETE: the spend cap was reached or a model has no price.")
+        print("Runs after that ended in error, so nothing was saved. Finished runs are")
+        print("on record: raise --max-usd and run again to pay only for the rest.")
+        return 1
+    directory = artifact_root() / "studies" / study.study_id
+    for model, report in reports.items():
+        report_io.save(report, directory / model)
+    write_json(directory / "study.json", study.model_dump())
+    (directory / "study.md").write_text(tiers.markdown(study))
+    print(tiers.markdown(study))
+    print(f"Study: {directory / 'study.md'}")
+    return 0
+
+
 def recorded_agent_spend() -> float:
     """USD of every recorded run in the artifact store (cached runs cost nothing again)."""
     total = 0.0
@@ -580,6 +638,22 @@ def build_parser() -> argparse.ArgumentParser:
     compare.add_argument("--candidate", required=True)
     compare.add_argument("--dataset", default=DEFAULT_DATASET)
     compare.add_argument("--split", default="selection", choices=["dev", "selection"])
+
+    tier = add(evaluation, "tiers", cmd_eval_tiers, "one harness pair on several models")
+    tier.add_argument("--baseline", required=True)
+    tier.add_argument("--candidate", required=True)
+    tier.add_argument("--dataset", default=DEFAULT_DATASET)
+    tier.add_argument("--split", default="selection", choices=["dev", "selection"])
+    tier.add_argument(
+        "--models", required=True, help="comma-separated model ids, the reference first"
+    )
+    tier.add_argument(
+        "--families", type=int, default=0, help="pilot: first N families per category"
+    )
+    tier.add_argument("--max-usd", type=float, default=None, help="spend cap for this study")
+    tier.add_argument(
+        "--estimate", action="store_true", help="price the study from recorded runs; no calls"
+    )
 
     evo = add(sub, "evolve", cmd_evolve, "diagnose, propose, test and select")
     evo.add_argument("--harness", default=DEFAULT_HARNESS)

@@ -1,0 +1,4 @@
+# How long the agent may work and how it sees service data. Version 0.1.0 is a
+# deliberately simple starting point for evolution.
+max_model_turns: 6
+mark_tool_output_as_data: false
