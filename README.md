@@ -10,13 +10,32 @@ The model's weights never change. What changes is the *harness*: the prompts, ro
 rewriting, retry and context policies around the model. Every change is a falsifiable
 hypothesis with a prediction written down before it is tested.
 
-Status: working vertical slice (roadmap phases P0–P3 and the core of P4) on three
+Status: working vertical slice (roadmap phases P0–P3 and the core of P4) on four
 agents: the deterministic `search-agent`, the model-backed `search-llm-agent`, and the
 scripted `orders-agent` and model-backed `orders-llm-agent` on a stateful digital twin.
-On `orders-llm-agent` the loop found a prompt change that raised strict success on the
-sealed holdout from 0.711 to 1.000 (+28.9 pp, 95% CI [+16.2, +43.5]); see
-[the twin agent](#model-backed-agent-on-the-twin). See
-[what is not built](#what-is-not-built-yet).
+A coding agent can drive the loop through an
+[MCP server](#mcp-server-for-coding-agents).
+
+## What has been measured
+
+Every number comes from a local run. The rows about model-backed agents are live runs
+of Claude models; the benchmarks are synthetic.
+
+| Question | Result | Details |
+|---|---|---|
+| Does the loop find a change that survives a sealed holdout on an LLM agent? | Yes, once. `orders-llm-agent` on Claude Haiku 5.5: strict success 0.711 -> 1.000, +28.9 pp, 95% CI [+16.2, +43.5]. A human approved the release; one command rolls it back. | [Twin agent](#model-backed-agent-on-the-twin) |
+| Does that change hold on situations the loop never ran? | Yes. On five kinds of request that exist only in the sealed split: 0.778 -> 0.991, +21.3 pp, 95% CI [+6.7, +37.3]. | [Held-out situations](#held-out-situations-orders-v2) |
+| What is the gain made of? | Mostly the shop's rules reaching the prompt. On a 30-task pilot the naive prompt scores 0.77 to 0.83, the rules as plain text 0.967 and the promoted prompt 1.000, alike on Claude Haiku 5.5, Sonnet 5.5 and Opus 5.5. | [Model tiers](#model-tiers-does-the-harness-still-help-a-stronger-model) |
+| Does the loop refuse a change that looks good? | Yes. On `search-llm-agent` no candidate was promoted. One gained +19.4 pp on SELECTION, and the sealed holdout rejected it: cost over the cap and a 16.7 pp regression in one category. | [Evolving a model-backed agent](#evolving-a-model-backed-agent) |
+| Can the gate be trusted on a stochastic agent? | Not as first built: with one run per task it rejected an identical harness in 42% of SELECTION pairs. Scoring by pass rate over three runs brought that to 15%. | [Evolving a model-backed agent](#evolving-a-model-backed-agent) |
+
+How to read this. The machinery is what these runs support: it measures, it refuses,
+it keeps a holdout sealed, and its own tier study took its best result apart. What they
+do **not** support is the claim that the loop can find a harness improvement that is
+more than information. On the orders twin the agent mostly had to be told the shop's
+rules, and when the loop ran the proposer's guide listed the expected outcome of each
+request type. That claim needs a benchmark where every agent gets the policy from the
+start; no such result is reported here. See [what is not built](#what-is-not-built-yet).
 
 ## Quickstart
 
