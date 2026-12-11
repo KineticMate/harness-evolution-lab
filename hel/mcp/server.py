@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import sys
 from collections.abc import Callable
 from functools import wraps
 from pathlib import Path
@@ -21,6 +22,8 @@ from mcp_types import ToolAnnotations
 from pydantic import Field
 
 from hel.core.harness import HarnessError
+from hel.core.lab import LAB_DIRS, is_lab, seed_lab
+from hel.core.util import repo_root
 from hel.evaluation.datasets import TRUSTED_ENV, DatasetError, SealedAccessDenied
 from hel.mcp import service
 from hel.replay.engine import ReplayError
@@ -200,10 +203,25 @@ def build_server() -> MCPServer:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="hel-mcp", description="HEL MCP server (stdio)")
-    parser.add_argument("--root", default=None, help="lab root (default: HEL_ROOT or cwd)")
+    parser.add_argument(
+        "--root",
+        default=None,
+        help="lab root (default: HEL_ROOT or cwd); a missing or empty directory gets the "
+        "example lab",
+    )
     args = parser.parse_args(argv)
     if args.root:
         os.environ["HEL_ROOT"] = str(Path(args.root).resolve())
+    root = repo_root()
+    # Stdout carries the protocol; notes for the person who started the server go to stderr.
+    if seed_lab(root):
+        print(f"hel-mcp: copied the example lab into {root}", file=sys.stderr)
+    elif not is_lab(root):
+        print(
+            f"hel-mcp: {root} is not a lab (no {', '.join(LAB_DIRS)}); "
+            "pass --root with an empty directory to start from the example lab",
+            file=sys.stderr,
+        )
     # This process must never be able to read the sealed split, whatever started it.
     os.environ.pop(TRUSTED_ENV, None)
     build_server().run("stdio")
