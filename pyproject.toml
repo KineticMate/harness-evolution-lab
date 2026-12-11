@@ -24,6 +24,16 @@ hel-mcp = "hel.mcp.server:main"
 [tool.hatch.build.targets.wheel]
 packages = ["hel"]
 
+# The example lab travels in the wheel so that `uvx ... hel-mcp --root DIR` works
+# without a clone (see hel/core/lab.py).
+[tool.hatch.build.targets.wheel.force-include]
+"harnesses" = "hel/_lab/harnesses"
+"datasets" = "hel/_lab/datasets"
+"control" = "hel/_lab/control"
+"tests/fixtures/orders-agent-v0.1.0" = "hel/_lab/baselines/orders-agent-v0.1.0"
+"tests/fixtures/orders-llm-agent-v0.1.0" = "hel/_lab/baselines/orders-llm-agent-v0.1.0"
+"tests/fixtures/search-agent-v0.1.0" = "hel/_lab/baselines/search-agent-v0.1.0"
+
 [tool.ruff]
 line-length = 100
 target-version = "py311"

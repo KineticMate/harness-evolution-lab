@@ -291,8 +291,14 @@ def _incomplete(meter: SpendMeter) -> list[str]:
 
 def list_harnesses() -> dict[str, Any]:
     rows: list[dict[str, Any]] = []
-    base = repo_root() / "harnesses"
-    for directory in sorted(p for p in base.glob("*") if (p / "harness.yaml").is_file()):
+    # baselines/ holds the pinned starting points in a lab seeded by hel-mcp.
+    directories = [
+        p
+        for base in ("harnesses", "baselines")
+        for p in sorted((repo_root() / base).glob("*"))
+        if (p / "harness.yaml").is_file()
+    ]
+    for directory in directories:
         try:
             harness = load_harness(directory)
             adapter = get_adapter(harness.manifest.adapter)

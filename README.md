@@ -1,41 +1,44 @@
 # Harness Evolution Lab
 
-**Agent Harness CI/CD.** Measure an agent, replay its failures, generate constrained
-harness changes, test them as paired experiments, and promote only what survives an
-independent holdout and a human review.
+**CI/CD for agent harnesses.** Measure an agent, replay its failures, propose changes to
+its prompts and policies, and promote a change only after a sealed holdout and a human
+approve it. The model's weights never change; the harness around them does.
 
-> Observe → Replay → Evaluate → Diagnose → Propose → Compare → Promote
+![A scripted MCP client evaluates, diagnoses and evolves a baseline agent; the server refuses a paid run without a cap and the sealed split](assets/demo.gif)
 
-The model's weights never change. What changes is the *harness*: the prompts, routing,
-rewriting, retry and context policies around the model. Every change is a falsifiable
-hypothesis with a prediction written down before it is tested.
+*Real output of [`scripts/mcp_demo.py`](scripts/mcp_demo.py) against a fresh lab: the
+tool calls a coding agent makes. Deterministic agent, no API key.*
 
-Status: working vertical slice (roadmap phases P0–P3 and the core of P4) on four
-agents: the deterministic `search-agent`, the model-backed `search-llm-agent`, and the
-scripted `orders-agent` and model-backed `orders-llm-agent` on a stateful digital twin.
-A coding agent can drive the loop through an
-[MCP server](#mcp-server-for-coding-agents).
+## Try it in one command
+
+Give Claude Code the lab as an MCP server. No clone and no API key:
+
+```bash
+claude mcp add hel -- uvx --from "harness-evolution-lab[mcp,llm] @ git+https://github.com/KineticMate/harness-evolution-lab" hel-mcp --root ~/hel-lab
+```
+
+On first start the server copies the example lab into `~/hel-lab`, with the pinned
+v0.1.0 agents under `baselines/`. Then ask, for example: *"Evaluate
+baselines/orders-agent-v0.1.0 on orders-v1 DEV, diagnose the failures and evolve it."*
+Model-backed agents run only when a call passes `max_usd`; the sealed holdout and
+releases stay human steps. Details: [MCP server](#mcp-server-for-coding-agents).
+For the CLI and the full demo: [Quickstart](#quickstart).
 
 ## What has been measured
 
-Every number comes from a local run. The rows about model-backed agents are live runs
-of Claude models; the benchmarks are synthetic.
+Local runs; the model-backed rows are live Claude runs on synthetic benchmarks.
 
-| Question | Result | Details |
-|---|---|---|
-| Does the loop find a change that survives a sealed holdout on an LLM agent? | Yes, once. `orders-llm-agent` on Claude Haiku 5.5: strict success 0.711 -> 1.000, +28.9 pp, 95% CI [+16.2, +43.5]. A human approved the release; one command rolls it back. | [Twin agent](#model-backed-agent-on-the-twin) |
-| Does that change hold on situations the loop never ran? | Yes. On five kinds of request that exist only in the sealed split: 0.778 -> 0.991, +21.3 pp, 95% CI [+6.7, +37.3]. | [Held-out situations](#held-out-situations-orders-v2) |
-| What is the gain made of? | Mostly the shop's rules reaching the prompt. On a 30-task pilot the naive prompt scores 0.77 to 0.83, the rules as plain text 0.967 and the promoted prompt 1.000, alike on Claude Haiku 5.5, Sonnet 5.5 and Opus 5.5. | [Model tiers](#model-tiers-does-the-harness-still-help-a-stronger-model) |
-| Does the loop refuse a change that looks good? | Yes. On `search-llm-agent` no candidate was promoted. One gained +19.4 pp on SELECTION, and the sealed holdout rejected it: cost over the cap and a 16.7 pp regression in one category. | [Evolving a model-backed agent](#evolving-a-model-backed-agent) |
-| Can the gate be trusted on a stochastic agent? | Not as first built: with one run per task it rejected an identical harness in 42% of SELECTION pairs. Scoring by pass rate over three runs brought that to 15%. | [Evolving a model-backed agent](#evolving-a-model-backed-agent) |
+| Question | Result |
+|---|---|
+| Does the loop find a change that survives a sealed holdout? | Yes, once. `orders-llm-agent` on Claude Haiku 5.5: 0.711 -> 1.000, +28.9 pp, 95% CI [+16.2, +43.5]. [Details](#model-backed-agent-on-the-twin) |
+| Does it hold on situations the loop never ran? | Yes: 0.778 -> 0.991, +21.3 pp, 95% CI [+6.7, +37.3]. [Details](#held-out-situations-orders-v2) |
+| What is the gain made of? | Mostly the shop's rules: naive prompt 0.77 to 0.83, rules as plain text 0.967, promoted prompt 1.000, alike on Haiku, Sonnet and Opus 5.5. [Details](#model-tiers-does-the-harness-still-help-a-stronger-model) |
+| Does it refuse a change that looks good? | Yes. A +19.4 pp candidate on `search-llm-agent` failed the sealed holdout. [Details](#evolving-a-model-backed-agent) |
+| Can the gate be trusted on a stochastic agent? | After a fix. It rejected an identical harness in 42% of pairs; three runs per task brought that to 15%. [Details](#evolving-a-model-backed-agent) |
 
-How to read this. The machinery is what these runs support: it measures, it refuses,
-it keeps a holdout sealed, and its own tier study took its best result apart. What they
-do **not** support is the claim that the loop can find a harness improvement that is
-more than information. On the orders twin the agent mostly had to be told the shop's
-rules, and when the loop ran the proposer's guide listed the expected outcome of each
-request type. That claim needs a benchmark where every agent gets the policy from the
-start; no such result is reported here. See [what is not built](#what-is-not-built-yet).
+What this does **not** show: a harness improvement that is more than telling the agent
+the rules. That needs a benchmark where every agent gets the policy from the start; no
+such result is reported here. See [what is not built](#what-is-not-built-yet).
 
 ## Quickstart
 
@@ -518,7 +521,14 @@ Design: [ADR-0009](docs/adr/0009-static-dashboard.md).
 
 `hel mcp serve` (or `hel-mcp`) is a stdio [MCP](https://modelcontextprotocol.io) server
 that lets a coding agent such as Claude Code drive the loop through tools instead of
-parsing CLI text. It needs the optional extra:
+parsing CLI text. Without a clone, `uvx` installs it and seeds an empty `--root` with
+the example lab (`harnesses/`, `datasets/`, `control/` ship inside the wheel):
+
+```bash
+claude mcp add hel -- uvx --from "harness-evolution-lab[mcp,llm] @ git+https://github.com/KineticMate/harness-evolution-lab" hel-mcp --root ~/hel-lab
+```
+
+From a clone, with the optional extra:
 
 ```bash
 .venv/bin/pip install -e '.[mcp]'
@@ -526,7 +536,9 @@ claude mcp add hel -- "$PWD/.venv/bin/hel-mcp" --root "$PWD"
 ```
 
 Add `--scope project` to write the entry to `.mcp.json` for everyone who clones the
-repository. `--root` is the lab root (default: `HEL_ROOT` or the working directory);
+repository. `--root` is the lab root (default: `HEL_ROOT` or the working directory); a
+missing or empty directory gets the example lab and the v0.1.0 `baselines/`, anything
+else is left untouched;
 harness arguments are paths relative to it or snapshot SHA prefixes.
 
 | Tool | What it does |
