@@ -320,7 +320,7 @@ def assign_splits(tasks: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 
 def build_dev_extension(products: list[Product]) -> list[dict[str, Any]]:
-    """Extra families for the smallest DEV categories (issue #5).
+    """Extra families for the smallest DEV categories.
 
     They are appended to DEV after the split assignment, so SELECTION and SEALED stay
     byte-identical and the sealed ledger keeps counting. None of them mirrors the

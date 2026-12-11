@@ -17,7 +17,7 @@ release:
   min_holdout_delta_pp: 0.0
   max_holdout_queries: 5
   human_approval: required
-# Post-approval shadow stage (issue #8, ADR-0008), added 2026-11-17. The keys above are
+# Post-approval shadow stage (ADR-0008), added 2026-11-17. The keys above are
 # unchanged. Every value below is PROPOSED and needs an owner decision.
 # `hel release shadow` runs the promoted harness and the previous champion on the same
 # traffic stream and rolls the release back automatically when a limit is breached.

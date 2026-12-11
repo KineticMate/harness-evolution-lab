@@ -211,7 +211,7 @@ kept the cap. The experiment ends with a measured trade-off, not a promotion: wi
 this harness, the cheap candidates break broad requests and the good ones cost about
 20% more per task.
 
-**Issue #5: two more runs under a hard budget (2026-11-16).** DEV gained seven
+**Two more runs under a hard budget (2026-11-16).** DEV gained seven
 families in the smallest categories (SELECTION and SEALED unchanged), the evidence
 gained a per-task cost profile, and `hel evolve --budget-usd` stops between rounds.
 Spend: USD 3.15 of a USD 4 budget. Outcome: `NO_CHANGE`.
@@ -311,9 +311,10 @@ families, 3 runs per task. Strict success 0.711 -> 1.000, +28.89 pp, 95% CI
 
 What this does and does not show: the gain held on tasks the loop never saw, and the
 holdout estimate (+28.9 pp) is close to the biased SELECTION one (+33.0 pp). The
-holdout uses the same request types as DEV and SELECTION (issue #17), so it shows
+holdout uses the same request types as DEV and SELECTION, so it shows
 generalisation to new orders and phrasings of known request types, not to new request
-types. The winning prompt lists exactly those types. These are single evaluations; run
+types. The winning prompt lists exactly those types; [Held-out situations](#held-out-situations-orders-v2)
+tests new ones. These are single evaluations; run
 `hel eval noise` before you compare a later candidate against this one.
 
 ```bash

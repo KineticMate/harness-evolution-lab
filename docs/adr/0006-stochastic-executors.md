@@ -78,7 +78,7 @@ With that evidence three candidates repaired `broad_intent` at 1.20x to 1.27x co
 over the 1.15x cap. The owner kept the cap and stopped the experiment. Four of five
 holdout checks for `search-v2` remain.
 
-## Addendum: issue #5 (2026-11-16)
+## Addendum: DEV extension and hard budget (2026-11-16)
 
 DEV-only families were added after the split assignment, so the held-out splits and
 the sealed ledger are unchanged. Proposers now see a cost profile per harness (model
