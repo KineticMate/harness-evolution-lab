@@ -40,6 +40,22 @@ What this does **not** show: a harness improvement that is more than telling the
 the rules. That needs a benchmark where every agent gets the policy from the start; no
 such result is reported here. See [what is not built](#what-is-not-built-yet).
 
+## Origin
+
+The method was first used on the product search of an online shop (private code). A
+loop there proposed a change, measured it against a local replica of production and gave
+a verdict: keep, revert or invalid. It merged nothing itself. In November 2026 it ran 67
+experiments: 1 kept, 57 reverted, 9 invalid.
+
+Each retrospective of that loop turned a repeated failure into a mechanism. Three
+examples: a phrase that six rejected hypotheses had targeted left the proposer's evidence
+and went to a person; a run that was invalid through a fault of the environment got a
+retry command; a candidate that broke a test was still measured.
+
+Harness Evolution Lab is the general form of that loop: a proposer that sees only DEV
+failures, a held-out split, guard metrics and a gate that is allowed to say no. None of
+those 67 experiments ran on this code, and no result of that system is reported here.
+
 ## Quickstart
 
 Requires Python 3.11+. No network access, API key, database or container is needed.
