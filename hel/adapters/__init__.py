@@ -2,6 +2,7 @@
 
 from collections.abc import Callable
 
+from hel.adapters.artifact_lab.agent import ArtifactLabAdapter
 from hel.adapters.orders.agent import OrdersAdapter
 from hel.adapters.orders.proposer import SURFACE_GUIDE as ORDERS_GUIDE
 from hel.adapters.orders.proposer import HeuristicOrdersProposer
@@ -19,6 +20,7 @@ register(SearchAdapter())
 register(SearchLLMAdapter())
 register(OrdersAdapter())
 register(OrdersLLMAdapter())
+register(ArtifactLabAdapter())
 
 # (adapter id, proposer name) -> factory
 PROPOSERS: dict[tuple[str, str], Callable[[], Proposer]] = {

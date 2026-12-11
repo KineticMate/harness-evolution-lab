@@ -609,6 +609,7 @@ may change and caps patch size.
 | Command | Purpose |
 |---|---|
 | `hel dataset build` | Generate `search-v1`, `search-v2`, `orders-v1` and `orders-v2`; sealed split goes to `HEL_SEALED_DIR` |
+| `hel dataset lab --spec FILE` | Build tasks of an external lab from a split file (needs `HEL_ARTIFACT_LAB`; [ADR-0016](docs/adr/0016-artifact-lab-adapter.md)) |
 | `hel harness validate [path]` | Schema-check a harness and print its SHA |
 | `hel run --task ID` | Run one task; prints run, trace and capsule IDs and the score |
 | `hel runs inspect RUN` / `hel runs diff A B` | Span tree; side-by-side of two runs |
@@ -701,6 +702,26 @@ in Polish) is the product brief. The decisions below are recorded in
   artifact store by plain Python templates; no server or new dependency.
   ([ADR-0009](docs/adr/0009-static-dashboard.md))
 
+## External labs
+
+The four agents above run on benchmarks written for them. The `artifact-lab` adapter
+points HEL at a system it does not own: a lab directory with its own task files, its
+own command-line check and recorded builds. HEL reads the lab's files and calls the
+lab's CLI; it imports nothing from it and this repository holds no lab content.
+
+```bash
+export HEL_ROOT=/path/to/study-root HEL_ARTIFACT_LAB=/path/to/lab
+hel dataset lab --spec split.yaml          # a person writes the split
+hel eval run --harness harnesses/recorded --dataset lab-v1 --split dev
+```
+
+A build task lists the sides to deliver; it passes when every side is delivered and
+through the lab's gates. The first builder replays builds that already exist in the
+lab, with the cost they were recorded with, so the pipeline runs on real builds with no
+model call. That pass is a smoke gate: it says a build is valid, not that it is good.
+The live builder, a blind review stage and a "not worse and cheaper" gate path are not
+built. Contract and limits: [ADR-0016](docs/adr/0016-artifact-lab-adapter.md).
+
 ## What is not built yet
 
 - **A promoted improvement of `search-llm-agent`.** The loop runs end to end on it and
@@ -740,6 +761,7 @@ hel/                 core, observability, replay, evaluation, evolution, control
 hel/adapters/search  the search agent, its diagnostics, proposer and benchmark generator
 hel/adapters/orders  the scripted support agent on the orders twin, scenarios, proposer
 hel/adapters/orders_llm  the model-backed support agent on the orders twin, stand-in model
+hel/adapters/artifact_lab  build tasks in an external lab: its CLI scores, recorded builds replay
 hel/twin             simulated world, state checks, flow graph and coverage
 hel/dashboard        static HTML dashboard generated from the artifact store
 hel/mcp              MCP server: the loop as tools for a coding agent

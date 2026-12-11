@@ -81,6 +81,24 @@ def cmd_dataset_build(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_dataset_lab(args: argparse.Namespace) -> int:
+    from hel.adapters.artifact_lab import dataset as lab_dataset
+    from hel.adapters.artifact_lab.lab import LabError
+
+    try:
+        dataset_id, version, catalog, splits = lab_dataset.build(Path(args.spec))
+    except LabError as exc:
+        raise DatasetError(str(exc)) from exc
+    paths = write_dataset(dataset_id, version, catalog, splits)
+    print(f"{dataset_id}: {len(catalog['tasks'])} build tasks")
+    for split, rows in splits.items():
+        families = len({r["family_id"] for r in rows})
+        print(f"  {split:<10} {len(rows):>4} tasks in {families:>3} families")
+    print(f"  public: {paths['public']}")
+    print(f"  sealed: {paths['sealed']} (HEL_SEALED_DIR)")
+    return 0
+
+
 def cmd_harness_validate(args: argparse.Namespace) -> int:
     harness = load_harness(Path(args.path))
     errors = get_adapter(harness.manifest.adapter).validate(harness)
@@ -590,6 +608,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     dataset = group("dataset", "dataset registry")
     add(dataset, "build", cmd_dataset_build, "generate the synthetic benchmarks")
+    add(
+        dataset, "lab", cmd_dataset_lab, "build tasks of an external lab from a split file"
+    ).add_argument("--spec", required=True, help="split file (YAML); needs HEL_ARTIFACT_LAB")
 
     harness = group("harness", "harness manifests")
     add(harness, "validate", cmd_harness_validate, "validate a harness directory").add_argument(

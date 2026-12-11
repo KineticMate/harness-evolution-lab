@@ -1,0 +1,41 @@
+#!/usr/bin/env python3
+"""A stand-in lab CLI for tests: it follows the contract in hel/adapters/artifact_lab/lab.py.
+
+`prepare` copies the task picture into a run directory. `check` reads the SVG as text:
+a side passes its gates unless the file contains FAIL_GATE:<name>, and every line
+`text ok` or `text bad` counts as one text line. No rendering, no network.
+"""
+import json, pathlib, shutil, sys
+
+def main() -> int:
+    cmd, args = sys.argv[1], sys.argv[2:]
+    if cmd == "prepare":
+        task_dir = pathlib.Path(args[args.index("--task") + 1])
+        run = pathlib.Path(args[args.index("--run") + 1])
+        assert args[args.index("--cap") + 1] == "0", "the adapter must pass a spend cap of 0"
+        task = json.loads((task_dir / "task.json").read_text())
+        (run / "picture").mkdir(parents=True)
+        (run / "review").mkdir()
+        shutil.copy(task_dir / task["picture"], run / "picture" / task["picture"])
+        (run / "run.json").write_text(json.dumps({"task": task["id"], "taskDir": str(task_dir)}))
+        print(json.dumps({"run": str(run), "sides": {s: {} for s in task["sides"]}}))
+        return 0
+    if cmd == "check":
+        svg = pathlib.Path(args[0])
+        run = json.loads((svg.parent / "run.json").read_text())
+        picture = (svg.parent / "picture" / "picture.txt").read_text().strip()
+        text = svg.read_text()
+        failed = [{"gate": w.split(":", 1)[1], "pass": False} for w in text.split() if w.startswith("FAIL_GATE:")]
+        ok, bad = text.count("text ok"), text.count("text bad")
+        print(json.dumps({
+            "side": svg.stem, "task": run["task"],
+            "similarity": {"ssim": 1.0 if picture in text else 0.5, "mean_difference": 0.0},
+            "texts_ok": ok, "texts_to_fix": [{"text": "x"}] * bad,
+            "picture_texts_without_svg_text": [],
+            "gates_pass": not failed, "gates_failed": failed,
+        }))
+        return 0
+    print(f"unknown command {cmd}", file=sys.stderr)
+    return 2
+
+raise SystemExit(main())

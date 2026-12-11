@@ -11,6 +11,16 @@ from the final world state, never from what the agent says it did:
 * ``success`` every check passes and the run finished cleanly
 * ``recall``  share of checks that pass (``hit_groups`` of ``n_groups``)
 * ``mrr``     always 0; there is no ranking
+
+Build tasks (profile ``artifact_gates_v1``, tasks with ``artifact``) are scored from
+the lab's measurement of the delivered files, which the adapter records in
+``output.metadata["measure"]``:
+
+* ``success`` every side was delivered and passes the lab's gates, and the run
+              finished cleanly. It is a smoke gate: it says the build is valid, not
+              that it is good. Acceptance needs a blind review (ADR-0016).
+* ``recall``  share of text lines the lab's check found in place (``texts_ok``)
+* ``mrr``     always 0; there is no ranking
 """
 
 from __future__ import annotations
@@ -51,9 +61,38 @@ def score_world(task: Task, run: RunRecord) -> Score:
     )
 
 
+def score_artifact(task: Task, run: RunRecord) -> Score:
+    assert task.artifact is not None
+    sides = task.artifact.sides
+    measured = (run.output.metadata.get("measure") or {}) if run.output else {}
+    failed: list[str] = []
+    texts = texts_ok = 0
+    for side in sides:
+        row = measured.get(side) if run.status == "ok" else None
+        if not isinstance(row, dict) or not row.get("delivered"):
+            failed.append(f"{side}: not delivered")
+            continue
+        texts += int(row.get("texts", 0))
+        texts_ok += int(row.get("texts_ok", 0))
+        if not row.get("gates_pass"):
+            gates = ", ".join(row.get("gates_failed") or ["unknown"])
+            failed.append(f"{side}: gate {gates}")
+    return Score(
+        success=not failed,
+        recall=round(texts_ok / texts, 6) if texts else 0.0,
+        mrr=0.0,
+        forbidden_hits=0,
+        hit_groups=len(sides) - len(failed),
+        n_groups=len(sides),
+        failed_checks=failed,
+    )
+
+
 def score_run(task: Task, run: RunRecord) -> Score:
     if task.checks:
         return score_world(task, run)
+    if task.artifact is not None:
+        return score_artifact(task, run)
     n_groups = len(task.relevant_groups)
     if run.status != "ok" or run.output is None:
         return Score(

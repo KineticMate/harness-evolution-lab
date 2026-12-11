@@ -65,6 +65,12 @@ class WorldSpec(Model):
     perturbations: list[Perturbation] = Field(default_factory=list)
 
 
+class ArtifactSpec(Model):
+    """What a build task must deliver: one file per side, each measured by the lab."""
+
+    sides: list[str] = Field(min_length=1)
+
+
 class Task(Model):
     """A golden task. Gold fields must never reach the agent."""
 
@@ -86,6 +92,9 @@ class Task(Model):
     # its final state. A task with checks is scored from the final state, not the output.
     world: WorldSpec | None = None
     checks: list[Check] = Field(default_factory=list)
+    # Build tasks (artifact lab): the sides to deliver. A task with ``artifact`` is
+    # scored from the lab's measurement of the delivered files, not from the output list.
+    artifact: ArtifactSpec | None = None
 
     def to_input(self) -> TaskInput:
         return TaskInput(task_id=self.id, query=self.query)
