@@ -1,7 +1,7 @@
 # ADR-0008: Shadow stage after approval and automatic rollback
 
 Status: proposed, 2026-11-17. The design is built and tested. The thresholds and the
-open decisions below need an owner decision (issue #8 is `needs-triage`).
+open decisions below need an owner decision.
 
 ## Context
 
@@ -176,4 +176,4 @@ No registry status was added.
 5. **Traffic source.** Generated from DEV wording now. Later: recorded inputs tagged
    by split, or a separately generated traffic set with its own phrasings.
 6. **Where rollback acts.** On the working tree, as before. A registry pointer that a
-   runtime reads would decouple rollback from git (issue #8, open question 3).
+   runtime reads would decouple rollback from git.
