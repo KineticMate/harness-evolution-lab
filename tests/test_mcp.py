@@ -12,9 +12,9 @@ import shutil
 from pathlib import Path
 from typing import Any
 
-import anyio
 import pytest
 
+anyio = pytest.importorskip("anyio")
 pytest.importorskip("mcp")
 
 from mcp import Client  # noqa: E402
