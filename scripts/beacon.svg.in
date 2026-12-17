@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1120" height="570" viewBox="0 0 1120 570" role="img" aria-labelledby="name description">
-<title id="name">HEL · A lighthouse for AI agents</title>
-<desc id="description">An illustrated Hel Peninsula. Each waypoint represents a generation on the same simulated requests. The route is symbolic. The table shows actual offline results.</desc>
+<title id="name">HEL · Offline helpdesk replay</title>
+<desc id="description">An illustrated Hel Peninsula. The boat follows an illustrative route. Only the table below the map encodes the offline helpdesk results.</desc>
 <defs>
   <linearGradient id="ocean" x2="1" y2="1"><stop stop-color="#113944"/><stop offset=".62" stop-color="#092531"/><stop offset="1" stop-color="#081b2a"/></linearGradient>
   <linearGradient id="light"><stop stop-color="#fff5be" stop-opacity=".64"/><stop offset=".48" stop-color="#ffdc83" stop-opacity=".15"/><stop offset="1" stop-color="#ffdc83" stop-opacity="0"/></linearGradient>
@@ -74,10 +74,11 @@ $waypoints
 <path d="M0 444H1120" stroke="#41606a"/>
 <text x="37" y="484" class="small">OFFLINE REPLAY</text>
 
-<text x="303" y="484" class="small">UNSAFE ATTEMPTS</text>
-<text x="579" y="484" class="small">VERIFIED TICKETS</text>
-<text x="860" y="484" class="small">RELEASE</text>
+<text x="242" y="484" class="small">CORRECT</text>
+<text x="424" y="484" class="small">UNSAFE ATTEMPTS</text>
+<text x="666" y="484" class="small">VERIFIED TICKETS</text>
+<text x="914" y="484" class="small">RELEASE</text>
 $fallback
 $stages
-<text x="860" y="527" class="stat gold">$release</text>
+<text x="914" y="527" class="stat gold">$release</text>
 </svg>

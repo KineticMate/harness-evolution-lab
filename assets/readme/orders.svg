@@ -1,0 +1,205 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="460" viewBox="0 0 1120 460" role="img" aria-labelledby="name description">
+<title id="name">Hel Peninsula · Orders with Claude Haiku 5.5</title>
+<desc id="description">Orders v1, sealed holdout, 105 tasks, 3 runs per task and harness. Baseline 71.1%, revised harness 100%. Orders v2, sealed holdout, 225 tasks, 3 runs per task and harness. Baseline 74.5%, revised harness 99.7%. Policy pilot, selection, 30 tasks, 3 runs per task and harness. Policy alone 96.7%, revised harness 100%.</desc>
+<defs>
+  <linearGradient id="ocean" x2=".95" y2="1">
+    <stop stop-color="#124854"/><stop offset=".62" stop-color="#0b303f"/><stop offset="1" stop-color="#081f2f"/>
+  </linearGradient>
+  <linearGradient id="land" x2=".95" y2=".35">
+    <stop stop-color="#246e69"/><stop offset=".82" stop-color="#459885"/><stop offset="1" stop-color="#7cb89a"/>
+  </linearGradient>
+  <linearGradient id="ray"><stop stop-color="#fff5be" stop-opacity=".85"/><stop offset=".36" stop-color="#ffdc83" stop-opacity=".34"/><stop offset="1" stop-color="#ffdc83" stop-opacity="0"/></linearGradient>
+  <radialGradient id="halo"><stop stop-color="#fff7c0"/><stop offset=".28" stop-color="#ffbe54" stop-opacity=".42"/><stop offset="1" stop-color="#ffcc72" stop-opacity="0"/></radialGradient>
+  <pattern id="grid" width="66" height="66" patternUnits="userSpaceOnUse">
+    <path d="M66 0H0V66" fill="none" stroke="#90d5d3" stroke-opacity=".16"/>
+    <path d="M0 5V0H5" fill="none" stroke="#bce6ce" stroke-opacity=".54" stroke-width="2"/>
+  </pattern>
+  <pattern id="trees" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
+    <path d="M0 0V8" stroke="#073e42" stroke-width="2" opacity=".49"/>
+  </pattern>
+  <pattern id="brick" width="15" height="9" patternUnits="userSpaceOnUse">
+    <path d="M0 0H15M0 4.5H15M3 0V4.5M11 4.5V9" stroke="#77362e" opacity=".46" stroke-width=".8"/>
+  </pattern>
+  <clipPath id="sea"><rect width="526" height="460"/></clipPath>
+  <path id="cape" d="M-20 142Q12 126 36 96L55 81 58 74 75 70 95 78 145 110 167 129 181 131
+    203 154 218 161 243 192 254 200 262 218 276 225 284 244 299 256 304 272 319 289
+    Q328 298 326 307L338 318 348 318 357 329 382 341Q414 346 407 324L398 310 387 284
+    Q358 238 335 219L291 171Q229 110 150 66L122 49 90 35 71 30 55 18 42 -10H-20Z"/>
+  <g id="window">
+    <path d="M-5 10V0Q0-8 5 0V10Z" fill="#192932" stroke="#802f2e" stroke-width="2"/>
+    <path d="M-3 9V0Q0-5 3 0V9Z" fill="#ffd585"/>
+    <path d="M-7 11H7M-6-2Q0-9 6-2" stroke="#ffc18a" fill="none" stroke-width="1.5"/>
+  </g>
+  <g id="wave" fill="none" stroke="#8ac4bc" stroke-width="1.2" stroke-linecap="round">
+    <path d="M0 0q5 4 10 0t10 0 10 0M12 7q4 3 9 0"/>
+  </g>
+</defs>
+<style>
+text{font-family:Menlo,Consolas,monospace;font-size:20px;fill:#d7e9e9}
+.place{font-family:Georgia,serif;font-style:italic;font-size:22px;letter-spacing:1px;fill:#b5d7cf}
+.small{font-size:16px;letter-spacing:2px;fill:#92c6c1}
+.heading{font-family:Georgia,serif;font-style:italic;font-size:44px;fill:#ffedc7}
+.value{font-size:30px;font-weight:bold}
+.gain{font-size:31px;font-weight:bold;fill:#ffda91}
+.slide{animation:report 18s linear infinite}
+.beam{transform:rotate(172deg);transform-origin:363px 135px;animation:sweep 6s linear infinite}
+.flash{animation:flash 6s linear infinite}
+.boat{animation:tide 7s ease-in-out infinite alternate}
+.glint{animation:glint 6s ease-out infinite}
+@keyframes report{0%,31.3%{opacity:1}33.333%,98%{opacity:0}100%{opacity:1}}
+@keyframes sweep{from{transform:rotate(172deg)}to{transform:rotate(532deg)}}
+@keyframes flash{0%,42%,58%,100%{opacity:.52}50%{opacity:1}}
+@keyframes tide{from{transform:translate(0,0)}to{transform:translate(12px,-3px)}}
+@keyframes glint{0%,41%{stroke-dashoffset:12;opacity:0}44%{opacity:.85}72%,100%{stroke-dashoffset:-100;opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<rect width="1120" height="460" fill="#091e29"/>
+<g clip-path="url(#sea)">
+  <rect width="526" height="460" fill="url(#ocean)"/>
+  <rect width="526" height="460" fill="url(#grid)"/>
+  <g fill="none" stroke-linejoin="round">
+    <g stroke="#62b4a9" opacity=".11">
+      <use href="#cape" stroke-width="154"/><use href="#cape" stroke-width="94"/><use href="#cape" stroke-width="43"/>
+    </g>
+    <g stroke="#7abeb3" opacity=".39">
+      <path d="M-10 173Q22 147 40 122T100 105Q195 167 240 227T312 323Q383 393 422 355T315 167T48 -13"/>
+      <path d="M-10 193Q12 178 47 141T143 158Q192 181 229 242T306 348Q393 426 448 364T351 179T92 -7"/>
+      <path d="M-15 225Q11 218 54 174T162 199Q198 231 233 291T312 379Q402 455 477 366T388 182T157 -10"/>
+      <path d="M152 450Q171 377 241 404T346 479M398 469Q494 448 543 350M303 -10Q450 46 532 171"/>
+    </g>
+  </g>
+  <use href="#cape" fill="url(#land)" stroke="#ffdda1" stroke-width="3.5" stroke-linejoin="round"/>
+  <use href="#cape" fill="url(#trees)"/>
+  <path d="M-3 46Q66 35 147 91T279 191Q324 241 367 310" stroke="#ffe3a2" stroke-width="1.7" fill="none" stroke-dasharray="5 5"/>
+  <g stroke="#f8dfa7" stroke-width="2.2" fill="#133b3e">
+    <circle cx="98" cy="63" r="4.3"/><circle cx="218" cy="143" r="4.3"/>
+  </g>
+  <g fill="none" stroke="#b2d8ca" opacity=".4" stroke-dasharray="2 7">
+    <circle cx="363" cy="310" r="92"/><circle cx="363" cy="310" r="156"/>
+  </g>
+  <g opacity=".55"><use href="#wave" x="48" y="214"/><use href="#wave" x="196" y="339"/><use href="#wave" x="440" y="215"/><use href="#wave" x="414" y="412"/></g>
+  <text class="small" x="370" y="42" text-anchor="middle" style="letter-spacing:5px">BALTIC SEA</text>
+  <text class="place" x="53" y="136">Chałupy</text>
+  <text class="place" x="104" y="200">Jastarnia</text>
+  <text class="place" x="39" y="273" style="font-size:32px;letter-spacing:2px">Puck Bay</text>
+  <g transform="translate(66 380)" stroke="#a8cfbf" fill="none">
+    <circle r="35"/><circle r="31" stroke-dasharray="1 4"/>
+    <path d="M-44 0H44M0-44V44M-23-23L23 23M23-23L-23 23"/>
+    <path d="M0-41L6-6 40 0 6 6 0 41-6 6-40 0-6-6Z" fill="#0b3040"/>
+    <path d="M0-41L6-6 0 0-6-6Z" fill="#ffdf96" stroke="#ffdf96"/>
+    <path d="M-40 0H0V41L-6 6ZM40 0H0V-41L6-6Z" fill="#a8cfbf" opacity=".6" stroke="none"/>
+    <text y="-51" class="small" text-anchor="middle" stroke="none">N</text>
+  </g>
+  <g transform="translate(232 292)">
+    <g class="boat">
+      <path d="M-43 4H23M-24 9H5M-50 9H-40" fill="none" stroke="#91cdc5" opacity=".7"/>
+      <path d="M-17-2H18L10 3H-12Z" fill="#ffb074"/>
+      <path d="M0-32V-5H-14Z" fill="#f3ead2"/><path d="M3-25V-5H15Z" fill="#b9d8d1"/>
+    </g>
+  </g>
+  <text class="small" x="139" y="425" style="letter-spacing:3px">HEL PENINSULA · POLAND</text>
+  <g transform="translate(363 135)">
+    <ellipse cy="177" rx="50" ry="9" opacity=".52" fill="#06212b"/>
+    <path d="M-22 39H22L32 168H-32Z" fill="#c75338" stroke="#381e23" stroke-width="2"/>
+    <path d="M-22 39H-9L-14 167H-32Z" fill="#fb935c"/>
+    <path d="M9 39H22L32 167H14Z" fill="#853533"/>
+    <path d="M-22 39H22L32 168H-32Z" fill="url(#brick)"/>
+    <path d="M-32 160H32L36 175H-36Z" fill="#f0c393"/>
+    <path d="M14 160H32L36 175H17Z" fill="#9e684f"/>
+    <path d="M-7 175V151Q0 141 7 151V175Z" fill="#492d2b" stroke="#ffb082" stroke-width="2"/>
+    <use href="#window" y="59"/><use href="#window" y="91"/><use href="#window" y="123"/>
+    <path d="M-33 20H33L21 40H-21Z" fill="#792e29"/>
+    <path d="M-32 21L-20 39H-11L-15 21Z" fill="#f08a55"/>
+    <path d="M-34 11V22H34V11ZM-25 11V21M25 11V21" fill="none" stroke="#ffdc9b" stroke-width="1.6"/>
+    <path d="M-37 23H37M-24 41H24" stroke="#142331" stroke-width="5"/>
+    <path d="M-24 44H24" stroke="#ffb16d" stroke-width="2"/>
+    <path d="M0-53V-28M-10-44H10" stroke="#f4d692" stroke-width="2.5"/><circle cy="-53" r="3" fill="#f5d490"/>
+    <path d="M-24-14Q-20-26 0-34Q20-26 24-14Z" fill="#bd4931" stroke="#ffad6e" stroke-width="2"/>
+    <path d="M0-34Q-9-24-9-14H-23Q-18-27 0-34" fill="#ff9867"/>
+    <path d="M-26-14H26M-20 17H20" stroke="#122734" stroke-width="5"/>
+  </g>
+  <g class="beam"><path d="M363 131L851 35V235L363 139Z" fill="url(#ray)"/></g>
+  <g transform="translate(363 135)">
+    <rect x="-18" y="-13" width="36" height="28" fill="#ffdc80" stroke="#432932" stroke-width="3"/>
+    <path d="M-9-13V15M9-13V15" stroke="#79392c" stroke-width="2"/>
+    <circle class="flash" r="68" fill="url(#halo)"/><circle r="8" fill="#fffadd"/>
+  </g>
+  <text class="place" x="422" y="321" style="font-size:34px;fill:#ffe2a1;font-weight:bold">Hel</text>
+</g>
+<path d="M526 0V460" stroke="#4b7678"/>
+<text class="small" x="566" y="45">CLAUDE HAIKU 5.5</text>
+<text class="small" x="1080" y="45" text-anchor="end">TASK SUCCESS</text>
+<path d="M566 65H1080M566 364H1080" stroke="#375865"/>
+<g class="slide" opacity="1" style="animation-delay:0s">
+  <text x="564" y="119" class="heading">Orders v1</text>
+  <text x="1080" y="111" class="small" text-anchor="end">SEALED HOLDOUT</text>
+  <text x="566" y="157" style="fill:#afd0cd">105 tasks × 3 runs per harness</text>
+  <rect x="1016" y="148" width="17" height="4" fill="#ffda91"/><rect x="1039" y="148" width="17" height="4" fill="#385d66"/><rect x="1062" y="148" width="17" height="4" fill="#385d66"/>
+  <g transform="translate(566 218)">
+  <text>Baseline</text>
+  <text class="value" x="514" text-anchor="end" style="fill:#ffb48b">71.1%</text>
+  <rect y="17" width="514" height="15" rx="3" fill="#27444f"/>
+  <rect class="score" y="17" width="365.454" height="15" rx="3" fill="#ffb48b"/>
+  <path class="glint" d="M0 24.5H365.454" stroke="#fff9cd" stroke-width="15"
+    pathLength="100" stroke-dasharray="11 110" opacity="0"/>
+</g>
+  <g transform="translate(566 302)">
+  <text>Revised harness</text>
+  <text class="value" x="514" text-anchor="end" style="fill:#77e6bf">100%</text>
+  <rect y="17" width="514" height="15" rx="3" fill="#27444f"/>
+  <rect class="score" y="17" width="514.000" height="15" rx="3" fill="#77e6bf"/>
+  <path class="glint" d="M0 24.5H514.000" stroke="#fff9cd" stroke-width="15"
+    pathLength="100" stroke-dasharray="11 110" opacity="0"/>
+</g>
+  <text x="564" y="420" class="gain">+28.9 pp</text>
+  <text x="1080" y="417" text-anchor="end">95% CI [+16.2, +43.5] pp</text>
+</g>
+<g class="slide" opacity="0" style="animation-delay:-12s">
+  <text x="564" y="119" class="heading">Orders v2</text>
+  <text x="1080" y="111" class="small" text-anchor="end">SEALED HOLDOUT</text>
+  <text x="566" y="157" style="fill:#afd0cd">225 tasks × 3 runs per harness</text>
+  <rect x="1016" y="148" width="17" height="4" fill="#385d66"/><rect x="1039" y="148" width="17" height="4" fill="#ffda91"/><rect x="1062" y="148" width="17" height="4" fill="#385d66"/>
+  <g transform="translate(566 218)">
+  <text>Baseline</text>
+  <text class="value" x="514" text-anchor="end" style="fill:#ffb48b">74.5%</text>
+  <rect y="17" width="514" height="15" rx="3" fill="#27444f"/>
+  <rect class="score" y="17" width="382.930" height="15" rx="3" fill="#ffb48b"/>
+  <path class="glint" d="M0 24.5H382.930" stroke="#fff9cd" stroke-width="15"
+    pathLength="100" stroke-dasharray="11 110" opacity="0"/>
+</g>
+  <g transform="translate(566 302)">
+  <text>Revised harness</text>
+  <text class="value" x="514" text-anchor="end" style="fill:#77e6bf">99.7%</text>
+  <rect y="17" width="514" height="15" rx="3" fill="#27444f"/>
+  <rect class="score" y="17" width="512.458" height="15" rx="3" fill="#77e6bf"/>
+  <path class="glint" d="M0 24.5H512.458" stroke="#fff9cd" stroke-width="15"
+    pathLength="100" stroke-dasharray="11 110" opacity="0"/>
+</g>
+  <text x="564" y="420" class="gain">+25.2 pp</text>
+  <text x="1080" y="417" text-anchor="end">95% CI [+16.7, +34.8] pp</text>
+</g>
+<g class="slide" opacity="0" style="animation-delay:-6s">
+  <text x="564" y="119" class="heading">Policy pilot</text>
+  <text x="1080" y="111" class="small" text-anchor="end">SELECTION</text>
+  <text x="566" y="157" style="fill:#afd0cd">30 tasks × 3 runs per harness</text>
+  <rect x="1016" y="148" width="17" height="4" fill="#385d66"/><rect x="1039" y="148" width="17" height="4" fill="#385d66"/><rect x="1062" y="148" width="17" height="4" fill="#ffda91"/>
+  <g transform="translate(566 218)">
+  <text>Policy alone</text>
+  <text class="value" x="514" text-anchor="end" style="fill:#ffb48b">96.7%</text>
+  <rect y="17" width="514" height="15" rx="3" fill="#27444f"/>
+  <rect class="score" y="17" width="497.038" height="15" rx="3" fill="#ffb48b"/>
+  <path class="glint" d="M0 24.5H497.038" stroke="#fff9cd" stroke-width="15"
+    pathLength="100" stroke-dasharray="11 110" opacity="0"/>
+</g>
+  <g transform="translate(566 302)">
+  <text>Revised harness</text>
+  <text class="value" x="514" text-anchor="end" style="fill:#77e6bf">100%</text>
+  <rect y="17" width="514" height="15" rx="3" fill="#27444f"/>
+  <rect class="score" y="17" width="514.000" height="15" rx="3" fill="#77e6bf"/>
+  <path class="glint" d="M0 24.5H514.000" stroke="#fff9cd" stroke-width="15"
+    pathLength="100" stroke-dasharray="11 110" opacity="0"/>
+</g>
+  <text x="564" y="420" class="gain">+3.3 pp</text>
+  <text x="1080" y="417" text-anchor="end">95% CI [0, +10.0] pp</text>
+</g>
+</svg>

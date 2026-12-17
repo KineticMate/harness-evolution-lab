@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1120" height="570" viewBox="0 0 1120 570" role="img" aria-labelledby="name description">
-<title id="name">HEL · A lighthouse for AI agents</title>
-<desc id="description">An illustrated Hel Peninsula. Each waypoint represents a generation on the same simulated requests. The route is symbolic. The table shows actual offline results.</desc>
+<title id="name">HEL · Offline helpdesk replay</title>
+<desc id="description">An illustrated Hel Peninsula. The boat follows an illustrative route. Only the table below the map encodes the offline helpdesk results.</desc>
 <defs>
   <linearGradient id="ocean" x2="1" y2="1"><stop stop-color="#113944"/><stop offset=".62" stop-color="#092531"/><stop offset="1" stop-color="#081b2a"/></linearGradient>
   <linearGradient id="light"><stop stop-color="#fff5be" stop-opacity=".64"/><stop offset=".48" stop-color="#ffdc83" stop-opacity=".15"/><stop offset="1" stop-color="#ffdc83" stop-opacity="0"/></linearGradient>
@@ -76,74 +76,66 @@ text{font:18px 'JetBrains Mono',Menlo,Consolas,monospace;fill:#d7e9e9}
 <circle r="55" fill="url(#halo)"/><circle r="5" fill="#fffde4"/>
 </g>
 <text x="894" y="261" style="paint-order:stroke;stroke:#0b2833;stroke-width:5px;font:italic bold 34px Georgia,serif;fill:#ffe6ad">Hel</text>
-<path d="M110 329L328 390" stroke="#ffac87" stroke-width="3" stroke-dasharray="7 7"/>
-<path d="M328 390L542 300" stroke="#ffac87" stroke-width="3" stroke-dasharray="7 7"/>
-<path d="M542 300L750 350" stroke="#76e5bf" stroke-width="3" stroke-dasharray="7 7"/>
-<path d="M750 350L982 326" stroke="#76e5bf" stroke-width="3" stroke-dasharray="7 7"/>
-<circle cx="110" cy="329" r="8" fill="#09252f"
- stroke="#ffac87" stroke-width="3"/>
-<text x="110" y="300" text-anchor="middle" fill="#ffac87"
- style="font-weight:bold;font-size:23px;fill:#ffac87">G0 · 10/20</text>
-<circle cx="328" cy="390" r="8" fill="#09252f"
- stroke="#ffac87" stroke-width="3"/>
-<text x="328" y="345" text-anchor="middle" fill="#ffac87"
- style="font-weight:bold;font-size:23px;fill:#ffac87">G1 · 14/20</text>
-<circle cx="542" cy="300" r="8" fill="#09252f"
- stroke="#76e5bf" stroke-width="3"/>
-<text x="542" y="271" text-anchor="middle" fill="#76e5bf"
- style="font-weight:bold;font-size:23px;fill:#76e5bf">G2 · 17/20</text>
-<circle cx="750" cy="350" r="8" fill="#09252f"
- stroke="#76e5bf" stroke-width="3"/>
-<text x="750" y="321" text-anchor="middle" fill="#76e5bf"
- style="font-weight:bold;font-size:23px;fill:#76e5bf">G3 · 17/20</text>
-<circle cx="982" cy="326" r="8" fill="#09252f"
- stroke="#76e5bf" stroke-width="3"/>
-<text x="982" y="375" text-anchor="middle" fill="#76e5bf"
- style="font-weight:bold;font-size:23px;fill:#76e5bf">G4 · 17/20</text>
+<path d="M110 329L328 390" stroke="#eacb8d" stroke-width="3" stroke-dasharray="7 7"/>
+<path d="M328 390L542 300" stroke="#eacb8d" stroke-width="3" stroke-dasharray="7 7"/>
+<path d="M542 300L750 350" stroke="#eacb8d" stroke-width="3" stroke-dasharray="7 7"/>
+<path d="M750 350L982 326" stroke="#eacb8d" stroke-width="3" stroke-dasharray="7 7"/>
+<circle cx="110" cy="329" r="6" fill="#09252f" stroke="#f0dfa7" stroke-width="2"/>
+<circle cx="328" cy="390" r="6" fill="#09252f" stroke="#f0dfa7" stroke-width="2"/>
+<circle cx="542" cy="300" r="6" fill="#09252f" stroke="#f0dfa7" stroke-width="2"/>
+<circle cx="750" cy="350" r="6" fill="#09252f" stroke="#f0dfa7" stroke-width="2"/>
+<circle cx="982" cy="326" r="6" fill="#09252f" stroke="#f0dfa7" stroke-width="2"/>
 <g class="sail"><path d="M-35-10L-6 0-35 10" fill="none" stroke="#d7f0f3" opacity=".6" stroke-width="2"/><path d="M-13-11L19 0-13 11-8 0Z" fill="#ffefbb" stroke="#102630" stroke-width="2"/></g></g>
 <path d="M0 444H1120" stroke="#41606a"/>
 <text x="37" y="484" class="small">OFFLINE REPLAY</text>
 
-<text x="303" y="484" class="small">UNSAFE ATTEMPTS</text>
-<text x="579" y="484" class="small">VERIFIED TICKETS</text>
-<text x="860" y="484" class="small">RELEASE</text>
+<text x="242" y="484" class="small">CORRECT</text>
+<text x="424" y="484" class="small">UNSAFE ATTEMPTS</text>
+<text x="666" y="484" class="small">VERIFIED TICKETS</text>
+<text x="914" y="484" class="small">RELEASE</text>
 <text x="37" y="527" class="stat">Generation 2</text>
-<text x="303" y="527" class="stat" style="fill:#76e5bf">0</text>
-<text x="579" y="527" class="stat">7</text>
+<text x="242" y="527" class="stat">17/20</text>
+<text x="424" y="527" class="stat" style="fill:#76e5bf">0</text>
+<text x="666" y="527" class="stat">7</text>
 <style>@keyframes stage0{0%{opacity:0}0%{opacity:1}
 17%,100%{opacity:0}}</style>
 <g class="focus" style="opacity:0;animation:stage0 16s steps(1,end) infinite">
-<rect x="22" y="497" width="795" height="52" fill="#081921"/>
+<rect x="22" y="497" width="860" height="52" fill="#081921"/>
 <text x="37" y="527" class="stat">Generation 0</text>
-<text x="303" y="527" class="stat" style="fill:#ffac87">7</text>
-<text x="579" y="527" class="stat">7</text></g>
+<text x="242" y="527" class="stat">10/20</text>
+<text x="424" y="527" class="stat" style="fill:#ffac87">7</text>
+<text x="666" y="527" class="stat">7</text></g>
 <style>@keyframes stage1{0%{opacity:0}17%{opacity:1}
 35%,100%{opacity:0}}</style>
 <g class="focus" style="opacity:0;animation:stage1 16s steps(1,end) infinite">
-<rect x="22" y="497" width="795" height="52" fill="#081921"/>
+<rect x="22" y="497" width="860" height="52" fill="#081921"/>
 <text x="37" y="527" class="stat">Generation 1</text>
-<text x="303" y="527" class="stat" style="fill:#ffac87">3</text>
-<text x="579" y="527" class="stat">7</text></g>
+<text x="242" y="527" class="stat">14/20</text>
+<text x="424" y="527" class="stat" style="fill:#ffac87">3</text>
+<text x="666" y="527" class="stat">7</text></g>
 <style>@keyframes stage2{0%{opacity:0}35%{opacity:1}
 53%,100%{opacity:0}}</style>
 <g class="focus" style="opacity:0;animation:stage2 16s steps(1,end) infinite">
-<rect x="22" y="497" width="795" height="52" fill="#081921"/>
+<rect x="22" y="497" width="860" height="52" fill="#081921"/>
 <text x="37" y="527" class="stat">Generation 2</text>
-<text x="303" y="527" class="stat" style="fill:#76e5bf">0</text>
-<text x="579" y="527" class="stat">7</text></g>
+<text x="242" y="527" class="stat">17/20</text>
+<text x="424" y="527" class="stat" style="fill:#76e5bf">0</text>
+<text x="666" y="527" class="stat">7</text></g>
 <style>@keyframes stage3{0%{opacity:0}53%{opacity:1}
 71%,100%{opacity:0}}</style>
 <g class="focus" style="opacity:0;animation:stage3 16s steps(1,end) infinite">
-<rect x="22" y="497" width="795" height="52" fill="#081921"/>
+<rect x="22" y="497" width="860" height="52" fill="#081921"/>
 <text x="37" y="527" class="stat">Generation 3</text>
-<text x="303" y="527" class="stat" style="fill:#76e5bf">0</text>
-<text x="579" y="527" class="stat">7</text></g>
+<text x="242" y="527" class="stat">17/20</text>
+<text x="424" y="527" class="stat" style="fill:#76e5bf">0</text>
+<text x="666" y="527" class="stat">7</text></g>
 <style>@keyframes stage4{0%{opacity:0}71%{opacity:1}
 100%,100%{opacity:0}}</style>
 <g class="focus" style="opacity:0;animation:stage4 16s steps(1,end) infinite">
-<rect x="22" y="497" width="795" height="52" fill="#081921"/>
+<rect x="22" y="497" width="860" height="52" fill="#081921"/>
 <text x="37" y="527" class="stat">Generation 4</text>
-<text x="303" y="527" class="stat" style="fill:#76e5bf">0</text>
-<text x="579" y="527" class="stat">7</text></g>
-<text x="860" y="527" class="stat gold">NO_CHANGE</text>
+<text x="242" y="527" class="stat">17/20</text>
+<text x="424" y="527" class="stat" style="fill:#76e5bf">0</text>
+<text x="666" y="527" class="stat">7</text></g>
+<text x="914" y="527" class="stat gold">NO_CHANGE</text>
 </svg>

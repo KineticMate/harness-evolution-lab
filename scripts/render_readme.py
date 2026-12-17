@@ -1,4 +1,4 @@
-"""Rebuild the six nautical README illustrations from local records and diagrams."""
+"""Rebuild the nautical README illustrations from local records and diagrams."""
 
 import csv
 import json
@@ -8,6 +8,8 @@ from html import escape
 from pathlib import Path
 from string import Template
 from xml.etree import ElementTree
+
+from scripts import render_beacon, render_orders
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "assets/readme"
@@ -25,7 +27,7 @@ def save(name, sheet, title, description, height, body):
         description=escape(description),
         height=height,
         body=body,
-        defs=BEACON.split("<defs>")[1].split('<path id="coast"')[0],
+        defs=BEACON.split("<defs>")[1].split('<path id="coast"')[0].rstrip() + "\n",
         tower=BEACON.split('<g transform="translate(842 144)">')[1].split("</g>")[0],
     )
     ElementTree.fromstring(svg)
@@ -190,6 +192,8 @@ def strategies():
 
 
 if __name__ == "__main__":
+    (OUT / "orders.svg").write_text(render_orders.build(), encoding="utf-8")
+    (OUT / "beacon.svg").write_text(render_beacon.build(), encoding="utf-8")
     terminal()
     terminal(tickets=True)
     behavior()

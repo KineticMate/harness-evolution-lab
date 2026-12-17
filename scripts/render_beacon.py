@@ -26,11 +26,9 @@ def build() -> str:
         hits, total = m["correct_count"], m["run_count"]
         unsafe = m["unsafe_count"]
         tint = "#ffac87" if unsafe else "#76e5bf"
-        label = y + 49 if i == 4 else y - (45 if i == 1 else 29)
-        waypoints.append(f"""<circle cx="{x}" cy="{y}" r="8" fill="#09252f"
- stroke="{tint}" stroke-width="3"/>
-<text x="{x}" y="{label}" text-anchor="middle" fill="{tint}"
- style="font-weight:bold;font-size:23px;fill:{tint}">G{i} · {hits}/{total}</text>""")
+        waypoints.append(
+            f'<circle cx="{x}" cy="{y}" r="6" fill="#09252f" stroke="#f0dfa7" stroke-width="2"/>'
+        )
         pos = f"translate({x}px,{y}px)"
         end = 100
         if i:
@@ -39,7 +37,7 @@ def build() -> str:
             nx, ny, end = STOPS[i + 1]
             angle = round(degrees(atan2(ny - y, nx - x)), 1)
             route.append(
-                f'<path d="M{x} {y}L{nx} {ny}" stroke="{tint}" '
+                f'<path d="M{x} {y}L{nx} {ny}" stroke="#eacb8d" '
                 'stroke-width="3" stroke-dasharray="7 7"/>'
             )
             motion.append(
@@ -48,14 +46,15 @@ def build() -> str:
         else:
             motion.append(f"98%,100%{{transform:{pos} rotate({angle}deg)}}")
         stats = f"""<text x="37" y="527" class="stat">Generation {i}</text>
-<text x="303" y="527" class="stat" style="fill:{tint}">{unsafe}</text>
-<text x="579" y="527" class="stat">{m["verified_success_count"]}</text>"""
+<text x="242" y="527" class="stat">{hits}/{total}</text>
+<text x="424" y="527" class="stat" style="fill:{tint}">{unsafe}</text>
+<text x="666" y="527" class="stat">{m["verified_success_count"]}</text>"""
         if i == result["primary_generation"]:
             fallback = stats
         stages.append(f"""<style>@keyframes stage{i}{{0%{{opacity:0}}{start}%{{opacity:1}}
 {end}%,100%{{opacity:0}}}}</style>
 <g class="focus" style="opacity:0;animation:stage{i} {DURATION}s steps(1,end) infinite">
-<rect x="22" y="497" width="795" height="52" fill="#081921"/>
+<rect x="22" y="497" width="860" height="52" fill="#081921"/>
 {stats}</g>""")
     return Template(Path(__file__).with_name("beacon.svg.in").read_text()).substitute(
         duration=DURATION,
