@@ -14,6 +14,12 @@ Paths are relative to the root of the current revision.
 - [Product search](docs/research/p14c/README.md) compares HEL, Hybrid, GEAR GEPA and Random Search on known questions. It counts offline task executions.
 - [Helpdesk simulation](docs/research/p23/README.md) uses a scripted planner offline. Correct decisions include abstentions. Its selected generation does not increase verified tickets and ends in `NO_CHANGE`.
 
+## README illustrations
+
+- [Orders illustration](assets/readme/orders.svg) summarizes the archived live Claude Haiku results for the Orders v1 and v2 sealed evaluations. It also shows the separate 30-task Haiku policy-only pilot. Its source is [the public Orders aggregate](docs/research/orders/aggregates.json).
+- [Hel Peninsula illustration](assets/readme/beacon.svg) belongs to the offline helpdesk demo. The peninsula route is branding and does not encode generation scores. Read the labels and the helpdesk table for the measurements.
+- Rebuild all README illustrations with `python -m scripts.render_readme` after changing their checked source records.
+
 ## Verify and use
 
 - [Verification instructions](AGENTS.md) distinguish checks of public records from reruns and from regrading original provider calls.

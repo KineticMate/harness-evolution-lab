@@ -47,7 +47,7 @@ G2 corrected seven decisions with zero regressions. Its descriptive 95%
 family bootstrap interval for the gain was 20 to 50 percentage points.
 The interval for verified completion gain was 0 to 0 points on these cases.
 
-## Rebuild the nautical charts
+## Rebuild the README illustrations
 
 From the repository root, with the [quickstart](../../../README.md#quickstart)
 environment active, run
@@ -56,24 +56,23 @@ environment active, run
 python -m scripts.render_readme
 ```
 
-The [renderer](../../../scripts/render_readme.py) runs both demos, reads the
-[paired case](behavior.md) from the audited ticket ledger and aggregates the
-separate [product search CSV](../p14c/results.csv) by strategy and generation.
-The evolution loop and architecture are explanatory diagrams. Their paths
-represent information flow. Line lengths, animation timing and maritime
-symbols carry no measurements. Each SVG embeds the [shared chart artwork](../../../scripts/charts/frame.svg.in)
-and supports reduced motion.
+The [renderer](../../../scripts/render_readme.py) reads the checked source records
+for the Orders, helpdesk and product-search illustrations. The [Orders illustration](../../../assets/readme/orders.svg)
+uses [the public aggregate](../orders/aggregates.json). It shows the live Claude
+Haiku Orders v1 and v2 totals plus the separate 30-task Haiku policy-only pilot.
 
-## Lighthouse replay
+The evolution loop and architecture are explanatory diagrams. Their paths represent
+information flow. Line lengths, animation timing and maritime symbols carry no
+measurements. Both diagrams embed the [shared chart artwork](../../../scripts/charts/frame.svg.in)
+and support reduced motion. The Orders chart uses [its own template](../../../scripts/charts/orders.svg.in).
+With reduced motion enabled it shows the first sealed evaluation.
 
-The [opening animation](../../../assets/readme/beacon.svg) reads the same
-audited selection counts as `hel demo`. The indicator marks each generation,
-with unsafe attempts and verified tickets for that generation. The release
-decision applies to the whole experiment. Reduced motion shows the chosen
-generation. The coastline, route, depth lines, light and timing are illustrative.
+## Hel Peninsula helpdesk illustration
+
+The [Hel Peninsula illustration](../../../assets/readme/beacon.svg) reads the same
+audited selection counts as `hel demo`. Its labels show those counts. The peninsula
+route, depth lines, light and timing are illustrative and do not encode a score
+trend. The release decision applies to the whole experiment.
 The [Hel lighthouse](https://pomorskie.travel/en/punkty-poi/the-hel-lighthouse/)
 and [peninsula](https://discomap.eea.europa.eu/map/Data/Milieu/OURCOAST_042_PL/OURCOAST_042_PL_Doc_CS-HelPeninsula.pdf)
 inspired the original artwork.
-
-Run `python -m scripts.render_beacon` from the repository root to regenerate
-the SVG from the [template](../../../scripts/beacon.svg.in) and checked evidence.

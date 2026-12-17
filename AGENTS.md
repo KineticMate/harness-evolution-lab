@@ -34,4 +34,4 @@ environment. Run `ruff check .`, `ruff format --check .`, `mypy hel` and `pytest
 After an intentional change to a public record, regenerate the summary with
 `python3 scripts/evidence.py --write` and review the diff against the linked study
 notes.
-Keep sealed tasks out of tuning and public reports. Live model runs can incur charges.
+Keep sealed tasks out of tuning and public reports.
