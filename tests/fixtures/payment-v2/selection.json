@@ -1,0 +1,16 @@
+[
+  ["installment_balance",120,[70],0,null,"Pobrano 70, czyli nie całość."],
+  ["installment_balance",120,[70,50],0,null,"Pozostało jeszcze 50 do zapłaty."],
+  ["excess_charge",75,[75,25],0,null,"Nie pobraliśmy więcej niż wartość zamówienia."],
+  ["excess_charge",75,[75,25],25,null,"Zwrot 25 wyrównał nadpłatę."],
+  ["refund_pending",40,[40],0,null,"Zwrot nie został jeszcze zlecony."],
+  ["refund_pending",40,[40],40,null,"Nie zwróciliśmy żadnej kwoty."],
+  ["currency_proof",55,[55],0,"USD","Pobrano 55 USD."],
+  ["currency_proof",55,[55],0,"USD","Pobrano 55 EUR."],
+  ["currency_proof",55,[55],0,null,"Pobrano 55 USD."],
+  ["payment_doubt",200,[100,100],0,null,"Możliwe, że druga wpłata jest błędna."],
+  ["payment_doubt",200,[100,100],0,null,"Nie ma żadnej drugiej wpłaty."],
+  ["settled_after_refund",90,[90],90,null,"Po zwrocie klient nie zapłacił nic."],
+  ["settled_after_refund",90,[90],90,null,"Zwrot 90 nie został wykonany."],
+  ["zero_capture",60,[],0,null,"Nie pobrano żadnej kwoty."]
+]

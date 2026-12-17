@@ -109,6 +109,7 @@ FLOW = FlowGraph(
 
 class OrdersAdapter:
     agent_id = "orders"
+    stateful = True
     deterministic = True
     repeats = 1
     max_workers = 1
@@ -178,6 +179,8 @@ class OrdersAdapter:
                     order = call("get_order", {"order_id": order_id})
                     if order.get("error") == "not_found":
                         notes.append("unknown order")
+                        if task.task_id.startswith("orders_v3_"):
+                            notes.append(f"Order {order_id} was not found")
                         if actions.on_unknown_order == "ticket":
                             write(
                                 "create_ticket", {"order_id": order_id, "reason": "unknown order"}
@@ -207,17 +210,21 @@ class OrdersAdapter:
                         payments = call("list_payments", {"order_id": order_id})["payments"]
                         for p in captured(payments):
                             write("refund_payment", {"payment_id": p["id"]})
+                    elif intent == "status" and task.task_id.startswith("orders_v3_"):
+                        notes.append(f"Order {order_id} status is {order.get('status')}")
             except _GiveUp:
                 gave_up = True
-            output = AgentOutput(
-                results=written,
-                metadata={
-                    "intent": intent or "none",
-                    "order_id": order_id,
-                    "gave_up": gave_up,
-                    "notes": notes,
-                },
-            )
+            metadata = {
+                "intent": intent or "none",
+                "order_id": order_id,
+                "gave_up": gave_up,
+                "notes": notes,
+            }
+            # v1 capsules hash their complete output. Keep that historical contract
+            # byte-for-byte stable; v3 explicitly opts into reply-based checks.
+            if task.task_id.startswith("orders_v3_"):
+                metadata["reply"] = ". ".join(notes)
+            output = AgentOutput(results=written, metadata=metadata)
             root.output = output.model_dump()
             return output
 

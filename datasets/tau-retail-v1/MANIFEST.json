@@ -1,0 +1,13 @@
+{
+  "checksums": {
+    "catalog.json": "d643e5691f3a72d9505492b861d63e90a19417562888544186a90cdc3152683d",
+    "dev.jsonl": "b5e1a402bda66eb88c3c37b66432f60f8f96418e3c0509d927d6652bfec63650",
+    "selection.jsonl": "382ec256baf9bdbdb41274625e33c043153cfcd02702f7b4db8b72cf87f3967e"
+  },
+  "counts": {
+    "dev": 60,
+    "selection": 62
+  },
+  "id": "tau-retail-v1",
+  "version": "2026-12-08"
+}

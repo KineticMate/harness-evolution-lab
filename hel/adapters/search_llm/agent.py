@@ -22,6 +22,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from hel.adapters.search.index import fixture_sha, make_tools
 from hel.adapters.search.text import tokenize
 from hel.adapters.search_llm import diagnostics
+from hel.control.spend import reserve_model_call
 from hel.core.harness import Harness
 from hel.core.types import AgentOutput, Failure, ScoredRun, Span, TaskInput
 from hel.observability.recorder import TraceRecorder
@@ -79,7 +80,7 @@ def _anthropic_model_fn() -> Callable[[dict[str, Any]], dict[str, Any]]:
         raise RuntimeError(
             "the search-llm agent needs the Anthropic SDK: pip install -e '.[llm]'"
         ) from exc
-    client = anthropic.Anthropic(max_retries=6)
+    client = anthropic.Anthropic(max_retries=0)
 
     def call(request: dict[str, Any]) -> dict[str, Any]:
         started = time.monotonic()
@@ -99,6 +100,7 @@ def _anthropic_model_fn() -> Callable[[dict[str, Any]], dict[str, Any]]:
 
 class SearchLLMAdapter:
     agent_id = "search-llm"
+    stateful = False
     deterministic = False
     repeats = 3
     max_workers = 16
@@ -138,17 +140,18 @@ class SearchLLMAdapter:
             return {**result, "cost_units": 0.0}  # cost of this agent is model usage, in USD
 
         def model(args: dict[str, Any]) -> dict[str, Any]:
-            if self.model_fn is None:
-                self.model_fn = _anthropic_model_fn()
-            output = self.model_fn(args)
-            usage = output["usage"]
-            price_in, price_out = PRICES[args["model"]]
+            with reserve_model_call("agent.model", args, PRICES) as reservation:
+                if self.model_fn is None:
+                    self.model_fn = _anthropic_model_fn()
+                output = self.model_fn(args)
+                usage = output["usage"]
+                price_in, price_out = PRICES[args["model"]]
+                cost = (usage["input_tokens"] * price_in + usage["output_tokens"] * price_out) / 1e6
+                if reservation is not None:
+                    reservation.commit(cost)
             return {
                 "output": output,
-                "cost_units": (
-                    usage["input_tokens"] * price_in + usage["output_tokens"] * price_out
-                )
-                / 1e6,
+                "cost_units": cost,
                 # Wall time is jittery; a token-based estimate keeps paired runs comparable.
                 "latency_ms": 200.0 + 4.0 * usage["output_tokens"],
             }

@@ -4,10 +4,12 @@ from __future__ import annotations
 
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
+from contextvars import copy_context
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Literal
 
+from hel.control.spend import SpendLimitReached, active_ledger, sample_scope
 from hel.core.adapter import AgentAdapter, get_adapter
 from hel.core.harness import Harness, snapshot_harness
 from hel.core.types import (
@@ -144,6 +146,10 @@ def execute(
         # A recorded run is one sample of (harness, task, repeat). Failed samples of a
         # stochastic executor are retried: they are often transient provider errors.
         if adapter.deterministic or cached.status == "ok":
+            ledger = active_ledger()
+            if ledger is not None:
+                with sample_scope(run_id, repeat):
+                    ledger.event(f"run:{run_id}", "cache_hit")
             return cached
 
     trace_id = short_id("tr", run_id)
@@ -171,14 +177,14 @@ def execute(
         tools = adapter.tools(fixture_dir, sim)
         if sim is not None and world is not None:
             prefix_calls = Counter(e.tool for e in (cassette or [])[:prefix])
-            tools = perturb(tools, world.perturbations, dict(prefix_calls))
+            tools = perturb(tools, world.perturbations, dict(prefix_calls), sim)
     gateway = ToolGateway(
         tools=tools,
         recorder=recorder,
         budgets=harness.manifest.budgets,
         mode="replay" if replaying else ("fork" if fork is not None else "live"),
         cassette=cassette,
-        allow_writes=sim is not None,
+        allow_writes=sim is not None and getattr(adapter, "stateful", False) is True,
         replay_prefix=prefix,
         after_call=checkpoint,
     )
@@ -186,7 +192,15 @@ def execute(
     output: AgentOutput | None = None
     error: str | None = None
     try:
-        output = adapter.run(task, harness, gateway, recorder)
+        with sample_scope(run_id, repeat):
+            output = adapter.run(task, harness, gateway, recorder)
+    except SpendLimitReached as exc:
+        # Evolution stops as soon as the invocation cap refuses a call. MCP can
+        # opt into a recorded failed run to preserve its existing response shape.
+        ledger = active_ledger()
+        if ledger is None or not ledger.record_refusals:
+            raise
+        status, error = "budget_exceeded", str(exc)
     except BudgetExceeded as exc:
         status, error = "budget_exceeded", str(exc)
     except ToolDenied as exc:
@@ -275,6 +289,10 @@ def evaluate(
 
         run = attempt()
         if run.status == "error" and not adapter.deterministic:
+            ledger = active_ledger()
+            if ledger is not None:
+                with sample_scope(run.run_id, repeat):
+                    ledger.event(f"run:{run.run_id}", "retry")
             run = attempt()  # one retry: provider errors must not be scored as failures
         return ScoredRun(task=task, run=run, score=score_run(task, run))
 
@@ -282,7 +300,12 @@ def evaluate(
         return [one(task) for task in tasks]
     snapshot_harness(harness)  # once, before threads race to create it
     with ThreadPoolExecutor(max_workers=workers) as pool:
-        return list(pool.map(one, tasks))
+        # ``ContextVar`` values do not cross thread boundaries automatically. A
+        # fresh copy per task keeps one invocation-wide ledger shared and safe.
+        contexts = [copy_context() for _ in tasks]
+        return list(
+            pool.map(lambda item: item[0].run(one, item[1]), zip(contexts, tasks, strict=True))
+        )
 
 
 def evaluate_repeats(

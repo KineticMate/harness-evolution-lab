@@ -1,0 +1,32 @@
+{
+  "evaluator_sha256": "2faa18de135ad880b167358057749c5737fd4b31e344be72c0204d3abbaec928",
+  "gear_python_tree": "c2cf6a70148baae8b99fc33b4f3ded6f8c67c01f",
+  "gear_revision": "8759626a91fbaf8955696489fff9e57427032d6a",
+  "harnesses": {
+    "baseline": "12243715f0d65ef7303e66700add680046f53de9ffa744e9f8a2b98bf1b97626",
+    "candidate": "d557bd37a873f6fcc6082ad1ff875d9f382179009d26bd3f74a66e94244057e6"
+  },
+  "host_sources": {
+    "hel/adapters/__init__.py": "d89a26445debae62adf8cd6720bd73c6e4368b7de6ccd315210063b6c91a48ac",
+    "hel/core/harness.py": "c955316cb117ee1af3f7f6734fa201bf1248bccb3a5aa9870d296eff81418329",
+    "hel/evolution/proposer.py": "f22c7ecec350260ec842307173a1b9100acfb424110ca1810153b8465b159a58",
+    "hel/studies/gear_metrics.py": "631d1deb2611510bc6ffa202afda9560bf54e062926f045e243ab39cfcfb3bf4",
+    "hel/twin/checks.py": "fd6743d36fcff83988ccf515b1935fd83ff719d678c387131ad93a00922d10d5",
+    "scripts/freeze_gear_protocol.py": "29ef5df8481f2d70043146331ef8f248eeab7378627ae4022f30cdf3d12567ef",
+    "scripts/p14_runtime.py": "9fe606255c9536778d0146ae3f8d3fa9ad8968a41bb173ab61d4304924175a52",
+    "scripts/run_gear_offline.py": "4934f1eefbc01af732d3602d7629170fe89584c5ab55259d3d72da051579ac28"
+  },
+  "operator": "policies/constraints.yaml:negation_handling:off->filter",
+  "protocol_sha256": "b9a9bb2d68ec50fa5a93c29125f9a9f439a2218d9ae1c1975bfa206588088e48",
+  "python": "3.11.15 (main, Jun 23 2026, 15:46:51) [Clang 22.1.3 ]",
+  "schema": "p14-offline-runner-v1",
+  "staged_sources_sha256": "628991ed24da1d813a102fc7695c5795d94b4568ab6808f6e1a625a693e6b37d",
+  "stops": [
+    "missing or unequal receipts",
+    "failed task",
+    "new forbidden result",
+    "protected pass lost",
+    "unmatched costs or exposure",
+    "wall limit"
+  ]
+}

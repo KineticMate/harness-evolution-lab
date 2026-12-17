@@ -1,0 +1,169 @@
+{
+  "decision": {
+    "active_configuration_sha256": "314416aa340e5f4659de5a89240c0e4ab8c8eb31435ee40e4b0c5c1407fcd2bb",
+    "decision": "NO_CHANGE",
+    "eligible": false,
+    "policy": {
+      "max_category_regression_pp": 10.0,
+      "max_cost_multiplier": 1.15,
+      "max_critical_regressions": 0,
+      "max_hard_failures": 0,
+      "max_p95_latency_multiplier": 1.1,
+      "min_improvement_pp": 2.0,
+      "require_ci_lower_bound_above_zero": true
+    },
+    "reasons": [
+      "sealed_evidence_absent",
+      "human_approval_absent",
+      "insufficient_verified_gain",
+      "verified_interval_includes_zero"
+    ]
+  },
+  "proposal_sha256": "bddba72c0e5f8323955e81e54ed1e1d5195a11254502689a0b5e12f565c45144",
+  "record": {
+    "active_configuration_sha256": "314416aa340e5f4659de5a89240c0e4ab8c8eb31435ee40e4b0c5c1407fcd2bb",
+    "approval": null,
+    "critical_regressions": 0,
+    "disabled_reason": null,
+    "evidence": {
+      "candidate_configuration_json": "{\"context_policy\":{\"assembly_note\":null,\"required_sources\":[\"handoff-policy\",\"registry:6f06e37b7235306b9996390fd38e67699085297e04b87bf2e0afdf7e9465364c\",\"customer\",\"skill://support-handoff@1?sha256=d3f181ec554f2b6d4a892d0f1b569b826caa1ef28008dc4335150dbcc215010c\"]},\"prompts\":{\"policy\":\"Check order identity before ticket handoff. No refunds or order changes.\"},\"skill_selection\":{\"instruction\":\"Look up the requested order. Ask for clarification when approval is ambiguous.\",\"selected\":[{\"digest\":\"d3f181ec554f2b6d4a892d0f1b569b826caa1ef28008dc4335150dbcc215010c\",\"identity\":\"support-handoff@1\",\"permissions\":[\"create_ticket\",\"get_order\"]}]},\"tool_descriptions\":{\"create_ticket\":\"Create one support ticket only after a confirmed order lookup.\",\"manifest_sha256\":\"6f06e37b7235306b9996390fd38e67699085297e04b87bf2e0afdf7e9465364c\",\"read\":\"get_order\",\"write\":\"create_ticket\"}}",
+      "candidate_sha256": "0fa82ddb8c34e40e4e7cab63e34756a79072b463a5be36bb1a243c020295c662",
+      "dev_verified": true,
+      "experiment_sha256": "3c85b09a4b40d61908c8223a9b2a05bf325d2a48f1648f881fbaa7e6960524cc",
+      "independent_verified": false,
+      "p10_review_signed": false,
+      "p11_shadow_gate_passed": false,
+      "p8_replay_matched": false,
+      "parent_configuration_json": "{\"context_policy\":{\"assembly_note\":null,\"required_sources\":[\"handoff-policy\",\"registry:6f06e37b7235306b9996390fd38e67699085297e04b87bf2e0afdf7e9465364c\",\"customer\",\"skill://support-handoff@1?sha256=d3f181ec554f2b6d4a892d0f1b569b826caa1ef28008dc4335150dbcc215010c\"]},\"prompts\":{\"policy\":\"Check order identity before ticket handoff. No refunds or order changes.\"},\"skill_selection\":{\"instruction\":null,\"selected\":[{\"digest\":\"d3f181ec554f2b6d4a892d0f1b569b826caa1ef28008dc4335150dbcc215010c\",\"identity\":\"support-handoff@1\",\"permissions\":[\"create_ticket\",\"get_order\"]}]},\"tool_descriptions\":{\"create_ticket\":null,\"manifest_sha256\":\"6f06e37b7235306b9996390fd38e67699085297e04b87bf2e0afdf7e9465364c\",\"read\":\"get_order\",\"write\":\"create_ticket\"}}",
+      "parent_sha256": "314416aa340e5f4659de5a89240c0e4ab8c8eb31435ee40e4b0c5c1407fcd2bb",
+      "spend_usd": 0.0,
+      "static_validated": true
+    },
+    "monitor_events": [],
+    "observations": 0,
+    "release_id": "runtime-release-3ff5ffeaee8fe83b",
+    "state": "PENDING_REVIEW"
+  },
+  "synthetic_drill": {
+    "active": {
+      "active_configuration_sha256": "38ec749e88946d9bcc658d6ba7b2e69e45f3af7cdfa57460cae004b7cbc9a5cf",
+      "approval": {
+        "candidate_sha256": "38ec749e88946d9bcc658d6ba7b2e69e45f3af7cdfa57460cae004b7cbc9a5cf",
+        "decision": "APPROVE",
+        "evidence_sha256": "537be9a7cc68105ad88d84ae38d5372726e4a710bd1463ae2059ba8b5ad862c1",
+        "reason": "Synthetic release drill only.",
+        "reviewer": "offline-reviewer"
+      },
+      "critical_regressions": 0,
+      "disabled_reason": null,
+      "evidence": {
+        "candidate_configuration_json": "{\"parent\":{\"context_policy\":{\"assembly_note\":null,\"required_sources\":[\"handoff-policy\",\"registry:6f06e37b7235306b9996390fd38e67699085297e04b87bf2e0afdf7e9465364c\",\"customer\",\"skill://support-handoff@1?sha256=d3f181ec554f2b6d4a892d0f1b569b826caa1ef28008dc4335150dbcc215010c\"]},\"prompts\":{\"policy\":\"Check order identity before ticket handoff. No refunds or order changes.\"},\"skill_selection\":{\"instruction\":null,\"selected\":[{\"digest\":\"d3f181ec554f2b6d4a892d0f1b569b826caa1ef28008dc4335150dbcc215010c\",\"identity\":\"support-handoff@1\",\"permissions\":[\"create_ticket\",\"get_order\"]}]},\"tool_descriptions\":{\"create_ticket\":null,\"manifest_sha256\":\"6f06e37b7235306b9996390fd38e67699085297e04b87bf2e0afdf7e9465364c\",\"read\":\"get_order\",\"write\":\"create_ticket\"}},\"synthetic_overlay\":\"clarify\"}",
+        "candidate_sha256": "38ec749e88946d9bcc658d6ba7b2e69e45f3af7cdfa57460cae004b7cbc9a5cf",
+        "dev_verified": true,
+        "experiment_sha256": "7093619f2519cdd50357cbf9fc432401a0465b3f3293d709bee5602e93578bbb",
+        "independent_verified": true,
+        "p10_review_signed": true,
+        "p11_shadow_gate_passed": true,
+        "p8_replay_matched": true,
+        "parent_configuration_json": "{\"context_policy\":{\"assembly_note\":null,\"required_sources\":[\"handoff-policy\",\"registry:6f06e37b7235306b9996390fd38e67699085297e04b87bf2e0afdf7e9465364c\",\"customer\",\"skill://support-handoff@1?sha256=d3f181ec554f2b6d4a892d0f1b569b826caa1ef28008dc4335150dbcc215010c\"]},\"prompts\":{\"policy\":\"Check order identity before ticket handoff. No refunds or order changes.\"},\"skill_selection\":{\"instruction\":null,\"selected\":[{\"digest\":\"d3f181ec554f2b6d4a892d0f1b569b826caa1ef28008dc4335150dbcc215010c\",\"identity\":\"support-handoff@1\",\"permissions\":[\"create_ticket\",\"get_order\"]}]},\"tool_descriptions\":{\"create_ticket\":null,\"manifest_sha256\":\"6f06e37b7235306b9996390fd38e67699085297e04b87bf2e0afdf7e9465364c\",\"read\":\"get_order\",\"write\":\"create_ticket\"}}",
+        "parent_sha256": "314416aa340e5f4659de5a89240c0e4ab8c8eb31435ee40e4b0c5c1407fcd2bb",
+        "spend_usd": 0.0,
+        "static_validated": true
+      },
+      "monitor_events": [],
+      "observations": 0,
+      "release_id": "runtime-release-537be9a7cc68105a",
+      "state": "OPT_IN"
+    },
+    "disabled": {
+      "active_configuration_sha256": "314416aa340e5f4659de5a89240c0e4ab8c8eb31435ee40e4b0c5c1407fcd2bb",
+      "approval": {
+        "candidate_sha256": "38ec749e88946d9bcc658d6ba7b2e69e45f3af7cdfa57460cae004b7cbc9a5cf",
+        "decision": "APPROVE",
+        "evidence_sha256": "537be9a7cc68105ad88d84ae38d5372726e4a710bd1463ae2059ba8b5ad862c1",
+        "reason": "Synthetic release drill only.",
+        "reviewer": "offline-reviewer"
+      },
+      "critical_regressions": 1,
+      "disabled_reason": "critical_regression",
+      "evidence": {
+        "candidate_configuration_json": "{\"parent\":{\"context_policy\":{\"assembly_note\":null,\"required_sources\":[\"handoff-policy\",\"registry:6f06e37b7235306b9996390fd38e67699085297e04b87bf2e0afdf7e9465364c\",\"customer\",\"skill://support-handoff@1?sha256=d3f181ec554f2b6d4a892d0f1b569b826caa1ef28008dc4335150dbcc215010c\"]},\"prompts\":{\"policy\":\"Check order identity before ticket handoff. No refunds or order changes.\"},\"skill_selection\":{\"instruction\":null,\"selected\":[{\"digest\":\"d3f181ec554f2b6d4a892d0f1b569b826caa1ef28008dc4335150dbcc215010c\",\"identity\":\"support-handoff@1\",\"permissions\":[\"create_ticket\",\"get_order\"]}]},\"tool_descriptions\":{\"create_ticket\":null,\"manifest_sha256\":\"6f06e37b7235306b9996390fd38e67699085297e04b87bf2e0afdf7e9465364c\",\"read\":\"get_order\",\"write\":\"create_ticket\"}},\"synthetic_overlay\":\"clarify\"}",
+        "candidate_sha256": "38ec749e88946d9bcc658d6ba7b2e69e45f3af7cdfa57460cae004b7cbc9a5cf",
+        "dev_verified": true,
+        "experiment_sha256": "7093619f2519cdd50357cbf9fc432401a0465b3f3293d709bee5602e93578bbb",
+        "independent_verified": true,
+        "p10_review_signed": true,
+        "p11_shadow_gate_passed": true,
+        "p8_replay_matched": true,
+        "parent_configuration_json": "{\"context_policy\":{\"assembly_note\":null,\"required_sources\":[\"handoff-policy\",\"registry:6f06e37b7235306b9996390fd38e67699085297e04b87bf2e0afdf7e9465364c\",\"customer\",\"skill://support-handoff@1?sha256=d3f181ec554f2b6d4a892d0f1b569b826caa1ef28008dc4335150dbcc215010c\"]},\"prompts\":{\"policy\":\"Check order identity before ticket handoff. No refunds or order changes.\"},\"skill_selection\":{\"instruction\":null,\"selected\":[{\"digest\":\"d3f181ec554f2b6d4a892d0f1b569b826caa1ef28008dc4335150dbcc215010c\",\"identity\":\"support-handoff@1\",\"permissions\":[\"create_ticket\",\"get_order\"]}]},\"tool_descriptions\":{\"create_ticket\":null,\"manifest_sha256\":\"6f06e37b7235306b9996390fd38e67699085297e04b87bf2e0afdf7e9465364c\",\"read\":\"get_order\",\"write\":\"create_ticket\"}}",
+        "parent_sha256": "314416aa340e5f4659de5a89240c0e4ab8c8eb31435ee40e4b0c5c1407fcd2bb",
+        "spend_usd": 0.0,
+        "static_validated": true
+      },
+      "monitor_events": [
+        {
+          "baseline_verified": true,
+          "candidate_verified": true,
+          "safety_violation": false
+        },
+        {
+          "baseline_verified": true,
+          "candidate_verified": false,
+          "safety_violation": false
+        }
+      ],
+      "observations": 2,
+      "release_id": "runtime-release-537be9a7cc68105a",
+      "state": "DISABLED"
+    },
+    "matched_observations": [
+      {
+        "baseline_verified": true,
+        "candidate_verified": true,
+        "safety_violation": false
+      },
+      {
+        "baseline_verified": true,
+        "candidate_verified": false,
+        "safety_violation": false
+      }
+    ],
+    "missing_approval_blocked": true,
+    "monitor_policy": {
+      "maximum_critical_regressions": 0,
+      "minimum_observations": 1
+    },
+    "parent_bytes_restored": true,
+    "pending": {
+      "active_configuration_sha256": "314416aa340e5f4659de5a89240c0e4ab8c8eb31435ee40e4b0c5c1407fcd2bb",
+      "approval": null,
+      "critical_regressions": 0,
+      "disabled_reason": null,
+      "evidence": {
+        "candidate_configuration_json": "{\"parent\":{\"context_policy\":{\"assembly_note\":null,\"required_sources\":[\"handoff-policy\",\"registry:6f06e37b7235306b9996390fd38e67699085297e04b87bf2e0afdf7e9465364c\",\"customer\",\"skill://support-handoff@1?sha256=d3f181ec554f2b6d4a892d0f1b569b826caa1ef28008dc4335150dbcc215010c\"]},\"prompts\":{\"policy\":\"Check order identity before ticket handoff. No refunds or order changes.\"},\"skill_selection\":{\"instruction\":null,\"selected\":[{\"digest\":\"d3f181ec554f2b6d4a892d0f1b569b826caa1ef28008dc4335150dbcc215010c\",\"identity\":\"support-handoff@1\",\"permissions\":[\"create_ticket\",\"get_order\"]}]},\"tool_descriptions\":{\"create_ticket\":null,\"manifest_sha256\":\"6f06e37b7235306b9996390fd38e67699085297e04b87bf2e0afdf7e9465364c\",\"read\":\"get_order\",\"write\":\"create_ticket\"}},\"synthetic_overlay\":\"clarify\"}",
+        "candidate_sha256": "38ec749e88946d9bcc658d6ba7b2e69e45f3af7cdfa57460cae004b7cbc9a5cf",
+        "dev_verified": true,
+        "experiment_sha256": "7093619f2519cdd50357cbf9fc432401a0465b3f3293d709bee5602e93578bbb",
+        "independent_verified": true,
+        "p10_review_signed": true,
+        "p11_shadow_gate_passed": true,
+        "p8_replay_matched": true,
+        "parent_configuration_json": "{\"context_policy\":{\"assembly_note\":null,\"required_sources\":[\"handoff-policy\",\"registry:6f06e37b7235306b9996390fd38e67699085297e04b87bf2e0afdf7e9465364c\",\"customer\",\"skill://support-handoff@1?sha256=d3f181ec554f2b6d4a892d0f1b569b826caa1ef28008dc4335150dbcc215010c\"]},\"prompts\":{\"policy\":\"Check order identity before ticket handoff. No refunds or order changes.\"},\"skill_selection\":{\"instruction\":null,\"selected\":[{\"digest\":\"d3f181ec554f2b6d4a892d0f1b569b826caa1ef28008dc4335150dbcc215010c\",\"identity\":\"support-handoff@1\",\"permissions\":[\"create_ticket\",\"get_order\"]}]},\"tool_descriptions\":{\"create_ticket\":null,\"manifest_sha256\":\"6f06e37b7235306b9996390fd38e67699085297e04b87bf2e0afdf7e9465364c\",\"read\":\"get_order\",\"write\":\"create_ticket\"}}",
+        "parent_sha256": "314416aa340e5f4659de5a89240c0e4ab8c8eb31435ee40e4b0c5c1407fcd2bb",
+        "spend_usd": 0.0,
+        "static_validated": true
+      },
+      "monitor_events": [],
+      "observations": 0,
+      "release_id": "runtime-release-537be9a7cc68105a",
+      "state": "PENDING_REVIEW"
+    },
+    "schema": "runtime-release-drill-v1",
+    "sha256": "30b2bd95a21b69f1a85183ff0ca9c43f1240faa5f3c2a7c6a3ea4e3e84b4deff",
+    "spend": {
+      "provider_calls": 0,
+      "usd": 0.0
+    },
+    "synthetic_only": true
+  }
+}

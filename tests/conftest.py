@@ -12,6 +12,7 @@ REPO = Path(__file__).resolve().parents[1]
 BASELINE = REPO / "tests" / "fixtures" / "search-agent-v0.1.0"
 ORDERS_BASELINE = REPO / "tests" / "fixtures" / "orders-agent-v0.1.0"
 ORDERS_LLM_BASELINE = REPO / "tests" / "fixtures" / "orders-llm-agent-v0.1.0"
+TAU_RETAIL_BASELINE = REPO / "tests" / "fixtures" / "tau-retail-agent-v0.1.0"
 
 
 @pytest.fixture(scope="session", autouse=True)
@@ -23,6 +24,7 @@ def lab(tmp_path_factory: pytest.TempPathFactory) -> Path:
     shutil.copytree(BASELINE, root / "harnesses" / "search-agent")
     shutil.copytree(ORDERS_BASELINE, root / "harnesses" / "orders-agent")
     shutil.copytree(ORDERS_LLM_BASELINE, root / "harnesses" / "orders-llm-agent")
+    shutil.copytree(TAU_RETAIL_BASELINE, root / "harnesses" / "tau-retail-agent")
     shutil.copytree(
         REPO / "harnesses" / "search-llm-agent", root / "harnesses" / "search-llm-agent"
     )
@@ -31,11 +33,12 @@ def lab(tmp_path_factory: pytest.TempPathFactory) -> Path:
     os.environ["HEL_SEALED_DIR"] = str(root / "sealed-store")
     os.environ.pop("HEL_TRUSTED_RELEASE_RUNNER", None)
 
-    from hel.adapters.orders import scenarios, scenarios_v2
+    from hel.adapters.orders import scenarios, scenarios_v2, scenarios_v3
     from hel.adapters.search import dataset_builder, dataset_v2
+    from hel.adapters.tau_retail import dataset as tau_retail
     from hel.evaluation.datasets import write_dataset
 
-    for module in (dataset_builder, dataset_v2, scenarios, scenarios_v2):
+    for module in (dataset_builder, dataset_v2, scenarios, scenarios_v2, scenarios_v3, tau_retail):
         catalog, splits = module.build()
         write_dataset(module.DATASET_ID, module.DATASET_VERSION, catalog, splits)
     return root
@@ -50,12 +53,15 @@ def no_provider(monkeypatch: pytest.MonkeyPatch) -> None:
     """
     import hel.adapters.orders_llm.agent as orders_llm_agent
     import hel.adapters.search_llm.agent as search_llm_agent
+    import hel.adapters.tau_retail.agent as tau_retail_agent
 
     def forbidden() -> None:
         raise RuntimeError("tests must not call the provider; install a fake model_fn")
 
     for module in (orders_llm_agent, search_llm_agent):
         monkeypatch.setattr(module, "_anthropic_model_fn", forbidden)
+    # The Agent SDK agent starts Claude Code; tests install a scripted agent_fn instead.
+    monkeypatch.setattr(tau_retail_agent, "_sdk_agent_fn", forbidden)
 
 
 @pytest.fixture()

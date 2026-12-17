@@ -9,11 +9,14 @@ from __future__ import annotations
 
 import sys
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from contextlib import nullcontext
+from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
+from uuid import uuid4
 
 from hel.control.policy import GatePolicy
+from hel.control.spend import SpendLimitReached, active_ledger, ledger_scope
 from hel.core.adapter import get_adapter
 from hel.core.harness import Harness, snapshot_harness
 from hel.core.types import (
@@ -24,7 +27,14 @@ from hel.core.types import (
     ScoredRun,
     SelectionDecision,
 )
-from hel.core.util import artifact_root, read_json, short_id, write_json
+from hel.core.util import (
+    artifact_root,
+    canonical_json,
+    read_json,
+    sha256_text,
+    short_id,
+    write_json,
+)
 from hel.evaluation import report as report_io
 from hel.evaluation.compare import build_report
 from hel.evaluation.datasets import Dataset
@@ -32,11 +42,28 @@ from hel.evaluation.runner import evaluate_repeats, load_spans
 from hel.evaluation.statistics import percentile
 from hel.evolution import registry
 from hel.evolution.evidence import analyze
+from hel.evolution.experience import (
+    ExperienceScope,
+    import_compatible_rounds,
+    load_experience,
+    record_experience,
+)
+from hel.evolution.operators import (
+    OperatorPlan,
+    ParentDecision,
+    rank_proposals,
+    review_dev_playbook,
+    select_parent,
+)
+from hel.evolution.operators import stop_reason as operator_stop_reason
 from hel.evolution.patcher import Candidate, materialize
 from hel.evolution.proposer import Proposer, ProposerContext
+from hel.evolution.recipes import ResolvedRecipe
+from hel.evolution.screening import Screening, screen
 from hel.evolution.selection import constraint_violations, decide, evidence_gaps
 
 MAX_REGRESSION_EXAMPLES = 6
+FULL = Screening()
 
 
 def cost_profile(scored: list[ScoredRun]) -> dict[str, float]:
@@ -85,21 +112,106 @@ def run_round(
     gate: GatePolicy,
     *,
     count: int = 5,
+    screening: Screening = FULL,
+    budget_usd: float | None = None,
     history: list[Attempt] | None = None,
+    recipe: ResolvedRecipe | None = None,
+    selected_parent: ParentDecision | None = None,
 ) -> RoundResult:
     history = history or []
     if dev.split != "dev" or selection.split != "selection":
         raise ValueError("run_round needs the dev and selection splits")
     adapter = get_adapter(champion.manifest.adapter)
-    round_id = short_id(
-        "rnd",
-        champion.sha,
-        dev.checksum,
-        selection.checksum,
-        proposer.name,
-        *[a.proposal_id for a in history],
+    if count < 1:
+        raise ValueError("Candidate count must be positive")
+    if screening.strategy == "staged" and not adapter.deterministic:
+        raise ValueError("Staged screening requires a deterministic adapter")
+    recipe_data = (
+        recipe.checked_settings(champion.manifest.adapter, proposer, screening, budget_usd)
+        if recipe is not None
+        else None
     )
+    operators = recipe.recipe.operators if recipe is not None else OperatorPlan()
+    # ``evolve`` resolves the selector once with its complete parent history.
+    # Direct callers retain the bounded incumbent-only default.
+    parent = selected_parent or select_parent(operators, champion)
+    if parent.parent is not None and parent.parent is not champion:
+        raise ValueError("Parent selector cannot choose a non-incumbent harness")
+    if parent.parent is None:
+        raise ValueError(f"Parent selector abstained: {parent.reason}")
+    champion = parent.parent
+    scope = ExperienceScope.from_run(
+        champion,
+        dev,
+        selection,
+        gate,
+        asdict(screening),
+        count,
+        proposer_name=proposer.name,
+        recipe=recipe_data,
+    )
+    config = {
+        "experience_key": scope.key,
+        "version": 1,
+        "champion_sha": champion.sha,
+        "dev": dev.describe(),
+        "selection": selection.describe(),
+        "proposer": proposer.name,
+        "count": count,
+        "gate": gate.model_dump(),
+        "history_sha": sha256_text(canonical_json([a.model_dump() for a in history])),
+        "screening": asdict(screening),
+        "budget_usd": budget_usd,
+        "repeats": adapter.repeats,
+    }
+    if recipe_data is not None:
+        config["recipe"] = recipe_data
+    digest = sha256_text(canonical_json(config))
+    round_id = short_id("rnd", digest, uuid4().hex)
     directory = artifact_root() / "rounds" / round_id
+    directory.mkdir(parents=True, exist_ok=False)
+    write_json(
+        directory / "config.json",
+        {"config_sha": digest, "config": config, "experience_scope": scope.describe()},
+    )
+    active = active_ledger()
+    if active and budget_usd is not None and active.cap_usd != budget_usd:
+        raise ValueError("Nested round cannot change the active USD cap")
+    with nullcontext(active) if active else ledger_scope(budget_usd, directory):
+        try:
+            result = _evaluate_round(
+                champion,
+                dev,
+                selection,
+                proposer,
+                gate,
+                count,
+                screening,
+                history,
+                directory,
+                operators,
+            )
+            record_experience(scope, round_id, result.attempts)
+            return result
+        except SpendLimitReached as exc:
+            write_json(directory / "incomplete.json", {"reason": str(exc), "round_id": round_id})
+            raise
+
+
+def _evaluate_round(
+    champion: Harness,
+    dev: Dataset,
+    selection: Dataset,
+    proposer: Proposer,
+    gate: GatePolicy,
+    count: int,
+    screening: Screening,
+    history: list[Attempt],
+    directory: Path,
+    operators: OperatorPlan,
+) -> RoundResult:
+    round_id = directory.name
+    adapter = get_adapter(champion.manifest.adapter)
     snapshot_harness(champion)
 
     dev_champion = evaluate_repeats(champion, dev)
@@ -124,19 +236,23 @@ def run_round(
         mutable_files={rel: champion.files[rel] for rel in champion.manifest.allowed_mutations},
         history=history,
     )
-    proposals = proposer.propose(context, count)
-    selection_champion = evaluate_repeats(champion, selection)
+    proposals = rank_proposals(operators, proposer.propose(context, count))
+    write_json(directory / "critic.json", review_dev_playbook(operators, evidence, proposals))
+    selection_champion = None
 
     candidates: list[Candidate] = []
     verdicts: list[CandidateVerdict] = []
     reports: dict[str, PairedReport] = {}
     dev_results: dict[str, tuple[PairedReport, list[list[ScoredRun]]]] = {}
-    outcomes: dict[str, str] = {}
     for proposal in proposals:
         write_json(directory / "proposals" / f"{proposal.proposal_id}.json", proposal.model_dump())
         candidate = materialize(champion, proposal)
         candidates.append(candidate)
         (directory / "proposals" / f"{proposal.proposal_id}.diff").write_text(candidate.diff)
+    kept, audit = screen(screening, candidates, dev, dev_champion[0])
+    write_json(directory / "screening.json", audit)
+    for candidate in candidates:
+        proposal = candidate.proposal
         predicted = proposal.predicted_effect.expected_delta_pp
         if not candidate.ok or candidate.harness is None:
             verdicts.append(
@@ -153,6 +269,18 @@ def run_round(
         sha = candidate.harness.sha
         registry.record(sha, "VALIDATED", proposal_id=proposal.proposal_id, parent_sha=champion.sha)
 
+        if proposal.proposal_id not in kept:
+            verdicts.append(
+                CandidateVerdict(
+                    proposal_id=proposal.proposal_id,
+                    candidate_sha=sha,
+                    stage="screened_out",
+                    eligible=False,
+                    reasons=[f"{screening.strategy} screening skipped full DEV"],
+                    predicted_delta_pp=predicted,
+                )
+            )
+            continue
         dev_candidate = evaluate_repeats(candidate.harness, dev)
         dev_report = build_report(
             dev_champion, dev_candidate, dev, deterministic=adapter.deterministic
@@ -182,6 +310,8 @@ def run_round(
             continue
 
         registry.record(sha, "CANDIDATE", proposal_id=proposal.proposal_id)
+        if selection_champion is None:
+            selection_champion = evaluate_repeats(champion, selection)
         sel_report = build_report(
             selection_champion,
             evaluate_repeats(candidate.harness, selection),
@@ -193,14 +323,6 @@ def run_round(
         violations = constraint_violations(sel_report, gate.selection)
         gaps = [] if violations else evidence_gaps(sel_report, gate.selection)
         reasons = violations + gaps
-        # Held-out feedback is aggregate only (gate reasons per task category), the way a
-        # validation set is normally used. Cases never leave the Evaluation plane, and the
-        # sealed holdout stays the unbiased check.
-        outcomes[proposal.proposal_id] = (
-            "rejected on held-out tasks: " + "; ".join(reasons)
-            if reasons
-            else "passed every gate on held-out tasks"
-        )
         verdicts.append(
             CandidateVerdict(
                 proposal_id=proposal.proposal_id,
@@ -244,6 +366,8 @@ def run_round(
     for candidate in candidates:
         proposal = candidate.proposal
         verdict = by_id[proposal.proposal_id]
+        if verdict.stage == "screened_out":
+            continue
         attempt = Attempt(
             proposal_id=proposal.proposal_id,
             base_harness_sha=champion.sha,
@@ -252,12 +376,9 @@ def run_round(
             diff=candidate.diff,
             predicted_delta_pp=proposal.predicted_effect.expected_delta_pp,
             outcome=(
-                "selected as the new champion"
-                if proposal.proposal_id == decision.winner_proposal_id
-                else outcomes.get(
-                    proposal.proposal_id,
-                    f"rejected at {verdict.stage}: {'; '.join(verdict.reasons)}",
-                )
+                "passed DEV"
+                if verdict.stage in ("selection", "eligible")
+                else f"rejected at {verdict.stage}: {'; '.join(verdict.reasons)}"
             ),
         )
         if proposal.proposal_id in dev_results:
@@ -337,6 +458,9 @@ def round_markdown(result: RoundResult) -> str:
     for candidate in result.candidates:
         p = candidate.proposal
         v = by_id[p.proposal_id]
+        outcome = "ELIGIBLE" if v.eligible else "rejected at " + v.stage
+        if v.stage == "screened_out":
+            outcome = "screened out"
         lines += [
             f"### `{p.proposal_id}` — {p.mechanism}",
             "",
@@ -346,8 +470,7 @@ def round_markdown(result: RoundResult) -> str:
             f"{'; '.join(p.predicted_effect.possible_regressions) or 'none stated'}",
             f"- **Evidence traces:** {', '.join(p.evidence_trace_ids[:5])}",
             f"- **Edited files:** {', '.join(p.edits)} ({candidate.changed_lines} changed lines)",
-            f"- **Outcome:** {'ELIGIBLE' if v.eligible else 'rejected at ' + v.stage}"
-            + (f" — {'; '.join(v.reasons)}" if v.reasons else ""),
+            f"- **Outcome:** {outcome}" + (f" — {'; '.join(v.reasons)}" if v.reasons else ""),
             "",
         ]
     lines += [
@@ -368,7 +491,13 @@ def round_markdown(result: RoundResult) -> str:
             else (f"[{v.selection_ci95_pp[0]:+.1f}, {v.selection_ci95_pp[1]:+.1f}]")
         )
         cost = "-" if v.cost_multiplier is None else f"{v.cost_multiplier:.2f}x"
-        verdict = "eligible" if v.eligible else f"rejected ({v.stage})"
+        verdict = (
+            "screened out"
+            if v.stage == "screened_out"
+            else "eligible"
+            if v.eligible
+            else f"rejected ({v.stage})"
+        )
         lines.append(
             f"| `{v.proposal_id}` | {mechanism[v.proposal_id]} | {pp(v.predicted_delta_pp)} "
             f"| {pp(v.dev_delta_pp)} | {pp(v.selection_delta_pp)} | {ci} | {cost} | {verdict} |"
@@ -385,6 +514,7 @@ class EvolutionResult:
     final: Harness
     rounds: list[RoundResult]
     cumulative: PairedReport | None
+    incomplete_reason: str | None = None
 
 
 def evolve(
@@ -396,46 +526,129 @@ def evolve(
     *,
     max_rounds: int = 4,
     count: int = 5,
+    screening: Screening = FULL,
+    budget_usd: float | None = None,
     patience: int = 2,
+    resume: bool = False,
     history: list[Attempt] | None = None,
     should_stop: Callable[[], str | None] | None = None,
+    recipe: ResolvedRecipe | None = None,
 ) -> EvolutionResult:
     start = champion
     rounds: list[RoundResult] = []
     history = list(history or [])
+    if max_rounds < 1 or patience < 1:
+        raise ValueError("Rounds and patience must be positive")
+    recipe_data = (
+        recipe.checked_settings(champion.manifest.adapter, proposer, screening, budget_usd)
+        if recipe is not None
+        else None
+    )
+    operators = recipe.recipe.operators if recipe is not None else OperatorPlan()
     stalled = 0
-    for _ in range(max_rounds):
-        result = run_round(champion, dev, selection, proposer, gate, count=count, history=history)
-        rounds.append(result)
-        history = history + result.attempts
-        reason = should_stop() if should_stop else None
-        if reason:
-            print(f"stopping after round {len(rounds)}: {reason}", file=sys.stderr)
-            break
-        if result.winner is not None:
-            champion, stalled = result.winner, 0
-            continue
-        stalled += 1
-        # A proposer that learns from its rejected attempts gets `patience` rounds without
-        # a winner; one that would repeat itself stops at the first NO_CHANGE.
-        if not proposer.learns_from_history or stalled >= patience:
-            break
-    evolution_id = short_id("evo", start.sha, champion.sha, dev.checksum, selection.checksum)
+    reason = None
+    parent_history: list[Harness] = [champion]
+    evolution_id = short_id("evo", uuid4().hex)
     directory = artifact_root() / "evolution" / evolution_id
-    cumulative = None
-    if champion.sha != start.sha:
-        cumulative = build_report(
-            evaluate_repeats(start, selection),
-            evaluate_repeats(champion, selection),
+    directory.mkdir(parents=True, exist_ok=False)
+    if resume:
+        scope = ExperienceScope.from_run(
+            champion,
+            dev,
             selection,
-            deterministic=get_adapter(start.manifest.adapter).deterministic,
+            gate,
+            asdict(screening),
+            count,
+            proposer_name=proposer.name,
+            recipe=recipe_data,
         )
-        report_io.save(cumulative)
-    outcome = EvolutionResult(evolution_id, directory, start, champion, rounds, cumulative)
+        imported = import_compatible_rounds(scope)
+        loaded = load_experience(scope, champion.sha, gate)
+        loaded.audit["round_import"] = imported
+        write_json(directory / "resume.json", loaded.audit)
+        history = loaded.attempts + history
+    incomplete = None
+    cumulative = None
+    try:
+        with ledger_scope(budget_usd, directory):
+            for _ in range(max_rounds):
+                parent = select_parent(operators, champion, tuple(parent_history))
+                if parent.parent is None:
+                    reason = f"parent_abstained:{parent.reason}"
+                    break
+                result = run_round(
+                    champion,
+                    dev,
+                    selection,
+                    proposer,
+                    gate,
+                    count=count,
+                    history=history,
+                    screening=screening,
+                    budget_usd=budget_usd,
+                    recipe=recipe,
+                    selected_parent=parent,
+                )
+                rounds.append(result)
+                history = history + result.attempts
+                if result.winner is not None:
+                    champion, stalled = result.winner, 0
+                    parent_history.append(champion)
+                reason = should_stop() if should_stop else None
+                if reason is None:
+                    reason = operator_stop_reason(operators, len(rounds))
+                if reason:
+                    print(f"stopping after round {len(rounds)}: {reason}", file=sys.stderr)
+                    break
+                if result.winner is not None:
+                    continue
+                stalled += 1
+                # A proposer that learns from its rejected attempts gets `patience` rounds without
+                # a winner; one that would repeat itself stops at the first NO_CHANGE.
+                if not proposer.learns_from_history or stalled >= patience:
+                    reason = "no_change" if not proposer.learns_from_history else "patience"
+                    break
+            if champion.sha != start.sha:
+                cumulative = build_report(
+                    evaluate_repeats(start, selection),
+                    evaluate_repeats(champion, selection),
+                    selection,
+                    deterministic=get_adapter(start.manifest.adapter).deterministic,
+                )
+                report_io.save(cumulative)
+    except SpendLimitReached as exc:
+        reason = "budget_incomplete"
+        incomplete = str(exc)
+    settings = {
+        "first_round_config_sha": read_json(rounds[0].directory / "config.json")["config_sha"]
+        if rounds
+        else None,
+        "max_rounds": max_rounds,
+        "patience": patience,
+        "start": start.sha,
+        "proposer": proposer.name,
+        "count": count,
+        "screening": asdict(screening),
+        "budget_usd": budget_usd,
+        "gate": gate.model_dump(),
+        "dev": dev.describe(),
+        "selection": selection.describe(),
+    }
+    if recipe_data is not None:
+        settings["recipe"] = recipe_data
+    config_sha = sha256_text(canonical_json(settings))
+    outcome = EvolutionResult(
+        evolution_id, directory, start, champion, rounds, cumulative, incomplete
+    )
     write_json(
         directory / "summary.json",
         {
             "evolution_id": evolution_id,
+            "config_sha": config_sha,
+            "settings": settings,
+            "screening": asdict(screening),
+            "stop_reason": reason or "max_rounds",
+            "incomplete_reason": incomplete,
             "start_sha": start.sha,
             "final_sha": champion.sha,
             "proposer": proposer.name,
@@ -452,56 +665,20 @@ def evolve(
             "cumulative_experiment_id": cumulative.experiment_id if cumulative else None,
         },
     )
-    (directory / "report.md").write_text(evolution_markdown(outcome))
+    (directory / "report.md").write_text(evolution_markdown(outcome, recipe))
     return outcome
 
 
-def prior_attempts(champion: Harness, gate: GatePolicy) -> list[Attempt]:
-    """Attempts recorded by earlier runs against this champion, re-judged under the
-    current gate from their saved reports (for --resume)."""
-    root = artifact_root()
-    found: dict[str, Attempt] = {}
-    # oldest first, so "recent" in the proposer prompt means recent
-    for path in sorted((root / "rounds").glob("*/attempts.json"), key=lambda p: p.stat().st_mtime):
-        verdicts = {
-            v["proposal_id"]: v for v in read_json(path.parent / "decision.json")["verdicts"]
-        }
-        for row in read_json(path):
-            attempt = Attempt.model_validate(row)
-            verdict = verdicts.get(attempt.proposal_id)
-            if attempt.base_harness_sha != champion.sha or verdict is None:
-                continue
-            budget = gate.selection.max_category_regression_pp
-            on_dev = [
-                f"on DEV: category {name} regressed by {delta:.1f} pp"
-                for name, delta in attempt.dev_delta_by_category_pp.items()
-                if delta < -budget
-            ]
-            report_path = root / "experiments" / str(verdict.get("experiment_id")) / "report.json"
-            if on_dev:
-                outcome = "rejected: " + "; ".join(on_dev)
-            elif verdict["stage"] in ("selection", "eligible") and report_path.is_file():
-                report = PairedReport.model_validate(read_json(report_path))
-                reasons = constraint_violations(report, gate.selection) or evidence_gaps(
-                    report, gate.selection
-                )
-                outcome = (
-                    "rejected on held-out tasks: " + "; ".join(reasons)
-                    if reasons
-                    else "passed every gate on held-out tasks"
-                )
-            else:
-                outcome = attempt.outcome
-            found[attempt.proposal_id] = attempt.model_copy(update={"outcome": outcome})
-    return list(found.values())
-
-
-def evolution_markdown(outcome: EvolutionResult) -> str:
+def evolution_markdown(outcome: EvolutionResult, recipe: ResolvedRecipe | None = None) -> str:
     lines = [
         f"# Evolution run `{outcome.evolution_id}`",
         "",
         f"Start `{outcome.start.short_sha}` -> final `{outcome.final.short_sha}` "
         f"in {len(outcome.rounds)} round(s).",
+    ]
+    if recipe is not None:
+        lines += ["", f"Recipe: `{recipe.recipe.identifier}` ({recipe.proposer_name})."]
+    lines += [
         "",
         "| Round | Champion | Decision | Winner | Mechanism | SELECTION delta |",
         "|---:|---|---|---|---|---:|",
@@ -522,6 +699,8 @@ def evolution_markdown(outcome: EvolutionResult) -> str:
             f"| {n} | `{r.champion.short_sha}` | {d.decision} | "
             f"`{(d.winner_sha or '-')[:12]}` | {mechanism} | {delta} |"
         )
+    if outcome.incomplete_reason:
+        lines += ["", f"INCOMPLETE: {outcome.incomplete_reason}. Only completed rounds count."]
     if outcome.cumulative:
         c = outcome.cumulative
         lines += [
@@ -532,6 +711,6 @@ def evolution_markdown(outcome: EvolutionResult) -> str:
             "> SELECTION was reused in every round, so this number is optimistically biased. "
             "Only the sealed holdout check is an unbiased estimate.",
         ]
-    else:
+    elif outcome.final.sha == outcome.start.sha:
         lines += ["", "No candidate was selected. The champion is unchanged."]
     return "\n".join(lines) + "\n"

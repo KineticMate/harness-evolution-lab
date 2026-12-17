@@ -39,7 +39,8 @@ copy against the baseline on SELECTION; evolve for a deterministic adapter.
 
 Rules: only DEV and SELECTION are reachable. The sealed holdout, release approval,
 promotion and rollback are human steps on the CLI. Model-backed adapters (search-llm,
-orders-llm) run live only when the call passes max_usd. Never weaken
+orders-llm, tau-retail-sdk) run live only when the call passes max_usd. tau-retail-sdk
+runs cannot be replayed from the cassette; use replay_fork. Never weaken
 control/release_gate.yaml, scorers or split isolation to make a candidate pass;
 NO_CHANGE is a valid result.
 """
@@ -55,7 +56,7 @@ MAX_USD = Annotated[
     float | None,
     Field(
         description="USD cap for live model calls. Required for model-backed adapters "
-        "(search-llm, orders-llm); ignored for deterministic ones"
+        "(search-llm, orders-llm, tau-retail-sdk); ignored for deterministic ones"
     ),
 ]
 LIMIT = Annotated[int | None, Field(description="Run only the first N tasks", ge=1)]

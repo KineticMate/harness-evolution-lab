@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "visibility": "public-generated-fixture",
+  "task_sources": [
+    {
+      "dataset_id": "search-v1",
+      "dataset_version": "2026-11-15",
+      "split": "dev",
+      "path": "datasets/search-v1/dev.jsonl",
+      "count": 117,
+      "sha256": "ffe4ce0f65bc4d50033f9c11aeeec2e75258062550ac270d70b88155789466b1",
+      "catalog_path": "datasets/search-v1/catalog.json",
+      "catalog_sha256": "8e743b8835417aa56f34e072cad97467b9f7215beaf83c63ac24998db538cb2e"
+    }
+  ],
+  "forbidden": [
+    "selection",
+    "sealed",
+    "private source text",
+    "provider credentials",
+    "external tools",
+    "task-system writes"
+  ],
+  "tool_permissions": [],
+  "starting_harness": {
+    "path": "tests/fixtures/search-agent-v0.1.0",
+    "tree_sha256": "12243715f0d65ef7303e66700add680046f53de9ffa744e9f8a2b98bf1b97626"
+  }
+}

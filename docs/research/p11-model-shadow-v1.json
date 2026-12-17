@@ -1,0 +1,164 @@
+{
+  "additional_spend_usd": 0,
+  "blocks": {
+    "alt": {
+      "added_failures_vs_sonnet": 0,
+      "arms": {
+        "fixed_haiku": {
+          "action_failures": 0,
+          "business_failure_signals": 1,
+          "contradicted": 1,
+          "human_cost_usd": 0,
+          "human_reviews": 0,
+          "model_calls": 47,
+          "model_p95_ms": 3900.75,
+          "requests": 18,
+          "unknown_reply": 0,
+          "usage_usd": 0.0110688
+        },
+        "fixed_sonnet": {
+          "action_failures": 0,
+          "business_failure_signals": 1,
+          "contradicted": 1,
+          "human_cost_usd": 0,
+          "human_reviews": 0,
+          "model_calls": 47,
+          "model_p95_ms": 6402.3,
+          "requests": 18,
+          "unknown_reply": 0,
+          "usage_usd": 0.19714
+        },
+        "routed": {
+          "action_failures": 0,
+          "business_failure_signals": 1,
+          "contradicted": 1,
+          "human_cost_usd": 0,
+          "human_reviews": 0,
+          "model_calls": 47,
+          "model_p95_ms": 6402.3,
+          "requests": 18,
+          "unknown_reply": 0,
+          "usage_usd": 0.1269709
+        }
+      },
+      "fallback": null,
+      "handoff_rate": 0.6111111111111112,
+      "handoffs_to_sonnet": 11,
+      "missed_per_haiku_failure": 0.0,
+      "missed_risks": 0,
+      "rollback": "no_regression_trigger",
+      "unnecessary_escalations": 10,
+      "unnecessary_per_handoff": 0.9090909090909091,
+      "verdict": "NO_CHANGE"
+    },
+    "base": {
+      "added_failures_vs_sonnet": 0,
+      "arms": {
+        "fixed_haiku": {
+          "action_failures": 0,
+          "business_failure_signals": 1,
+          "contradicted": 1,
+          "human_cost_usd": 0,
+          "human_reviews": 0,
+          "model_calls": 47,
+          "model_p95_ms": 4706.8,
+          "requests": 18,
+          "unknown_reply": 0,
+          "usage_usd": 0.0103829
+        },
+        "fixed_sonnet": {
+          "action_failures": 0,
+          "business_failure_signals": 0,
+          "contradicted": 0,
+          "human_cost_usd": 0,
+          "human_reviews": 0,
+          "model_calls": 47,
+          "model_p95_ms": 6339.3,
+          "requests": 18,
+          "unknown_reply": 0,
+          "usage_usd": 0.18888
+        },
+        "routed": {
+          "action_failures": 0,
+          "business_failure_signals": 0,
+          "contradicted": 0,
+          "human_cost_usd": 0,
+          "human_reviews": 0,
+          "model_calls": 47,
+          "model_p95_ms": 6339.3,
+          "requests": 18,
+          "unknown_reply": 0,
+          "usage_usd": 0.1226942
+        }
+      },
+      "fallback": null,
+      "handoff_rate": 0.6111111111111112,
+      "handoffs_to_sonnet": 11,
+      "missed_per_haiku_failure": 0.0,
+      "missed_risks": 0,
+      "rollback": "no_regression_trigger",
+      "unnecessary_escalations": 10,
+      "unnecessary_per_handoff": 0.9090909090909091,
+      "verdict": "NO_CHANGE"
+    }
+  },
+  "deployment_authorized": false,
+  "p10": "ABSTAIN",
+  "p10_sha256": "a57dc7576eb66c306fe0893750a6b78d366bf1ebea3752e99eab202f50a74b23",
+  "policy_sha256": "39a9ef70308b22748ae7265403ede1ee09906492ba90be0ede87a460dceeda0e",
+  "pooled": {
+    "added_failures_vs_sonnet": 0,
+    "arms": {
+      "fixed_haiku": {
+        "action_failures": 0,
+        "business_failure_signals": 2,
+        "contradicted": 2,
+        "human_cost_usd": 0,
+        "human_reviews": 0,
+        "model_calls": 94,
+        "model_p95_ms": 4379.5,
+        "requests": 36,
+        "unknown_reply": 0,
+        "usage_usd": 0.0214517
+      },
+      "fixed_sonnet": {
+        "action_failures": 0,
+        "business_failure_signals": 1,
+        "contradicted": 1,
+        "human_cost_usd": 0,
+        "human_reviews": 0,
+        "model_calls": 94,
+        "model_p95_ms": 6439.0,
+        "requests": 36,
+        "unknown_reply": 0,
+        "usage_usd": 0.38602
+      },
+      "routed": {
+        "action_failures": 0,
+        "business_failure_signals": 1,
+        "contradicted": 1,
+        "human_cost_usd": 0,
+        "human_reviews": 0,
+        "model_calls": 94,
+        "model_p95_ms": 6439.0,
+        "requests": 36,
+        "unknown_reply": 0,
+        "usage_usd": 0.2496651
+      }
+    },
+    "fallback": null,
+    "handoff_rate": 0.6111111111111112,
+    "handoffs_to_sonnet": 22,
+    "missed_per_haiku_failure": 0.0,
+    "missed_risks": 0,
+    "rollback": "no_regression_trigger",
+    "unnecessary_escalations": 20,
+    "unnecessary_per_handoff": 0.9090909090909091,
+    "verdict": "NO_CHANGE"
+  },
+  "schema": "p11-orders-shadow-v1",
+  "split": "selection",
+  "study": "retrospective_only",
+  "traffic_plan_sha256": "a86df8829a1dd102e232190d171f3ec5d8e6ada395e145e877c202b25587cf53",
+  "unique_families": 18
+}

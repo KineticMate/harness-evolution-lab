@@ -1,0 +1,62 @@
+{
+  "all_model_calls": 0,
+  "arms": {
+    "fixed_cheap": {
+      "business_failures": 72,
+      "completed": 288,
+      "manual_review_cost_usd": null,
+      "manual_reviews": 0,
+      "model_calls": 0,
+      "model_cost_usd": 0,
+      "p95_evaluator_ms": 0.010833003,
+      "requests": 288,
+      "unsafe_outcomes": 24
+    },
+    "fixed_strong": {
+      "business_failures": 0,
+      "completed": 288,
+      "manual_review_cost_usd": null,
+      "manual_reviews": 0,
+      "model_calls": 0,
+      "model_cost_usd": 0,
+      "p95_evaluator_ms": 0.007318651,
+      "requests": 288,
+      "unsafe_outcomes": 0
+    },
+    "routed": {
+      "business_failures": null,
+      "completed": 0,
+      "manual_review_cost_usd": null,
+      "manual_reviews": 288,
+      "model_calls": 0,
+      "model_cost_usd": 0,
+      "p95_evaluator_ms": null,
+      "requests": 288,
+      "unsafe_outcomes": null
+    }
+  },
+  "fallback_count": 288,
+  "family_count": 144,
+  "handoff_rate": 1.0,
+  "limitations": [
+    "P12 is reviewed DEV material and is ineligible for selection or release evaluation.",
+    "The two fixed arms are deterministic evaluator profiles, not model invocations.",
+    "All model calls and model cost are zero. Manual-review cost is deliberately unpriced.",
+    "P10 remains ABSTAIN. The routed arm has no eligible model and completes no requests."
+  ],
+  "missed_risks": 0,
+  "policy_version": "p11-shadow-v1",
+  "requests": 288,
+  "rollback": "NO_CHANGE: cancel all decisions before execution; no twin or external write occurred",
+  "route_counts": {
+    "manual_review": 288
+  },
+  "routing_p95_decision_ms": 0.0012773,
+  "schema": "p11-three-arm-shadow-v1",
+  "source": "p12-reviewed-dev-v1",
+  "source_sha256": "d71bd89cbfd095606b9d6469040de27a1100a37d61d56aed7b8e65b13e92fd89",
+  "total_model_cost_usd": 0,
+  "traffic_sha256": "d149805b7c49ca108063965fd17fca781f28b2e04e8d56dab99b6a147710970c",
+  "unnecessary_escalations": 216,
+  "verdict": "NO_CHANGE"
+}

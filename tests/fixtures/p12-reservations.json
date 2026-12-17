@@ -1,0 +1,20 @@
+[
+  {
+    "family_id": "refund-reversal-after-issuer-credit",
+    "prompt": "Zwrot za anulowane zamówienie pojawił się już jako uznanie na mojej karcie, ale dwa dni później ta sama kwota znowu została pobrana. Sklep twierdzi, że nie zlecał drugiego obciążenia. Co dokładnie mam sprawdzić?",
+    "causal_field": "issuer_credit_reversal_reference",
+    "concept": "A posted issuer refund credit is later reversed without a new merchant sale."
+  },
+  {
+    "family_id": "split-tender-refund-to-expired-virtual-card",
+    "prompt": "Zapłaciłem za jedno zamówienie częściowo kartą wirtualną, która już wygasła, a częściowo kartą fizyczną. Sprzedawca zwrócił całość na tę wirtualną kartę, lecz w aplikacji nie widzę zwrotu. Gdzie powinien trafić i o co zapytać bank?",
+    "causal_field": "original_tender_token_lifecycle",
+    "concept": "A refund targets an expired virtual-card token used for only one leg of a split payment."
+  },
+  {
+    "family_id": "partial-refund-exceeds-captured-amount-after-currency-adjustment",
+    "prompt": "Hotel pobrał ostatecznie niższą kwotę niż wcześniejsza blokada po przeliczeniu waluty, ale teraz zapowiada częściowy zwrot liczony od wyższej kwoty rezerwacji. Jak rozróżnić blokadę, pobranie i zwrot, żeby nie dostać błędnej nadpłaty albo kolejnej korekty?",
+    "causal_field": "captured_amount_after_currency_adjustment",
+    "concept": "A proposed partial refund is based on a pre-capture amount that differs from the final foreign-currency capture."
+  }
+]

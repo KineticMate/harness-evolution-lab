@@ -21,6 +21,7 @@ from hel.twin.world import World
 
 class AgentAdapter(Protocol):
     agent_id: str
+    stateful: bool  # writes also require a per-run world
     deterministic: bool  # False: one run is one sample; reports say so
     repeats: int  # runs per task in a comparison; >1 averages out run-to-run noise
     max_workers: int  # tasks evaluated concurrently (model-backed agents are I/O bound)

@@ -30,6 +30,7 @@ from hel.adapters.orders import monitor
 from hel.adapters.orders.domain import SHOP_POLICY, domain_sha, make_tools
 from hel.adapters.orders_llm import diagnostics
 from hel.adapters.search_llm.agent import PRICES, ModelPolicy, _anthropic_model_fn
+from hel.control.spend import reserve_model_call
 from hel.core.harness import Harness
 from hel.core.types import AgentOutput, Failure, ScoredRun, Span, TaskInput
 from hel.core.util import canonical_json, sha256_file, sha256_text
@@ -118,6 +119,7 @@ FLOW = FlowGraph(
 
 class OrdersLLMAdapter:
     agent_id = "orders-llm"
+    stateful = True
     deterministic = False
     repeats = 3
     max_workers = 16
@@ -175,17 +177,18 @@ class OrdersLLMAdapter:
         tools = dict(make_tools(world))
 
         def model(args: dict[str, Any]) -> dict[str, Any]:
-            if self.model_fn is None:
-                self.model_fn = _anthropic_model_fn()
-            output = self.model_fn(args)
-            usage = output["usage"]
-            price_in, price_out = PRICES[args["model"]]
+            with reserve_model_call("agent.model", args, PRICES) as reservation:
+                if self.model_fn is None:
+                    self.model_fn = _anthropic_model_fn()
+                output = self.model_fn(args)
+                usage = output["usage"]
+                price_in, price_out = PRICES[args["model"]]
+                cost = (usage["input_tokens"] * price_in + usage["output_tokens"] * price_out) / 1e6
+                if reservation is not None:
+                    reservation.commit(cost)
             return {
                 "output": output,
-                "cost_units": (
-                    usage["input_tokens"] * price_in + usage["output_tokens"] * price_out
-                )
-                / 1e6,
+                "cost_units": cost,
                 # Token-based estimate, as for search-llm: wall time would add jitter.
                 "latency_ms": 200.0 + 4.0 * usage["output_tokens"],
             }

@@ -1,0 +1,119 @@
+  <style>
+    .module {font:19px 'JetBrains Mono', Menlo, Consolas, monospace;fill:#aed1d0}
+    .name {font-size:24px;fill:#e9f4f0}
+    .small {font-size:17px}
+    .mint {fill:#77e6bf}
+    .gold {fill:#ffd487}
+    .blue {fill:#8bd6ef}
+    .route {fill:none;stroke:#75aaa9;stroke-width:2;stroke-dasharray:6 5;marker-end:url(#arrow)}
+    .flow {fill:none;stroke:#77e6bf;stroke-width:4;stroke-linecap:round;
+      stroke-dasharray:13 115;stroke-dashoffset:16;animation:pass 15s linear infinite}
+    .review {stroke:#ffd487}
+    .runtime {stroke:#8bd6ef}
+    @keyframes pass {0% {stroke-dashoffset:16} 9%,100% {stroke-dashoffset:-106}}
+    @media (prefers-reduced-motion:reduce) {.flow {display:none}}
+  </style>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M1 1L6 4L1 7" fill="none" stroke="#9ba4b1" stroke-width="1.3"/></marker>
+    <path id="request" pathLength="100" d="M285 159H433"/>
+    <path id="call" pathLength="100" d="M688 140H830"/>
+    <path id="reply" pathLength="100" d="M830 177H688"/>
+    <path id="record" pathLength="100" d="M560 203V288"/>
+    <path id="read" pathLength="100" d="M688 329H830"/>
+    <path id="dev" pathLength="100" d="M433 329H285"/>
+    <path id="patch" pathLength="100" d="M154 288V256Q154 242 168 242H426Q440 242 440 228V202"/>
+    <path id="select" pathLength="100" d="M560 374V460"/>
+    <path id="holdout" pathLength="100" d="M433 502H285"/>
+    <path id="approve" pathLength="100" d="M154 545V578Q154 594 170 594H940Q956 594 956 578V545"/>
+    <path id="plan" pathLength="100" d="M260 766H337"/>
+    <path id="act" pathLength="100" d="M499 766H582"/>
+    <path id="verify" pathLength="100" d="M780 766H856"/>
+    <path id="checkpoint" pathLength="100" d="M974 808V838Q974 854 958 854H731"/>
+  </defs>
+<g transform="translate(0 90)">
+  <g fill="#09222d" stroke="#34626a">
+    <rect x="18" y="106" width="1084" height="106" rx="3"/>
+    <rect x="18" y="281" width="1084" height="99" rx="3"/>
+    <rect x="18" y="452" width="1084" height="100" rx="3"/>
+    <rect x="18" y="715" width="1084" height="95" rx="3"/>
+  </g>
+  <g text-anchor="end" class="small">
+    <text x="1090" y="88" class="small mint">01  /  Execute</text>
+    <text x="1090" y="266" class="small mint">02  /  Observe &amp; evolve</text>
+    <text x="1090" y="435" class="small gold">03  /  Evaluate &amp; release</text>
+    <text x="1090" y="692" class="small blue">04  /  Verify actions</text>
+  </g>
+  <g stroke="#7ab5ac" fill="#082631" stroke-width="2">
+    <circle cx="560" cy="248" r="13"/><circle cx="358" cy="329" r="13"/>
+    <circle cx="560" cy="416" r="13"/><circle cx="359" cy="502" r="13"/>
+    <circle cx="560" cy="594" r="13"/>
+  </g>
+  <g class="route">
+    <use href="#request"/><use href="#call"/><use href="#reply"/><use href="#record"/>
+    <use href="#read"/><use href="#dev"/><use href="#patch"/><use href="#select"/>
+    <use href="#holdout"/><use href="#approve"/>
+    <use href="#plan"/><use href="#act"/><use href="#verify"/><use href="#checkpoint"/>
+  </g>
+  <use class="moving flow" href="#request"/>
+  <use class="moving flow" href="#call" style="animation-delay:1.2s"/>
+  <use class="moving flow" href="#reply" style="animation-delay:2.4s"/>
+  <use class="moving flow" href="#record" style="animation-delay:3.6s"/>
+  <use class="moving flow" href="#read" style="animation-delay:4.8s"/>
+  <use class="moving flow" href="#dev" style="animation-delay:4.8s"/>
+  <use class="moving flow" href="#patch" style="animation-delay:6s"/>
+  <use class="moving flow" href="#call" style="animation-delay:7.2s"/>
+  <use class="moving flow" href="#reply" style="animation-delay:8.4s"/>
+  <use class="moving flow review" href="#record" style="animation-delay:9.6s"/>
+  <use class="moving flow review" href="#select" style="animation-delay:10.8s"/>
+  <use class="moving flow review" href="#holdout" style="animation-delay:12s"/>
+  <use class="moving flow review" href="#approve" style="animation-delay:13.2s"/>
+  <use class="moving flow runtime" href="#plan" style="animation-delay:2s"/>
+  <use class="moving flow runtime" href="#act" style="animation-delay:3.2s"/>
+  <use class="moving flow runtime" href="#verify" style="animation-delay:4.4s"/>
+  <use class="moving flow runtime" href="#checkpoint" style="animation-delay:5.6s"/>
+  <text x="30" y="88" class="mint">Harness evolution</text>
+  <g text-anchor="middle">
+    <text class="name" x="154" y="151">CLI · SDK · MCP</text>
+    <text x="154" y="184">tasks + harness</text>
+    <text x="358" y="143" class="small">run</text>
+    <text class="name" x="560" y="151">Evaluation</text>
+    <text x="560" y="184">agent adapters</text>
+    <text class="small" x="759" y="124">tool call</text>
+    <text class="small" x="759" y="204">result</text>
+    <text class="name" x="956" y="137">Tool gateway</text>
+    <text x="956" y="168">limits + policy</text>
+    <text x="956" y="195">fixtures / twin</text>
+    <text x="291" y="225" class="small mint">checked patch</text>
+    <text x="671" y="254" class="small">spans + scores</text>
+    <text class="name mint" x="154" y="322">Proposer</text>
+    <text x="154" y="355">rules or LLM</text>
+    <text x="359" y="311" class="small mint">DEV only</text>
+    <text class="name" x="560" y="322">Run artifacts</text>
+    <text x="560" y="355">traces + cassettes</text>
+    <text x="759" y="311" class="small">records</text>
+    <text class="name" x="956" y="322">Replay engine</text>
+    <text x="956" y="355">read-only dashboard</text>
+    <text x="651" y="424" class="small gold">SELECTION</text>
+    <text class="name" x="560" y="493">Paired tests</text>
+    <text x="560" y="526">gains + regressions</text>
+    <text x="359" y="484" class="small gold">winner</text>
+    <text class="name gold" x="154" y="493">Release gate</text>
+    <text x="154" y="526">sealed holdout</text>
+    <text class="gold" x="560" y="581">pass + human approval</text>
+    <text class="name" x="956" y="493">Local harness</text>
+    <text x="956" y="526">promote / rollback</text>
+  </g>
+  <path stroke="#41606a" d="M30 643H1090"/>
+  <text x="30" y="692" class="blue">Verified runtime</text>
+  <g text-anchor="middle">
+    <text class="name" x="140" y="757">CLI / service</text>
+    <text x="140" y="790">task + policy</text>
+    <text class="name" x="418" y="757">Planner</text>
+    <text x="418" y="790">context + memory</text>
+    <text class="name" x="681" y="757">Tools</text>
+    <text x="681" y="790">simulated state</text>
+    <text class="name blue" x="974" y="757">Verifier</text>
+    <text x="974" y="790">state + writes</text>
+    <text class="blue" x="460" y="861">Trace replay · actions, checkpoints, verdict</text>
+  </g>
+</g>

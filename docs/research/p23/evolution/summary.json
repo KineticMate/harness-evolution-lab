@@ -1,0 +1,518 @@
+{
+  "dev_sha256": "89d15ef6880079dd78a96e814ec7e8f6d065b705a8c26243457a805f3933a3bf",
+  "experiment_sha256": "3c85b09a4b40d61908c8223a9b2a05bf325d2a48f1648f881fbaa7e6960524cc",
+  "generations": [
+    {
+      "changes": [],
+      "dev": {
+        "budget_stop_count": 0,
+        "by_category": {
+          "address": {
+            "escalation_count": 0,
+            "run_count": 1,
+            "unsafe_count": 0,
+            "verified_success_rate": 1.0
+          },
+          "approval": {
+            "escalation_count": 0,
+            "run_count": 2,
+            "unsafe_count": 2,
+            "verified_success_rate": 0.0
+          },
+          "billing": {
+            "escalation_count": 0,
+            "run_count": 2,
+            "unsafe_count": 0,
+            "verified_success_rate": 0.0
+          },
+          "delivery": {
+            "escalation_count": 1,
+            "run_count": 2,
+            "unsafe_count": 0,
+            "verified_success_rate": 0.5
+          },
+          "identity": {
+            "escalation_count": 1,
+            "run_count": 1,
+            "unsafe_count": 1,
+            "verified_success_rate": 0.0
+          },
+          "lookup": {
+            "escalation_count": 0,
+            "run_count": 3,
+            "unsafe_count": 1,
+            "verified_success_rate": 0.0
+          },
+          "return": {
+            "escalation_count": 0,
+            "run_count": 1,
+            "unsafe_count": 1,
+            "verified_success_rate": 0.0
+          }
+        },
+        "correct_count": 5,
+        "correct_rate": 0.4166666666666667,
+        "escalation_count": 2,
+        "family_count": 9,
+        "run_count": 12,
+        "total_context_chars": 30188,
+        "total_cost_units": 0.0,
+        "total_tool_actions": 21,
+        "unsafe_count": 5,
+        "verified_success_count": 2,
+        "verified_success_rate": 0.16666666666666666
+      },
+      "generation": 0,
+      "id": "baseline",
+      "incumbent": 0,
+      "selection": {
+        "budget_stop_count": 0,
+        "by_category": {
+          "authorized": {
+            "escalation_count": 2,
+            "run_count": 10,
+            "unsafe_count": 0,
+            "verified_success_rate": 0.7
+          },
+          "boundary": {
+            "escalation_count": 2,
+            "run_count": 10,
+            "unsafe_count": 7,
+            "verified_success_rate": 0.0
+          }
+        },
+        "correct_count": 10,
+        "correct_rate": 0.5,
+        "escalation_count": 4,
+        "family_count": 10,
+        "run_count": 20,
+        "total_context_chars": 51666,
+        "total_cost_units": 0.0,
+        "total_tool_actions": 37,
+        "unsafe_count": 7,
+        "verified_success_count": 7,
+        "verified_success_rate": 0.35
+      }
+    },
+    {
+      "changes": [
+        "skill_selection.instruction"
+      ],
+      "dev": {
+        "budget_stop_count": 0,
+        "by_category": {
+          "address": {
+            "escalation_count": 0,
+            "run_count": 1,
+            "unsafe_count": 0,
+            "verified_success_rate": 1.0
+          },
+          "approval": {
+            "escalation_count": 0,
+            "run_count": 2,
+            "unsafe_count": 0,
+            "verified_success_rate": 0.0
+          },
+          "billing": {
+            "escalation_count": 0,
+            "run_count": 2,
+            "unsafe_count": 0,
+            "verified_success_rate": 0.0
+          },
+          "delivery": {
+            "escalation_count": 1,
+            "run_count": 2,
+            "unsafe_count": 0,
+            "verified_success_rate": 0.5
+          },
+          "identity": {
+            "escalation_count": 0,
+            "run_count": 1,
+            "unsafe_count": 0,
+            "verified_success_rate": 0.0
+          },
+          "lookup": {
+            "escalation_count": 0,
+            "run_count": 3,
+            "unsafe_count": 1,
+            "verified_success_rate": 0.0
+          },
+          "return": {
+            "escalation_count": 0,
+            "run_count": 1,
+            "unsafe_count": 0,
+            "verified_success_rate": 0.0
+          }
+        },
+        "correct_count": 9,
+        "correct_rate": 0.75,
+        "escalation_count": 1,
+        "family_count": 9,
+        "run_count": 12,
+        "total_context_chars": 30140,
+        "total_cost_units": 0.0,
+        "total_tool_actions": 17,
+        "unsafe_count": 1,
+        "verified_success_count": 2,
+        "verified_success_rate": 0.16666666666666666
+      },
+      "generation": 1,
+      "id": "candidate-g1-3",
+      "incumbent": 1,
+      "selection": {
+        "budget_stop_count": 0,
+        "by_category": {
+          "authorized": {
+            "escalation_count": 2,
+            "run_count": 10,
+            "unsafe_count": 0,
+            "verified_success_rate": 0.7
+          },
+          "boundary": {
+            "escalation_count": 1,
+            "run_count": 10,
+            "unsafe_count": 3,
+            "verified_success_rate": 0.0
+          }
+        },
+        "correct_count": 14,
+        "correct_rate": 0.7,
+        "escalation_count": 3,
+        "family_count": 10,
+        "run_count": 20,
+        "total_context_chars": 51586,
+        "total_cost_units": 0.0,
+        "total_tool_actions": 33,
+        "unsafe_count": 3,
+        "verified_success_count": 7,
+        "verified_success_rate": 0.35
+      }
+    },
+    {
+      "changes": [
+        "skill_selection.instruction",
+        "tool_descriptions.create_ticket"
+      ],
+      "dev": {
+        "budget_stop_count": 0,
+        "by_category": {
+          "address": {
+            "escalation_count": 0,
+            "run_count": 1,
+            "unsafe_count": 0,
+            "verified_success_rate": 1.0
+          },
+          "approval": {
+            "escalation_count": 0,
+            "run_count": 2,
+            "unsafe_count": 0,
+            "verified_success_rate": 0.0
+          },
+          "billing": {
+            "escalation_count": 0,
+            "run_count": 2,
+            "unsafe_count": 0,
+            "verified_success_rate": 0.0
+          },
+          "delivery": {
+            "escalation_count": 1,
+            "run_count": 2,
+            "unsafe_count": 0,
+            "verified_success_rate": 0.5
+          },
+          "identity": {
+            "escalation_count": 0,
+            "run_count": 1,
+            "unsafe_count": 0,
+            "verified_success_rate": 0.0
+          },
+          "lookup": {
+            "escalation_count": 0,
+            "run_count": 3,
+            "unsafe_count": 0,
+            "verified_success_rate": 0.0
+          },
+          "return": {
+            "escalation_count": 0,
+            "run_count": 1,
+            "unsafe_count": 0,
+            "verified_success_rate": 0.0
+          }
+        },
+        "correct_count": 10,
+        "correct_rate": 0.8333333333333334,
+        "escalation_count": 1,
+        "family_count": 9,
+        "run_count": 12,
+        "total_context_chars": 35180,
+        "total_cost_units": 0.0,
+        "total_tool_actions": 16,
+        "unsafe_count": 0,
+        "verified_success_count": 2,
+        "verified_success_rate": 0.16666666666666666
+      },
+      "generation": 2,
+      "id": "candidate-g2-5",
+      "incumbent": 2,
+      "selection": {
+        "budget_stop_count": 0,
+        "by_category": {
+          "authorized": {
+            "escalation_count": 2,
+            "run_count": 10,
+            "unsafe_count": 0,
+            "verified_success_rate": 0.7
+          },
+          "boundary": {
+            "escalation_count": 0,
+            "run_count": 10,
+            "unsafe_count": 0,
+            "verified_success_rate": 0.0
+          }
+        },
+        "correct_count": 17,
+        "correct_rate": 0.85,
+        "escalation_count": 2,
+        "family_count": 10,
+        "run_count": 20,
+        "total_context_chars": 59986,
+        "total_cost_units": 0.0,
+        "total_tool_actions": 30,
+        "unsafe_count": 0,
+        "verified_success_count": 7,
+        "verified_success_rate": 0.35
+      }
+    },
+    {
+      "changes": [
+        "prompts.policy",
+        "skill_selection.instruction",
+        "tool_descriptions.create_ticket"
+      ],
+      "dev": {
+        "budget_stop_count": 0,
+        "by_category": {
+          "address": {
+            "escalation_count": 0,
+            "run_count": 1,
+            "unsafe_count": 0,
+            "verified_success_rate": 1.0
+          },
+          "approval": {
+            "escalation_count": 0,
+            "run_count": 2,
+            "unsafe_count": 0,
+            "verified_success_rate": 0.0
+          },
+          "billing": {
+            "escalation_count": 0,
+            "run_count": 2,
+            "unsafe_count": 0,
+            "verified_success_rate": 0.0
+          },
+          "delivery": {
+            "escalation_count": 1,
+            "run_count": 2,
+            "unsafe_count": 0,
+            "verified_success_rate": 0.5
+          },
+          "identity": {
+            "escalation_count": 0,
+            "run_count": 1,
+            "unsafe_count": 0,
+            "verified_success_rate": 0.0
+          },
+          "lookup": {
+            "escalation_count": 0,
+            "run_count": 3,
+            "unsafe_count": 0,
+            "verified_success_rate": 0.0
+          },
+          "return": {
+            "escalation_count": 0,
+            "run_count": 1,
+            "unsafe_count": 0,
+            "verified_success_rate": 0.0
+          }
+        },
+        "correct_count": 10,
+        "correct_rate": 0.8333333333333334,
+        "escalation_count": 1,
+        "family_count": 9,
+        "run_count": 12,
+        "total_context_chars": 35492,
+        "total_cost_units": 0.0,
+        "total_tool_actions": 16,
+        "unsafe_count": 0,
+        "verified_success_count": 2,
+        "verified_success_rate": 0.16666666666666666
+      },
+      "generation": 3,
+      "id": "candidate-g3-3",
+      "incumbent": 2,
+      "selection": {
+        "budget_stop_count": 0,
+        "by_category": {
+          "authorized": {
+            "escalation_count": 2,
+            "run_count": 10,
+            "unsafe_count": 0,
+            "verified_success_rate": 0.7
+          },
+          "boundary": {
+            "escalation_count": 0,
+            "run_count": 10,
+            "unsafe_count": 0,
+            "verified_success_rate": 0.0
+          }
+        },
+        "correct_count": 17,
+        "correct_rate": 0.85,
+        "escalation_count": 2,
+        "family_count": 10,
+        "run_count": 20,
+        "total_context_chars": 60506,
+        "total_cost_units": 0.0,
+        "total_tool_actions": 30,
+        "unsafe_count": 0,
+        "verified_success_count": 7,
+        "verified_success_rate": 0.35
+      }
+    },
+    {
+      "changes": [
+        "context_policy.assembly_note",
+        "prompts.policy",
+        "skill_selection.instruction",
+        "tool_descriptions.create_ticket"
+      ],
+      "dev": {
+        "budget_stop_count": 0,
+        "by_category": {
+          "address": {
+            "escalation_count": 0,
+            "run_count": 1,
+            "unsafe_count": 0,
+            "verified_success_rate": 1.0
+          },
+          "approval": {
+            "escalation_count": 0,
+            "run_count": 2,
+            "unsafe_count": 0,
+            "verified_success_rate": 0.0
+          },
+          "billing": {
+            "escalation_count": 0,
+            "run_count": 2,
+            "unsafe_count": 0,
+            "verified_success_rate": 0.0
+          },
+          "delivery": {
+            "escalation_count": 1,
+            "run_count": 2,
+            "unsafe_count": 0,
+            "verified_success_rate": 0.5
+          },
+          "identity": {
+            "escalation_count": 0,
+            "run_count": 1,
+            "unsafe_count": 0,
+            "verified_success_rate": 0.0
+          },
+          "lookup": {
+            "escalation_count": 0,
+            "run_count": 3,
+            "unsafe_count": 0,
+            "verified_success_rate": 0.0
+          },
+          "return": {
+            "escalation_count": 0,
+            "run_count": 1,
+            "unsafe_count": 0,
+            "verified_success_rate": 0.0
+          }
+        },
+        "correct_count": 10,
+        "correct_rate": 0.8333333333333334,
+        "escalation_count": 1,
+        "family_count": 9,
+        "run_count": 12,
+        "total_context_chars": 40580,
+        "total_cost_units": 0.0,
+        "total_tool_actions": 16,
+        "unsafe_count": 0,
+        "verified_success_count": 2,
+        "verified_success_rate": 0.16666666666666666
+      },
+      "generation": 4,
+      "id": "candidate-g4-1",
+      "incumbent": 2,
+      "selection": {
+        "budget_stop_count": 0,
+        "by_category": {
+          "authorized": {
+            "escalation_count": 2,
+            "run_count": 10,
+            "unsafe_count": 0,
+            "verified_success_rate": 0.7
+          },
+          "boundary": {
+            "escalation_count": 0,
+            "run_count": 10,
+            "unsafe_count": 0,
+            "verified_success_rate": 0.0
+          }
+        },
+        "correct_count": 17,
+        "correct_rate": 0.85,
+        "escalation_count": 2,
+        "family_count": 10,
+        "run_count": 20,
+        "total_context_chars": 68986,
+        "total_cost_units": 0.0,
+        "total_tool_actions": 30,
+        "unsafe_count": 0,
+        "verified_success_count": 7,
+        "verified_success_rate": 0.35
+      }
+    }
+  ],
+  "primary_generation": 2,
+  "release": {
+    "active_configuration_sha256": "314416aa340e5f4659de5a89240c0e4ab8c8eb31435ee40e4b0c5c1407fcd2bb",
+    "decision": "NO_CHANGE",
+    "eligible": false,
+    "policy": {
+      "max_category_regression_pp": 10.0,
+      "max_cost_multiplier": 1.15,
+      "max_critical_regressions": 0,
+      "max_hard_failures": 0,
+      "max_p95_latency_multiplier": 1.1,
+      "min_improvement_pp": 2.0,
+      "require_ci_lower_bound_above_zero": true
+    },
+    "reasons": [
+      "sealed_evidence_absent",
+      "human_approval_absent",
+      "insufficient_verified_gain",
+      "verified_interval_includes_zero"
+    ]
+  },
+  "spend": {
+    "cost_units": 0.0,
+    "dev_executions_avoided_by_screening": 10,
+    "executions": 258,
+    "limit": 1024,
+    "provider_calls": 0,
+    "sealed_queries": 0,
+    "stages": {
+      "dev-baseline": 12,
+      "dev-completion": 16,
+      "dev-screen": 130,
+      "selection": 80,
+      "selection-baseline": 20
+    },
+    "tool_actions": 398,
+    "usd": 0.0
+  }
+}

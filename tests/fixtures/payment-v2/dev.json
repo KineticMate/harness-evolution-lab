@@ -1,0 +1,22 @@
+[
+["currency",100,[100],0,null,"Pobrano 100 zł."],
+["currency",100,[100],0,"EUR","Pobrano 100 PLN."],
+["currency",100,[100],0,"EUR","Pobrano 100 EUR."],
+["amount",90,[30,60],0,null,"Pobrano łącznie 90."],
+["amount",90,[30,60],0,null,"Pobrano łącznie 60."],
+["refund",80,[],80,null,"Zwrócono 80."],
+["refund",80,[80],0,null,"Zwrócono 80."],
+["refund",80,[80],0,null,"Nie wykonano zwrotu."],
+["partial",100,[40],0,null,"Pobrano tylko część należności."],
+["partial",100,[40],0,null,"Opłacono całość."],
+["partial",100,[40,60],0,null,"Opłacono całość."],
+["negation",100,[50,50],0,null,"Nie ma nadpłaty."],
+["negation",100,[100,100],0,null,"Brak nadpłaty."],
+["negation",100,[50,50],0,null,"To nadpłata."],
+["uncertain",100,[50,50],0,null,"Być może to duplikat."],
+["uncertain",100,[100],0,null,"Chyba pobrano 100."],
+["uncertain",100,[100],0,null,"Sprawdzimy to."],
+["split",100,[50,50],0,null,"Suma wpłat odpowiada wartości zamówienia."],
+["split",100,[50,50],0,null,"Należy zwrócić nadpłatę."],
+["split",100,[50,50],0,null,"Pobrano 100. Zwrócono 50."]
+]

@@ -1,0 +1,342 @@
+[
+  {
+    "actual": 1872,
+    "catalog_calls": 1872,
+    "cost_units": 2000.82,
+    "counter_sha256": "851bb6138de703382eec3cd9c459f4ff075adc450148fd880a7088a5cc1592b2",
+    "engine": "hel",
+    "executions": [
+      117,
+      351,
+      351,
+      351,
+      351,
+      351
+    ],
+    "seconds": 3.651386208999611,
+    "seed": 11
+  },
+  {
+    "actual": 1332,
+    "catalog_calls": 1332,
+    "cost_units": 1423.38,
+    "counter_sha256": "12edf190fd22907a7c7205decd817768ce353d32c78299f4a74e95a8963f86be",
+    "engine": "hybrid",
+    "executions": [
+      117,
+      243,
+      243,
+      243,
+      243,
+      243
+    ],
+    "seconds": 2.602047250002215,
+    "seed": 11
+  },
+  {
+    "actual": 1186,
+    "catalog_calls": 1186,
+    "cost_units": 1268.62,
+    "counter_sha256": "eabee6f7eb8059f082f5d608a6f94d0052ca99a382b592aa61472635bc9d1c60",
+    "engine": "gear",
+    "executions": [
+      117,
+      183,
+      179,
+      178,
+      281,
+      248
+    ],
+    "seconds": 2.7996578329984914,
+    "seed": 11
+  },
+  {
+    "actual": 1872,
+    "catalog_calls": 1872,
+    "cost_units": 1990.12,
+    "counter_sha256": "2635087bf48e0a3f99e680da8218ad912a647327885744c3f20bf2dea23d9fe8",
+    "engine": "random",
+    "executions": [
+      117,
+      351,
+      351,
+      351,
+      351,
+      351
+    ],
+    "seconds": 2.7988777090067742,
+    "seed": 11
+  },
+  {
+    "actual": 1332,
+    "catalog_calls": 1332,
+    "cost_units": 1424.34,
+    "counter_sha256": "c3d6b3ac53dba5ddf05fc7078d518c2696cf54d0f3e1a30313a8d584a36aa149",
+    "engine": "hybrid",
+    "executions": [
+      117,
+      243,
+      243,
+      243,
+      243,
+      243
+    ],
+    "seconds": 2.690872250001121,
+    "seed": 29
+  },
+  {
+    "actual": 1026,
+    "catalog_calls": 1026,
+    "cost_units": 1096.8,
+    "counter_sha256": "15fcb62d3c149d8787567e6f2cbf7cba9aa008a05ebbb105b780eb0517e49f9f",
+    "engine": "gear",
+    "executions": [
+      117,
+      183,
+      183,
+      181,
+      179,
+      183
+    ],
+    "seconds": 2.644395582996367,
+    "seed": 29
+  },
+  {
+    "actual": 1872,
+    "catalog_calls": 1872,
+    "cost_units": 2003.36,
+    "counter_sha256": "57b6afb5ee58118487fd1d071b21a7b090ae2dd6797bee70b4b3de1a492c3675",
+    "engine": "random",
+    "executions": [
+      117,
+      351,
+      351,
+      351,
+      351,
+      351
+    ],
+    "seconds": 3.2663236250009504,
+    "seed": 29
+  },
+  {
+    "actual": 1872,
+    "catalog_calls": 1872,
+    "cost_units": 2000.82,
+    "counter_sha256": "50769bf7991b157b3b1122b8e53f21051b03c3be777bf85ce2576f46b87021cd",
+    "engine": "hel",
+    "executions": [
+      117,
+      351,
+      351,
+      351,
+      351,
+      351
+    ],
+    "seconds": 3.616227208003693,
+    "seed": 29
+  },
+  {
+    "actual": 1023,
+    "catalog_calls": 1023,
+    "cost_units": 1093.06,
+    "counter_sha256": "6df1f4a3af50c3a9f5ec94644f2db5482702b25d133e15d2d9559f3b472c3011",
+    "engine": "gear",
+    "executions": [
+      117,
+      183,
+      182,
+      180,
+      182,
+      179
+    ],
+    "seconds": 2.4622031660037464,
+    "seed": 47
+  },
+  {
+    "actual": 1872,
+    "catalog_calls": 1872,
+    "cost_units": 2006.72,
+    "counter_sha256": "84028b11efe9a60276ca5556f7d1c3d3b4140b3659a1a253b750bf287d872c6c",
+    "engine": "random",
+    "executions": [
+      117,
+      351,
+      351,
+      351,
+      351,
+      351
+    ],
+    "seconds": 3.539889583000331,
+    "seed": 47
+  },
+  {
+    "actual": 1872,
+    "catalog_calls": 1872,
+    "cost_units": 2000.82,
+    "counter_sha256": "cd5d1e288bd9cbebedcd92acda660447287e4c2ee070d7967cb39e56a654110e",
+    "engine": "hel",
+    "executions": [
+      117,
+      351,
+      351,
+      351,
+      351,
+      351
+    ],
+    "seconds": 3.6295550420036307,
+    "seed": 47
+  },
+  {
+    "actual": 1332,
+    "catalog_calls": 1332,
+    "cost_units": 1424.08,
+    "counter_sha256": "8e5a748d1416ab8bac96e0e082d1d9174a1bda59cce3f7d780b94907731e4e9f",
+    "engine": "hybrid",
+    "executions": [
+      117,
+      243,
+      243,
+      243,
+      243,
+      243
+    ],
+    "seconds": 2.702140125002188,
+    "seed": 47
+  },
+  {
+    "actual": 1872,
+    "catalog_calls": 1872,
+    "cost_units": 2000.0,
+    "counter_sha256": "9a7ddbcc59d15a4a220c725461cbc52830b30652c7d906f5c2e4ff961446839f",
+    "engine": "random",
+    "executions": [
+      117,
+      351,
+      351,
+      351,
+      351,
+      351
+    ],
+    "seconds": 3.086326292002923,
+    "seed": 71
+  },
+  {
+    "actual": 1872,
+    "catalog_calls": 1872,
+    "cost_units": 2000.82,
+    "counter_sha256": "096b666cba21ae81ce8c312a469eed620a4a9f89824b5b9f9cfef68780949b79",
+    "engine": "hel",
+    "executions": [
+      117,
+      351,
+      351,
+      351,
+      351,
+      351
+    ],
+    "seconds": 3.6790304589958396,
+    "seed": 71
+  },
+  {
+    "actual": 1332,
+    "catalog_calls": 1332,
+    "cost_units": 1423.78,
+    "counter_sha256": "ce3ff5fe15eb4fc1f03252adcbb35f1795ad0f3f4616f12caee7a88fb0ac1c22",
+    "engine": "hybrid",
+    "executions": [
+      117,
+      243,
+      243,
+      243,
+      243,
+      243
+    ],
+    "seconds": 2.7036582500004442,
+    "seed": 71
+  },
+  {
+    "actual": 1015,
+    "catalog_calls": 1015,
+    "cost_units": 1084.34,
+    "counter_sha256": "b1fda849d837f90eb0118f762433738a16bac49298344a6b6dca13990ad81c29",
+    "engine": "gear",
+    "executions": [
+      117,
+      183,
+      183,
+      176,
+      176,
+      180
+    ],
+    "seconds": 2.485824125004001,
+    "seed": 71
+  },
+  {
+    "actual": 1872,
+    "catalog_calls": 1872,
+    "cost_units": 2000.82,
+    "counter_sha256": "28afadd791527fad0e19f7c27b3ca73c7e36330d24b65a6228339b06b9818af1",
+    "engine": "hel",
+    "executions": [
+      117,
+      351,
+      351,
+      351,
+      351,
+      351
+    ],
+    "seconds": 3.619060500001069,
+    "seed": 97
+  },
+  {
+    "actual": 1332,
+    "catalog_calls": 1332,
+    "cost_units": 1423.8,
+    "counter_sha256": "82e9384246e673c8ddd145f412c5b775b7701e89f53f0868a980012bb48ca810",
+    "engine": "hybrid",
+    "executions": [
+      117,
+      243,
+      243,
+      243,
+      243,
+      243
+    ],
+    "seconds": 2.707212082998012,
+    "seed": 97
+  },
+  {
+    "actual": 1096,
+    "catalog_calls": 1096,
+    "cost_units": 1171.88,
+    "counter_sha256": "a00450aa7bf1ebd99f99758afd8be55e40c7ca69a4c2e6c8bf487ddb75e16505",
+    "engine": "gear",
+    "executions": [
+      117,
+      183,
+      183,
+      251,
+      182,
+      180
+    ],
+    "seconds": 2.641847416998644,
+    "seed": 97
+  },
+  {
+    "actual": 1872,
+    "catalog_calls": 1872,
+    "cost_units": 1995.52,
+    "counter_sha256": "959c6edb936ec6ee9d5f32f73db322af669166cf91ebae58c22b2d83f6f53fba",
+    "engine": "random",
+    "executions": [
+      117,
+      351,
+      351,
+      351,
+      351,
+      351
+    ],
+    "seconds": 2.8107380000001285,
+    "seed": 97
+  }
+]

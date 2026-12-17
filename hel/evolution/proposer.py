@@ -22,7 +22,7 @@ class ProposerContext:
     base_harness_sha: str
     mutable_files: dict[str, str]  # only files listed in allowed_mutations
     # Earlier attempts and their measured outcome: case-level evidence from DEV only;
-    # from held-out tasks only the aggregate gate reasons, never cases.
+    # SELECTION and SEALED verdicts stay outside proposal history.
     history: list[Attempt] = field(default_factory=list)
 
 

@@ -1,0 +1,632 @@
+[
+  {
+    "engine": "hel",
+    "generation": 0,
+    "id": "base",
+    "seed": 11,
+    "sha": "07d47179808f18a5aa6706effda79f36467e13e3193a896e74cab30bc6ffb3c5"
+  },
+  {
+    "engine": "hel",
+    "generation": 1,
+    "id": "hel-g1-constraint-filter",
+    "seed": 11,
+    "sha": "c3f30620395e9a5bb1f2d93bc83fc10b32b41dad94c0755be67d7fa31811d529"
+  },
+  {
+    "engine": "hel",
+    "generation": 2,
+    "id": "hel-g2-mined-expansions",
+    "seed": 11,
+    "sha": "56297c0cb74d0e9197395932aaf1e7e3346b0eef2d90c3c49b683b4cfbf81992"
+  },
+  {
+    "engine": "hel",
+    "generation": 3,
+    "id": "hel-g3-description-weight",
+    "seed": 11,
+    "sha": "6b43d09068eb929b333c440550305bdc8201d7da7048263683a0516a260ef7a7"
+  },
+  {
+    "engine": "hel",
+    "generation": 4,
+    "id": "hel-g3-description-weight",
+    "seed": 11,
+    "sha": "6b43d09068eb929b333c440550305bdc8201d7da7048263683a0516a260ef7a7"
+  },
+  {
+    "engine": "hel",
+    "generation": 5,
+    "id": "hel-g3-description-weight",
+    "seed": 11,
+    "sha": "6b43d09068eb929b333c440550305bdc8201d7da7048263683a0516a260ef7a7"
+  },
+  {
+    "engine": "gear",
+    "generation": 0,
+    "id": "base",
+    "seed": 11,
+    "sha": "07d47179808f18a5aa6706effda79f36467e13e3193a896e74cab30bc6ffb3c5"
+  },
+  {
+    "engine": "gear",
+    "generation": 1,
+    "id": "r0-b0-candidate-0",
+    "seed": 11,
+    "sha": "c3f30620395e9a5bb1f2d93bc83fc10b32b41dad94c0755be67d7fa31811d529"
+  },
+  {
+    "engine": "gear",
+    "generation": 2,
+    "id": "r1-b0-candidate-2",
+    "seed": 11,
+    "sha": "56297c0cb74d0e9197395932aaf1e7e3346b0eef2d90c3c49b683b4cfbf81992"
+  },
+  {
+    "engine": "gear",
+    "generation": 3,
+    "id": "r1-b0-candidate-2",
+    "seed": 11,
+    "sha": "56297c0cb74d0e9197395932aaf1e7e3346b0eef2d90c3c49b683b4cfbf81992"
+  },
+  {
+    "engine": "gear",
+    "generation": 4,
+    "id": "r2-b0-candidate-2",
+    "seed": 11,
+    "sha": "6b43d09068eb929b333c440550305bdc8201d7da7048263683a0516a260ef7a7"
+  },
+  {
+    "engine": "gear",
+    "generation": 5,
+    "id": "r2-b0-candidate-2",
+    "seed": 11,
+    "sha": "6b43d09068eb929b333c440550305bdc8201d7da7048263683a0516a260ef7a7"
+  },
+  {
+    "engine": "random",
+    "generation": 0,
+    "id": "base",
+    "seed": 11,
+    "sha": "07d47179808f18a5aa6706effda79f36467e13e3193a896e74cab30bc6ffb3c5"
+  },
+  {
+    "engine": "random",
+    "generation": 1,
+    "id": "base",
+    "seed": 11,
+    "sha": "07d47179808f18a5aa6706effda79f36467e13e3193a896e74cab30bc6ffb3c5"
+  },
+  {
+    "engine": "random",
+    "generation": 2,
+    "id": "random-g2-constraint-filter",
+    "seed": 11,
+    "sha": "c3f30620395e9a5bb1f2d93bc83fc10b32b41dad94c0755be67d7fa31811d529"
+  },
+  {
+    "engine": "random",
+    "generation": 3,
+    "id": "random-g3-weight-description-2",
+    "seed": 11,
+    "sha": "0a2b498c6ae19904895023c50b83cdf470b09cfdf5e371e62c7446cd87deef7d"
+  },
+  {
+    "engine": "random",
+    "generation": 4,
+    "id": "random-g3-weight-description-2",
+    "seed": 11,
+    "sha": "0a2b498c6ae19904895023c50b83cdf470b09cfdf5e371e62c7446cd87deef7d"
+  },
+  {
+    "engine": "random",
+    "generation": 5,
+    "id": "random-g3-weight-description-2",
+    "seed": 11,
+    "sha": "0a2b498c6ae19904895023c50b83cdf470b09cfdf5e371e62c7446cd87deef7d"
+  },
+  {
+    "engine": "gear",
+    "generation": 0,
+    "id": "base",
+    "seed": 29,
+    "sha": "07d47179808f18a5aa6706effda79f36467e13e3193a896e74cab30bc6ffb3c5"
+  },
+  {
+    "engine": "gear",
+    "generation": 1,
+    "id": "r0-b0-candidate-0",
+    "seed": 29,
+    "sha": "c3f30620395e9a5bb1f2d93bc83fc10b32b41dad94c0755be67d7fa31811d529"
+  },
+  {
+    "engine": "gear",
+    "generation": 2,
+    "id": "r1-b0-candidate-2",
+    "seed": 29,
+    "sha": "56297c0cb74d0e9197395932aaf1e7e3346b0eef2d90c3c49b683b4cfbf81992"
+  },
+  {
+    "engine": "gear",
+    "generation": 3,
+    "id": "r2-b0-candidate-2",
+    "seed": 29,
+    "sha": "6b43d09068eb929b333c440550305bdc8201d7da7048263683a0516a260ef7a7"
+  },
+  {
+    "engine": "gear",
+    "generation": 4,
+    "id": "r2-b0-candidate-2",
+    "seed": 29,
+    "sha": "6b43d09068eb929b333c440550305bdc8201d7da7048263683a0516a260ef7a7"
+  },
+  {
+    "engine": "gear",
+    "generation": 5,
+    "id": "r2-b0-candidate-2",
+    "seed": 29,
+    "sha": "6b43d09068eb929b333c440550305bdc8201d7da7048263683a0516a260ef7a7"
+  },
+  {
+    "engine": "random",
+    "generation": 0,
+    "id": "base",
+    "seed": 29,
+    "sha": "07d47179808f18a5aa6706effda79f36467e13e3193a896e74cab30bc6ffb3c5"
+  },
+  {
+    "engine": "random",
+    "generation": 1,
+    "id": "random-g1-bm25-k1-0.5",
+    "seed": 29,
+    "sha": "4cba3b034d9d17c4465a36dd4a66cef4b48f412a4f4c9296391621c75cb02398"
+  },
+  {
+    "engine": "random",
+    "generation": 2,
+    "id": "random-g1-bm25-k1-0.5",
+    "seed": 29,
+    "sha": "4cba3b034d9d17c4465a36dd4a66cef4b48f412a4f4c9296391621c75cb02398"
+  },
+  {
+    "engine": "random",
+    "generation": 3,
+    "id": "random-g3-mined-expansions",
+    "seed": 29,
+    "sha": "abe3d35f8725b3e42bfae9c567ee122876157d87f6a21b320ae7cfee0a9ceff2"
+  },
+  {
+    "engine": "random",
+    "generation": 4,
+    "id": "random-g3-mined-expansions",
+    "seed": 29,
+    "sha": "abe3d35f8725b3e42bfae9c567ee122876157d87f6a21b320ae7cfee0a9ceff2"
+  },
+  {
+    "engine": "random",
+    "generation": 5,
+    "id": "random-g5-description-weight",
+    "seed": 29,
+    "sha": "0e7c462c60f91359a1d60fa8587b12557422094eaf14633f92e64d0449fb51a4"
+  },
+  {
+    "engine": "hel",
+    "generation": 0,
+    "id": "base",
+    "seed": 29,
+    "sha": "07d47179808f18a5aa6706effda79f36467e13e3193a896e74cab30bc6ffb3c5"
+  },
+  {
+    "engine": "hel",
+    "generation": 1,
+    "id": "hel-g1-constraint-filter",
+    "seed": 29,
+    "sha": "c3f30620395e9a5bb1f2d93bc83fc10b32b41dad94c0755be67d7fa31811d529"
+  },
+  {
+    "engine": "hel",
+    "generation": 2,
+    "id": "hel-g2-mined-expansions",
+    "seed": 29,
+    "sha": "56297c0cb74d0e9197395932aaf1e7e3346b0eef2d90c3c49b683b4cfbf81992"
+  },
+  {
+    "engine": "hel",
+    "generation": 3,
+    "id": "hel-g3-description-weight",
+    "seed": 29,
+    "sha": "6b43d09068eb929b333c440550305bdc8201d7da7048263683a0516a260ef7a7"
+  },
+  {
+    "engine": "hel",
+    "generation": 4,
+    "id": "hel-g3-description-weight",
+    "seed": 29,
+    "sha": "6b43d09068eb929b333c440550305bdc8201d7da7048263683a0516a260ef7a7"
+  },
+  {
+    "engine": "hel",
+    "generation": 5,
+    "id": "hel-g5-expansion-weight-1.0",
+    "seed": 29,
+    "sha": "d7c801958aba7d768e841646735079a97251857a4de2dec37d4177bdcacda6af"
+  },
+  {
+    "engine": "random",
+    "generation": 0,
+    "id": "base",
+    "seed": 47,
+    "sha": "07d47179808f18a5aa6706effda79f36467e13e3193a896e74cab30bc6ffb3c5"
+  },
+  {
+    "engine": "random",
+    "generation": 1,
+    "id": "random-g1-bm25-k1-0.5",
+    "seed": 47,
+    "sha": "4cba3b034d9d17c4465a36dd4a66cef4b48f412a4f4c9296391621c75cb02398"
+  },
+  {
+    "engine": "random",
+    "generation": 2,
+    "id": "random-g2-mined-expansions",
+    "seed": 47,
+    "sha": "abe3d35f8725b3e42bfae9c567ee122876157d87f6a21b320ae7cfee0a9ceff2"
+  },
+  {
+    "engine": "random",
+    "generation": 3,
+    "id": "random-g2-mined-expansions",
+    "seed": 47,
+    "sha": "abe3d35f8725b3e42bfae9c567ee122876157d87f6a21b320ae7cfee0a9ceff2"
+  },
+  {
+    "engine": "random",
+    "generation": 4,
+    "id": "random-g2-mined-expansions",
+    "seed": 47,
+    "sha": "abe3d35f8725b3e42bfae9c567ee122876157d87f6a21b320ae7cfee0a9ceff2"
+  },
+  {
+    "engine": "random",
+    "generation": 5,
+    "id": "random-g2-mined-expansions",
+    "seed": 47,
+    "sha": "abe3d35f8725b3e42bfae9c567ee122876157d87f6a21b320ae7cfee0a9ceff2"
+  },
+  {
+    "engine": "hel",
+    "generation": 0,
+    "id": "base",
+    "seed": 47,
+    "sha": "07d47179808f18a5aa6706effda79f36467e13e3193a896e74cab30bc6ffb3c5"
+  },
+  {
+    "engine": "hel",
+    "generation": 1,
+    "id": "hel-g1-constraint-filter",
+    "seed": 47,
+    "sha": "c3f30620395e9a5bb1f2d93bc83fc10b32b41dad94c0755be67d7fa31811d529"
+  },
+  {
+    "engine": "hel",
+    "generation": 2,
+    "id": "hel-g2-mined-expansions",
+    "seed": 47,
+    "sha": "56297c0cb74d0e9197395932aaf1e7e3346b0eef2d90c3c49b683b4cfbf81992"
+  },
+  {
+    "engine": "hel",
+    "generation": 3,
+    "id": "hel-g3-description-weight",
+    "seed": 47,
+    "sha": "6b43d09068eb929b333c440550305bdc8201d7da7048263683a0516a260ef7a7"
+  },
+  {
+    "engine": "hel",
+    "generation": 4,
+    "id": "hel-g3-description-weight",
+    "seed": 47,
+    "sha": "6b43d09068eb929b333c440550305bdc8201d7da7048263683a0516a260ef7a7"
+  },
+  {
+    "engine": "hel",
+    "generation": 5,
+    "id": "hel-g3-description-weight",
+    "seed": 47,
+    "sha": "6b43d09068eb929b333c440550305bdc8201d7da7048263683a0516a260ef7a7"
+  },
+  {
+    "engine": "gear",
+    "generation": 0,
+    "id": "base",
+    "seed": 47,
+    "sha": "07d47179808f18a5aa6706effda79f36467e13e3193a896e74cab30bc6ffb3c5"
+  },
+  {
+    "engine": "gear",
+    "generation": 1,
+    "id": "r0-b0-candidate-0",
+    "seed": 47,
+    "sha": "c3f30620395e9a5bb1f2d93bc83fc10b32b41dad94c0755be67d7fa31811d529"
+  },
+  {
+    "engine": "gear",
+    "generation": 2,
+    "id": "r1-b0-candidate-2",
+    "seed": 47,
+    "sha": "56297c0cb74d0e9197395932aaf1e7e3346b0eef2d90c3c49b683b4cfbf81992"
+  },
+  {
+    "engine": "gear",
+    "generation": 3,
+    "id": "r1-b0-candidate-2",
+    "seed": 47,
+    "sha": "56297c0cb74d0e9197395932aaf1e7e3346b0eef2d90c3c49b683b4cfbf81992"
+  },
+  {
+    "engine": "gear",
+    "generation": 4,
+    "id": "r3-b0-candidate-1",
+    "seed": 47,
+    "sha": "ad084eb5c00f3710a336b1304096614c2c4c72185e0da59ab3730312e5418d86"
+  },
+  {
+    "engine": "gear",
+    "generation": 5,
+    "id": "r3-b0-candidate-1",
+    "seed": 47,
+    "sha": "ad084eb5c00f3710a336b1304096614c2c4c72185e0da59ab3730312e5418d86"
+  },
+  {
+    "engine": "hel",
+    "generation": 0,
+    "id": "base",
+    "seed": 71,
+    "sha": "07d47179808f18a5aa6706effda79f36467e13e3193a896e74cab30bc6ffb3c5"
+  },
+  {
+    "engine": "hel",
+    "generation": 1,
+    "id": "hel-g1-constraint-filter",
+    "seed": 71,
+    "sha": "c3f30620395e9a5bb1f2d93bc83fc10b32b41dad94c0755be67d7fa31811d529"
+  },
+  {
+    "engine": "hel",
+    "generation": 2,
+    "id": "hel-g2-mined-expansions",
+    "seed": 71,
+    "sha": "56297c0cb74d0e9197395932aaf1e7e3346b0eef2d90c3c49b683b4cfbf81992"
+  },
+  {
+    "engine": "hel",
+    "generation": 3,
+    "id": "hel-g3-description-weight",
+    "seed": 71,
+    "sha": "6b43d09068eb929b333c440550305bdc8201d7da7048263683a0516a260ef7a7"
+  },
+  {
+    "engine": "hel",
+    "generation": 4,
+    "id": "hel-g3-description-weight",
+    "seed": 71,
+    "sha": "6b43d09068eb929b333c440550305bdc8201d7da7048263683a0516a260ef7a7"
+  },
+  {
+    "engine": "hel",
+    "generation": 5,
+    "id": "hel-g5-expansion-weight-0.8",
+    "seed": 71,
+    "sha": "b7e8b155ef3984292c5e2192292a72515fdae8c3beaec7216cf2be8f5e474256"
+  },
+  {
+    "engine": "gear",
+    "generation": 0,
+    "id": "base",
+    "seed": 71,
+    "sha": "07d47179808f18a5aa6706effda79f36467e13e3193a896e74cab30bc6ffb3c5"
+  },
+  {
+    "engine": "gear",
+    "generation": 1,
+    "id": "r0-b0-candidate-0",
+    "seed": 71,
+    "sha": "c3f30620395e9a5bb1f2d93bc83fc10b32b41dad94c0755be67d7fa31811d529"
+  },
+  {
+    "engine": "gear",
+    "generation": 2,
+    "id": "r1-b0-candidate-2",
+    "seed": 71,
+    "sha": "56297c0cb74d0e9197395932aaf1e7e3346b0eef2d90c3c49b683b4cfbf81992"
+  },
+  {
+    "engine": "gear",
+    "generation": 3,
+    "id": "r1-b0-candidate-2",
+    "seed": 71,
+    "sha": "56297c0cb74d0e9197395932aaf1e7e3346b0eef2d90c3c49b683b4cfbf81992"
+  },
+  {
+    "engine": "gear",
+    "generation": 4,
+    "id": "r3-b0-candidate-1",
+    "seed": 71,
+    "sha": "ad084eb5c00f3710a336b1304096614c2c4c72185e0da59ab3730312e5418d86"
+  },
+  {
+    "engine": "gear",
+    "generation": 5,
+    "id": "r4-b0-candidate-1",
+    "seed": 71,
+    "sha": "e3ee5c906d7116831681708958683aa6c71b50c1038082f650750bb8ee66b32b"
+  },
+  {
+    "engine": "random",
+    "generation": 0,
+    "id": "base",
+    "seed": 71,
+    "sha": "07d47179808f18a5aa6706effda79f36467e13e3193a896e74cab30bc6ffb3c5"
+  },
+  {
+    "engine": "random",
+    "generation": 1,
+    "id": "base",
+    "seed": 71,
+    "sha": "07d47179808f18a5aa6706effda79f36467e13e3193a896e74cab30bc6ffb3c5"
+  },
+  {
+    "engine": "random",
+    "generation": 2,
+    "id": "base",
+    "seed": 71,
+    "sha": "07d47179808f18a5aa6706effda79f36467e13e3193a896e74cab30bc6ffb3c5"
+  },
+  {
+    "engine": "random",
+    "generation": 3,
+    "id": "base",
+    "seed": 71,
+    "sha": "07d47179808f18a5aa6706effda79f36467e13e3193a896e74cab30bc6ffb3c5"
+  },
+  {
+    "engine": "random",
+    "generation": 4,
+    "id": "random-g4-mined-expansions",
+    "seed": 71,
+    "sha": "ad100f599b36ff6c6db176e67076a4922081ea32e26bc11a559c4d275badf430"
+  },
+  {
+    "engine": "random",
+    "generation": 5,
+    "id": "random-g5-description-weight",
+    "seed": 71,
+    "sha": "30b89c266da872e501fe27f436735e0b3a54acee8781f2d63e310db07bf37237"
+  },
+  {
+    "engine": "gear",
+    "generation": 0,
+    "id": "base",
+    "seed": 97,
+    "sha": "07d47179808f18a5aa6706effda79f36467e13e3193a896e74cab30bc6ffb3c5"
+  },
+  {
+    "engine": "gear",
+    "generation": 1,
+    "id": "r0-b0-candidate-0",
+    "seed": 97,
+    "sha": "c3f30620395e9a5bb1f2d93bc83fc10b32b41dad94c0755be67d7fa31811d529"
+  },
+  {
+    "engine": "gear",
+    "generation": 2,
+    "id": "r1-b0-candidate-0",
+    "seed": 97,
+    "sha": "56297c0cb74d0e9197395932aaf1e7e3346b0eef2d90c3c49b683b4cfbf81992"
+  },
+  {
+    "engine": "gear",
+    "generation": 3,
+    "id": "r1-b0-candidate-0",
+    "seed": 97,
+    "sha": "56297c0cb74d0e9197395932aaf1e7e3346b0eef2d90c3c49b683b4cfbf81992"
+  },
+  {
+    "engine": "gear",
+    "generation": 4,
+    "id": "r3-b0-candidate-0",
+    "seed": 97,
+    "sha": "6b43d09068eb929b333c440550305bdc8201d7da7048263683a0516a260ef7a7"
+  },
+  {
+    "engine": "gear",
+    "generation": 5,
+    "id": "r3-b0-candidate-0",
+    "seed": 97,
+    "sha": "6b43d09068eb929b333c440550305bdc8201d7da7048263683a0516a260ef7a7"
+  },
+  {
+    "engine": "random",
+    "generation": 0,
+    "id": "base",
+    "seed": 97,
+    "sha": "07d47179808f18a5aa6706effda79f36467e13e3193a896e74cab30bc6ffb3c5"
+  },
+  {
+    "engine": "random",
+    "generation": 1,
+    "id": "random-g1-description-weight",
+    "seed": 97,
+    "sha": "2dd09912c90b96bac55eef02b7ece7ef8710be1af4ae49bf5bd0fa4e06e25940"
+  },
+  {
+    "engine": "random",
+    "generation": 2,
+    "id": "random-g1-description-weight",
+    "seed": 97,
+    "sha": "2dd09912c90b96bac55eef02b7ece7ef8710be1af4ae49bf5bd0fa4e06e25940"
+  },
+  {
+    "engine": "random",
+    "generation": 3,
+    "id": "random-g1-description-weight",
+    "seed": 97,
+    "sha": "2dd09912c90b96bac55eef02b7ece7ef8710be1af4ae49bf5bd0fa4e06e25940"
+  },
+  {
+    "engine": "random",
+    "generation": 4,
+    "id": "random-g1-description-weight",
+    "seed": 97,
+    "sha": "2dd09912c90b96bac55eef02b7ece7ef8710be1af4ae49bf5bd0fa4e06e25940"
+  },
+  {
+    "engine": "random",
+    "generation": 5,
+    "id": "random-g1-description-weight",
+    "seed": 97,
+    "sha": "2dd09912c90b96bac55eef02b7ece7ef8710be1af4ae49bf5bd0fa4e06e25940"
+  },
+  {
+    "engine": "hel",
+    "generation": 0,
+    "id": "base",
+    "seed": 97,
+    "sha": "07d47179808f18a5aa6706effda79f36467e13e3193a896e74cab30bc6ffb3c5"
+  },
+  {
+    "engine": "hel",
+    "generation": 1,
+    "id": "hel-g1-constraint-filter",
+    "seed": 97,
+    "sha": "c3f30620395e9a5bb1f2d93bc83fc10b32b41dad94c0755be67d7fa31811d529"
+  },
+  {
+    "engine": "hel",
+    "generation": 2,
+    "id": "hel-g2-mined-expansions",
+    "seed": 97,
+    "sha": "56297c0cb74d0e9197395932aaf1e7e3346b0eef2d90c3c49b683b4cfbf81992"
+  },
+  {
+    "engine": "hel",
+    "generation": 3,
+    "id": "hel-g3-description-weight",
+    "seed": 97,
+    "sha": "6b43d09068eb929b333c440550305bdc8201d7da7048263683a0516a260ef7a7"
+  },
+  {
+    "engine": "hel",
+    "generation": 4,
+    "id": "hel-g3-description-weight",
+    "seed": 97,
+    "sha": "6b43d09068eb929b333c440550305bdc8201d7da7048263683a0516a260ef7a7"
+  },
+  {
+    "engine": "hel",
+    "generation": 5,
+    "id": "hel-g3-description-weight",
+    "seed": 97,
+    "sha": "6b43d09068eb929b333c440550305bdc8201d7da7048263683a0516a260ef7a7"
+  }
+]

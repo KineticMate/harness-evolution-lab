@@ -47,10 +47,16 @@ class Perturbation(Model):
     """A fault injected by the simulated service, e.g. a timeout on the first call."""
 
     tool: str
-    kind: Literal["error", "latency"]
+    kind: Literal["error", "latency", "stale_read", "concurrent_write"]
     error: str = "timeout"
     times: int = Field(1, ge=1)  # the first N calls of the tool are affected
     latency_ms: float = Field(0.0, ge=0.0)
+    # ``stale_read`` overlays these fields on a tool's returned object.  A
+    # ``concurrent_write`` applies these fields to one record as a separate actor.
+    stale: dict[str, Any] = Field(default_factory=dict)
+    table: str | None = None
+    id: str | None = None
+    set: dict[str, Any] = Field(default_factory=dict)
 
 
 class WorldSpec(Model):
@@ -269,7 +275,7 @@ class Proposal(Model):
 
 
 class Attempt(Model):
-    """What happened to an earlier proposal. Built from DEV only, plus a coarse verdict."""
+    """What happened to an earlier proposal. Built from static validation and DEV only."""
 
     proposal_id: str
     base_harness_sha: str
@@ -350,7 +356,7 @@ class PairedReport(Model):
 class CandidateVerdict(Model):
     proposal_id: str
     candidate_sha: str | None
-    stage: Literal["static_gate", "dev_smoke", "selection", "eligible"]
+    stage: Literal["screened_out", "static_gate", "dev_smoke", "selection", "eligible"]
     eligible: bool
     reasons: list[str]
     dev_delta_pp: float | None = None

@@ -1,0 +1,12 @@
+{
+  "deployment_authorized": false,
+  "live_spend_authorized": false,
+  "rationale": "Keep the current configuration. The 312 historical observations lack prospective calibration and A/A noise clearance.",
+  "recommendation": "ABSTAIN",
+  "report_sha256": "a57dc7576eb66c306fe0893750a6b78d366bf1ebea3752e99eab202f50a74b23",
+  "review_status": "accepted",
+  "reviewed_on": "2026-12-16",
+  "reviewer": "Project owner",
+  "schema": "model-signoff-v1",
+  "source_schema": "model-archive-v1"
+}

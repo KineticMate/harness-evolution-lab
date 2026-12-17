@@ -1,0 +1,13 @@
+{
+  "attempts": 15,
+  "dev_executions": 28080,
+  "evaluation_end_seconds": 61.41434425000625,
+  "fresh_executions": 4500,
+  "locked_sha256": "d2a5039f2b55fdbfc2b3be284353e9883656bcae98238d761226d1acf11840ef",
+  "protocol_sha256": "1f6a10880625df559754f4a172f2ada1584d4f3cf3dae1c967dbc3943317300e",
+  "retries": 0,
+  "search_seconds": 53.14018725000642,
+  "status": "complete",
+  "usd": 0,
+  "wall_seconds": 61.6550880000068
+}

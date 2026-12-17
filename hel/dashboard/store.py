@@ -27,7 +27,7 @@ from hel.core.types import (
     Span,
 )
 from hel.core.util import read_json, read_jsonl, short_id
-from hel.evaluation.datasets import sealed_dir
+from hel.evaluation.datasets import public_dir, sealed_dir
 
 RUN_ID = re.compile(r"^run_[0-9a-f]{6,64}$")
 ARTIFACT_ID = re.compile(r"^[a-z]{2,5}_[0-9a-f]{6,64}$")
@@ -99,6 +99,46 @@ class RegistryEvent(BaseModel):
     status: str
 
 
+def _read_report(path: Path, *, release: bool = False) -> Any:
+    """Drop only the historical stratification extension from the display copy."""
+    data = read_json(path)
+    report = data.get("holdout") if release and isinstance(data, dict) else data
+    if isinstance(report, dict) and "per_stratum" in report:
+        report.pop("per_stratum")
+        rows = report.get("per_task")
+        if isinstance(rows, list):
+            for row in rows:
+                if isinstance(row, dict):
+                    row.pop("stratum", None)
+    return data
+
+
+class RoundConfig(BaseModel):
+    """Immutable round settings, deliberately kept separate from its attempt id."""
+
+    model_config = ConfigDict(extra="forbid")
+    config_sha: str
+    experience_scope: dict[str, Any] | None = None
+    config: dict[str, Any]
+
+
+class ScreeningStage(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    task_ids: list[str]
+    net_wins: dict[str, int]
+    kept: list[str]
+
+
+class ScreeningAudit(BaseModel):
+    """DEV-only screening summary. Task ids are public DEV ids, never sealed data."""
+
+    model_config = ConfigDict(extra="forbid")
+    validated: list[str]
+    kept: list[str]
+    stages: list[ScreeningStage]
+    candidate_task_pairs: int
+
+
 @dataclass
 class RoundData:
     round_id: str
@@ -107,6 +147,8 @@ class RoundData:
     attempts: list[Attempt]
     proposals: dict[str, Proposal]
     diffs: dict[str, str]
+    config: RoundConfig | None
+    screening: ScreeningAudit | None
     mtime: float
 
 
@@ -131,6 +173,7 @@ class Store:
     trace_to_run: dict[str, str] = field(default_factory=dict)
     manifests: dict[str, dict[str, Any]] = field(default_factory=dict)
     _runs: dict[str, RunData | None] = field(default_factory=dict)
+    _public_inputs: set[tuple[str, str, str]] | None = None
 
     # -------------------------------------------------------------- guard
 
@@ -139,8 +182,15 @@ class Store:
 
     def allowed(self, path: Path) -> bool:
         """False for anything inside the sealed directory, wherever it is configured."""
-        resolved = path.resolve()
-        return not resolved.is_relative_to(self._sealed_base())
+        try:
+            resolved = path.resolve()
+            return not resolved.is_relative_to(self._sealed_base())
+        except OSError:
+            return False
+
+    def readable_file(self, path: Path) -> bool:
+        """A regular readable input which cannot reach the sealed directory through a link."""
+        return path.is_file() and self.allowed(path)
 
     def _children(self, name: str) -> list[Path]:
         directory = self.root / name
@@ -167,7 +217,12 @@ class Store:
         store._load_releases()
         store._load_registry()
         for path in store._children("runs"):
-            if RUN_ID.match(path.name) and (path / "run.json").is_file():
+            run = path / "run.json"
+            if (
+                RUN_ID.match(path.name)
+                and store.readable_file(run)
+                and store.is_public_run(path.name)
+            ):
                 store.run_ids.add(path.name)
                 store.trace_to_run[short_id("tr", path.name)] = path.name
         return store
@@ -178,7 +233,11 @@ class Store:
             return
         for path in sorted(directory.iterdir()):
             manifest = path / "harness.yaml"
-            if re.fullmatch(r"[0-9a-f]{64}", path.name) and manifest.is_file():
+            if (
+                re.fullmatch(r"[0-9a-f]{64}", path.name)
+                and self.allowed(path)
+                and self.readable_file(manifest)
+            ):
                 try:
                     data = yaml.safe_load(manifest.read_text())
                 except yaml.YAMLError as exc:
@@ -189,8 +248,12 @@ class Store:
 
     def _load_experiments(self) -> None:
         for path in self._children("experiments"):
+            report_path = path / "report.json"
+            if not self.readable_file(report_path):
+                self._problem(path, ValueError("unsafe or missing report"))
+                continue
             try:
-                report = PairedReport.model_validate(read_json(path / "report.json"))
+                report = PairedReport.model_validate(_read_report(report_path))
             except (OSError, ValueError, ValidationError) as exc:
                 self._problem(path, exc)
                 continue
@@ -203,25 +266,54 @@ class Store:
 
     def _load_rounds(self) -> None:
         for path in self._children("rounds"):
+            decision_path = path / "decision.json"
+            if self.readable_file(path / "incomplete.json") and not self.readable_file(
+                decision_path
+            ):
+                continue
+            if not self.readable_file(decision_path):
+                self._problem(path, ValueError("unsafe or missing decision"))
+                continue
             try:
-                decision = SelectionDecision.model_validate(read_json(path / "decision.json"))
+                decision = SelectionDecision.model_validate(read_json(decision_path))
+                evidence_path = path / "evidence.json"
+                attempts_path = path / "attempts.json"
+                config_path = path / "config.json"
+                screening_path = path / "screening.json"
                 evidence = (
-                    EvidencePack.model_validate(read_json(path / "evidence.json"))
-                    if (path / "evidence.json").is_file()
+                    EvidencePack.model_validate(read_json(evidence_path))
+                    if self.readable_file(evidence_path)
                     else None
                 )
                 attempts = (
-                    [Attempt.model_validate(a) for a in read_json(path / "attempts.json")]
-                    if (path / "attempts.json").is_file()
+                    [Attempt.model_validate(a) for a in read_json(attempts_path)]
+                    if self.readable_file(attempts_path)
                     else []
+                )
+                config = (
+                    RoundConfig.model_validate(read_json(config_path))
+                    if self.readable_file(config_path)
+                    else None
+                )
+                screening = (
+                    ScreeningAudit.model_validate(read_json(screening_path))
+                    if self.readable_file(screening_path)
+                    else None
                 )
                 proposals: dict[str, Proposal] = {}
                 diffs: dict[str, str] = {}
-                for item in sorted((path / "proposals").glob("prop_*.json")):
+                proposal_dir = path / "proposals"
+                if proposal_dir.is_dir() and not self.allowed(proposal_dir):
+                    raise ValueError("unsafe proposals directory")
+                for item in (
+                    sorted(proposal_dir.glob("prop_*.json")) if proposal_dir.is_dir() else []
+                ):
+                    if not self.readable_file(item):
+                        raise ValueError("unsafe proposal")
                     proposal = Proposal.model_validate(read_json(item))
                     proposals[proposal.proposal_id] = proposal
                     diff = item.with_suffix(".diff")
-                    if diff.is_file():
+                    if self.readable_file(diff):
                         diffs[proposal.proposal_id] = diff.read_text()
             except (OSError, ValueError, ValidationError) as exc:
                 self._problem(path, exc)
@@ -236,25 +328,37 @@ class Store:
                 attempts=attempts,
                 proposals=proposals,
                 diffs=diffs,
-                mtime=(path / "decision.json").stat().st_mtime,
+                config=config,
+                screening=screening,
+                mtime=decision_path.stat().st_mtime,
             )
 
     def _load_evolutions(self) -> None:
         for path in self._children("evolution"):
+            summary_path = path / "summary.json"
+            if not self.readable_file(summary_path):
+                self._problem(path, ValueError("unsafe or missing summary"))
+                continue
             try:
-                summary = read_json(path / "summary.json")
+                summary = read_json(summary_path)
             except (OSError, ValueError) as exc:
                 self._problem(path, exc)
                 continue
             if isinstance(summary, dict):
-                summary["_mtime"] = (path / "summary.json").stat().st_mtime
+                summary["_mtime"] = summary_path.stat().st_mtime
                 self.evolutions.append(summary)
         self.evolutions.sort(key=lambda s: s["_mtime"], reverse=True)
 
     def _load_releases(self) -> None:
         for path in self._children("releases"):
+            release_path = path / "release.json"
+            if not self.readable_file(release_path):
+                self._problem(path, ValueError("unsafe or missing release"))
+                continue
             try:
-                raw = ReleaseRecord.model_validate(read_json(path / "release.json")).model_dump()
+                raw = ReleaseRecord.model_validate(
+                    _read_report(release_path, release=True)
+                ).model_dump()
             except (OSError, ValueError, ValidationError) as exc:
                 self._problem(path, exc)
                 continue
@@ -278,8 +382,8 @@ class Store:
             }
             view["shadow"] = self._shadow_checks(path / "shadow")
             patch = path / "patch.diff"
-            view["patch"] = patch.read_text() if patch.is_file() else ""
-            view["_mtime"] = (path / "release.json").stat().st_mtime
+            view["patch"] = patch.read_text() if self.readable_file(patch) else ""
+            view["_mtime"] = release_path.stat().st_mtime
             self.releases.append(view)
         self.releases.sort(key=lambda r: r["_mtime"], reverse=True)
 
@@ -291,6 +395,9 @@ class Store:
         if not directory.is_dir() or not self.allowed(directory):
             return checks
         for path in sorted(directory.glob("*.json")):
+            if not self.readable_file(path):
+                self._problem(path, ValueError("unsafe shadow report"))
+                continue
             try:
                 raw = read_json(path)
                 if not isinstance(raw, dict):
@@ -304,7 +411,7 @@ class Store:
 
     def _load_registry(self) -> None:
         path = self.root / "registry.jsonl"
-        if not path.is_file():
+        if not self.readable_file(path):
             return
         for line in path.read_text().splitlines():
             if not line.strip():
@@ -321,13 +428,66 @@ class Store:
 
     # -------------------------------------------------------------- runs
 
+    def _public_task_inputs(self) -> set[tuple[str, str, str]]:
+        """Public task inputs allowed in trace pages.
+
+        A run record has no split field. The dashboard therefore requires the capsule's
+        fixture id, task id and query to occur in a DEV or SELECTION JSONL file before
+        it renders spans, cassettes or model output. Unknown provenance is omitted.
+        """
+        if self._public_inputs is not None:
+            return self._public_inputs
+        known: set[tuple[str, str, str]] = set()
+        directory = public_dir("_").parent
+        if directory.is_dir() and self.allowed(directory):
+            for dataset in directory.iterdir():
+                if not dataset.is_dir() or not self.allowed(dataset):
+                    continue
+                for split in ("dev.jsonl", "selection.jsonl"):
+                    path = dataset / split
+                    if not self.readable_file(path):
+                        continue
+                    try:
+                        for item in read_jsonl(path):
+                            if isinstance(item, dict):
+                                task_id, query = item.get("id"), item.get("query")
+                                if isinstance(task_id, str) and isinstance(query, str):
+                                    known.add((dataset.name, task_id, query))
+                    except (OSError, ValueError):
+                        self._problem(path, ValueError("unreadable public task file"))
+        self._public_inputs = known
+        return known
+
+    def is_public_run(self, run_id: str) -> bool:
+        """True only when the capsule proves that the trace input is public."""
+        capsule = self.root / "runs" / run_id / "capsule.json"
+        if not self.readable_file(capsule):
+            return False
+        try:
+            raw = read_json(capsule)
+            input_ = raw.get("task_input") if isinstance(raw, dict) else None
+            fixture_id = raw.get("fixture_id") if isinstance(raw, dict) else None
+            task_id = input_.get("task_id") if isinstance(input_, dict) else None
+            query = input_.get("query") if isinstance(input_, dict) else None
+        except (OSError, ValueError):
+            return False
+        return (
+            isinstance(fixture_id, str)
+            and isinstance(task_id, str)
+            and isinstance(query, str)
+            and (fixture_id, task_id, query) in self._public_task_inputs()
+        )
+
     def run_key(self, run_id: str) -> tuple[str, str, str, str] | None:
         """``(mode, harness_sha, task_id, fixture_sha)`` from run.json alone, without
         loading or caching spans, or None if the record cannot be read."""
         if run_id not in self.run_ids:
             return None
         try:
-            r = RunRecord.model_validate(read_json(self.root / "runs" / run_id / "run.json"))
+            path = self.root / "runs" / run_id / "run.json"
+            if not self.readable_file(path):
+                return None
+            r = RunRecord.model_validate(read_json(path))
         except (OSError, ValueError, ValidationError):
             return None  # reported when (and if) the run is loaded for a page
         return r.mode, r.harness_sha, r.task_id, r.fixture_sha
@@ -339,18 +499,23 @@ class Store:
         if run_id in self.run_ids:
             directory = self.root / "runs" / run_id
             try:
-                record = RunRecord.model_validate(read_json(directory / "run.json"))
+                record_path = directory / "run.json"
+                if not self.readable_file(record_path) or not self.is_public_run(run_id):
+                    raise ValueError("unsafe or unverified run provenance")
+                record = RunRecord.model_validate(read_json(record_path))
                 spans_path = directory / "spans.jsonl"
                 spans = (
                     [Span.model_validate(s) for s in read_jsonl(spans_path)]
-                    if spans_path.is_file()
+                    if self.readable_file(spans_path)
                     else []
                 )
                 world_path = directory / "world.json"
-                world = read_json(world_path) if world_path.is_file() else None
+                world = read_json(world_path) if self.readable_file(world_path) else None
                 capsule_path = directory / "capsule.json"
                 fixture_id = (
-                    read_json(capsule_path).get("fixture_id") if capsule_path.is_file() else None
+                    read_json(capsule_path).get("fixture_id")
+                    if self.readable_file(capsule_path)
+                    else None
                 )
                 data = RunData(record, spans, world, fixture_id)
             except (OSError, ValueError, ValidationError) as exc:

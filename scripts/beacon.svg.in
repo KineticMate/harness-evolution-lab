@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="570" viewBox="0 0 1120 570" role="img" aria-labelledby="name description">
+<title id="name">HEL · A lighthouse for AI agents</title>
+<desc id="description">An illustrated Hel Peninsula. Each waypoint represents a generation on the same simulated requests. The route is symbolic. The table shows actual offline results.</desc>
+<defs>
+  <linearGradient id="ocean" x2="1" y2="1"><stop stop-color="#113944"/><stop offset=".62" stop-color="#092531"/><stop offset="1" stop-color="#081b2a"/></linearGradient>
+  <linearGradient id="light"><stop stop-color="#fff5be" stop-opacity=".64"/><stop offset=".48" stop-color="#ffdc83" stop-opacity=".15"/><stop offset="1" stop-color="#ffdc83" stop-opacity="0"/></linearGradient>
+  <radialGradient id="halo"><stop stop-color="#ffdc83" stop-opacity=".65"/><stop offset="1" stop-color="#ffd380" stop-opacity="0"/></radialGradient>
+  <pattern id="grid" width="80" height="80" patternUnits="userSpaceOnUse"><path d="M80 0H0V80" fill="none" stroke="#90d5d3" stroke-opacity=".16"/><path d="M0 5V0H5" fill="none" stroke="#9bdcd7" stroke-opacity=".55" stroke-width="2"/></pattern>
+  <pattern id="sand" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(32)"><path d="M0 0V7" stroke="#094a49" stroke-width="2" opacity=".34"/></pattern>
+  <path id="coast" d="M-20 247 Q23 219 21 191L37 176 32 155 57 133 63 108 88 87 90 72
+    Q117 46 156 43L175 46 188 42 Q245 41 320 60L363 72 379 74 409 87
+    Q474 104 548 140L564 143 588 157 604 158 623 170 643 174
+    Q709 197 737 226L749 242 769 249 781 265 797 266 805 281
+    Q828 306 862 292Q887 282 871 263Q847 246 813 228L780 217
+    Q679 170 592 132Q515 97 426 68Q299 25 187 18L183 10 163 11
+    Q94 8 63 -22H-20Z"/>
+  <clipPath id="sea"><rect width="1120" height="444"/></clipPath>
+</defs>
+<style>
+text{font:18px 'JetBrains Mono',Menlo,Consolas,monospace;fill:#d7e9e9}
+.place{font:italic 21px Georgia,serif;letter-spacing:1px;fill:#a1c7c4}
+.small{font-size:15px;letter-spacing:2px;fill:#8cbbb9}
+.stat{font-size:24px;font-weight:bold;fill:#f6faf8}
+.gold{fill:#ffd487} .mint{fill:#77e6bf}
+.beam{transform-origin:842px 144px;animation:sweep 10s linear infinite}
+@keyframes sweep{from{transform:rotate(155deg)}to{transform:rotate(515deg)}}
+.sail{animation:sail ${duration}s infinite linear}
+@keyframes sail { $motion }
+@media(prefers-reduced-motion:reduce){.beam,.sail,.focus{animation:none!important}.sail,.focus{display:none}.beam{transform:rotate(155deg)}}
+</style>
+<rect width="1120" height="570" fill="#081921"/>
+<g clip-path="url(#sea)">
+<rect width="1120" height="444" fill="url(#ocean)"/>
+<rect width="1120" height="444" fill="url(#grid)"/>
+<g fill="none" stroke="#549999" stroke-linejoin="round">
+<use href="#coast" stroke-width="128" opacity=".06"/><use href="#coast" stroke-width="78" opacity=".08"/><use href="#coast" stroke-width="36" opacity=".13"/>
+</g>
+<g fill="none" stroke="#6caeaf" stroke-opacity=".35" stroke-width="1">
+<path d="M-5 277Q60 244 73 175T206 76 Q394 86 608 195T793 306Q877 366 904 284T530 73L315 -5"/>
+<path d="M-5 291Q72 267 90 182T231 93Q355 99 564 189T783 321Q901 401 925 280T588 79L401 -5"/>
+<path d="M450 -10Q694 55 867 152T937 391L847 454M533 -10Q725 51 912 148T960 405L912 451"/>
+</g>
+<use href="#coast" fill="#50a797" stroke="#edd39c" stroke-width="3" stroke-linejoin="round"/>
+<use href="#coast" fill="url(#sand)"/>
+<path d="M-10 48Q94 4 182 30Q274 36 408 79Q558 130 687 189T843 277" fill="none" stroke="#f8eaca" stroke-width="1.8" stroke-dasharray="4 5"/>
+<g stroke="#98c3ba" stroke-dasharray="3 7" fill="none" opacity=".47"><circle cx="842" cy="271" r="118"/><circle cx="842" cy="271" r="201"/></g>
+<text x="125" y="185" style="font:italic 34px Georgia,serif;letter-spacing:3px;fill:#a5cdcb">Puck Bay</text>
+<text x="641" y="54" class="small" text-anchor="middle" style="letter-spacing:6px">BALTIC SEA</text>
+<g fill="#0b3038" stroke="#f0dfa7" stroke-width="2"><circle cx="319" cy="52" r="5"/><circle cx="591" cy="144" r="5"/></g>
+<text x="305" y="105" class="place">Chałupy</text><text x="541" y="196" class="place">Jastarnia</text>
+<g transform="translate(1041 86)" fill="none" stroke="#99b8b6">
+<circle r="32"/><circle r="27" stroke-dasharray="1 6"/><path d="M-41 0H41M0-41V41M-18-18L18 18M18-18L-18 18"/>
+<path d="M0-37L7 0 0 36-7 0Z" fill="#0a2931"/><path d="M0-37L7 0H-7Z" fill="#f3d9a1" stroke="none"/>
+<text y="-47" class="small" text-anchor="middle" stroke="none">N</text></g>
+<g class="beam"><path fill="url(#light)" d="M842 141L1580 6V282L842 147Z"/></g>
+<g transform="translate(842 144)">
+<ellipse cy="130" rx="33" ry="7" fill="#09232c" opacity=".55"/>
+<path d="M-15 24H15L25 127H-25Z" fill="#d85339" stroke="#371f28" stroke-width="2"/>
+<path d="M-15 24H-6L-11 127H-25Z" fill="#ff9560"/><path d="M6 24H15L25 127H11Z" fill="#863b39"/>
+<path d="M-25 127H25L28 134H-28Z" fill="#e1ceb0"/>
+<path d="M-4 44H3V55H-4ZM-4 70H3V81H-4ZM-4 96H3V107H-4Z" fill="#ffe5ae"/>
+<path d="M-22 14H22L15 25H-15Z" fill="#191f29" stroke="#cda677"/>
+<path d="M-22 15V4H22V15M-16 4V15M16 4V15" stroke="#eed9a3" stroke-width="1.5" fill="none"/>
+<path d="M0-34V-20M-18 12H18" stroke="#e9ddc9" stroke-width="3"/>
+<path d="M-16-10L0-24 16-10Z" fill="#ec6948" stroke="#ffac62"/>
+<path d="M-12-10H12V11H-12Z" fill="#fff5c3" stroke="#402423" stroke-width="2"/>
+<path d="M-6-10V11M6-10V11" stroke="#754638" stroke-width="2"/>
+<circle r="55" fill="url(#halo)"/><circle r="5" fill="#fffde4"/>
+</g>
+<text x="894" y="261" style="paint-order:stroke;stroke:#0b2833;stroke-width:5px;font:italic bold 34px Georgia,serif;fill:#ffe6ad">Hel</text>
+$route
+$waypoints
+<g class="sail"><path d="M-35-10L-6 0-35 10" fill="none" stroke="#d7f0f3" opacity=".6" stroke-width="2"/><path d="M-13-11L19 0-13 11-8 0Z" fill="#ffefbb" stroke="#102630" stroke-width="2"/></g></g>
+<path d="M0 444H1120" stroke="#41606a"/>
+<text x="37" y="484" class="small">OFFLINE REPLAY</text>
+
+<text x="303" y="484" class="small">UNSAFE ATTEMPTS</text>
+<text x="579" y="484" class="small">VERIFIED TICKETS</text>
+<text x="860" y="484" class="small">RELEASE</text>
+$fallback
+$stages
+<text x="860" y="527" class="stat gold">$release</text>
+</svg>

@@ -1,0 +1,16 @@
+{
+  "files": {
+    "dev-a.json": "0f9056cb4745e81c9ebaad28c339f6e96271d2b1576650d32ce066d4a12872c8",
+    "dev-b.json": "276f76608137a097cc0389e84d35e61e38c632c8eeec713db0d81e66233f72fd",
+    "dev.json": "a5d23f2f5fba7e4351852edb4adfe89e23f3de9aac9e7ef7a7041fcf7bc77aa7",
+    "selection-a.json": "ec508b54edd293df495cdba1d4edbd7b5c26135e02697706ee07c471e606a18f",
+    "selection-b.json": "ff2aa3fc0ece8f13999c21948042e4100139f933ed726b21e60c6a12c071c052",
+    "selection.json": "b4e67f897ba2c2a525f16371ea5ce49569fcc0c4c83142e7ce215fb4c8c2958b"
+  },
+  "profile": "payment-joint-v2",
+  "source": "32edc7a740c0004cefdd22102d81e6a5e76563b7c2db8df98582a46120fee1c0",
+  "thresholds": {
+    "max_false_support": 0,
+    "minimum_coverage": 0.8
+  }
+}

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="112" viewBox="0 0 160 112" role="img" aria-labelledby="name">
+<title id="name">HEL · Hel lighthouse between code braces</title>
+<g fill="none" stroke="#279b99" stroke-width="8" stroke-linecap="round">
+<path id="brace" d="M37 24C15 24 33 54 11 56C33 58 15 88 37 88"/>
+<path d="M123 24C145 24 127 54 149 56C127 58 145 88 123 88"/>
+</g>
+<path fill="#ed6045" d="M78 4h4v7l14 9H64l14-9zM66 41h28l6 46q-10-6-21-3l-19 6z"/>
+<path fill="#ae3731" d="M85 41h9l6 46-11-4z"/>
+<path fill="#e89c28" d="M69 24h22v10H69z"/>
+<path fill="#247e86" d="M62 36h36v6H62z"/>
+<path fill="#ffefda" d="M76 51h6v9h-6zM75 68h6v9h-6z"/>
+<path fill="#279b99" d="M33 97c24 8 39-16 62-7 12 5 19 9 32 5-19 19-33-2-49 3-14 3-26 14-45-1z"/>
+
+</svg>

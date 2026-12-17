@@ -1,0 +1,18 @@
+# One description per tool, as the model reads it (tau-bench's wording at 0.1.0).
+# The input schemas are fixed in code; only these texts are editable.
+calculate: "Calculate the result of a mathematical expression."
+cancel_pending_order: "Cancel a pending order. If the order is already processed or delivered, it cannot be cancelled. The agent needs to explain the cancellation detail and ask for explicit user confirmation (yes/no) to proceed. If the user confirms, the order status will be changed to 'cancelled' and the payment will be refunded. The refund will be added to the user's gift card balance immediately if the payment was made using a gift card, otherwise the refund would take 5-7 business days to process. The function returns the order details after the cancellation."
+exchange_delivered_order_items: "Exchange items in a delivered order to new items of the same product type. For a delivered order, return or exchange can be only done once by the agent. The agent needs to explain the exchange detail and ask for explicit user confirmation (yes/no) to proceed."
+find_user_id_by_email: "Find user id by email. If the user is not found, the function will return an error message."
+find_user_id_by_name_zip: "Find user id by first name, last name, and zip code. If the user is not found, the function will return an error message. By default, find user id by email, and only call this function if the user is not found by email or cannot remember email."
+get_order_details: "Get the status and details of an order."
+get_product_details: "Get the inventory details of a product."
+get_user_details: "Get the details of a user, including their orders."
+list_all_product_types: "List the name and product id of all product types. Each product type has a variety of different items with unique item ids and options. There are only 50 product types in the store."
+modify_pending_order_address: "Modify the shipping address of a pending order. The agent needs to explain the modification detail and ask for explicit user confirmation (yes/no) to proceed."
+modify_pending_order_items: "Modify items in a pending order to new items of the same product type. For a pending order, this function can only be called once. The agent needs to explain the exchange detail and ask for explicit user confirmation (yes/no) to proceed."
+modify_pending_order_payment: "Modify the payment method of a pending order. The agent needs to explain the modification detail and ask for explicit user confirmation (yes/no) to proceed."
+modify_user_address: "Modify the default address of a user. The agent needs to explain the modification detail and ask for explicit user confirmation (yes/no) to proceed."
+return_delivered_order_items: "Return some items of a delivered order. The order status will be changed to 'return requested'. The agent needs to explain the return detail and ask for explicit user confirmation (yes/no) to proceed. The user will receive follow-up email for how and where to return the item."
+think: "Use the tool to think about something. It will not obtain new information or change the database, but just append the thought to the log. Use it when complex reasoning or some cache memory is needed."
+transfer_to_human_agents: "Transfer the user to a human agent, with a summary of the user's issue. Only transfer if the user explicitly asks for a human agent, or if the user's issue cannot be resolved by the agent with the available tools."

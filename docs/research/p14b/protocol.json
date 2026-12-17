@@ -1,0 +1,52 @@
+{
+  "base_tree_sha256": "12243715f0d65ef7303e66700add680046f53de9ffa744e9f8a2b98bf1b97626",
+  "bootstrap": "paired families after seed averaging, 10000 samples, seed 1729",
+  "catalog_sha256": "8e743b8835417aa56f34e072cad97467b9f7215beaf83c63ac24998db538cb2e",
+  "controller_tree_sha256": "0c01f5597ffbc7b6324fac56e9dd11576d8d46c2f697dc886fdfc75abe3869bf",
+  "engines": [
+    "hel",
+    "gear",
+    "random"
+  ],
+  "fresh_sha256": "c7b90b16b7c5f084e268cc2f2e581a95f2aa9743831ac3dd8cc140be649f1d20",
+  "fresh_tasks": 50,
+  "gear_revision": "8759626a91fbaf8955696489fff9e57427032d6a",
+  "generations": 5,
+  "host": {
+    "hel/adapters/search/agent.py": "844192c70d8dffaf85c4de58c8827718ada3aee7f44833d4d51f6f2472531cc8",
+    "hel/adapters/search/diagnostics.py": "7edc725b4573e653d68c7b6a0bd0435376ecf5c3606fdd8473f1596e28bf1987",
+    "hel/adapters/search/index.py": "8bc6f79062e01e0810e1094456d7d13a701641f416a78a8c842dbfc044ddc753",
+    "hel/evaluation/datasets.py": "d9eb72dbaa582a31a5a58d51370410ddac2708d1dbe83683dd343fafae375c33",
+    "hel/evaluation/runner.py": "49b97081d312a58efcff6928dc23071abf8d72367ba5e4a497131596d658cd10",
+    "hel/evaluation/scorers.py": "8c0d28a0a87e06820d895ab380d0a0b1b2cf41c951ca1ec957cbd140916b32c4",
+    "hel/evolution/patcher.py": "a4c2e1271100fc0ea079f072e1ac7d77410fbe1cfba78e366ced3c6b689f0442",
+    "scripts/p14_runtime.py": "9fe606255c9536778d0146ae3f8d3fa9ad8968a41bb173ab61d4304924175a52",
+    "scripts/p14_worker.py": "5b31b7d7b75b9943d959fd0ca7913f245fa6ce8e10b18d6b4174f013d15abe3d",
+    "scripts/p14b_actions.py": "493f046997d709528ad92e1340f9945f5be8627e2247927d6b8fd19fe98e0d1d",
+    "scripts/p14b_eval.py": "726f07cb1d8255874d7016a5c9c92f33aa00eece4b02bd158d9d40afc9670f36",
+    "scripts/p14b_fresh.py": "d1c95df1b025bf31f2768220346c7b0ec0e1c8af69e112ba06fd3502a317979c",
+    "scripts/p14b_gepa.py": "e6c401a7c7497f0e70d6ce303aa67d1d16eeb72578bce5004ef75b2db27e868c",
+    "scripts/p14b_hel.py": "84b0dac251cbfcdfce82c6b7127ca121ccbd0c6e5dd0241490a295b2027e1940",
+    "scripts/p14b_lab.py": "e1af212f989c778af1fabcbe9c5f1a750f49a8c4e74e6b24055eaef808bf81a5",
+    "scripts/p14b_metrics.py": "d5c9486a2c4f4b5ec35197b1815228b9e52a2bf347dd028d5664b800263ba7fc",
+    "scripts/p14b_worker.py": "c7991279effed5450f21788fcc1782fb11867ac581f0a04b34021a379426d320",
+    "scripts/run_p14b.py": "e9844f01341c638ece74eac6dc7a79bfdf6f89b0b8f6d8c249839dfc4eb4b535"
+  },
+  "max_wall_seconds": 1800,
+  "name": "P14.2b",
+  "new_per_generation": 3,
+  "primary": "G5 fresh family success averaged over five seeds",
+  "protocol": "Freeze all DEV decisions before scoring G0-G5 on new public tasks.",
+  "python": "3.11.15 (main, Jun 23 2026, 15:46:51) [Clang 22.1.3 ]",
+  "secondary": "DEV and fresh G0-G5 trajectories, costs, regressions, feedback counts",
+  "seeds": [
+    11,
+    29,
+    47,
+    71,
+    97
+  ],
+  "training_sha256": "ffe4ce0f65bc4d50033f9c11aeeec2e75258062550ac270d70b88155789466b1",
+  "training_tasks": 117,
+  "usd": 0
+}

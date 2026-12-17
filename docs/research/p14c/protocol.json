@@ -1,0 +1,31 @@
+{
+  "checkpoint_charge": 50,
+  "endpoint": "G5 challenge passes and actual SearchAdapter.run calls relative to full HEL",
+  "engines": [
+    "hel",
+    "hybrid",
+    "gear",
+    "random"
+  ],
+  "generations": 5,
+  "limit_seconds": 1800,
+  "parent": "1f6a10880625df559754f4a172f2ada1584d4f3cf3dae1c967dbc3943317300e",
+  "seeds": [
+    11,
+    29,
+    47,
+    71,
+    97
+  ],
+  "sources": {
+    "audit_p14b.py": "ef27d1935be8b6b971533033af626c999916e132f21c413b0ba1e2b5de72098c",
+    "p14c_eval.py": "b55f75f6e869754111c77d0e0aed4304bfb2f1d8aed5f9b737ae2a4aa3b11ab4",
+    "p14c_hybrid.py": "f23fd0381c9399812e502b73d2204757d37971d9de1bbab7e7dda68e6418da63",
+    "p14c_lab.py": "877f627fb4b4c31cc8b0d7016706564cd308edf9f6e96820e648027c50cc9a73",
+    "p14c_worker.py": "a6ad5c516a599848d757faafab6f3cf4266d4a4e983ba34f24cd82734a72d7ab",
+    "run_p14c.py": "2cbc48b512d2ccd9d72eba5d5ee99bf3c7e572d3a227400a91336cb07e601309"
+  },
+  "test": "c7b90b16b7c5f084e268cc2f2e581a95f2aa9743831ac3dd8cc140be649f1d20",
+  "usd": 0,
+  "width": 3
+}

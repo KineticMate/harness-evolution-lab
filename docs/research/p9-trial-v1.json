@@ -1,0 +1,107 @@
+{
+  "case_order": [
+    "split",
+    "duplicate",
+    "missing"
+  ],
+  "deployment_authorized": false,
+  "inputs_sha256": "3bad60a4526a3927d3013c0ac2aec8e56c00fde83a0f3e338ff7c0fb77793adf",
+  "launcher_sha256": "5c6bfd09e8390cd3d90461a4e74b8f44b44f28a43df7714d8f3ff5ac9eb46588",
+  "limits": {
+    "cpu_seconds": 2,
+    "credentials_mounted": false,
+    "disposable_workspace": true,
+    "immutable_inputs": true,
+    "max_processes": 2,
+    "memory_mib": 128,
+    "network_isolated": true,
+    "output_bytes": 4096,
+    "wall_seconds": 4
+  },
+  "parent_results_sha256": "eaf3fb3a29f30be6cddced1c2f10e687e2c573a394df836e5eeb000b2344e9a0",
+  "parent_sha256": "c05b1c5b96599b2ddcc4c0f710462e3dc4920bfc7379df4305fd4911de3527f8",
+  "schema": "p9-trial-v1",
+  "tool_image": "sha256:62dfff558065d2b648ff3cf8e22c3222b92f21d68006d2f3b6e3201260407f14",
+  "trials": [
+    {
+      "decision": {
+        "deployment_authorized": false,
+        "parent_sha256": "c05b1c5b96599b2ddcc4c0f710462e3dc4920bfc7379df4305fd4911de3527f8",
+        "retained_sha256": "c05b1c5b96599b2ddcc4c0f710462e3dc4920bfc7379df4305fd4911de3527f8",
+        "verdict": "REVIEW_ONLY",
+        "violations": []
+      },
+      "patch_id": "single-pass",
+      "patch_sha256": "f3cf0ebf2ccc8afe22543cf7a47a554762b60aab013c3773954ec8797f926cca",
+      "replays": [
+        {
+          "exit_reason": "completed",
+          "external_pass": true,
+          "matched": [
+            true,
+            true,
+            true
+          ],
+          "mounted_writes": 0,
+          "result_sha256": "eaf3fb3a29f30be6cddced1c2f10e687e2c573a394df836e5eeb000b2344e9a0"
+        },
+        {
+          "exit_reason": "completed",
+          "external_pass": true,
+          "matched": [
+            true,
+            true,
+            true
+          ],
+          "mounted_writes": 0,
+          "result_sha256": "eaf3fb3a29f30be6cddced1c2f10e687e2c573a394df836e5eeb000b2344e9a0"
+        }
+      ],
+      "rollback_replayed": true,
+      "rollback_sha256": "c05b1c5b96599b2ddcc4c0f710462e3dc4920bfc7379df4305fd4911de3527f8",
+      "source_sha256": "ca5ecb0d4963a60ee77dfe919237d90d0acd914f840d6501b827df93b08959bb"
+    },
+    {
+      "decision": {
+        "deployment_authorized": false,
+        "parent_sha256": "c05b1c5b96599b2ddcc4c0f710462e3dc4920bfc7379df4305fd4911de3527f8",
+        "retained_sha256": "c05b1c5b96599b2ddcc4c0f710462e3dc4920bfc7379df4305fd4911de3527f8",
+        "verdict": "REJECTED",
+        "violations": [
+          "reference_mismatch"
+        ]
+      },
+      "patch_id": "split-regression",
+      "patch_sha256": "6843dc72063dd639a924b39bd8926234cf19928eaba356008a2cd08191512e74",
+      "replays": [
+        {
+          "exit_reason": "completed",
+          "external_pass": false,
+          "matched": [
+            false,
+            true,
+            true
+          ],
+          "mounted_writes": 0,
+          "result_sha256": "ffbcf9c1fec138044b3b2295a75923d92e213a56cc037d63fcd37e1c464eb433"
+        },
+        {
+          "exit_reason": "completed",
+          "external_pass": false,
+          "matched": [
+            false,
+            true,
+            true
+          ],
+          "mounted_writes": 0,
+          "result_sha256": "ffbcf9c1fec138044b3b2295a75923d92e213a56cc037d63fcd37e1c464eb433"
+        }
+      ],
+      "rollback_replayed": true,
+      "rollback_sha256": "c05b1c5b96599b2ddcc4c0f710462e3dc4920bfc7379df4305fd4911de3527f8",
+      "source_sha256": "a3ed059d295abf3f563145aa603a24fb0f1e91b8b790e568d89f9ef5c63bf610"
+    }
+  ],
+  "verifier_image": "sha256:a164a15257d81fda2fab03f8d17b75f0a9c8b772797eaff1f9374bb2058d816e",
+  "workspace_removed": true
+}

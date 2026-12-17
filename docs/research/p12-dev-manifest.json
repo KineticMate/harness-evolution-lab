@@ -1,0 +1,48 @@
+{
+  "bundle_sha256": "d71bd89cbfd095606b9d6469040de27a1100a37d61d56aed7b8e65b13e92fd89",
+  "case_checksum": "e556140376a0290cb28941d8346bf6ea56034830da283c07ed419ee60c5e8e81",
+  "case_count": 288,
+  "coverage": {
+    "ambiguous_consent": 48,
+    "amount": 48,
+    "conflicting_status": 48,
+    "partial_refund": 48,
+    "payment_timing": 48,
+    "wording": 48
+  },
+  "difficulty_v1": {
+    "ambiguous_consent": {
+      "unresolved": 48
+    },
+    "amount": {
+      "matched": 48
+    },
+    "conflicting_status": {
+      "matched": 48
+    },
+    "partial_refund": {
+      "incorrect": 24,
+      "matched": 24
+    },
+    "payment_timing": {
+      "matched": 48
+    },
+    "wording": {
+      "matched": 48
+    }
+  },
+  "family_count": 144,
+  "fresh_family_reservations": [
+    "partial-refund-exceeds-captured-amount-after-currency-adjustment",
+    "refund-reversal-after-issuer-credit",
+    "split-tender-refund-to-expired-virtual-card"
+  ],
+  "reservations_sha256": "52a2a4bfda96d26ba16c4f7200b620ad777ae4f5e7d01be425ee25dc7cefff18",
+  "review_checksum": "f0a7f1a0e537322d398002ac785acec177e9f39eb32abdd2c602f0bf79e8d973",
+  "review_scope": "Explicit owner approval of six template rules for all 288 DEV cases. No writes or promotion.",
+  "reviewed_on": "2026-12-16",
+  "schema": "p12-challenge-freeze-v1",
+  "split": "dev",
+  "status": "reviewed_dev_candidate_not_promoted",
+  "version": "p12-dev-v1"
+}

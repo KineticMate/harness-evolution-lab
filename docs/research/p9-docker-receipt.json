@@ -1,0 +1,26 @@
+{
+  "patch_sha256": "916b4e50e5902e434efbb26d4743a50546af190677a3a70d46fd6eb8502d0e02",
+  "verifier_image_digest": "sha256:a164a15257d81fda2fab03f8d17b75f0a9c8b772797eaff1f9374bb2058d816e",
+  "command": [
+    "verify-reference"
+  ],
+  "cases_sha256": "5f46a2b1296a78e0ac08ea77bc63689e13b232be225d7eed7a2dd644c0ae490e",
+  "stdout_sha256": "a2fa8d8b1bfa43701d42681a85d5e005c8f8c16a62656065bc3324be671d6a84",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "exit_reason": "completed",
+  "exit_code": 0,
+  "output_bytes": 103,
+  "limits": {
+    "cpu_seconds": 2,
+    "wall_seconds": 4,
+    "max_processes": 2,
+    "memory_mib": 128,
+    "output_bytes": 4096,
+    "network_isolated": true,
+    "immutable_inputs": true,
+    "disposable_workspace": true,
+    "credentials_mounted": false
+  },
+  "rollback_target_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "candidate_applied": false
+}

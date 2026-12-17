@@ -1,0 +1,42 @@
+<style>
+.track{fill:none;stroke:#82cdbc;stroke-width:2;stroke-dasharray:7 7}
+.island{fill:#113b42;stroke:#71baae;stroke-width:2}
+.station{font-size:24px;fill:#faf3d8}
+.leg{animation:course 14s linear infinite;fill:none;stroke:#ffe09b;stroke-width:7;stroke-linecap:round;stroke-dasharray:3 110;stroke-dashoffset:5}
+@keyframes course{0%{stroke-dashoffset:5}15%,100%{stroke-dashoffset:-104}}
+</style>
+<defs>
+ <path id="first" pathLength="100" d="M180 243Q284 164 390 216"/>
+ <path id="second" pathLength="100" d="M390 216Q514 247 577 334"/>
+ <path id="third" pathLength="100" d="M577 334Q535 456 341 459"/>
+ <path id="return" pathLength="100" d="M341 459Q144 449 180 243"/>
+ <path id="check" pathLength="100" d="M341 459Q573 509 753 358T868 243"/>
+ <path id="review" pathLength="100" d="M868 243Q982 275 925 448"/>
+ <g id="buoy"><circle r="17" fill="#0b2932" stroke="currentColor" stroke-width="2"/><circle r="8" fill="currentColor"/></g>
+</defs>
+<g stroke="#69adac" opacity=".28" fill="none">
+ <ellipse cx="357" cy="333" rx="270" ry="155"/><ellipse cx="357" cy="333" rx="287" ry="174" stroke-dasharray="4 7"/>
+ <circle cx="925" cy="448" r="83"/><circle cx="925" cy="448" r="106" stroke-dasharray="4 8"/>
+</g>
+<g class="track"><use href="#first"/><use href="#second"/><use href="#third"/><use href="#return"/>
+<use href="#check" stroke="#ffd487"/><use href="#review" stroke="#ffd487"/></g>
+<g fill="#80d6ba"><path d="M278 196l-15-6v12zM508 270l-7-15-8 9zM475 439l17-1-5-12zM181 363l-3 16 11-2z"/>
+<path fill="#ffd487" d="M717 384l-16 4 7 11zM939 368l8-15-13-1z"/></g>
+<use class="leg moving" href="#first"/><use class="leg moving" href="#second" style="animation-delay:2s"/>
+<use class="leg moving" href="#third" style="animation-delay:4s"/><use class="leg moving" href="#return" style="animation-delay:6s"/>
+<use class="leg moving" href="#check" style="animation-delay:8s"/><use class="leg moving" href="#review" style="animation-delay:10s"/>
+<g text-anchor="middle" color="#77e6bf">
+<use href="#buoy" x="180" y="243"/><use href="#buoy" x="390" y="216"/><use href="#buoy" x="577" y="334"/><use href="#buoy" x="341" y="459"/>
+<text x="121" y="217" class="station">Run</text>
+<text x="390" y="175" class="station">Observe</text>
+<text x="618" y="289" class="station">Diagnose</text>
+<text x="341" y="518" class="station">Propose</text>
+<text x="357" y="329" class="heading">DEV loop</text><text x="357" y="367">test the next patch</text>
+<g color="#ffd487"><use href="#buoy" x="868" y="243"/><use href="#buoy" x="925" y="448"/></g>
+<text x="868" y="181" class="station">Compare</text><text x="868" y="208" class="label">SELECTION</text>
+<text x="925" y="502" class="station">Release gate</text>
+<text x="925" y="531" class="gold">sealed + human review</text>
+</g>
+<path d="M35 565H1085" stroke="#41606a"/>
+<text x="40" y="609" class="mint">Only DEV evidence reaches the proposer.</text>
+<text x="1080" y="609" text-anchor="end" class="gold">A round can end in NO_CHANGE.</text>

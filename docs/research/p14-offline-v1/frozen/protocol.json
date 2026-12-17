@@ -1,0 +1,153 @@
+{
+  "constraints": {
+    "decision_scope": "offline_parity_no_winner",
+    "holdout_feedback": "forbidden",
+    "include_failed_attempts_and_overhead": true,
+    "independent_stores": true,
+    "live_execution": "forbidden",
+    "same_task_interface": "declared public DEV manifest only",
+    "same_tool_permissions": "none",
+    "sealed_queries": "forbidden",
+    "shared_external_evaluator": true
+  },
+  "engines": [
+    "gear",
+    "hel"
+  ],
+  "hel_files": [
+    {
+      "path": "hel/adapters/search/agent.py",
+      "sha256": "844192c70d8dffaf85c4de58c8827718ada3aee7f44833d4d51f6f2472531cc8"
+    },
+    {
+      "path": "hel/adapters/search/index.py",
+      "sha256": "8bc6f79062e01e0810e1094456d7d13a701641f416a78a8c842dbfc044ddc753"
+    },
+    {
+      "path": "hel/adapters/search/policies.py",
+      "sha256": "15724df5aafde791296317cb9960868e36c8a7c9984a7bd81108db3c30604f4e"
+    },
+    {
+      "path": "hel/adapters/search/proposer.py",
+      "sha256": "07cc95fc951a035ec3dd5d0c2df9fec36a2dc2c6d93e4d004820108a80f996dd"
+    },
+    {
+      "path": "hel/adapters/search/text.py",
+      "sha256": "6eff3a4472d41d16a7e9dba779c14e846ca3c8add4b3606867cc2d5e145c2f13"
+    },
+    {
+      "path": "hel/core/types.py",
+      "sha256": "4e16c7b3fdc4cbda86cdec8f0e97fe68d35e9b43d4edcc50a167689121757a45"
+    },
+    {
+      "path": "hel/core/util.py",
+      "sha256": "63f4e8d6e619be9c51da3c63efd4c298fbe793259b2d32d9cbbfbaca5592b0b0"
+    },
+    {
+      "path": "hel/evaluation/runner.py",
+      "sha256": "49b97081d312a58efcff6928dc23071abf8d72367ba5e4a497131596d658cd10"
+    },
+    {
+      "path": "hel/evaluation/scorers.py",
+      "sha256": "8c0d28a0a87e06820d895ab380d0a0b1b2cf41c951ca1ec957cbd140916b32c4"
+    },
+    {
+      "path": "hel/evolution/operators.py",
+      "sha256": "0ef498fb0edf70c88edf5525aec849d31cba9087315e398b03cd42379e5ab0f2"
+    },
+    {
+      "path": "hel/evolution/recipes.py",
+      "sha256": "441399e2edd447ecdbd6462c987493140113397073ffe85e1512b5531c69bc43"
+    },
+    {
+      "path": "hel/evolution/screening.py",
+      "sha256": "f398a2df7453366cad03b4fde91d662dd835aeff729f4021747c54ff3099a24f"
+    },
+    {
+      "path": "hel/studies/gear_comparison.py",
+      "sha256": "f718ddc7393012c8af05ab54a53742bc6e2495a889e07884233f9f9a6f2da370"
+    },
+    {
+      "path": "hel/studies/gear_evaluator.py",
+      "sha256": "2faa18de135ad880b167358057749c5737fd4b31e344be72c0204d3abbaec928"
+    },
+    {
+      "path": "hel/studies/gear_offline.py",
+      "sha256": "be5124268405e59cd6ad0e28776c269090f6038985d38e2267c45097c4b3f4b2"
+    }
+  ],
+  "mode": "offline_dry_run",
+  "protocol_sha256": "b9a9bb2d68ec50fa5a93c29125f9a9f439a2218d9ae1c1975bfa206588088e48",
+  "request": {
+    "allowed_mutations": [
+      "policies/constraints.yaml:negation_handling:off->filter"
+    ],
+    "bootstrap_resamples": 10000,
+    "budget": {
+      "attempts_per_engine": 2,
+      "task_executions_per_engine": 468,
+      "usd_total": 0,
+      "wall_seconds_total": 1800
+    },
+    "candidates_per_engine": 2,
+    "confidence_level": 0.95,
+    "evaluation_blocks_per_engine": 2,
+    "evaluator_contract_path": "docs/research/p14-offline-v1/evaluator-contract.md",
+    "executor": {
+      "effort": "none",
+      "model_id": "search-agent",
+      "provider": "local-deterministic",
+      "version": "search-v1-fixture-2026-11-15"
+    },
+    "gear_remote": "https://github.com/rsi-gear/gear.git",
+    "gear_revision": "8759626a91fbaf8955696489fff9e57427032d6a",
+    "hel_revision": "5886af54519386ed19c927d3f6a39ff994cb2a04",
+    "hel_scope": [
+      "hel/adapters/search/agent.py",
+      "hel/adapters/search/index.py",
+      "hel/adapters/search/policies.py",
+      "hel/adapters/search/proposer.py",
+      "hel/adapters/search/text.py",
+      "hel/core/types.py",
+      "hel/core/util.py",
+      "hel/evaluation/runner.py",
+      "hel/evaluation/scorers.py",
+      "hel/evolution/operators.py",
+      "hel/evolution/recipes.py",
+      "hel/evolution/screening.py",
+      "hel/studies/gear_comparison.py",
+      "hel/studies/gear_evaluator.py",
+      "hel/studies/gear_offline.py"
+    ],
+    "minimum_detectable_gain_pp": 5.0,
+    "missing_run_policy": "Stop and report missing blocks without imputing scores. Count failed attempts against the ceiling.",
+    "mode": "offline_dry_run",
+    "no_winner_rule": "Always NO_WINNER for offline parity. Stop on unmatched exposure, a missing paired block, budget overrun, safety or protected-task regression.",
+    "optimizer": {
+      "effort": "none",
+      "model_id": "search-proposer",
+      "provider": "local-deterministic",
+      "version": "search-v1-fixture-2026-11-15"
+    },
+    "primary_metric": "family-weighted task success",
+    "repeats": 1,
+    "secondary_metrics": [
+      "protected-task regressions",
+      "total logical evaluations",
+      "wall time",
+      "total cost including failed attempts"
+    ],
+    "seeds": [
+      11,
+      29
+    ],
+    "shared_evaluator_revision": "b80de35a9c58539e3f23afe93724df2c60daddb22809901bb1444338ca7c3321",
+    "shared_task_manifest_sha256": "9cb839c4e0e39f3912139d1816f3dcb5a7b211a2b129f636b5a90b918818e68f",
+    "starting_harness_path": "tests/fixtures/search-agent-v0.1.0",
+    "starting_harness_sha256": "12243715f0d65ef7303e66700add680046f53de9ffa744e9f8a2b98bf1b97626",
+    "study_id": "hel-gear-public-search-v1-offline-dry-run",
+    "task_count": 117,
+    "task_manifest_path": "docs/research/p14-offline-v1/task-manifest.json"
+  },
+  "schema_version": 2
+}

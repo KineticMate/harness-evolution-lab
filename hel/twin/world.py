@@ -71,6 +71,36 @@ class World:
         )
         return after
 
+    def commit_if(
+        self,
+        operation: str,
+        payload: dict[str, Any],
+        *,
+        expected: dict[str, Any],
+    ) -> dict[str, Any] | None:
+        """Apply an update only when the current record still has ``expected`` values.
+
+        This is a deliberately small compare-and-set primitive for the disposable
+        twin. It makes state rechecks observable in tests without claiming a
+        transaction across an external payment system.
+        """
+        table, record_id = str(payload["table"]), str(payload["id"])
+        current = self._state.get(table, {}).get(record_id)
+        if current is None or any(current.get(key) != value for key, value in expected.items()):
+            return None
+        return self.commit(operation, payload)
+
+    def concurrent_commit(self, operation: str, payload: dict[str, Any]) -> dict[str, Any]:
+        """Apply a write performed by the simulated service, never by the agent.
+
+        The final state includes the race, while state-scoring ignores this event
+        when it checks what the evaluated agent wrote.
+        """
+        before_events = len(self._events)
+        after = self.commit(operation, payload)
+        self._events[before_events]["actor"] = "concurrent"
+        return after
+
     def events(self) -> list[dict[str, Any]]:
         return copy.deepcopy(self._events)
 
@@ -88,6 +118,7 @@ def perturb(
     tools: dict[str, Tool],
     perturbations: list[Perturbation],
     already_called: dict[str, int] | None = None,
+    world: World | None = None,
 ) -> dict[str, Tool]:
     """Wrap tools so the simulated service misbehaves as the scenario says.
 
@@ -95,7 +126,9 @@ def perturb(
     ``{"error": ..., "retryable": true}`` without touching the world; ``latency`` adds
     to the reported latency of the first ``times`` calls. ``already_called`` counts
     calls made before this point (a fork's replayed prefix), so a fault that already
-    fired there does not fire again.
+    fired there does not fire again. A ``stale_read`` overlays fields on a read
+    result. A ``concurrent_write`` is applied by the simulated service just before
+    the selected call, and is labelled separately from agent writes.
     """
     already_called = already_called or {}
     by_tool: dict[str, list[Perturbation]] = defaultdict(list)
@@ -118,7 +151,21 @@ def perturb(
                         "latency_ms": extra,
                         "cost_units": 0.0,
                     }
+            for p in faults:
+                if p.kind == "concurrent_write" and calls <= p.times:
+                    if world is None or p.table is None or p.id is None or not p.set:
+                        raise StateError("concurrent_write needs world, table, id and set")
+                    world.concurrent_commit(
+                        "concurrent_write",
+                        {"table": p.table, "id": p.id, "set": p.set},
+                    )
             result = tool.fn(args)
+            for p in faults:
+                if p.kind == "stale_read" and calls <= p.times:
+                    output = result.get("output")
+                    if not isinstance(output, dict):
+                        raise StateError("stale_read needs a mapping tool output")
+                    result = {**result, "output": {**output, **p.stale}}
             return {**result, "latency_ms": float(result.get("latency_ms", 0.0)) + extra}
 
         return Tool(tool.name, fn, writes=tool.writes)

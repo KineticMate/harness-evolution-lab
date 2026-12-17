@@ -110,6 +110,7 @@ def _diversify(items: list[dict[str, Any]], max_per_category: int) -> list[dict[
 
 class SearchAdapter:
     agent_id = "search"
+    stateful = False
     deterministic = True
     repeats = 1
     max_workers = 1

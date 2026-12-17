@@ -23,6 +23,7 @@ from hel.dashboard.store import Store
 from hel.evaluation.datasets import load_dataset, public_dir, sealed_dir
 from hel.evaluation.runner import evaluate
 from hel.evolution.round import evolve
+from hel.evolution.screening import Screening
 from hel.replay.engine import checkpoint_fork
 
 HOSTILE = "<script>alert('xss')</script>"
@@ -44,7 +45,15 @@ def store(lab: Path, tmp_path_factory: pytest.TempPathFactory) -> Path:
 
     orders = load_harness(lab / "harnesses" / "orders-agent")
     dev, selection = load_dataset("orders-v1", "dev"), load_dataset("orders-v1", "selection")
-    evolve(orders, dev, selection, HeuristicOrdersProposer(), load_gate(), max_rounds=1)
+    evolve(
+        orders,
+        dev,
+        selection,
+        HeuristicOrdersProposer(),
+        load_gate(),
+        max_rounds=1,
+        screening=Screening("staged", keep=2, seed=7),
+    )
     task = next(t for t in dev.tasks if t.category == "cancel_refund")
     run = evaluate(orders, dev, [task])[0].run
     checkpoint_fork(run.run_id, orders, at=1)
@@ -71,6 +80,7 @@ def test_build_writes_every_view(site: Path):
         "index.html",
         "experiments.html",
         "evolution.html",
+        "lineage.html",
         "releases.html",
         "registry.html",
         "runs.html",
@@ -129,6 +139,111 @@ def test_diff_pages_cover_changed_tasks_of_experiments(site: Path, store: Path):
     assert expected and expected <= {p.name for p in (site / "diff").iterdir()}
 
 
+def test_round_page_shows_immutable_config_and_screening_audit(site: Path, store: Path):
+    rounds = sorted(store.glob("rounds/*/decision.json"))
+    assert rounds
+    round_id = rounds[-1].parent.name
+    text = (site / "round" / f"{round_id}.html").read_text()
+    config = json.loads((rounds[-1].parent / "config.json").read_text())
+    audit = json.loads((rounds[-1].parent / "screening.json").read_text())
+    assert "Experiment configuration" in text
+    assert config["config_sha"] in text
+    assert "DEV screening audit" in text
+    assert str(audit["candidate_task_pairs"]) in text
+    for proposal_id in audit["kept"]:
+        assert proposal_id in text
+    assert "Excluded before full DEV" in text
+
+
+def test_evolution_rows_link_to_distinct_evolution_sections(site: Path):
+    page = (site / "index.html").read_text()
+    ids = re.findall(r'href="evolution\.html#(evo_[0-9a-f]+)"', page)
+    assert ids
+    evolution = (site / "evolution.html").read_text()
+    assert all(f'id="{item}"' in evolution for item in ids)
+
+
+def test_lineage_links_selected_changes_to_evidence_and_quality_cost(site: Path):
+    text = (site / "lineage.html").read_text()
+    assert "Lineage and decision evidence" in text
+    assert "Quality versus cost on SELECTION" in text
+    assert "Observed DEV regressions" in text
+    assert "round/" in text
+
+
+def test_release_page_explains_review_shadow_and_rollback_evidence(store: Path, tmp_path: Path):
+    root = tmp_path / "artifacts"
+    record = json.loads(next(store.glob("releases/*/release.json")).read_text())
+    release_id = "rel_00000000face"
+    write_json(
+        root / "releases" / release_id / "release.json",
+        {
+            **record,
+            "release_id": release_id,
+            "status": "ROLLED_BACK",
+            "reviewer": "reviewer@example.test",
+            "target": "/private/local-target",
+        },
+    )
+    write_json(
+        root / "releases" / release_id / "shadow" / "shd_000000000001.json",
+        {
+            "shadow_id": "shd_000000000001",
+            "verdict": "ROLLED_BACK",
+            "n_requests": 50,
+            "status_counts": {"previous": {"ok": 50}, "champion": {"error": 1}},
+            "cost_multiplier": 1.3,
+            "p95_latency_multiplier": 1.2,
+            "rates_judged": True,
+            "breaches": ["cost exceeded"],
+        },
+    )
+    (root / "registry.jsonl").write_text(
+        json.dumps(
+            {
+                "at": "now",
+                "harness_sha": record["candidate_sha"],
+                "status": "ROLLED_BACK",
+                "release_id": release_id,
+                "stage": "shadow",
+                "verdict": "ROLLED_BACK",
+                "shadow_id": "shd_000000000001",
+                "reason": "shadow: cost exceeded",
+            }
+        )
+        + "\n"
+    )
+    out = tmp_path / "site"
+    build(root, out)
+    text = (out / "releases.html").read_text()
+    assert "Review status" in text and "rolled back" in text
+    assert "Shadow checks" in text and "Rates judged" in text
+    assert "Rollback evidence" in text and "shadow: cost exceeded" in text
+    assert "/private/local-target" not in text
+
+
+def test_legacy_round_without_screening_artifacts_is_explicit(store: Path, tmp_path: Path):
+    source = next(store.glob("rounds/*"))
+    root = tmp_path / "artifacts"
+    target = root / "rounds" / source.name
+    shutil.copytree(source, target)
+    (target / "config.json").unlink(missing_ok=True)
+    (target / "screening.json").unlink(missing_ok=True)
+    out = tmp_path / "site"
+    build(root, out)
+    text = (out / "round" / f"{source.name}.html").read_text()
+    assert "older round has no persisted screening audit" in text
+
+
+def test_dashboard_has_keyboard_and_mobile_affordances(site: Path):
+    text = (site / "index.html").read_text()
+    assert 'href="#content"' in text
+    assert "Skip to content" in text
+    assert "focus-visible" in text
+    assert "max-width:760px" in text
+    assert "event.key === 'Escape'" in text
+
+
 def _items(rows: list[dict[str, str]]) -> tuple[set[str], set[str]]:
     return {r["id"] for r in rows}, {r["query"] for r in rows}
 
@@ -165,12 +280,71 @@ def test_no_sealed_task_id_or_query_appears_in_any_generated_file(store: Path, t
     assert "holdout" in (out / "releases.html").read_text()
 
 
-def _hostile_store(root: Path) -> None:
+def test_unverified_trace_provenance_is_not_rendered(tmp_path: Path, dev):
+    root = tmp_path / "artifacts"
+    public = {(task.id, task.query) for task in dev.tasks}
+    secret_id, secret_query = "sealed-only-id", "sealed-only query"
+    assert (secret_id, secret_query) not in public
+    _write_run(
+        root,
+        "run_0000000000de",
+        "a" * 64,
+        secret_id,
+        secret_query,
+        "fresh",
+    )
+    (root / "runs" / "run_0000000000de" / "spans.jsonl").write_text(
+        json.dumps(
+            {
+                "trace_id": "tr_0000000000de",
+                "run_id": "run_0000000000de",
+                "task_id": secret_id,
+                "span_id": "sp_1",
+                "parent_span_id": None,
+                "seq": 1,
+                "operation": "agent.run",
+                "duration_ms": 0,
+                "cost_units": 0,
+                "input": {"query": secret_query},
+                "output": secret_query,
+            }
+        )
+        + "\n"
+    )
+    out = tmp_path / "site"
+    build(root, out, all_runs=True)
+    assert not (out / "run" / "run_0000000000de.html").exists()
+    text = "\n".join(path.read_text() for path in out.rglob("*.html"))
+    assert secret_id not in text and secret_query not in text
+
+
+def test_nested_symlinks_into_sealed_storage_are_not_read(tmp_path: Path, monkeypatch):
+    root = tmp_path / "artifacts"
+    sealed = tmp_path / "sealed"
+    monkeypatch.setenv("HEL_SEALED_DIR", str(sealed))
+    secret = "sealed through a symlink"
+    source = sealed / "secret.json"
+    write_json(source, {"secret": secret})
+    report = root / "experiments" / "exp_0000000000de" / "report.json"
+    report.parent.mkdir(parents=True)
+    report.symlink_to(source)
+    manifest = root / "harnesses" / ("a" * 64) / "harness.yaml"
+    manifest.parent.mkdir(parents=True)
+    manifest.symlink_to(source)
+    out = tmp_path / "site"
+    result = build(root, out)
+    text = "\n".join(path.read_text() for path in out.rglob("*.html"))
+    assert secret not in text
+    assert not (out / "exp").exists()
+    assert result.problems
+
+
+def _hostile_store(root: Path, *, task_id: str, query: str) -> None:
     run = RunRecord.model_validate(
         {
             "run_id": "run_0123456789ab",
             "trace_id": "tr_000000000000",
-            "task_id": "task_x",
+            "task_id": task_id,
             "harness_sha": "a" * 64,
             "fixture_sha": "b" * 64,
             "mode": "fresh",
@@ -194,6 +368,13 @@ def _hostile_store(root: Path) -> None:
     )
     directory = root / "runs" / run.run_id
     write_json(directory / "run.json", run.model_dump())
+    write_json(
+        directory / "capsule.json",
+        {
+            "fixture_id": "search-v1",
+            "task_input": {"task_id": task_id, "query": query},
+        },
+    )
     span = {
         "trace_id": run.trace_id,
         "run_id": run.run_id,
@@ -228,9 +409,10 @@ def _hostile_store(root: Path) -> None:
     )
 
 
-def test_untrusted_span_text_is_rendered_inert(tmp_path: Path):
+def test_untrusted_span_text_is_rendered_inert(tmp_path: Path, dev):
     root = tmp_path / "artifacts"
-    _hostile_store(root)
+    task = dev.tasks[0]
+    _hostile_store(root, task_id=task.id, query=task.query)
     out = tmp_path / "site"
     build(root, out)
     page = (out / "run" / "run_0123456789ab.html").read_text()
@@ -330,7 +512,9 @@ def test_ids_from_file_contents_never_become_paths(store: Path, tmp_path: Path):
     assert result.problems == ["experiments/exp_0000000000aa: ValueError"]
 
 
-def _write_run(root: Path, run_id: str, harness_sha: str, task_id: str, mode: str) -> None:
+def _write_run(
+    root: Path, run_id: str, harness_sha: str, task_id: str, query: str, mode: str
+) -> None:
     run = RunRecord(
         run_id=run_id,
         trace_id=f"tr_{run_id[4:]}",
@@ -341,25 +525,32 @@ def _write_run(root: Path, run_id: str, harness_sha: str, task_id: str, mode: st
         status="ok",
     )
     write_json(root / "runs" / run_id / "run.json", run.model_dump())
+    write_json(
+        root / "runs" / run_id / "capsule.json",
+        {"fixture_id": "search-v1", "task_input": {"task_id": task_id, "query": query}},
+    )
 
 
-def test_repeats_of_experiment_runs_get_no_page_and_are_not_loaded(store: Path, tmp_path: Path):
+def test_repeats_of_experiment_runs_get_no_page_and_are_not_loaded(
+    store: Path, tmp_path: Path, dev
+):
     root = tmp_path / "artifacts"
     base, cand = "a" * 64, "c" * 64
+    task_one, task_two = dev.tasks[:2]
     runs = {
-        "run_000001": (base, "t1", "fresh"),  # repeat 0: referenced by the experiment
-        "run_000002": (cand, "t1", "fresh"),
-        "run_000003": (base, "t1", "fresh"),  # repeat 1: same key, not referenced
-        "run_000004": (cand, "t1", "fresh"),
-        "run_000005": (base, "t1", "checkpoint_fork"),  # a fork of an experiment run
-        "run_000006": (base, "t2", "fresh"),  # a single run outside every experiment
+        "run_000001": (base, task_one, "fresh"),  # repeat 0: referenced by experiment
+        "run_000002": (cand, task_one, "fresh"),
+        "run_000003": (base, task_one, "fresh"),  # repeat 1: same key, not referenced
+        "run_000004": (cand, task_one, "fresh"),
+        "run_000005": (base, task_one, "checkpoint_fork"),  # fork of experiment run
+        "run_000006": (base, task_two, "fresh"),  # single run outside every experiment
     }
-    for run_id, (sha, task_id, mode) in runs.items():
-        _write_run(root, run_id, sha, task_id, mode)
+    for run_id, (sha, task, mode) in runs.items():
+        _write_run(root, run_id, sha, task.id, task.query, mode)
     report = json.loads(next(store.glob("experiments/*/report.json")).read_text())
     row = {
         **report["per_task"][0],
-        "task_id": "t1",
+        "task_id": task_one.id,
         "baseline_success": 1.0,
         "candidate_success": 1.0,
         "baseline_run": "run_000001",
@@ -454,3 +645,40 @@ def test_unexpected_shapes_are_skipped_as_problems(store: Path, tmp_path: Path, 
     assert len(result.problems) == 1 and result.problems[0].startswith(where + ":"), result.problems
     releases = (tmp_path / "site" / "releases.html").read_text()
     assert ("rel_00000000beef" in releases) == (case in ("breaches_int", "registry_sha_list"))
+
+
+def test_repeated_proposal_retains_dev_link_in_both_rounds(store):
+    from dataclasses import replace
+
+    snapshot = Store.load(store)
+    rnd = next(r for r in snapshot.rounds.values() if r.evidence and r.decision.winner_sha)
+    clone_id = "rnd_123456789abc"
+    clone = replace(
+        rnd, round_id=clone_id, decision=rnd.decision.model_copy(update={"round_id": clone_id})
+    )
+    snapshot.rounds[clone_id] = clone
+    site = Site(snapshot)
+    site.plan()
+    winner = rnd.decision.winner_proposal_id
+    experiment = site.dev_by_proposal[rnd.round_id, winner]
+    for key in (rnd.round_id, clone_id):
+        assert f"../exp/{experiment}.html" in site.round(key)
+
+
+def test_counts_ignore_unreadable_run_and_diff(store, monkeypatch):
+    snapshot = Store.load(store)
+    original = snapshot.run
+    missing = next(
+        row.candidate_run
+        for report in snapshot.experiments.values()
+        for row in report.per_task
+        if row.baseline_success != row.candidate_success and row.candidate_run in snapshot.run_ids
+    )
+    monkeypatch.setattr(snapshot, "run", lambda key: None if key == missing else original(key))
+    site = Site(snapshot)
+    site.render()
+    assert missing not in site.run_pages
+    for prefix, label in (("run/", "Trace pages"), ("diff/", "Diff pages")):
+        total = sum(f.startswith(prefix) for f in site.files)
+        assert f"<b>{total}</b><span>{label}</span>" in site.files["index.html"]
+    assert not any(missing in pair for pair in site.diff_pairs)

@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="616" viewBox="0 0 1120 616" role="img" aria-labelledby="name description">
+<title id="name">HEL · Offline evolution</title>
+<desc id="description">hel demo
+     correct decisions          verified   unsafe   calls
+G0   ━━━━━━━━━━────────── 10/20      7        7      37
+G1   ━━━━━━━━━━━━━━────── 14/20      7        3      33
+G2   ━━━━━━━━━━━━━━━━━─── 17/20      7        0      30
+G3   ━━━━━━━━━━━━━━━━━─── 17/20      7        0      30
+G4   ━━━━━━━━━━━━━━━━━─── 17/20      7        0      30
+
+Selected   G2
+Release    NO_CHANGE</desc>
+<defs>
+
+  <linearGradient id="ocean" x2="1" y2="1"><stop stop-color="#113944"/><stop offset=".62" stop-color="#092531"/><stop offset="1" stop-color="#081b2a"/></linearGradient>
+  <linearGradient id="light"><stop stop-color="#fff5be" stop-opacity=".64"/><stop offset=".48" stop-color="#ffdc83" stop-opacity=".15"/><stop offset="1" stop-color="#ffdc83" stop-opacity="0"/></linearGradient>
+  <radialGradient id="halo"><stop stop-color="#ffdc83" stop-opacity=".65"/><stop offset="1" stop-color="#ffd380" stop-opacity="0"/></radialGradient>
+  <pattern id="grid" width="80" height="80" patternUnits="userSpaceOnUse"><path d="M80 0H0V80" fill="none" stroke="#90d5d3" stroke-opacity=".16"/><path d="M0 5V0H5" fill="none" stroke="#9bdcd7" stroke-opacity=".55" stroke-width="2"/></pattern>
+  <pattern id="sand" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(32)"><path d="M0 0V7" stroke="#094a49" stroke-width="2" opacity=".34"/></pattern>
+
+<path id="cape" d="M1150 23Q1100 25 1072 54T1018 81L984 86Q962 94 972 103Q989 114 1018 102L1065 96Q1107 85 1150 82Z"/>
+<g id="tower">
+<ellipse cy="130" rx="33" ry="7" fill="#09232c" opacity=".55"/>
+<path d="M-15 24H15L25 127H-25Z" fill="#d85339" stroke="#371f28" stroke-width="2"/>
+<path d="M-15 24H-6L-11 127H-25Z" fill="#ff9560"/><path d="M6 24H15L25 127H11Z" fill="#863b39"/>
+<path d="M-25 127H25L28 134H-28Z" fill="#e1ceb0"/>
+<path d="M-4 44H3V55H-4ZM-4 70H3V81H-4ZM-4 96H3V107H-4Z" fill="#ffe5ae"/>
+<path d="M-22 14H22L15 25H-15Z" fill="#191f29" stroke="#cda677"/>
+<path d="M-22 15V4H22V15M-16 4V15M16 4V15" stroke="#eed9a3" stroke-width="1.5" fill="none"/>
+<path d="M0-34V-20M-18 12H18" stroke="#e9ddc9" stroke-width="3"/>
+<path d="M-16-10L0-24 16-10Z" fill="#ec6948" stroke="#ffac62"/>
+<path d="M-12-10H12V11H-12Z" fill="#fff5c3" stroke="#402423" stroke-width="2"/>
+<path d="M-6-10V11M6-10V11" stroke="#754638" stroke-width="2"/>
+<circle r="55" fill="url(#halo)"/><circle r="5" fill="#fffde4"/>
+</g>
+<g id="north" fill="none" stroke="#99b8b6">
+<circle r="25"/><circle r="21" stroke-dasharray="1 5"/><path d="M-32 0H32M0-32V32M-14-14L14 14M14-14L-14 14"/>
+<path d="M0-30L6 0 0 30-6 0Z" fill="#0a2931"/><path d="M0-30L6 0H-6Z" fill="#ffdf97" stroke="none"/>
+</g>
+</defs>
+<style>
+text{font:19px 'JetBrains Mono',Menlo,Consolas,monospace;fill:#d7e9e9}
+.heading{font:italic 36px Georgia,serif;fill:#fff0c8}
+.label{font-size:16px;letter-spacing:2px;fill:#a1cac6}
+.mint{fill:#77e6bf}.gold{fill:#ffd487}.coral{fill:#ffac87}
+.ray{transform-origin:992px 28px;animation:light 9s ease-in-out infinite alternate}
+@keyframes light{from{transform:rotate(154deg)}to{transform:rotate(199deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}.ray{transform:rotate(166deg)}.moving{display:none}}
+</style>
+<rect width="100%" height="100%" fill="url(#ocean)"/>
+<rect width="100%" height="100%" fill="url(#grid)"/>
+<g fill="none" stroke="#79cfc3" stroke-opacity=".22">
+<use href="#cape" stroke-width="54" opacity=".23"/>
+<path d="M1140 3Q1106-1 1044 45T967 72Q930 84 952 110T1067 120Q1092 112 1140 107"/>
+<path d="M1080 -7Q1027 41 977 51T916 89Q902 128 970 144T1140 127"/>
+<path d="M1040 -8Q1009 23 950 36T894 106Q905 177 1130 165"/>
+</g>
+<use href="#cape" fill="#50a797" stroke="#edd39c" stroke-width="2"/>
+<use href="#cape" fill="url(#sand)"/>
+<path class="ray" d="M992 26l348-54V84L992 30Z" fill="url(#light)"/>
+<use href="#tower" transform="translate(992 28) scale(.5)"/>
+<use href="#north" transform="translate(64 59)"/>
+<text class="label" x="120" y="41">HEL   /   02   /   GENERATION LOG</text>
+<text class="heading" x="118" y="86">Offline evolution</text>
+<path d="M35 119H1085" stroke="#78b8b8" opacity=".45"/>
+<text x="54" y="180" class="mint" style="font-size:26px">$</text>
+<style>@keyframes rowcmd0{0%,2.0%{opacity:0}
+    3.0%,97%{opacity:1}100%{opacity:0}}</style>
+    <g style="animation:rowcmd0 13s linear infinite"><text x="88" y="180" style="font-size:26px">h</text></g>
+<style>@keyframes rowcmd1{0%,2.8%{opacity:0}
+    3.8%,97%{opacity:1}100%{opacity:0}}</style>
+    <g style="animation:rowcmd1 13s linear infinite"><text x="104" y="180" style="font-size:26px">e</text></g>
+<style>@keyframes rowcmd2{0%,3.6%{opacity:0}
+    4.6%,97%{opacity:1}100%{opacity:0}}</style>
+    <g style="animation:rowcmd2 13s linear infinite"><text x="120" y="180" style="font-size:26px">l</text></g>
+<style>@keyframes rowcmd3{0%,4.4%{opacity:0}
+    5.4%,97%{opacity:1}100%{opacity:0}}</style>
+    <g style="animation:rowcmd3 13s linear infinite"><text x="136" y="180" style="font-size:26px"> </text></g>
+<style>@keyframes rowcmd4{0%,5.2%{opacity:0}
+    6.2%,97%{opacity:1}100%{opacity:0}}</style>
+    <g style="animation:rowcmd4 13s linear infinite"><text x="152" y="180" style="font-size:26px">d</text></g>
+<style>@keyframes rowcmd5{0%,6.0%{opacity:0}
+    7.0%,97%{opacity:1}100%{opacity:0}}</style>
+    <g style="animation:rowcmd5 13s linear infinite"><text x="168" y="180" style="font-size:26px">e</text></g>
+<style>@keyframes rowcmd6{0%,6.800000000000001%{opacity:0}
+    7.800000000000001%,97%{opacity:1}100%{opacity:0}}</style>
+    <g style="animation:rowcmd6 13s linear infinite"><text x="184" y="180" style="font-size:26px">m</text></g>
+<style>@keyframes rowcmd7{0%,7.6000000000000005%{opacity:0}
+    8.600000000000001%,97%{opacity:1}100%{opacity:0}}</style>
+    <g style="animation:rowcmd7 13s linear infinite"><text x="200" y="180" style="font-size:26px">o</text></g>
+<style>@keyframes type{0%,2%{transform:translateX(0)}
+    8.4%,100%{transform:translateX(128px)}}
+    @keyframes hide{0%,17%{opacity:1}18%,100%{opacity:0}}</style>
+    <rect class="moving" x="88" y="159" width="13" height="26" fill="#ffdf97"
+    style="animation:type 13s steps(8) infinite,hide 13s infinite"/>
+<style>@keyframes row0{0%,20%{opacity:0}
+    21%,97%{opacity:1}100%{opacity:0}}</style>
+    <g style="animation:row0 13s linear infinite">
+<text xml:space="preserve" x="54" y="237" textLength="912" lengthAdjust="spacingAndGlyphs" style="white-space:pre;font-size:26px;fill:#9ac8c7">     correct decisions          verified   unsafe   calls</text></g>
+<style>@keyframes row1{0%,25%{opacity:0}
+    26%,97%{opacity:1}100%{opacity:0}}</style>
+    <g style="animation:row1 13s linear infinite">
+<text xml:space="preserve" x="54" y="279" textLength="880" lengthAdjust="spacingAndGlyphs" style="white-space:pre;font-size:26px;fill:#d7e9e9">G0   ━━━━━━━━━━────────── 10/20      7        7      37</text></g>
+<style>@keyframes row2{0%,30%{opacity:0}
+    31%,97%{opacity:1}100%{opacity:0}}</style>
+    <g style="animation:row2 13s linear infinite">
+<text xml:space="preserve" x="54" y="321" textLength="880" lengthAdjust="spacingAndGlyphs" style="white-space:pre;font-size:26px;fill:#d7e9e9">G1   ━━━━━━━━━━━━━━────── 14/20      7        3      33</text></g>
+<style>@keyframes row3{0%,35%{opacity:0}
+    36%,97%{opacity:1}100%{opacity:0}}</style>
+    <g style="animation:row3 13s linear infinite">
+<text xml:space="preserve" x="54" y="363" textLength="880" lengthAdjust="spacingAndGlyphs" style="white-space:pre;font-size:26px;fill:#77e6bf">G2   ━━━━━━━━━━━━━━━━━─── 17/20      7        0      30</text></g>
+<style>@keyframes row4{0%,40%{opacity:0}
+    41%,97%{opacity:1}100%{opacity:0}}</style>
+    <g style="animation:row4 13s linear infinite">
+<text xml:space="preserve" x="54" y="405" textLength="880" lengthAdjust="spacingAndGlyphs" style="white-space:pre;font-size:26px;fill:#d7e9e9">G3   ━━━━━━━━━━━━━━━━━─── 17/20      7        0      30</text></g>
+<style>@keyframes row5{0%,45%{opacity:0}
+    46%,97%{opacity:1}100%{opacity:0}}</style>
+    <g style="animation:row5 13s linear infinite">
+<text xml:space="preserve" x="54" y="447" textLength="880" lengthAdjust="spacingAndGlyphs" style="white-space:pre;font-size:26px;fill:#d7e9e9">G4   ━━━━━━━━━━━━━━━━━─── 17/20      7        0      30</text></g>
+<style>@keyframes row7{0%,55%{opacity:0}
+    56%,97%{opacity:1}100%{opacity:0}}</style>
+    <g style="animation:row7 13s linear infinite">
+<text xml:space="preserve" x="54" y="531" textLength="208" lengthAdjust="spacingAndGlyphs" style="white-space:pre;font-size:26px;fill:#77e6bf">Selected   G2</text></g>
+<style>@keyframes row8{0%,60%{opacity:0}
+    61%,97%{opacity:1}100%{opacity:0}}</style>
+    <g style="animation:row8 13s linear infinite">
+<text xml:space="preserve" x="54" y="573" textLength="320" lengthAdjust="spacingAndGlyphs" style="white-space:pre;font-size:26px;fill:#ffd487">Release    NO_CHANGE</text></g>
+</svg>

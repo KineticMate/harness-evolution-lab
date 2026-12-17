@@ -45,10 +45,16 @@ class PlaybackResult:
     live_tool_calls: int
     output_matches: bool
     trace_matches: bool
+    unsupported: bool = False
 
     @property
     def passed(self) -> bool:
-        return self.output_matches and self.trace_matches and self.live_tool_calls == 0
+        return (
+            not self.unsupported
+            and self.output_matches
+            and self.trace_matches
+            and self.live_tool_calls == 0
+        )
 
 
 def event_playback(run_id: str) -> PlaybackResult:
@@ -75,6 +81,7 @@ def event_playback(run_id: str) -> PlaybackResult:
         output_matches=replay.output == capsule.recorded_output
         and replay.status == capsule.recorded_status,
         trace_matches=original == replayed,
+        unsupported=bool(replay.error and replay.error.startswith("ReplayUnsupported:")),
     )
 
 

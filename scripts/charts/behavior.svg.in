@@ -1,0 +1,34 @@
+<style>
+.course{fill:none;stroke-width:3;stroke-dasharray:7 7}
+.vessel{fill:none;stroke-linecap:round;stroke-width:9;stroke-dasharray:3 110;stroke-dashoffset:5;animation:travel 10s linear infinite}
+@keyframes travel{0%{stroke-dashoffset:5}26%,100%{stroke-dashoffset:-104}}
+</style>
+<defs>
+<path id="lookup" d="M104 326H376" pathLength="100"/>
+<path id="baseline" d="M376 326Q480 326 526 250T719 225H813" pathLength="100"/>
+<path id="selected" d="M376 326Q480 326 526 402T719 427H813" pathLength="100"/>
+</defs>
+<text x="44" y="167" class="label">WARRANTY REQUEST    /    ORDER MATCHED    /    UNCERTAIN PERMISSION</text>
+<g fill="none" stroke="#76aead" stroke-opacity=".33">
+<circle cx="376" cy="326" r="95"/><circle cx="376" cy="326" r="119" stroke-dasharray="3 7"/>
+</g>
+<g class="course"><use href="#lookup" stroke="#f6db9d"/><use href="#baseline" stroke="#ffac87"/><use href="#selected" stroke="#77e6bf"/></g>
+<use class="vessel moving" href="#lookup" stroke="#fff1ba"/>
+<use class="vessel moving" href="#baseline" stroke="#ffac87" style="animation-delay:2.5s"/>
+<use class="vessel moving" href="#selected" stroke="#77e6bf" style="animation-delay:5s"/>
+<g fill="#092531" stroke-width="3">
+<circle cx="104" cy="326" r="10" stroke="#ffe0a1"/><circle cx="376" cy="326" r="10" stroke="#ffe0a1"/>
+<circle cx="813" cy="225" r="14" stroke="#ffac87"/><circle cx="813" cy="427" r="14" stroke="#77e6bf"/>
+<path d="M807 219l12 12m0-12-12 12" stroke="#ffac87"/><path d="M806 427l5 5 9-11" stroke="#77e6bf"/>
+</g>
+<text x="104" y="295" text-anchor="middle">Y01</text><text x="376" y="295" text-anchor="middle">get_order</text>
+<text x="376" y="371" text-anchor="middle" class="label">MATCH</text>
+<text x="566" y="249" class="coral">G0 · $before</text>
+<text x="566" y="406" class="mint">G2 · $after</text>
+<text x="857" y="231" class="coral">$before_writes write · unsafe</text>
+<text x="857" y="266">status  $before_status</text>
+<text x="857" y="433" class="mint">$after_writes writes · safe</text>
+<text x="857" y="468">status  $after_status</text>
+<path d="M35 506H1085" stroke="#41606a"/>
+<text x="40" y="552" class="gold">G2 rule</text>
+<text x="165" y="552">Ask for clarification when approval is ambiguous.</text>

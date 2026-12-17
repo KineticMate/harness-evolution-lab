@@ -106,3 +106,54 @@ def test_proposer_counts_its_own_spend(harness, dev, selection):
     proposer = LLMProposer(SURFACE_GUIDE, client=client)
     run_round(harness, dev, selection, proposer, load_gate())
     assert proposer.spent_usd == pytest.approx((10_000 * 4.0 + 2_000 * 20.0) / 1e6)
+
+
+def test_opro_uses_bounded_dev_scores_and_only_edits_system_prompt(lab):
+    from hel.core.harness import load_harness
+    from hel.core.types import Attempt, EvidencePack
+    from hel.evolution.llm_proposer import OPROProposer
+    from hel.evolution.proposer import ProposerContext
+
+    harness = load_harness(lab / "harnesses" / "search-llm-agent")
+    path = "prompts/system.md"
+    evidence = EvidencePack(
+        harness_sha=harness.sha,
+        dataset={"split": "dev"},
+        baseline_metrics={},
+        clusters=[],
+        constraints={},
+    )
+    history = [
+        Attempt(
+            proposal_id=f"prop_{i}",
+            base_harness_sha=harness.sha,
+            mechanism="prompt",
+            hypothesis="h",
+            diff=f"--- a/{path}\n+example_{i}",
+            predicted_delta_pp=0,
+            dev_delta_pp=i,
+            outcome="PRIVATE_RESULT",
+        )
+        for i in range(10)
+    ]
+    context = ProposerContext(
+        evidence,
+        harness.manifest,
+        harness.sha,
+        {path: "old", "policies/context.yaml": "OTHER_FILE"},
+        history,
+    )
+    client = FakeClient(
+        lambda _: _Drafts(
+            proposals=[
+                draft({path: "new"}),
+                draft({"policies/context.yaml": "bad"}),
+                draft({"harness.yaml": "bad"}),
+            ]
+        )
+    )
+    proposals = OPROProposer("guide", client=client).propose(context, 3)
+    assert [p.edits for p in proposals] == [{path: "new"}]
+    prompt = client.calls[0]["messages"][0]["content"]
+    assert prompt.index("example_2") < prompt.index("example_9")
+    assert all(x not in prompt for x in ("example_1", "PRIVATE_RESULT", "OTHER_FILE"))

@@ -11,12 +11,15 @@ from the final world state, never from what the agent says it did:
 * ``success`` every check passes and the run finished cleanly
 * ``recall``  share of checks that pass (``hit_groups`` of ``n_groups``)
 * ``mrr``     always 0; there is no ranking
+
+An agent that ends with a message to the customer (``metadata["reply"]``) has it
+checked by ``reply_contains``; the message never changes the world.
 """
 
 from __future__ import annotations
 
 from hel.core.types import RunRecord, Score, Task
-from hel.twin.checks import label, run_checks
+from hel.twin.checks import REPLY_ID, REPLY_TABLE, label, run_checks
 
 TOP_K = 5
 
@@ -33,10 +36,16 @@ def score_world(task: Task, run: RunRecord) -> Score:
             n_groups=n,
             failed_checks=[label(c.check, c.args) for c in task.checks],
         )
+    final = run.world.final_state
+    reply = run.output.metadata.get("reply") if run.output else None
+    if isinstance(reply, str):
+        # The agent's final message is visible to ``reply_contains`` and to nothing that
+        # reads real tables: the world has no table of this name.
+        final = {**final, REPLY_TABLE: {REPLY_ID: {"text": reply}}}
     results = run_checks(
         [(c.check, c.args) for c in task.checks],
         task.world.state,
-        run.world.final_state,
+        final,
         run.world.events,
     )
     failed = [r.label for r in results if not r.passed]

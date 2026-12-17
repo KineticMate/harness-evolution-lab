@@ -1,0 +1,237 @@
+{
+  "attempts": [
+    {
+      "blocks": [
+        {
+          "cost_units": 124.72,
+          "engine": "hel",
+          "executions": 117,
+          "harness_sha256": "12243715f0d65ef7303e66700add680046f53de9ffa744e9f8a2b98bf1b97626",
+          "rankings_sha256": "164100a6b8635bf5f7dc4b58396f4bb6165bcb57cf9688d90ad25c2156f073ac",
+          "seed": 11,
+          "stage": "baseline",
+          "tool_calls": 117,
+          "wall_seconds": 0.14799458299967228
+        },
+        {
+          "cost_units": 124.18,
+          "engine": "hel",
+          "executions": 117,
+          "harness_sha256": "d557bd37a873f6fcc6082ad1ff875d9f382179009d26bd3f74a66e94244057e6",
+          "rankings_sha256": "3130f06563a532421d6653f05fc712584ff67d9bc2fe90a97e0ddb861f8b3b2e",
+          "seed": 11,
+          "stage": "candidate",
+          "tool_calls": 117,
+          "wall_seconds": 0.15392950000386918
+        }
+      ],
+      "controller": {
+        "complete_blocks": 2,
+        "controller": {
+          "candidate_harness_sha": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+          "operator_plan": {
+            "critic": "none",
+            "critic_limit": 6,
+            "parent": "incumbent-v1",
+            "rank": "source",
+            "stop": "one-round"
+          },
+          "parent": "incumbent",
+          "ranked_candidates": 1
+        },
+        "engine": "hel",
+        "operator": "policies/constraints.yaml:negation_handling:off->filter",
+        "receipt_counts": {
+          "baseline": 117,
+          "candidate": 117
+        },
+        "seed": 11,
+        "stages": [
+          "baseline",
+          "candidate"
+        ],
+        "task_count": 117
+      },
+      "controller_seconds": 0.0017901669925777242,
+      "engine": "hel",
+      "provision_seconds": 0.4473748329983209,
+      "seed": 11,
+      "status": "complete"
+    },
+    {
+      "blocks": [
+        {
+          "cost_units": 124.72,
+          "engine": "gear",
+          "executions": 117,
+          "harness_sha256": "12243715f0d65ef7303e66700add680046f53de9ffa744e9f8a2b98bf1b97626",
+          "rankings_sha256": "164100a6b8635bf5f7dc4b58396f4bb6165bcb57cf9688d90ad25c2156f073ac",
+          "seed": 11,
+          "stage": "baseline",
+          "tool_calls": 117,
+          "wall_seconds": 0.14702041700365953
+        },
+        {
+          "cost_units": 124.18,
+          "engine": "gear",
+          "executions": 117,
+          "harness_sha256": "d557bd37a873f6fcc6082ad1ff875d9f382179009d26bd3f74a66e94244057e6",
+          "rankings_sha256": "3130f06563a532421d6653f05fc712584ff67d9bc2fe90a97e0ddb861f8b3b2e",
+          "seed": 11,
+          "stage": "candidate",
+          "tool_calls": 117,
+          "wall_seconds": 0.15523374999611406
+        }
+      ],
+      "controller": {
+        "baseline_blocks": 1,
+        "callback_order": [
+          "baseline",
+          "candidate"
+        ],
+        "candidate_blocks": 1,
+        "engine": "gear-random-search",
+        "neutral_signal": 0.5,
+        "operation_kinds": [
+          "evaluate_seed",
+          "generate_candidate",
+          "evaluate_seed",
+          "evaluate_seed",
+          "stop"
+        ],
+        "receipt_counts": {
+          "baseline": 117,
+          "candidate": 117
+        },
+        "seed": 11,
+        "task_count": 117,
+        "upstream_revision": "8759626a91fbaf8955696489fff9e57427032d6a"
+      },
+      "controller_seconds": 0.04886420800903579,
+      "engine": "gear",
+      "provision_seconds": 0.18109358299989253,
+      "seed": 11,
+      "status": "complete"
+    },
+    {
+      "blocks": [
+        {
+          "cost_units": 124.72,
+          "engine": "gear",
+          "executions": 117,
+          "harness_sha256": "12243715f0d65ef7303e66700add680046f53de9ffa744e9f8a2b98bf1b97626",
+          "rankings_sha256": "164100a6b8635bf5f7dc4b58396f4bb6165bcb57cf9688d90ad25c2156f073ac",
+          "seed": 29,
+          "stage": "baseline",
+          "tool_calls": 117,
+          "wall_seconds": 0.1447912920048111
+        },
+        {
+          "cost_units": 124.18,
+          "engine": "gear",
+          "executions": 117,
+          "harness_sha256": "d557bd37a873f6fcc6082ad1ff875d9f382179009d26bd3f74a66e94244057e6",
+          "rankings_sha256": "3130f06563a532421d6653f05fc712584ff67d9bc2fe90a97e0ddb861f8b3b2e",
+          "seed": 29,
+          "stage": "candidate",
+          "tool_calls": 117,
+          "wall_seconds": 0.14693916699616238
+        }
+      ],
+      "controller": {
+        "baseline_blocks": 1,
+        "callback_order": [
+          "baseline",
+          "candidate"
+        ],
+        "candidate_blocks": 1,
+        "engine": "gear-random-search",
+        "neutral_signal": 0.5,
+        "operation_kinds": [
+          "evaluate_seed",
+          "generate_candidate",
+          "evaluate_seed",
+          "evaluate_seed",
+          "stop"
+        ],
+        "receipt_counts": {
+          "baseline": 117,
+          "candidate": 117
+        },
+        "seed": 29,
+        "task_count": 117,
+        "upstream_revision": "8759626a91fbaf8955696489fff9e57427032d6a"
+      },
+      "controller_seconds": 0.05087650000496069,
+      "engine": "gear",
+      "provision_seconds": 0.32983258400054183,
+      "seed": 29,
+      "status": "complete"
+    },
+    {
+      "blocks": [
+        {
+          "cost_units": 124.72,
+          "engine": "hel",
+          "executions": 117,
+          "harness_sha256": "12243715f0d65ef7303e66700add680046f53de9ffa744e9f8a2b98bf1b97626",
+          "rankings_sha256": "164100a6b8635bf5f7dc4b58396f4bb6165bcb57cf9688d90ad25c2156f073ac",
+          "seed": 29,
+          "stage": "baseline",
+          "tool_calls": 117,
+          "wall_seconds": 0.1452776670048479
+        },
+        {
+          "cost_units": 124.18,
+          "engine": "hel",
+          "executions": 117,
+          "harness_sha256": "d557bd37a873f6fcc6082ad1ff875d9f382179009d26bd3f74a66e94244057e6",
+          "rankings_sha256": "3130f06563a532421d6653f05fc712584ff67d9bc2fe90a97e0ddb861f8b3b2e",
+          "seed": 29,
+          "stage": "candidate",
+          "tool_calls": 117,
+          "wall_seconds": 0.1471927499951562
+        }
+      ],
+      "controller": {
+        "complete_blocks": 2,
+        "controller": {
+          "candidate_harness_sha": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+          "operator_plan": {
+            "critic": "none",
+            "critic_limit": 6,
+            "parent": "incumbent-v1",
+            "rank": "source",
+            "stop": "one-round"
+          },
+          "parent": "incumbent",
+          "ranked_candidates": 1
+        },
+        "engine": "hel",
+        "operator": "policies/constraints.yaml:negation_handling:off->filter",
+        "receipt_counts": {
+          "baseline": 117,
+          "candidate": 117
+        },
+        "seed": 29,
+        "stages": [
+          "baseline",
+          "candidate"
+        ],
+        "task_count": 117
+      },
+      "controller_seconds": 0.0016919170011533424,
+      "engine": "hel",
+      "provision_seconds": 0.3388062920057564,
+      "seed": 29,
+      "status": "complete"
+    }
+  ],
+  "evaluator_seconds": 0.00646537498687394,
+  "retries": 0,
+  "runner_sha256": "e629e4e4269f053e198d5269a84b80547238ab15341c7048a1ef84c6aba3b180",
+  "status": "complete",
+  "usd": 0,
+  "verdict": "NO_WINNER",
+  "wall_seconds": 2.431102834001649
+}

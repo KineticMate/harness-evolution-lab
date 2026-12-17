@@ -29,6 +29,7 @@ from hel.core.types import (
     Span,
     TaskDelta,
 )
+from hel.dashboard.business import payment_panel
 from hel.dashboard.html import (
     Child,
     Num,
@@ -81,6 +82,7 @@ class Site:
         self.all_runs = all_runs
         self.files: dict[str, str] = {}
         self.round_of_experiment: dict[str, tuple[str, CandidateVerdict, str]] = {}
+        self.dev_by_proposal: dict[tuple[str, str], str] = {}
         self.verdicts: dict[str, Verdict] = {}
         self.run_pages: set[str] = set()
         self.diff_pairs: dict[tuple[str, str], list[tuple[str, TaskDelta]]] = {}
@@ -110,6 +112,13 @@ class Site:
             return None
         return f"{'../' * depth}exp/{experiment_id}.html"
 
+    def release_href(self, release_id: str | None, depth: int) -> str | None:
+        if not release_id:
+            return None
+        if not any(r.get("release_id") == release_id for r in self.store.releases):
+            return None
+        return f"{'../' * depth}releases.html#{release_id}"
+
     def round_href(self, round_id: str, depth: int) -> str | None:
         if round_id not in self.store.rounds:
             return None
@@ -134,19 +143,24 @@ class Site:
         """Decide verdicts, which runs get a trace page and which pairs get a diff page."""
         store = self.store
         for rnd in store.rounds.values():
-            dataset_id = rnd.evidence.dataset.get("id") if rnd.evidence else None
+            dataset = rnd.evidence.dataset if rnd.evidence else {}
             for v in rnd.decision.verdicts:
                 if v.experiment_id:
                     self.round_of_experiment[v.experiment_id] = (rnd.round_id, v, "selection")
-                if v.candidate_sha is None:
+                if v.candidate_sha is None or v.stage == "screened_out":
                     continue
                 for exp in store.experiments.values():
                     if (
                         exp.baseline_sha == rnd.decision.champion_sha
                         and exp.candidate_sha == v.candidate_sha
                         and exp.dataset.get("split") == "dev"
-                        and (dataset_id is None or exp.dataset.get("id") == dataset_id)
+                        and all(
+                            exp.dataset.get(key) == dataset[key]
+                            for key in ("id", "checksum")
+                            if key in dataset
+                        )
                     ):
+                        self.dev_by_proposal[rnd.round_id, v.proposal_id] = exp.experiment_id
                         self.round_of_experiment[exp.experiment_id] = (rnd.round_id, v, "dev")
         cumulative = {
             str(e.get("cumulative_experiment_id")): str(e.get("evolution_id"))
@@ -186,6 +200,14 @@ class Site:
             source = (data.world or {}).get("forked_from", {}) if data else {}
             if isinstance(source, dict) and source.get("run") in store.run_ids:
                 self.run_pages.add(str(source["run"]))
+
+        # Finalize links only after validating their target records. Store caches reads.
+        self.run_pages = {r for r in self.run_pages if store.run(r) is not None}
+        self.diff_pairs = {
+            pair: rows
+            for pair, rows in self.diff_pairs.items()
+            if pair[0] in self.run_pages and pair[1] in self.run_pages
+        }
 
     def _standalone_runs(self, referenced: set[str]) -> set[str]:
         """Runs outside every experiment (single runs, replays, forks); they always get a
@@ -246,13 +268,13 @@ class Site:
 
     def render(self) -> None:
         self.plan()
-        self.files["index.html"] = self.index()
         self.files["experiments.html"] = self.experiments()
         for exp in self.store.experiments.values():
             self.files[f"exp/{exp.experiment_id}.html"] = self.experiment(exp)
         self.files["evolution.html"] = self.evolution()
         for rnd_id in self.store.rounds:
             self.files[f"round/{rnd_id}.html"] = self.round(rnd_id)
+        self.files["lineage.html"] = self.lineage()
         self.files["releases.html"] = self.releases()
         self.files["registry.html"] = self.registry()
         self.files["runs.html"] = self.runs()
@@ -265,6 +287,7 @@ class Site:
             if left is not None and right is not None:
                 self.files[f"diff/{a}--{b}.html"] = self.diff(left, right, self.diff_pairs[(a, b)])
         self.files["coverage.html"] = self.coverage()
+        self.files["index.html"] = self.index()
 
     # ================================================================ overview
 
@@ -277,8 +300,9 @@ class Site:
             ("Releases", len(s.releases), "releases.html"),
             ("Registry events", len(s.registry), "registry.html"),
             ("Recorded runs", len(s.run_ids), "runs.html"),
-            ("Trace pages", len(self.run_pages), "runs.html"),
-            ("Diff pages", len(self.diff_pairs), "experiments.html"),
+            ("Trace pages", sum(f.startswith("run/") for f in self.files), "runs.html"),
+            ("Diff pages", sum(f.startswith("diff/") for f in self.files), "experiments.html"),
+            ("Unreadable artifacts", len(s.problems), "#artifact-problems"),
         ]
         tiles = tag(
             "div",
@@ -320,6 +344,7 @@ class Site:
                 cls="lead",
             ),
             tiles,
+            payment_panel(s),
             tag("h2", "Latest evolution runs"),
             table(["Evolution", "Proposer", "Start", "Final", "Rounds", "Result"], evo_rows)
             if evo_rows
@@ -334,12 +359,13 @@ class Site:
 
     def _problems(self) -> Safe:
         if not self.store.problems:
-            return Safe("")
+            return tag("p", "No unreadable artifacts.", id="artifact-problems", cls="muted")
         return tag(
             "details",
             tag("summary", f"{len(self.store.problems)} artifacts could not be read"),
             tag("ul", [tag("li", tag("code", p)) for p in self.store.problems[:200]]),
             cls="card",
+            id="artifact-problems",
         )
 
     # ================================================================ experiments
@@ -568,14 +594,21 @@ class Site:
         decisions = [str(r.get("decision")) for r in rounds if isinstance(r, dict)]
         changed = e.get("start_sha") != e.get("final_sha")
         return [
-            tag("code", str(e.get("evolution_id"))),
+            link(
+                "evolution.html#" + str(e.get("evolution_id")),
+                tag("code", str(e.get("evolution_id"))),
+            ),
             str(e.get("proposer", "")),
             self.harness(e.get("start_sha")),
             self.harness(e.get("final_sha")),
             Num(len(rounds)),
             join(
                 [
-                    badge("improved" if changed else "NO_CHANGE", "good" if changed else "neutral"),
+                    badge("INCOMPLETE", "neutral")
+                    if e.get("incomplete_reason")
+                    else badge(
+                        "improved" if changed else "NO_CHANGE", "good" if changed else "neutral"
+                    ),
                     Safe(" "),
                     " → ".join(decisions),
                 ]
@@ -612,10 +645,13 @@ class Site:
                             ]
                         )
                         if cumulative
+                        else f"INCOMPLETE. {e['incomplete_reason']}"
+                        if e.get("incomplete_reason")
                         else "No change from the starting harness.",
                     ),
                     self._round_table(rows),
                     cls="card",
+                    id=str(e.get("evolution_id")),
                 )
             )
         orphans = sorted(
@@ -648,6 +684,133 @@ class Site:
             body.append(tag("p", "No evolution run recorded.", cls="muted"))
         return page("Evolution", body, current="evolution.html")
 
+    def lineage(self) -> str:
+        """The read-only route from a selected patch to release and rollout evidence."""
+        release_by_candidate = {
+            str(release.get("candidate_sha")): release for release in self.store.releases
+        }
+        selected: list[list[Child]] = []
+        comparisons: list[list[Child]] = []
+        regressions: list[list[Child]] = []
+        for rnd in sorted(self.store.rounds.values(), key=lambda item: item.mtime):
+            decision = rnd.decision
+            round_href = self.round_href(rnd.round_id, 0)
+            if round_href is None:
+                continue
+            attempts = {attempt.proposal_id: attempt for attempt in rnd.attempts}
+            for verdict in decision.verdicts:
+                proposal = rnd.proposals.get(verdict.proposal_id)
+                if proposal is None:
+                    continue
+                attempt = attempts.get(verdict.proposal_id)
+                for category, delta in attempt.dev_delta_by_category_pp.items() if attempt else []:
+                    if delta < 0:
+                        regressions.append(
+                            [
+                                link(round_href, tag("code", rnd.round_id)),
+                                link(
+                                    round_href + f"#{proposal.proposal_id}",
+                                    tag("code", proposal.proposal_id),
+                                ),
+                                category,
+                                Num(join([pp(delta, 1), delta_bar(delta)])),
+                            ]
+                        )
+                if verdict.selection_delta_pp is not None:
+                    comparisons.append(
+                        [
+                            link(round_href, tag("code", rnd.round_id)),
+                            link(
+                                round_href + f"#{proposal.proposal_id}",
+                                proposal.mechanism,
+                            ),
+                            Num(pp(verdict.selection_delta_pp, 1)),
+                            Num(ci(verdict.selection_ci95_pp)),
+                            Num(mult(verdict.cost_multiplier)),
+                            badge(
+                                "winner"
+                                if decision.winner_proposal_id == proposal.proposal_id
+                                else "eligible"
+                                if verdict.eligible
+                                else "rejected",
+                                "good" if verdict.eligible else "bad",
+                            ),
+                        ]
+                    )
+            if not decision.winner_sha:
+                continue
+            proposal = rnd.proposals.get(decision.winner_proposal_id or "")
+            winner_verdict = next(
+                (
+                    item
+                    for item in decision.verdicts
+                    if item.proposal_id == decision.winner_proposal_id
+                ),
+                None,
+            )
+            release = release_by_candidate.get(decision.winner_sha)
+            selected.append(
+                [
+                    link(round_href, tag("code", rnd.round_id)),
+                    self.harness(decision.champion_sha),
+                    link(
+                        round_href + f"#{decision.winner_proposal_id}",
+                        proposal.mechanism if proposal else decision.winner_proposal_id or "–",
+                    ),
+                    self.harness(decision.winner_sha),
+                    self.trace_link(proposal.evidence_trace_ids[0], 0)
+                    if proposal and proposal.evidence_trace_ids
+                    else "–",
+                    Num(pp(winner_verdict.selection_delta_pp if winner_verdict else None, 1)),
+                    Num(mult(winner_verdict.cost_multiplier if winner_verdict else None)),
+                    link(
+                        self.release_href(str(release.get("release_id")) if release else None, 0),
+                        badge(str(release.get("status")), self._release_kind(release))
+                        if release
+                        else "not released",
+                    ),
+                ]
+            )
+        comparisons.sort(key=lambda row: str(row[1]))
+        body: list[Child] = [
+            tag("h1", "Lineage and decision evidence"),
+            tag(
+                "p",
+                "Each row follows a selected proposal from its champion through DEV and "
+                "SELECTION evidence to an optional release record. Links open the recorded "
+                "diff and replayable trace. This view never creates runs.",
+                cls="lead",
+            ),
+            tag("h2", "Selected changes"),
+            table(
+                [
+                    "Round",
+                    "Champion",
+                    "Mechanism / diff",
+                    "Selected harness",
+                    "Evidence trace",
+                    Num("SELECTION"),
+                    Num("Cost"),
+                    "Release / rollout",
+                ],
+                selected,
+            )
+            if selected
+            else tag("p", "No selected proposal has a complete recorded lineage.", cls="muted"),
+            tag("h2", "Quality versus cost on SELECTION"),
+            table(
+                ["Round", "Mechanism / diff", Num("Delta"), Num("95% CI"), Num("Cost"), "Verdict"],
+                comparisons,
+            )
+            if comparisons
+            else tag("p", "No candidate reached paired SELECTION in this store.", cls="muted"),
+            tag("h2", "Observed DEV regressions"),
+            table(["Round", "Proposal", "Category", Num("DEV delta")], regressions)
+            if regressions
+            else tag("p", "No recorded per-category DEV regression.", cls="muted"),
+        ]
+        return page("Lineage", body, current="lineage.html")
+
     def _round_row(self, round_id: str) -> list[Child]:
         rnd = self.store.rounds.get(round_id)
         if rnd is None:
@@ -670,6 +833,16 @@ class Site:
 
     def _round_table(self, rows: list[list[Child]]) -> Safe:
         return table(["Round", "Champion", Num("Proposals"), "Decision", "Result / reason"], rows)
+
+    @staticmethod
+    def _release_kind(release: dict[str, Any] | None) -> str:
+        status = str((release or {}).get("status"))
+        return {
+            "RELEASE_READY": "warn",
+            "CHAMPION": "good",
+            "REJECTED_HOLDOUT": "bad",
+            "ROLLED_BACK": "warn",
+        }.get(status, "neutral")
 
     def _calibration(self) -> Safe:
         """Predicted delta (before testing) against the observed DEV and SELECTION deltas."""
@@ -807,6 +980,7 @@ class Site:
                 cls="card",
             ),
         ]
+        head.extend(self._round_audit(rnd))
         if evidence:
             m = evidence.baseline_metrics
             head.append(
@@ -839,19 +1013,14 @@ class Site:
         tournament: list[list[Child]] = []
         for v in d.verdicts:
             proposal = rnd.proposals.get(v.proposal_id)
-            dev_exp = next(
-                (
-                    exp_id
-                    for exp_id, (r, verdict, stage) in self.round_of_experiment.items()
-                    if r == round_id and verdict.proposal_id == v.proposal_id and stage == "dev"
-                ),
-                None,
-            )
+            dev_exp = self.dev_by_proposal.get((round_id, v.proposal_id))
             verdict = (
                 badge("WINNER", "good")
                 if v.proposal_id == d.winner_proposal_id
                 else badge("eligible", "neutral")
                 if v.eligible
+                else badge("screened out", "neutral")
+                if v.stage == "screened_out"
                 else badge(f"rejected at {v.stage}", "bad")
             )
             tournament.append(
@@ -941,6 +1110,107 @@ class Site:
         ]
         return page(f"Round {round_id}", body, depth=1, current="evolution.html")
 
+    def _round_audit(self, rnd: Any) -> list[Child]:
+        """Show selection evidence without loading tasks or executing anything."""
+        config = rnd.config
+        audit = rnd.screening
+        if config is None and audit is None:
+            return [tag("p", "This older round has no persisted screening audit.", cls="muted")]
+
+        parts: list[Child] = [tag("h2", "Experiment configuration")]
+        if config:
+            data = config.config
+            screen = data.get("screening", {}) if isinstance(data.get("screening"), dict) else {}
+            budget = data.get("budget_usd")
+            dev = data.get("dev") if isinstance(data.get("dev"), dict) else {}
+            selection = data.get("selection") if isinstance(data.get("selection"), dict) else {}
+            parts.append(
+                tag(
+                    "div",
+                    tag("p", tag("b", "Configuration: "), tag("code", config.config_sha)),
+                    tag(
+                        "p",
+                        "Proposer ",
+                        data.get("proposer", "–"),
+                        "; strategy ",
+                        screen.get("strategy", "full"),
+                        "; finalists ",
+                        screen.get("keep", "–"),
+                        "; seed ",
+                        screen.get("seed", "–"),
+                        "; generated candidates ",
+                        data.get("count", "–"),
+                        "; budget USD ",
+                        "unbounded" if budget is None else budget,
+                    ),
+                    tag(
+                        "p",
+                        "DEV ",
+                        str(dev.get("checksum", "–"))[:12],
+                        "; SELECTION ",
+                        str(selection.get("checksum", "–"))[:12],
+                        "; harness ",
+                        str(data.get("champion_sha", "–"))[:12],
+                        cls="muted",
+                    ),
+                    cls="card",
+                )
+            )
+        if audit:
+            excluded = [v for v in rnd.decision.verdicts if v.stage == "screened_out"]
+            stages: list[list[Child]] = []
+            for number, stage in enumerate(audit.stages, 1):
+                score = (
+                    ", ".join(
+                        f"{proposal}: {wins:+d}"
+                        for proposal, wins in sorted(stage.net_wins.items())
+                    )
+                    or "–"
+                )
+                stages.append(
+                    [
+                        Num(number),
+                        Num(len(stage.task_ids)),
+                        tag("code", ", ".join(stage.kept) or "–"),
+                        tag("span", score, cls="wide"),
+                    ]
+                )
+            excluded_rows = [
+                [
+                    tag("a", tag("code", verdict.proposal_id), href=f"#{verdict.proposal_id}"),
+                    rnd.proposals.get(verdict.proposal_id).mechanism
+                    if rnd.proposals.get(verdict.proposal_id)
+                    else "–",
+                    "; ".join(verdict.reasons) or "–",
+                ]
+                for verdict in excluded
+            ]
+            parts.extend(
+                [
+                    tag("h2", "DEV screening audit"),
+                    tag(
+                        "p",
+                        f"{len(audit.validated)} validated candidates; "
+                        f"{len(audit.kept)} finalists; "
+                        f"{audit.candidate_task_pairs} recorded candidate-task evaluations. ",
+                        "The full DEV and SELECTION gates still decide the winner.",
+                        cls="lead",
+                    ),
+                    table(["Stage", Num("DEV tasks"), "Kept", "Net strict wins"], stages)
+                    if stages
+                    else tag(
+                        "p",
+                        "No partial DEV stage. This strategy shortlisted directly.",
+                        cls="muted",
+                    ),
+                    tag("h3", "Excluded before full DEV"),
+                    table(["Proposal", "Mechanism", "Reason"], excluded_rows)
+                    if excluded_rows
+                    else tag("p", "No valid proposal was excluded by screening.", cls="muted"),
+                ]
+            )
+        return parts
+
     def _dev_breakdown(self, attempt: Any) -> Safe:
         if not attempt.dev_delta_by_category_pp and not attempt.dev_regressions:
             return Safe("")
@@ -961,12 +1231,7 @@ class Site:
         cards: list[Child] = []
         for r in self.store.releases:
             h = r["holdout"]
-            status_kind = {
-                "RELEASE_READY": "good",
-                "CHAMPION": "good",
-                "REJECTED_HOLDOUT": "bad",
-                "ROLLED_BACK": "warn",
-            }.get(str(r.get("status")), "neutral")
+            status_kind = self._release_kind(r)
             per_category = [
                 [
                     name,
@@ -1048,13 +1313,13 @@ class Site:
                     else "",
                     tag("p", tag("b", "Gate: "), "passed" if r.get("passed") else "failed"),
                     tag("ul", [tag("li", reason) for reason in r.get("reasons") or []]),
-                    tag("p", tag("b", "Reviewer: "), r.get("reviewer") or "not approved yet")
-                    if r.get("status") != "REJECTED_HOLDOUT"
-                    else "",
+                    self._review_status(r),
                     self._shadow(r.get("shadow") or []),
+                    self._rollback_evidence(r),
                     self._lineage(str(r.get("baseline_sha")), str(r.get("candidate_sha"))),
                     tag("details", tag("summary", "Patch"), diff_block(r.get("patch") or "")),
                     cls="card",
+                    id=str(r.get("release_id")),
                 )
             )
         body = [
@@ -1071,9 +1336,56 @@ class Site:
             body.append(tag("p", "No release recorded.", cls="muted"))
         return page("Releases", body, current="releases.html")
 
+    def _review_status(self, release: dict[str, Any]) -> Safe:
+        """The dashboard explains state. It cannot approve or roll back a release."""
+        status = str(release.get("status"))
+        reviewer = release.get("reviewer")
+        if status == "REJECTED_HOLDOUT":
+            label, kind, message = (
+                "human approval unavailable",
+                "bad",
+                "The sealed holdout gate did not pass.",
+            )
+        elif status == "ROLLED_BACK":
+            label, kind, message = (
+                "rolled back",
+                "warn",
+                "The promoted harness was restored to its previous champion.",
+            )
+        elif reviewer:
+            label, kind, message = (
+                "human approval recorded",
+                "good",
+                f"Approved by {reviewer}.",
+            )
+        else:
+            label, kind, message = (
+                "awaiting human approval",
+                "warn",
+                "The dashboard cannot approve this release.",
+            )
+        return tag(
+            "div",
+            tag("h3", "Review status"),
+            tag("p", badge(label, kind), " ", message),
+            tag(
+                "p",
+                "Recorded reviewer: ",
+                reviewer or "none",
+                ". Harness application: ",
+                "recorded" if release.get("target") else "not applied",
+                cls="muted",
+            ),
+            cls="card",
+        )
+
     def _shadow(self, checks: list[dict[str, Any]]) -> Safe:
         if not checks:
-            return Safe("")
+            return tag(
+                "div",
+                tag("h3", "Shadow checks"),
+                tag("p", "No shadow check recorded.", cls="muted"),
+            )
         rows: list[list[Child]] = []
         for c in checks:
             verdict = str(c.get("verdict"))
@@ -1081,7 +1393,14 @@ class Site:
             rows.append(
                 [
                     tag("code", str(c.get("shadow_id"))),
-                    badge(verdict, "good" if verdict == "PASS" else "bad"),
+                    badge(
+                        verdict,
+                        "good"
+                        if verdict == "PASS"
+                        else "warn"
+                        if verdict == "NEEDS_MORE_TRAFFIC"
+                        else "bad",
+                    ),
                     Num(c.get("n_requests")),
                     "; ".join(
                         f"{arm}: " + ", ".join(f"{k} {v}" for k, v in sorted(stats.items()))
@@ -1092,6 +1411,7 @@ class Site:
                     else "–",
                     Num(mult(c.get("cost_multiplier"))),
                     Num(mult(c.get("p95_latency_multiplier"))),
+                    "yes" if c.get("rates_judged") else "no",
                     tag("span", "; ".join(map(str, c.get("breaches") or [])) or "–", cls="wide"),
                 ]
             )
@@ -1106,10 +1426,43 @@ class Site:
                     "Statuses",
                     Num("Cost"),
                     Num("p95"),
+                    "Rates judged",
                     "Breaches",
                 ],
                 rows,
             ),
+        )
+
+    def _rollback_evidence(self, release: dict[str, Any]) -> Safe:
+        release_id = release.get("release_id")
+        events = [
+            event
+            for event in self.store.registry
+            if event.get("release_id") == release_id and event.get("stage") == "shadow"
+        ]
+        if not events:
+            return Safe("")
+        rows = [
+            [
+                event.get("at", "–"),
+                badge(
+                    str(event.get("status")),
+                    "warn" if event.get("status") == "ROLLED_BACK" else "bad",
+                ),
+                event.get("verdict", "–"),
+                tag("code", str(event.get("shadow_id", "–"))),
+                tag(
+                    "span",
+                    str(event.get("reason") or event.get("rollback_error") or "–"),
+                    cls="wide",
+                ),
+            ]
+            for event in events
+        ]
+        return tag(
+            "div",
+            tag("h3", "Rollback evidence"),
+            table(["At", "Registry status", "Shadow verdict", "Shadow", "Reason"], rows),
         )
 
     def _lineage(self, baseline: str, candidate: str) -> Safe:
@@ -1233,9 +1586,17 @@ class Site:
             )
             payload: list[Child] = []
             if span.input is not None:
-                payload.append(tag("div", tag("span", "input", cls="muted"), pre(span.input)))
+                payload.append(
+                    tag("div", tag("span", "input", cls="muted"), pre(_display_payload(span.input)))
+                )
             if span.output is not None:
-                payload.append(tag("div", tag("span", "output", cls="muted"), pre(span.output)))
+                payload.append(
+                    tag(
+                        "div",
+                        tag("span", "output", cls="muted"),
+                        pre(_display_payload(span.output)),
+                    )
+                )
             nested = children.get(span.span_id, [])
             return tag(
                 "li",
@@ -1259,7 +1620,7 @@ class Site:
             [
                 Num(e.get("seq")),
                 tag("code", e.get("operation")),
-                f"{e.get('table')}/{e.get('id')}",
+                f"{e.get('table')}/record",
                 _changes(e.get("before"), e.get("after")),
             ]
             for e in events
@@ -1304,8 +1665,16 @@ class Site:
             table([Num("After call"), Num("Writes so far"), "Changed records"], cp_rows),
             tag(
                 "div",
-                tag("details", tag("summary", "Initial state"), pre(world.get("initial"))),
-                tag("details", tag("summary", "Final state"), pre(world.get("final"))),
+                tag(
+                    "details",
+                    tag("summary", "Initial state summary"),
+                    pre(_state_summary(world.get("initial"))),
+                ),
+                tag(
+                    "details",
+                    tag("summary", "Final state summary"),
+                    pre(_state_summary(world.get("final"))),
+                ),
                 cls="cols",
             ),
         )
@@ -1333,7 +1702,7 @@ class Site:
                 ["Fixture", tag("code", short(r.fixture_sha))],
                 ["Mode", r.mode],
                 ["Status", badge(r.status, "good" if r.status == "ok" else "bad")],
-                ["Error", r.error or "–"],
+                ["Error", _redacted_text(r.error) if r.error else "–"],
                 [
                     "Tool calls",
                     f"{r.tool_calls} ({r.live_tool_calls} live)",
@@ -1345,14 +1714,21 @@ class Site:
         body = [
             tag("h1", "Run ", tag("code", r.run_id)),
             facts,
-            tag("h2", "Output"),
-            pre(r.output.model_dump()) if r.output else tag("p", "No output.", cls="muted"),
+            tag("h2", "Output summary"),
+            pre(_display_payload(r.output.model_dump()))
+            if r.output
+            else tag("p", "No output.", cls="muted"),
             tag("h2", "Experiments that used this run") if context_rows else "",
             table(["Experiment", "Side", Num("Success"), "Diff"], context_rows)
             if context_rows
             else "",
             tag("h2", f"Span tree ({len(data.spans)} spans)"),
-            tag("p", "Payloads are stored redacted; they are shown as recorded.", cls="muted"),
+            tag(
+                "p",
+                "Payloads are structurally summarized here. Text, model replies and record values "
+                "are redacted in this view.",
+                cls="muted",
+            ),
             self._span_tree(data.spans),
             self._world(data.world, 1) if data.world else "",
         ]
@@ -1376,7 +1752,11 @@ class Site:
             ["Tool calls", Num(ra.tool_calls), Num(rb.tool_calls)],
             ["Cost", Num(f"{ra.cost_units:.4g}"), Num(f"{rb.cost_units:.4g}")],
             ["Latency (ms)", Num(f"{ra.latency_ms:.1f}"), Num(f"{rb.latency_ms:.1f}")],
-            ["Error", ra.error or "–", rb.error or "–"],
+            [
+                "Error",
+                _redacted_text(ra.error) if ra.error else "–",
+                _redacted_text(rb.error) if rb.error else "–",
+            ],
         ]
         facts_cls = [
             None,
@@ -1402,9 +1782,15 @@ class Site:
         result_rows: list[list[Child]] = []
         result_cls: list[str | None] = []
         for i in range(max(len(results_a), len(results_b))):
-            left = results_a[i] if i < len(results_a) else "–"
-            right = results_b[i] if i < len(results_b) else "–"
-            result_rows.append([Num(i + 1), tag("code", left), tag("code", right)])
+            left = results_a[i] if i < len(results_a) else None
+            right = results_b[i] if i < len(results_b) else None
+            result_rows.append(
+                [
+                    Num(i + 1),
+                    "returned" if left is not None else "–",
+                    "returned" if right is not None else "–",
+                ]
+            )
             result_cls.append(same(left, right))
         calls_a = [s for s in a.spans if s.operation == "tool.call"]
         calls_b = [s for s in b.spans if s.operation == "tool.call"]
@@ -1458,11 +1844,19 @@ class Site:
                 _state_changes(final_a, final_b),
             ]
         body += [
-            tag("h2", "Outputs"),
+            tag("h2", "Output summaries"),
             tag(
                 "div",
-                tag("div", tag("h3", "A"), pre(ra.output.model_dump() if ra.output else None)),
-                tag("div", tag("h3", "B"), pre(rb.output.model_dump() if rb.output else None)),
+                tag(
+                    "div",
+                    tag("h3", "A"),
+                    pre(_display_payload(ra.output.model_dump()) if ra.output else None),
+                ),
+                tag(
+                    "div",
+                    tag("h3", "B"),
+                    pre(_display_payload(rb.output.model_dump()) if rb.output else None),
+                ),
                 cls="cols",
             ),
         ]
@@ -1643,12 +2037,11 @@ def _prediction(p: Proposal) -> str:
 
 def _changes(before: Any, after: Any) -> Safe:
     if not isinstance(before, dict) or not isinstance(after, dict):
-        return tag("code", f"{before!r} → {after!r}")
-    keys = sorted(set(before) | set(after))
+        return tag("span", "value changed", cls="muted")
     parts = [
-        tag("div", tag("code", k), f": {before.get(k)!r} → {after.get(k)!r}")
-        for k in keys
-        if before.get(k) != after.get(k)
+        tag("div", tag("code", key), ": value changed")
+        for key in sorted(set(before) | set(after))
+        if before.get(key) != after.get(key)
     ]
     return join(parts) if parts else tag("span", "no field changed", cls="muted")
 
@@ -1666,9 +2059,9 @@ def _state_changes(old: Any, new: Any) -> Safe:
             x, y = before.get(record_id), after.get(record_id)
             if x == y:
                 continue
-            label = tag("code", f"{table_name}/{record_id}")
+            label = tag("code", f"{table_name}/record")
             if x is None:
-                items.append(tag("li", label, " added: ", tag("code", repr(y))))
+                items.append(tag("li", label, " added"))
             elif y is None:
                 items.append(tag("li", label, " removed"))
             else:
@@ -1688,8 +2081,8 @@ def _call_cell(span: Span | None) -> Safe:
             badge(span.error_type, "bad") if span.error_type else "",
             tag(
                 "details",
-                tag("summary", "args and output"),
-                pre({"args": args, "output": span.output}),
+                tag("summary", "redacted args and output"),
+                pre(_display_payload({"args": args, "output": span.output})),
             ),
         ]
     )
@@ -1700,10 +2093,38 @@ def _event_cell(event: Any) -> Safe:
         return tag("span", "–", cls="muted")
     return join(
         [
-            tag("code", f"{event.get('operation')} {event.get('table')}/{event.get('id')}"),
+            tag("code", f"{event.get('operation')} {event.get('table')}/record"),
             tag("div", _changes(event.get("before"), event.get("after"))),
         ]
     )
+
+
+def _redacted_text(value: Any) -> str:
+    """Keep the existence of an error while withholding its possibly user-supplied text."""
+    return "[redacted text]" if value is not None else "–"
+
+
+def _display_payload(value: Any) -> Any:
+    """Preserve trace structure but never serialize prompts, replies, or record values."""
+    if isinstance(value, dict):
+        # Tool payloads can use a customer identifier as a dictionary key.
+        return {"fields_redacted": len(value)}
+    if isinstance(value, list | tuple):
+        return {"items_redacted": len(value)}
+    if isinstance(value, str):
+        return "[redacted text]"
+    if value is None:
+        return None
+    return "[redacted value]"
+
+
+def _state_summary(value: Any) -> dict[str, int | str]:
+    if not isinstance(value, dict):
+        return {"state": "unavailable"}
+    return {
+        str(table): len(records) if isinstance(records, dict) else 0
+        for table, records in value.items()
+    }
 
 
 # ====================================================================== build

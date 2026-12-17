@@ -15,19 +15,21 @@ agent:
 
 from __future__ import annotations
 
+import math
 import re
-import sys
 import threading
 from collections import Counter
-from collections.abc import Callable, Iterator
+from collections.abc import Iterator
 from contextlib import contextmanager
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
+from uuid import uuid4
 
 import yaml
 
 from hel.control.policy import load_gate
+from hel.control.spend import SpendLedger, ledger_scope
 from hel.core.adapter import AgentAdapter, get_adapter
 from hel.core.harness import Harness, HarnessError, load_harness, resolve_harness
 from hel.core.types import RunRecord, ScoredRun, Split, Task
@@ -56,10 +58,6 @@ _RUN_LOCK = threading.Lock()
 
 class ToolRefused(PermissionError):
     """The call breaks a rule of the lab (sealed data, spend, human-only steps)."""
-
-
-class SpendCapReached(RuntimeError):
-    """Raised by the guarded model client once the spend cap is used up."""
 
 
 # ------------------------------------------------------------------ helpers
@@ -182,107 +180,53 @@ def _failed(scored: list[ScoredRun]) -> list[dict[str, Any]]:
 
 @dataclass
 class SpendMeter:
-    cap_usd: float | None  # None: deterministic adapter, cost is simulated, no cap
-    spent_usd: float = 0.0
-    model_calls: int = 0
-    refused_calls: int = 0
-    unpriced_models: set[str] = field(default_factory=set)
-    _lock: threading.Lock = field(default_factory=threading.Lock, repr=False)
-
-    @property
-    def cap_reached(self) -> bool:
-        return self.refused_calls > 0
+    ledger: SpendLedger | None = None
+    directory: Path | None = None
 
     def report(self) -> dict[str, Any]:
-        if self.cap_usd is None:
+        if self.ledger is None:
             return {"live_model": False}
+        report = self.ledger.report()
+        entries = report.pop("entries")
+        refused = sum(e["state"] == "refused" for e in entries)
+        exceeded = any(
+            e["state"] == "committed" and e["actual_usd"] > e["estimate_usd"] for e in entries
+        )
         return {
+            **report,
             "live_model": True,
-            "cap_usd": self.cap_usd,
-            "spent_usd": round(self.spent_usd, 6),
-            "model_calls": self.model_calls,
-            "refused_calls": self.refused_calls,
-            "cap_reached": self.cap_reached,
-            "unpriced_models": sorted(self.unpriced_models),
+            "model_calls": sum(e["state"] == "committed" for e in entries),
+            "refused_calls": refused,
+            "cap_reached": bool(refused or exceeded),
+            "ledger": _rel(self.directory / "spend.json") if self.directory else None,
         }
 
 
 @contextmanager
 def spend_guard(adapter: AgentAdapter, max_usd: float | None) -> Iterator[SpendMeter]:
-    """Meter and cap every model call a stochastic adapter makes inside the block.
-
-    Deterministic adapters call no model; their cost units are simulated by fixture
-    tools, so ``max_usd`` does not apply to them. Calls already in flight when the cap
-    is reached still finish, so spend can pass the cap by at most ``max_workers`` calls.
-    """
+    """Reserve shared invocation funds before any model or SDK operation."""
     if adapter.deterministic:
-        yield SpendMeter(cap_usd=None)
+        yield SpendMeter()
         return
     if max_usd is None:
         raise ToolRefused(
             f"adapter {adapter.agent_id!r} calls a paid model; pass max_usd (a USD cap for "
             "this call) to run it live. Cached runs of the same harness and task cost nothing."
         )
-    if not max_usd > 0:
+    if not math.isfinite(max_usd) or max_usd <= 0:
         raise ToolRefused(f"max_usd must be a positive amount of USD, got {max_usd}")
-    from hel.adapters.search_llm.agent import PRICES
-
-    cap = float(max_usd)
-    meter = SpendMeter(cap_usd=cap)
-    ModelFn = Callable[[dict[str, Any]], dict[str, Any]]
-    previous: ModelFn | None = getattr(adapter, "model_fn", None)
-    clients: list[ModelFn] = []
-
-    def client() -> ModelFn:
-        if previous is not None:
-            return previous
-        if not clients:
-            # Looked up at call time, so a patched factory (tests) is honoured.
-            factory: Callable[[], ModelFn] = sys.modules[
-                type(adapter).__module__
-            ]._anthropic_model_fn
-            clients.append(factory())
-        return clients[0]
-
-    def guarded(request: dict[str, Any]) -> dict[str, Any]:
-        model = str(request.get("model"))
-        with meter._lock:
-            if model not in PRICES:
-                # Without a price the spend cannot be capped, so the call never starts.
-                meter.unpriced_models.add(model)
-                raise ToolRefused(f"model {model!r} has no price; its spend cannot be capped")
-            if meter.spent_usd >= cap:
-                meter.refused_calls += 1
-                raise SpendCapReached(f"spend cap of USD {cap} reached")
-            inner = client()
-        reply = inner(request)
-        usage = reply["usage"]
-        price_in, price_out = PRICES[model]
-        cost = (usage["input_tokens"] * price_in + usage["output_tokens"] * price_out) / 1e6
-        with meter._lock:
-            meter.spent_usd += cost
-            meter.model_calls += 1
-        return reply
-
-    adapter.model_fn = guarded  # type: ignore[attr-defined]
-    try:
-        yield meter
-    finally:
-        adapter.model_fn = previous  # type: ignore[attr-defined]
+    directory = artifact_root() / "spend" / f"mcp_{uuid4().hex}"
+    with ledger_scope(max_usd, directory, record_refusals=True) as ledger:
+        yield SpendMeter(ledger, directory)
 
 
 def _incomplete(meter: SpendMeter) -> list[str]:
+    report = meter.report()
     warnings: list[str] = []
-    if meter.unpriced_models:
-        warnings.append(
-            f"no model call was made for {sorted(meter.unpriced_models)}: the model has no "
-            "price, so its spend cannot be capped; those runs ended in error"
-        )
-    if meter.cap_reached:
-        warnings.append(
-            "the spend cap was reached: runs after it ended in error, so success rates "
-            "here are not a measurement; raise max_usd or lower limit and run again"
-        )
+    if report.get("unpriced_models"):
+        warnings.append(f"no price for {report['unpriced_models']}, calls refused")
+    if report.get("cap_reached"):
+        warnings.append("USD reservation failed or its bound was exceeded. Measurement incomplete.")
     return warnings
 
 

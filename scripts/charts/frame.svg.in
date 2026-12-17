@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="$height" viewBox="0 0 1120 $height" role="img" aria-labelledby="name description">
+<title id="name">HEL · $title</title>
+<desc id="description">$description</desc>
+<defs>
+$defs
+<path id="cape" d="M1150 23Q1100 25 1072 54T1018 81L984 86Q962 94 972 103Q989 114 1018 102L1065 96Q1107 85 1150 82Z"/>
+<g id="tower">$tower</g>
+<g id="north" fill="none" stroke="#99b8b6">
+<circle r="25"/><circle r="21" stroke-dasharray="1 5"/><path d="M-32 0H32M0-32V32M-14-14L14 14M14-14L-14 14"/>
+<path d="M0-30L6 0 0 30-6 0Z" fill="#0a2931"/><path d="M0-30L6 0H-6Z" fill="#ffdf97" stroke="none"/>
+</g>
+</defs>
+<style>
+text{font:19px 'JetBrains Mono',Menlo,Consolas,monospace;fill:#d7e9e9}
+.heading{font:italic 36px Georgia,serif;fill:#fff0c8}
+.label{font-size:16px;letter-spacing:2px;fill:#a1cac6}
+.mint{fill:#77e6bf}.gold{fill:#ffd487}.coral{fill:#ffac87}
+.ray{transform-origin:992px 28px;animation:light 9s ease-in-out infinite alternate}
+@keyframes light{from{transform:rotate(154deg)}to{transform:rotate(199deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}.ray{transform:rotate(166deg)}.moving{display:none}}
+</style>
+<rect width="100%" height="100%" fill="url(#ocean)"/>
+<rect width="100%" height="100%" fill="url(#grid)"/>
+<g fill="none" stroke="#79cfc3" stroke-opacity=".22">
+<use href="#cape" stroke-width="54" opacity=".23"/>
+<path d="M1140 3Q1106-1 1044 45T967 72Q930 84 952 110T1067 120Q1092 112 1140 107"/>
+<path d="M1080 -7Q1027 41 977 51T916 89Q902 128 970 144T1140 127"/>
+<path d="M1040 -8Q1009 23 950 36T894 106Q905 177 1130 165"/>
+</g>
+<use href="#cape" fill="#50a797" stroke="#edd39c" stroke-width="2"/>
+<use href="#cape" fill="url(#sand)"/>
+<path class="ray" d="M992 26l348-54V84L992 30Z" fill="url(#light)"/>
+<use href="#tower" transform="translate(992 28) scale(.5)"/>
+<use href="#north" transform="translate(64 59)"/>
+<text class="label" x="120" y="41">HEL   /   $sheet</text>
+<text class="heading" x="118" y="86">$title</text>
+<path d="M35 119H1085" stroke="#78b8b8" opacity=".45"/>
+$body
+</svg>

@@ -1,0 +1,17 @@
+{
+  "schema": "p12-template-review-v1",
+  "version": "p12-dev-v1",
+  "bundle_sha256": "d71bd89cbfd095606b9d6469040de27a1100a37d61d56aed7b8e65b13e92fd89",
+  "reviewer": "Project owner",
+  "reviewed_on": "2026-12-16",
+  "decision": "accept",
+  "scope": "Explicit owner approval of six template rules for all 288 DEV cases. No writes or promotion.",
+  "rules": {
+    "amount": "Repeated full captures with excess support a duplicate claim. Equal total does not.",
+    "payment_timing": "The day does not change the conclusion about outstanding excess.",
+    "conflicting_status": "A failed second capture does not establish a duplicate.",
+    "partial_refund": "Residual excess persists after partial settlement. No further refund after full settlement.",
+    "ambiguous_consent": "Only explicit consent confirms consent. A separate authorization is still required.",
+    "wording": "Both equivalent split-payment descriptions have the same verdict."
+  }
+}
