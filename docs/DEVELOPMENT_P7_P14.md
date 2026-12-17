@@ -12,7 +12,7 @@ Checked items describe local evidence. The [first offline record](research/p7-p8
 |---|---|---|
 | P7 | [V3 regression](research/p7-v3.md) — 288/288 reviewed DEV labels matched | Original v2 coverage failed. Fresh calibration still required. |
 | P8 | [Operators](research/p8-operators.md) and [matched replay](research/p8-matched.md) — 2,000 historical rows reproduced | Full remains the default. No live savings claim. |
-| P9 | [Limited GO](adr/0015-tool-sandbox-static-admission.md) and [Docker trial](research/p9-trial.md) | Both patches rolled back. No general executor or deployment. |
+| P9 | [Limited GO](adr/0017-tool-sandbox-static-admission.md) and [Docker trial](research/p9-trial.md) | Both patches rolled back. No general executor or deployment. |
 | P10 | [Matrix](research/p10-matrix.md), [paired review](research/p10-review.md), [archive](research/p10-archive.md) and [accepted ABSTAIN](research/p10-archive-signoff.json) | Existing configuration retained. No deployment. |
 | P11 | [Routing and handoffs](research/p11-routing.md) | [Paired archive](research/p11-archive.md) and [DEV fallback](research/p11-shadow.md). NO_CHANGE. No live routing. |
 | P12 | [Reviewed DEV freeze](research/p12-review.md) — 288 cases across 144 pairs, six templates | Three public reservations. No sealed publication or promotion. |

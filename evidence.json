@@ -246,7 +246,7 @@
     "sources": {
       "orders_v1": {
         "path": "docs/guide.md",
-        "sha256": "87997716ef0c96bc18623eb221bd209d04f37d642153c000e99bcd8dbfca253a"
+        "sha256": "81bf7dc844f95affcd56e6c49257041321d4f92f80750198d9501b8360f6bd34"
       },
       "orders_v2": {
         "path": "docs/adr/0014-held-out-situations.md",

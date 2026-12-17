@@ -1,4 +1,4 @@
-# ADR-0014 · Invocation budgets and DEV experience
+# ADR-0016 · Invocation budgets and DEV experience
 
 Implemented locally 2026-12-16. Supersedes the post-call spend guard in ADR-0012
 and aggregate feedback to proposers in ADR-0006. Release policy is unchanged.

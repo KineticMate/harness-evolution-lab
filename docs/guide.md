@@ -124,7 +124,7 @@ for the proposer and the retail extra for the tau runtime.
 ## Budgets, experience and calibration
 
 See the [equal-budget study](research/gear/matched.md) and
-[accounting decision](adr/0014-invocation-budgets-and-experience.md).
+[accounting decision](adr/0016-invocation-budgets-and-experience.md).
 Use `--budget-usd` on evolve, run, eval run/smoke/compare/noise and replay rerun/fork.
 Evolution writes spend.json and spend.jsonl beside its summary. Other metered CLI
 and MCP invocations write under artifacts/spend. Caps apply to API-equivalent
@@ -336,7 +336,7 @@ families, 3 runs per task. Strict success 0.711 -> 1.000, +28.89 pp, 95% CI
 
 What this does and does not show: the gain held on tasks the loop never saw, and the
 holdout estimate (+28.9 pp) is close to the biased SELECTION one (+33.0 pp). The
-holdout uses the same request types as DEV and SELECTION (issue #17), so it shows
+holdout uses the same request types as DEV and SELECTION, so it shows
 generalisation to new orders and phrasings of known request types, not to new request
 types. The winning prompt lists exactly those types. These are single evaluations; run
 `hel eval noise` before you compare a later candidate against this one.
@@ -528,7 +528,7 @@ generated `dashboard/`.
 
 ## Where this departs from the specification
 
-The specification ([`Harness_Evolution_Lab_MASTER_SPEC.md`](../Harness_Evolution_Lab_MASTER_SPEC.md),
+The specification ([`Harness_Evolution_Lab_MASTER_SPEC.md`](origin/Harness_Evolution_Lab_MASTER_SPEC.md),
 in Polish) is the product brief. The decisions below are recorded in
 [`docs/adr`](adr).
 
@@ -561,10 +561,11 @@ in Polish) is the product brief. The decisions below are recorded in
   families in the small categories so regressions show up where the proposer can
   see them, and more repeats to push the false-rejection rate below 15%.
 - **Harder scenarios for the model-backed twin agent.** `orders-llm` now has a
-  holdout-confirmed improvement, but its request types are shared across splits
-  (issue #17). Missing: held-out request types, generated scenario phrasings and
-  richer perturbations (stale reads, concurrent writes, injected instructions in
-  records; the last exists only as a test).
+  holdout-confirmed improvement, but in `orders-v1` its request types are shared across
+  splits. [`orders-v2`](adr/0014-held-out-situations.md) later held out five request
+  situations. It includes instructions embedded in order notes (`record_injection`)
+  and payment records (`memo_injection`). Generated phrasings, stale reads and
+  concurrent writes remain open work.
 - **Canary on live traffic.** There is no production traffic. `hel release shadow`
   compares a promoted harness with the previous one on a stream generated from DEV
   wording and rolls back automatically; its thresholds are proposed, not decided

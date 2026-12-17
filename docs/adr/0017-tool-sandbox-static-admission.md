@@ -1,4 +1,4 @@
-# ADR-0015 · Static admission for executable tool evolution
+# ADR-0017 · Static admission for executable tool evolution
 
 Status — **limited GO on 2026-12-16**. Following the initial NO-GO and
 [reference isolation checks](../research/p9-runner.md), the owner approved
