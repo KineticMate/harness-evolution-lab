@@ -1,6 +1,6 @@
 # Agent Bootstrap Prompt — Harness Evolution Lab
 
-Build an **eval-driven, replayable, framework-agnostic agent harness improvement platform** based on `../Harness_Evolution_Lab_MASTER_SPEC.md`.
+Build an **eval-driven, replayable, framework-agnostic agent harness improvement platform** based on `Harness_Evolution_Lab_MASTER_SPEC.md`.
 
 ## First milestone
 

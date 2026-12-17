@@ -16,7 +16,7 @@ Read root `GLOSSARY.md` and the relevant decision records in `docs/adr/`. See
 ## Project
 
 Harness Evolution Lab: start with `llms.txt`, then use `README.md` for the architecture
-and CLI, `docs/adr/` for decisions and `Harness_Evolution_Lab_MASTER_SPEC.md` (Polish)
+and CLI, `docs/adr/` for decisions and `docs/origin/Harness_Evolution_Lab_MASTER_SPEC.md` (Polish)
 for the original product brief.
 
 - Setup: `python3 -m venv .venv && .venv/bin/pip install -e '.[dev]'`

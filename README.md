@@ -6,15 +6,13 @@
 
 **How much of agent performance comes from the model, and how much comes from the harness?**
 
-We improved Claude Haiku's task success from 71.1% to 100% on a [sealed benchmark](#orders-on-live-models) without changing the model.
+HEL is an agent harness lab in plain Python, with no agent framework. A [runtime](#runtime-plan-act-verify) plans, acts and checks the resulting state before it reports success. An evolution loop proposes harness changes and promotes one only after a sealed holdout and human approval.
 
-Then we tried to prove ourselves wrong.
+On a simulated order service, Claude Haiku 5.5 rose from 71.1% to 100% on [sealed tasks](#orders-on-live-models) without a model change. Then we tried to prove ourselves wrong. **Most of that gain came from telling the agent the shop policy.** The policy alone reached 96.7% in a [separate pilot](#shop-policy).
 
 [![Orders results. Claude Haiku 5.5 on a simulated order service. Orders v1 sealed holdout rises from 71.1% to 100%. Orders v2 rises from 74.5% to 99.7%. A policy-only pilot reaches 96.7%.](assets/readme/orders.svg)](assets/readme/orders.svg)
 
-*In a [separate pilot](#shop-policy), giving Haiku the shop policy alone brought it to 96.7%.*
-
-[Orders](#orders-on-live-models) · [Quickstart](#quickstart) · [What helped?](#what-actually-helped) · [Where HEL loses](#where-hel-loses) · [Architecture](#architecture) · [Offline demo](#offline-helpdesk-demo) · [SDK](#python-sdk) · [MCP](#mcp) · [Limits](#limitations-and-reproducibility)
+[Orders](#orders-on-live-models) · [What helped?](#what-actually-helped) · [Runtime](#runtime-plan-act-verify) · [Quickstart](#quickstart) · [Where HEL loses](#where-hel-loses) · [Architecture](#architecture) · [Offline demo](#offline-helpdesk-demo) · [SDK](#python-sdk) · [MCP](#mcp) · [Limits](#limitations-and-reproducibility)
 
 **For agents** · [Start here](llms.txt) · [Results and limits (JSON)](evidence.json) · [Verify locally](AGENTS.md)
 
@@ -24,7 +22,7 @@ Then we tried to prove ourselves wrong.
 
 When a customer cancels a paid order before shipment, the agent must cancel the order **and** refund each captured payment. HEL checks the simulated shop’s final state. A missing refund fails the task.
 
-We ran Claude Haiku 5.5 with both harnesses. The [baseline](tests/fixtures/orders-llm-agent-v0.1.0/prompts/system.md) told the agent to follow the customer's request. The proposer could read the shop policy. HEL selected a [decision table](harnesses/orders-llm-agent/prompts/system.md) and shorter tool descriptions on v1, then tested the same harness on v2.
+We ran Claude Haiku 5.5 with both harnesses. The [baseline](tests/fixtures/orders-llm-agent-v0.1.0/prompts/system.md) has two sentences. It tells the agent to follow the customer's request and does not state the refund rule that the grader checks. The proposer could read the shop policy. HEL selected a [decision table](harnesses/orders-llm-agent/prompts/system.md) and shorter tool descriptions on v1, then tested the same harness on v2. The comparison is therefore a harness without the rules against an evolved harness, not an expert-written harness against an evolved one. [What actually helped](#what-actually-helped) separates the two effects.
 
 | Sealed evaluation | Tasks / families | Baseline → revised | Gain with 95% CI |
 |:--|--:|--:|--:|
@@ -33,36 +31,6 @@ We ran Claude Haiku 5.5 with both harnesses. The [baseline](tests/fixtures/order
 | ↳ v2 subset · new situations | 75 / 25 | 77.8% → 99.1% | **+21.3 pp** [+6.7, +37.3] |
 
 V1 varied the wording and orders for familiar requests. V2 also held back five request categories from tuning and selection. Each harness ran three times per task. We computed paired bootstrap intervals over task families. [Source data](docs/research/orders/aggregates.json)
-
-## Quickstart
-
-Run the offline helpdesk demo with Python 3.11+ on macOS or Linux. It needs no API key or Docker.
-
-```bash
-git clone https://github.com/KineticMate/harness-evolution-lab.git
-cd harness-evolution-lab
-python3 -m venv .venv
-. .venv/bin/activate
-python -m pip install -e .
-hel demo
-```
-
-Expect `Selected G2` and `Release NO_CHANGE`. G2 prevented unsafe writes but completed no additional tickets. [See the replay](#offline-helpdesk-demo).
-
-<details>
-<summary>Inspect a trace, save a run or run the tests</summary>
-
-```bash
-hel runtime inspect docs/research/p23/handoff/lost_ack.json
-hel runtime evolve artifacts/my-first-run
-hel runtime audit-evolution docs/research/p23/evolution
-python -m pip install -e '.[dev]'
-pytest -q
-```
-
-[CLI reference](docs/guide.md#cli) · [Adapter contract](docs/adapter-contract.md) · [Glossary](GLOSSARY.md)
-
-</details>
 
 ## What actually helped?
 
@@ -109,6 +77,53 @@ The comparison used 20 search families with three repeats and 18 orders families
 | Orders | Sonnet | 18/18 → 18/18 | $0.39 |
 
 [Aggregate report](docs/research/p10-archive.md)
+
+</details>
+
+## Runtime: plan, act, verify
+
+The runtime does not accept the agent's claim of success. A separate verifier checks the simulated world and the write history before a task counts as done.
+
+- **Loop** · [The loop](hel/runtime/loop.py) checks each cost estimate before dispatch and charges actual receipts, including failed attempts. A write needs a declared capability and a matching idempotency key on the action and the receipt.
+- **Delivery faults** · A ticket API that returns HTTP 202 without a commit is rejected. A write confirmed after an HTTP 504 goes to reconciliation, not to a blind retry. [Nine fault variants](docs/runtime.md#handoff-outcomes) replay identically from recorded tool cassettes.
+- **Memory** · [Scoped memory](hel/runtime/memory.py) keys each record by tenant, workspace, user, agent and dataset version. Stale, conflicting or other-user preferences lead to a clarifying question, not an action. Memory text stays untrusted.
+- **Skills** · [Skill packages](hel/runtime/skills.py) are data only, with no code loader or callbacks. The runtime keeps all execution capabilities. In the [skill comparison](docs/runtime.md#reading-the-results), a handoff skill alone raised DEV from 3/6 to 4/6 but proposed three unsafe actions across DEV and the public challenge. Adding a clarification skill reached 6/6 with none.
+- **Slack** · An [offline Slack adapter](hel/runtime/slack.py) checks HMAC signatures, rejects stale events and maps each event to a memory scope.
+
+```bash
+hel demo tickets
+hel runtime inspect docs/research/p23/handoff/lost_ack.json
+```
+
+This evidence is offline. It uses scripted planners, synthetic signatures and a stub transport. It tests fault paths, not model quality. [Runtime guide](docs/runtime.md)
+
+## Quickstart
+
+Run the offline helpdesk demo with Python 3.11+ on macOS or Linux. It needs no API key or Docker.
+
+```bash
+git clone https://github.com/KineticMate/harness-evolution-lab.git
+cd harness-evolution-lab
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -e .
+hel demo
+```
+
+Expect `Selected G2` and `Release NO_CHANGE`. G2 prevented unsafe writes but completed no additional tickets. [See the replay](#offline-helpdesk-demo).
+
+<details>
+<summary>Inspect a trace, save a run or run the tests</summary>
+
+```bash
+hel runtime inspect docs/research/p23/handoff/lost_ack.json
+hel runtime evolve artifacts/my-first-run
+hel runtime audit-evolution docs/research/p23/evolution
+python -m pip install -e '.[dev]'
+pytest -q
+```
+
+[CLI reference](docs/guide.md#cli) · [Adapter contract](docs/adapter-contract.md) · [Glossary](GLOSSARY.md)
 
 </details>
 
@@ -217,4 +232,4 @@ python3 docs/research/bfcl/check.py
 
 ## Documentation
 
-[Glossary](GLOSSARY.md) · [Verification guide](AGENTS.md) · [Orders v2](docs/adr/0014-held-out-situations.md) · [Model tier study](docs/adr/0015-model-tier-study.md) · [Runtime](docs/runtime.md) · [Design decisions](docs/adr) · [License](LICENSE)
+[Glossary](GLOSSARY.md) · [Verification guide](AGENTS.md) · [Orders v2](docs/adr/0014-held-out-situations.md) · [Model tier study](docs/adr/0015-model-tier-study.md) · [Runtime](docs/runtime.md) · [Research records](docs/research/README.md) · [Design decisions](docs/adr) · [Original brief](docs/origin/README.md) · [License](LICENSE)

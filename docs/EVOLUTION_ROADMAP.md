@@ -15,7 +15,7 @@ experiment can end in NO_CHANGE.
 
 Local status, 2026-12-16. Checks indicate local implementation and offline verification.
 No remote code delivery yet. See the [pilot results](research/gear/pilot.md),
-[matched comparison](research/gear/matched.md), [budget and experience decision](adr/0014-invocation-budgets-and-experience.md)
+[matched comparison](research/gear/matched.md), [budget and experience decision](adr/0016-invocation-budgets-and-experience.md)
 and [A/A measurement](research/noise-calibration.md). Issue 6 remains open for
 the five-repeat study. P2.4 covers the tooling and archived calibration only.
 
