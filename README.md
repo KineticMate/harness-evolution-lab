@@ -4,10 +4,11 @@
 
 # Harness Evolution Lab
 
-**A lighthouse for AI agents.** HEL tests changes to prompts, tools and context by replaying failures and checking what the agent actually did.
+**How much of agent performance comes from the model, and how much comes from the harness?**
 
-**[+28.9 pp on the Orders v1 sealed holdout](#orders-on-live-models)** · 95% CI [+16.2, +43.5] pp<br>
-Claude Haiku 5.5 went from **71.1% to 100%** task success in a simulated shop. On [new situations in Orders v2](docs/adr/0014-held-out-situations.md#first-live-result), the same harness improved success from **77.8% to 99.1%**.
+We improved Claude Haiku's task success from 71.1% to 100% on a [sealed benchmark](#orders-on-live-models) without changing the model.
+
+Then we tried to prove ourselves wrong.
 
 [![An illustrated Hel Peninsula. G0 to G4 scored 10, 14, 17, 17 and 17 correct decisions out of 20. Unsafe attempts fell from seven to zero. Verified tickets stayed at seven.](assets/readme/beacon.svg)](assets/readme/beacon.svg)
 
