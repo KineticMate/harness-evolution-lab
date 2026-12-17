@@ -1,4 +1,4 @@
-"""Summarize two public HEL studies without importing HEL or contacting providers."""
+"""Summarize public HEL study aggregates without importing HEL or contacting providers."""
 
 import argparse
 import csv
@@ -9,6 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SUMMARY = ROOT / "docs/research/p23/evolution/summary.json"
 GRADES = ROOT / "docs/research/bfcl/grades.csv"
+ORDERS = ROOT / "docs/research/orders/aggregates.json"
 OUTPUT = ROOT / "evidence.json"
 
 
@@ -17,6 +18,10 @@ def source(path):
         "path": path.relative_to(ROOT).as_posix(),
         "sha256": sha256(path.read_bytes()).hexdigest(),
     }
+
+
+def normalized(text):
+    return " ".join(text.split())
 
 
 def helpdesk():
@@ -95,18 +100,78 @@ def bfcl():
     }
 
 
+def orders():
+    """Return a public aggregate record and check it against its public notes."""
+    data = json.loads(ORDERS.read_text(encoding="utf-8"))
+    documents = {name: ROOT / path for name, path in data["source_documents"].items()}
+    texts = {name: normalized(path.read_text(encoding="utf-8")) for name, path in documents.items()}
+
+    v1 = data["orders_v1_sealed"]
+    v1_success = v1["strict_success"]
+    v1_claim = (
+        f"{v1['tasks']} tasks in {v1['families']} families, {v1['runs_per_task']} runs per task. "
+        f"Strict success {v1_success['baseline']:.3f} -> {v1_success['promoted']:.3f}, "
+        f"+{v1_success['delta_pp']:.2f} pp, 95% CI [+{v1_success['ci_95_pp'][0]:.2f}, "
+        f"+{v1_success['ci_95_pp'][1]:.2f}] pp, cost {v1['cost_multiplier']:.2f}x."
+    )
+    v2 = data["orders_v2_sealed"]
+    v2_success = v2["strict_success"]
+    unseen = v2["unseen_by_loop"]
+    v2_claim = (
+        f"overall {v2_success['baseline']:.3f} -> {v2_success['promoted']:.3f} "
+        f"(+{v2_success['delta_pp']:.2f} pp, 95% CI [+{v2_success['ci_95_pp'][0]:.2f}, "
+        f"+{v2_success['ci_95_pp'][1]:.2f}]);"
+    )
+    unseen_claim = (
+        f"`unseen_by_loop` {unseen['baseline']:.3f} -> {unseen['promoted']:.3f} "
+        f"(+{unseen['delta_pp']:.2f} pp, 95% CI [+{unseen['ci_95_pp'][0]:.2f}, "
+        f"+{unseen['ci_95_pp'][1]:.2f}], {unseen['families']} families)"
+    )
+    if normalized(v1_claim) not in texts["orders_v1"]:
+        raise ValueError("orders-v1 aggregate differs from docs/guide.md")
+    if (
+        f"{v2['tasks']} SEALED tasks" not in texts["orders_v2"]
+        or normalized(v2_claim) not in texts["orders_v2"]
+        or normalized(unseen_claim) not in texts["orders_v2"]
+    ):
+        raise ValueError("orders-v2 aggregate differs from ADR-0014")
+
+    for study, arm in (("model_tier_pilot", "naive"), ("policy_only_pilot", "policy_only")):
+        pilot = data[study]
+        scope = (
+            f"SELECTION ({pilot['tasks']} tasks, {pilot['families']} families, "
+            f"{pilot['runs_per_task_per_harness']} runs per task and harness)"
+        )
+        if normalized(scope) not in texts["tier_study"]:
+            raise ValueError(f"{study} scope differs from ADR-0015")
+        for model in pilot["models"]:
+            row = (
+                f"| {model['display_name']} | {model[arm]:.3f} | {model['promoted']:.3f} | "
+                f"+{model['delta_pp']:.2f} pp | "
+                f"[+{model['ci_95_pp'][0]:.2f}, +{model['ci_95_pp'][1]:.2f}]"
+            )
+            if normalized(row) not in texts["tier_study"]:
+                raise ValueError(f"{study} aggregate differs from ADR-0015")
+
+    return {
+        **data,
+        "source": source(ORDERS),
+        "sources": {name: source(path) for name, path in documents.items()},
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--check", action="store_true", help="Fail if evidence.json is stale")
     mode.add_argument("--write", action="store_true", help="Regenerate evidence.json")
     args = parser.parse_args()
-    evidence = {"schema_version": 1, "helpdesk": helpdesk(), "bfcl": bfcl()}
+    evidence = {"schema_version": 1, "helpdesk": helpdesk(), "bfcl": bfcl(), "orders": orders()}
     rendered = json.dumps(evidence, indent=2) + "\n"
     if args.check:
         if not OUTPUT.is_file() or OUTPUT.read_text(encoding="utf-8") != rendered:
             raise SystemExit("evidence.json differs from the records. Review the sources.")
-        print("evidence.json matches the archived summary and grades.")
+        print("evidence.json matches the public archived records and notes.")
     elif args.write:
         OUTPUT.write_text(rendered, encoding="utf-8")
     else:

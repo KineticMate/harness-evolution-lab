@@ -106,5 +106,156 @@
         }
       }
     }
+  },
+  "orders": {
+    "scope": "Archived aggregate results from live Claude evaluations against a simulated orders service.",
+    "limit": "The public reports omit provider responses. These results measure performance in a simulation.",
+    "source_documents": {
+      "orders_v1": "docs/guide.md",
+      "orders_v2": "docs/adr/0014-held-out-situations.md",
+      "tier_study": "docs/adr/0015-model-tier-study.md"
+    },
+    "orders_v1_sealed": {
+      "comparison": "Baseline versus promoted harness on orders-v1.",
+      "model": "claude-haiku-5-5",
+      "tasks": 105,
+      "families": 35,
+      "runs_per_task": 3,
+      "strict_success": {
+        "baseline": 0.711,
+        "promoted": 1.0,
+        "delta_pp": 28.89,
+        "ci_95_pp": [
+          16.19,
+          43.49
+        ]
+      },
+      "cost_multiplier": 1.1,
+      "limit": "Only the orders and wording changed. Request types were already known."
+    },
+    "orders_v2_sealed": {
+      "comparison": "The unchanged orders-v1 promoted harness versus its baseline on orders-v2.",
+      "model": "claude-haiku-5-5",
+      "tasks": 225,
+      "families": 75,
+      "runs_per_task": 3,
+      "strict_success": {
+        "baseline": 0.745,
+        "promoted": 0.997,
+        "delta_pp": 25.19,
+        "ci_95_pp": [
+          16.74,
+          34.81
+        ]
+      },
+      "unseen_by_loop": {
+        "tasks": 75,
+        "families": 25,
+        "baseline": 0.778,
+        "promoted": 0.991,
+        "delta_pp": 21.33,
+        "ci_95_pp": [
+          6.67,
+          37.33
+        ]
+      },
+      "limit": "The author had read the promoted prompt. The design was not blind."
+    },
+    "model_tier_pilot": {
+      "comparison": "Naive prompt versus promoted harness on orders-v2 SELECTION.",
+      "tasks": 30,
+      "families": 10,
+      "runs_per_task_per_harness": 3,
+      "models": [
+        {
+          "display_name": "Claude Haiku 5.5",
+          "naive": 0.8,
+          "promoted": 1.0,
+          "delta_pp": 20.0,
+          "ci_95_pp": [
+            0.0,
+            50.0
+          ]
+        },
+        {
+          "display_name": "Claude Sonnet 5.5",
+          "naive": 0.833,
+          "promoted": 1.0,
+          "delta_pp": 16.67,
+          "ci_95_pp": [
+            0.0,
+            40.0
+          ]
+        },
+        {
+          "display_name": "Claude Opus 5.5",
+          "naive": 0.767,
+          "promoted": 1.0,
+          "delta_pp": 23.33,
+          "ci_95_pp": [
+            0.0,
+            46.67
+          ]
+        }
+      ],
+      "limit": "Every interval includes zero. Each model saw just ten task families."
+    },
+    "policy_only_pilot": {
+      "comparison": "Policy-only prompt versus promoted harness on orders-v2 SELECTION.",
+      "tasks": 30,
+      "families": 10,
+      "runs_per_task_per_harness": 3,
+      "models": [
+        {
+          "display_name": "Claude Haiku 5.5",
+          "policy_only": 0.967,
+          "promoted": 1.0,
+          "delta_pp": 3.33,
+          "ci_95_pp": [
+            0.0,
+            10.0
+          ]
+        },
+        {
+          "display_name": "Claude Sonnet 5.5",
+          "policy_only": 0.967,
+          "promoted": 1.0,
+          "delta_pp": 3.33,
+          "ci_95_pp": [
+            0.0,
+            10.0
+          ]
+        },
+        {
+          "display_name": "Claude Opus 5.5",
+          "policy_only": 0.967,
+          "promoted": 1.0,
+          "delta_pp": 3.33,
+          "ci_95_pp": [
+            0.0,
+            10.0
+          ]
+        }
+      ],
+      "limit": "Every interval includes zero. The only task separating the two prompts has an ambiguous expected outcome."
+    },
+    "source": {
+      "path": "docs/research/orders/aggregates.json",
+      "sha256": "ab87229df52cf42db17bf190c1b9eafa3adbcf6f2c4aa1c2890d5a4291f11fa3"
+    },
+    "sources": {
+      "orders_v1": {
+        "path": "docs/guide.md",
+        "sha256": "87997716ef0c96bc18623eb221bd209d04f37d642153c000e99bcd8dbfca253a"
+      },
+      "orders_v2": {
+        "path": "docs/adr/0014-held-out-situations.md",
+        "sha256": "c9a62833516115e7988c97910cdd38738a959351f97b02cf7e87eee174efce28"
+      },
+      "tier_study": {
+        "path": "docs/adr/0015-model-tier-study.md",
+        "sha256": "242f75f92ca345bc1f930d1b238c7af1213b8d57639eeab3e368a064a6304a6e"
+      }
+    }
   }
 }
