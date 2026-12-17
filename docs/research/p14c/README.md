@@ -49,3 +49,17 @@ out=artifacts/studies/p14c-replication
 .venv/bin/python -Bm scripts.audit_p14c "$out"
 .venv/bin/python -Bm scripts.render_p14c "$out"
 ```
+
+## Testing the workers on a new revision
+
+The archived study pins its parent protocol and source files. A changed checkout
+or Python version can invalidate those pins. Do not edit the historical
+digests to authorize a new run. On macOS, point `P14_GEAR_ROOT` at a local
+checkout of GEAR revision `8759626a91fbaf8955696489fff9e57427032d6a` and run
+
+```bash
+python -m pytest -q tests/test_p14_runner.py tests/test_run_p14c.py
+```
+
+These synthetic tests exercise pinned upstream workers and task accounting.
+They neither authorize nor reproduce the original comparative study.

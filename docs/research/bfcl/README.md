@@ -16,9 +16,20 @@ public task ID, model, repeat, treatment, correctness, retry and empty output.
 The export supports an arithmetic audit. It excludes provider IDs, model
 outputs and private ledgers. Regrading the original calls, checking token
 usage and authenticating the API responses require additional records.
-The maintainers can replay local records with `python -m scripts.bfcl_four_report`
-and `python -m scripts.bfcl_ablation_report`, then rebuild the CSV with
-`python3 docs/research/bfcl/check.py --export`.
+Full replay also requires the original source revision because the study
+manifests pin source hashes. This distribution separates BFCL helpers from
+the original experiment code. The included grades need no external files.
+
+### Optional reference checks
+
+To check the sampling and reference answers locally, download the pinned
+BFCL wheel as data. The loader verifies its SHA-256 before importing the
+checker. These tests make no model calls.
+
+```bash
+python -m pip download --only-binary=:all: --no-deps bfcl-eval==2026.3.23 -d artifacts/validation/bfcl/vendor
+python -m pytest -q tests/test_bfcl*.py
+```
 
 ## Protocol
 

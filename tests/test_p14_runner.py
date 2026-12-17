@@ -2,7 +2,6 @@
 
 import os
 import signal
-import subprocess
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -86,14 +85,21 @@ def test_unreviewed_study_has_no_attempts(tmp_path, monkeypatch):
     sys.platform != "darwin" or not os.getenv("P14_GEAR_ROOT"),
     reason="optional macOS sandbox with pinned local GEAR",
 )
-def test_synthetic_sandbox_pair():
-    cmd = [
-        sys.executable,
-        "-Bm",
-        "scripts.run_gear_offline",
-        "--gear",
-        str(Path(os.environ["P14_GEAR_ROOT"]).resolve()),
-        "--preflight",
+def test_synthetic_sandbox_pair(tmp_path):
+    # Exercise both workers on synthetic inputs without requesting an archived study.
+    gear = Path(os.environ["P14_GEAR_ROOT"]).resolve()
+    request = runner._request(runner.read_json(REPO / runner.PROTOCOL / "request.json"))
+    runner.stage_sources(gear, request.gear_revision, tmp_path / "code")
+    (tmp_path / "canary").touch()
+    manifest = {
+        "harnesses": stage_fixture(tmp_path / "template"),
+        "operator": request.allowed_mutations[0],
+    }
+    inputs = [
+        {"task_id": "mock.1", "query": "paper clips without metal"},
+        {"task_id": "mock.2", "query": "unit-example-no-hit"},
     ]
-    receipt = subprocess.check_output(cmd, cwd=REPO, text=True, timeout=60)
-    assert "Synthetic preflight passed" in receipt
+    journal = {"attempts": []}
+    runner.run_pair(tmp_path, 11, inputs, request, manifest, journal, tmp_path / "mock")
+    assert [a["engine"] for a in journal["attempts"]] == ["hel", "gear"]
+    assert all(a["status"] == "complete" for a in journal["attempts"])

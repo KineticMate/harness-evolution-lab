@@ -7,13 +7,15 @@ from pathlib import Path
 import pytest
 
 from hel.core.types import Task
+from scripts.p14b_lab import stage
 from scripts.p14c_lab import LazyLab
-from scripts.run_p14c import ENGINES, freeze
+from scripts.run_p14c import ENGINES, stage_worker
 
 
 @pytest.mark.skipif(sys.platform != "darwin" or not os.getenv("P14_GEAR_ROOT"), reason="local GEAR")
 def test_four_arms_charge_only_executed_tasks(tmp_path, monkeypatch):
-    _, _, code, _ = freeze(Path(os.environ["P14_GEAR_ROOT"]), tmp_path)
+    code = stage(Path(os.environ["P14_GEAR_ROOT"]), tmp_path)
+    stage_worker(code)
     assert not list(code.rglob("*fresh*"))
     tasks = [
         Task(
@@ -39,3 +41,11 @@ def test_four_arms_charge_only_executed_tasks(tmp_path, monkeypatch):
             assert lab.executions == [18] + [54] * 5
         if arm == "hybrid":
             assert lab.executions == [18] + [36] * 5
+
+
+def test_study_rejects_changed_parent(tmp_path, monkeypatch):
+    from scripts import run_p14c
+
+    monkeypatch.setattr(run_p14c, "prepare", lambda *_: ([], [], None, {"changed": True}))
+    with pytest.raises(ValueError, match="protocol drift"):
+        run_p14c.freeze(tmp_path, tmp_path)

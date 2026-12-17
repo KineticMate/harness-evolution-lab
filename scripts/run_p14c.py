@@ -24,14 +24,19 @@ from scripts.run_p14b import digest, prepare, timeout
 ENGINES = ("hel", "hybrid", "gear", "random")
 
 
-def freeze(gear, temp):
-    train, test, code, old = prepare(gear, temp)
-    if digest(old) != PIN:
-        raise ValueError("P14.2b protocol drift")
+def stage_worker(code):
+    """Install the lazy worker after staging pinned upstream sources."""
     worker = code / "scripts/p14_worker.py"
     worker.rename(code / "scripts/p14b_worker.py")
     shutil.copyfile(REPO / "scripts/p14c_worker.py", worker)
     shutil.copyfile(REPO / "scripts/p14c_hybrid.py", code / "scripts/p14c_hybrid.py")
+
+
+def freeze(gear, temp):
+    train, test, code, old = prepare(gear, temp)
+    if digest(old) != PIN:
+        raise ValueError("P14.2b protocol drift")
+    stage_worker(code)
     sources = [
         *sorted((REPO / "scripts").glob("p14c_*.py")),
         Path(__file__).resolve(),
