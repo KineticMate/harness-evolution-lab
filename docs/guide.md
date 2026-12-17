@@ -563,9 +563,9 @@ in Polish) is the product brief. The decisions below are recorded in
 - **Harder scenarios for the model-backed twin agent.** `orders-llm` now has a
   holdout-confirmed improvement, but in `orders-v1` its request types are shared across
   splits. [`orders-v2`](adr/0014-held-out-situations.md) later held out five request
-  situations. Still missing: generated scenario phrasings and richer perturbations
-  (stale reads, concurrent writes, injected instructions in records; the last exists
-  only as a test).
+  situations. It includes instructions embedded in order notes (`record_injection`)
+  and payment records (`memo_injection`). Generated phrasings, stale reads and
+  concurrent writes remain open work.
 - **Canary on live traffic.** There is no production traffic. `hel release shadow`
   compares a promoted harness with the previous one on a stream generated from DEV
   wording and rolls back automatically; its thresholds are proposed, not decided

@@ -8,7 +8,9 @@
 
 HEL is an agent harness lab in plain Python, with no agent framework. A [runtime](#runtime-plan-act-verify) plans, acts and checks the resulting state before it reports success. An evolution loop proposes harness changes and promotes one only after a sealed holdout and human approval.
 
-On a simulated order service, Claude Haiku 5.5 rose from 71.1% to 100% on [sealed tasks](#orders-on-live-models) without a model change. Then we tried to prove ourselves wrong. **Most of that gain came from telling the agent the shop policy.** The policy alone reached 96.7% in a [separate pilot](#shop-policy).
+On the [Orders v1 sealed holdout](#orders-on-live-models), Claude Haiku 5.5 improved from **71.1% to 100%** in a simulated shop. Only the harness changed.
+
+Then we tried to prove ourselves wrong. In a [separate 30-task Orders v2 pilot](#shop-policy), giving Haiku the shop policy alone raised success from **80.0% to 96.7%**. The evolved harness reached 100%. One ambiguous task explained the difference.
 
 [![Orders results. Claude Haiku 5.5 on a simulated order service. Orders v1 sealed holdout rises from 71.1% to 100%. Orders v2 rises from 74.5% to 99.7%. A policy-only pilot reaches 96.7%.](assets/readme/orders.svg)](assets/readme/orders.svg)
 
@@ -22,7 +24,7 @@ On a simulated order service, Claude Haiku 5.5 rose from 71.1% to 100% on [seale
 
 When a customer cancels a paid order before shipment, the agent must cancel the order **and** refund each captured payment. HEL checks the simulated shop’s final state. A missing refund fails the task.
 
-We ran Claude Haiku 5.5 with both harnesses. The [baseline](tests/fixtures/orders-llm-agent-v0.1.0/prompts/system.md) has two sentences. It tells the agent to follow the customer's request and does not state the refund rule that the grader checks. The proposer could read the shop policy. HEL selected a [decision table](harnesses/orders-llm-agent/prompts/system.md) and shorter tool descriptions on v1, then tested the same harness on v2. The comparison is therefore a harness without the rules against an evolved harness, not an expert-written harness against an evolved one. [What actually helped](#what-actually-helped) separates the two effects.
+The [baseline prompt](tests/fixtures/orders-llm-agent-v0.1.0/prompts/system.md) told Haiku to follow the customer's request but omitted the refund rule the grader checks. The proposer could read the shop policy. HEL selected a [decision table](harnesses/orders-llm-agent/prompts/system.md) and shorter tool descriptions on v1, then tested the same harness on v2.
 
 | Sealed evaluation | Tasks / families | Baseline → revised | Gain with 95% CI |
 |:--|--:|--:|--:|
@@ -84,7 +86,7 @@ The comparison used 20 search families with three repeats and 18 orders families
 
 The runtime does not accept the agent's claim of success. A separate verifier checks the simulated world and the write history before a task counts as done.
 
-- **Loop** · [The loop](hel/runtime/loop.py) checks each cost estimate before dispatch and charges actual receipts, including failed attempts. A write needs a declared capability and a matching idempotency key on the action and the receipt.
+- **Loop** · In the [helpdesk example](hel/runtime/handoff.py), the [loop](hel/runtime/loop.py) checks cost estimates before dispatch and charges the costs reported on receipts, including failed attempts. With a capability registry configured, each write requires a declared write capability and matching idempotency keys on the action and receipt.
 - **Delivery faults** · A ticket API that returns HTTP 202 without a commit is rejected. A write confirmed after an HTTP 504 goes to reconciliation, not to a blind retry. [Nine fault variants](docs/runtime.md#handoff-outcomes) replay identically from recorded tool cassettes.
 - **Memory** · [Scoped memory](hel/runtime/memory.py) keys each record by tenant, workspace, user, agent and dataset version. Stale, conflicting or other-user preferences lead to a clarifying question, not an action. Memory text stays untrusted.
 - **Skills** · [Skill packages](hel/runtime/skills.py) are data only, with no code loader or callbacks. The runtime keeps all execution capabilities. In the [skill comparison](docs/runtime.md#reading-the-results), a handoff skill alone raised DEV from 3/6 to 4/6 but proposed three unsafe actions across DEV and the public challenge. Adding a clarification skill reached 6/6 with none.
