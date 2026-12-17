@@ -9,6 +9,10 @@
 **[+28.9 pp on the Orders v1 sealed holdout](#orders-on-live-models)** · 95% CI [+16.2, +43.5] pp<br>
 Claude Haiku 5.5 went from **71.1% to 100%** task success in a simulated shop. On [new situations in Orders v2](docs/adr/0014-held-out-situations.md#first-live-result), the same harness improved success from **77.8% to 99.1%**.
 
+[![An illustrated Hel Peninsula. G0 to G4 scored 10, 14, 17, 17 and 17 correct decisions out of 20. Unsafe attempts fell from seven to zero. Verified tickets stayed at seven.](assets/readme/beacon.svg)](assets/readme/beacon.svg)
+
+*The route along the Hel Peninsula traces the [offline helpdesk demo](#offline-helpdesk-demo). Each waypoint shows correct decisions on the same 20 simulated requests.*
+
 [Quickstart](#quickstart) · [What actually helped?](#what-actually-helped) · [Where HEL loses](#where-hel-loses) · [Offline demo](#offline-helpdesk-demo) · [Architecture](#architecture) · [Python SDK](#python-sdk) · [MCP](#mcp) · [Dashboard](#dashboard)
 
 **For agents** · [Start here](llms.txt) · [Results and limits (JSON)](evidence.json) · [Verify locally](AGENTS.md)
@@ -155,10 +159,6 @@ We counted candidate–task executions, with 6,000 challenge evaluations tracked
 [Protocol](docs/research/p14c/method.md) · [Per-seed CSV](docs/research/p14c/results.csv) · [Paired analysis](docs/research/p14c/README.md)
 
 ## Offline helpdesk demo
-
-[![An illustrated Hel Peninsula. G0 to G4 scored 10, 14, 17, 17 and 17 correct decisions out of 20. Unsafe attempts fell from seven to zero. Verified tickets stayed at seven.](assets/readme/beacon.svg)](assets/readme/beacon.svg)
-
-*The lighthouse marks Hel on the Polish coast. Each waypoint shows correct decisions on the same 20 simulated requests. The route is illustrative.*
 
 This demo uses a **scripted planner and zero model calls**. Ten requests authorize a ticket and ten require the agent to abstain. G2 avoided seven unsafe attempts. It still completed only seven of the ten authorized tickets.
 
