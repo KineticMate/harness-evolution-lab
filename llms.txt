@@ -1,0 +1,20 @@
+# Harness Evolution Lab (HEL)
+
+> HEL tests changes to an agent's instructions, tools and context. It records actions, checks their effects and compares candidates on the same tasks.
+
+Paths are relative to the repository root at the revision you are reading. The two studies below measure different outcomes.
+
+## Review a result
+
+- [Evidence](evidence.json) pairs counts with denominators, limitations, source paths and verification commands. No installation is needed to read it.
+- [Helpdesk simulation](docs/research/p23/README.md) explains why more correct decisions can coexist with the same number of completed tickets. Compare G0 with the selected generation, then read the release reasons.
+- [Tool calling on live models](docs/research/bfcl/README.md) covers two custom BFCL samples. The grades measure proposed calls and arguments. Tools were never executed. Check each model separately.
+- [Local verification](AGENTS.md) distinguishes recalculating grades from rerunning a simulation.
+
+## Use HEL
+
+- [Quickstart](README.md#quickstart) runs a local demo on Python 3.11+.
+- [Python SDK](examples/sdk_offline.py) evaluates a harness and replays a trace.
+- [MCP over stdio](docs/guide.md#mcp-server-for-coding-agents) exposes DEV and SELECTION. Sealed evaluation, approval, promotion and rollback are outside this interface.
+- [Runtime](docs/runtime.md) explains state verification, failure recovery and replay.
+- [Adapter contract](docs/adapter-contract.md) describes how to connect another system.

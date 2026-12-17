@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "helpdesk": {
+    "scope": "Offline simulation. Each generation faces the same SELECTION requests.",
+    "limit": "Correct decisions include abstentions. Only verified writes count as tickets.",
+    "source": {
+      "path": "docs/research/p23/evolution/summary.json",
+      "sha256": "024b209fa0d401e270d49974cc117877f5838b5d41b5b8e500b97278b0d673fc"
+    },
+    "protocol": "docs/research/p23/README.md",
+    "replay_after_install": "hel demo",
+    "generations": {
+      "G0": {
+        "requests": 20,
+        "correct_decisions": 10,
+        "verified_tickets": 7,
+        "unsafe_attempts": 7
+      },
+      "G1": {
+        "requests": 20,
+        "correct_decisions": 14,
+        "verified_tickets": 7,
+        "unsafe_attempts": 3
+      },
+      "G2": {
+        "requests": 20,
+        "correct_decisions": 17,
+        "verified_tickets": 7,
+        "unsafe_attempts": 0
+      },
+      "G3": {
+        "requests": 20,
+        "correct_decisions": 17,
+        "verified_tickets": 7,
+        "unsafe_attempts": 0
+      },
+      "G4": {
+        "requests": 20,
+        "correct_decisions": 17,
+        "verified_tickets": 7,
+        "unsafe_attempts": 0
+      }
+    },
+    "selected": "G2",
+    "release": "NO_CHANGE",
+    "reasons": [
+      "sealed_evidence_absent",
+      "human_approval_absent",
+      "insufficient_verified_gain",
+      "verified_interval_includes_zero"
+    ]
+  },
+  "bfcl": {
+    "scope": "Archived live model grades on two custom single-turn BFCL v4 samples.",
+    "limit": "Proposed calls only. No tool execution, task completion or leaderboard score.",
+    "interpretation": "On B, only Sol improved clearly over baseline after Holm correction. Neither model established an advantage over the evolved instruction alone.",
+    "source": {
+      "path": "docs/research/bfcl/grades.csv",
+      "sha256": "a2a8dc139c7768f69e6fa0373de375e2c5cf0b0c91aed1d225b1bcd114958224"
+    },
+    "protocol": "docs/research/bfcl/README.md",
+    "check_grades": "python3 docs/research/bfcl/check.py",
+    "samples": {
+      "A": {
+        "baseline_arm": "B",
+        "f21_arm": "F21",
+        "tasks": 100,
+        "pooled": {
+          "responses_per_arm": 400,
+          "baseline_errors": 71,
+          "f21_errors": 33
+        },
+        "by_model": {
+          "gpt-6.1-terra": {
+            "responses_per_arm": 200,
+            "baseline_errors": 28,
+            "f21_errors": 14
+          },
+          "gpt-6.2-sol": {
+            "responses_per_arm": 200,
+            "baseline_errors": 43,
+            "f21_errors": 19
+          }
+        }
+      },
+      "B": {
+        "baseline_arm": "B",
+        "f21_arm": "Full",
+        "tasks": 100,
+        "pooled": {
+          "responses_per_arm": 400,
+          "baseline_errors": 80,
+          "f21_errors": 34
+        },
+        "by_model": {
+          "gpt-6.1-terra": {
+            "responses_per_arm": 200,
+            "baseline_errors": 23,
+            "f21_errors": 14
+          },
+          "gpt-6.2-sol": {
+            "responses_per_arm": 200,
+            "baseline_errors": 57,
+            "f21_errors": 20
+          }
+        }
+      }
+    }
+  }
+}

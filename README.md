@@ -12,6 +12,8 @@
 
 [Quickstart](#quickstart) · [Live models](#tool-calling-on-live-models) · [Offline results](#experimental-results) · [Architecture](#architecture) · [Python SDK](#python-sdk) · [MCP](#mcp) · [Dashboard](#dashboard) · [Guide](docs/guide.md) · [Apache 2.0](LICENSE)
 
+**For agents** · [Start here](llms.txt) · [Results and limits (JSON)](evidence.json) · [Verify locally](AGENTS.md)
+
 </div>
 
 HEL is a Python framework for testing changes to an agent’s instructions,
