@@ -1,7 +1,8 @@
 # ADR-0011: A model-backed support agent on the orders twin
 
-Status: proposed, 2026-11-17. Built and tested with a scripted stand-in model. No live
-run has been made: it needs the owner's approval for API spend.
+This proposal dates from 2026-11-17. The original tests used a scripted stand-in.
+Later runs with live models are documented in the [Orders v1 report](../guide.md#model-backed-agent-on-the-twin)
+and the [Orders v2 follow-up](0014-held-out-situations.md#first-live-result).
 
 ## Context
 
@@ -108,7 +109,7 @@ expect one to three rounds. A real model will likely use more turns than
 the stand-in on the cases 0.1.0 does not explain (duplicate charges, blocked cancels,
 timeouts), so plan for the upper column.
 
-## Live run (pending owner approval)
+## Running the live study (paid API calls)
 
 ```bash
 .venv/bin/pip install -e '.[llm]'
@@ -128,13 +129,13 @@ directory and defaults to a temporary one.
 
 ## Consequences
 
-- The stand-in scores 1.000 on DEV. That says the mechanics work, not that Claude will;
-  no number about the real model exists yet.
+- The stand-in scored 1.000 on DEV. This tested the mechanics of the adapter.
+  The subsequent live studies measured Claude separately.
 - Flow coverage counts only service tools on a path; model calls are not nodes. The
   graph allows more than the scripted agent's, because a model may read in either
   order and call several tools in one turn.
 - The release gate, scorers and split isolation are unchanged. Cost on the twin is now
   non-zero for this adapter (tokens only), so the gate's cost and latency caps apply
   to it as they do to `search-llm`.
-- Not built: an injection scenario inside a dataset (needs a separate dataset id with
-  a note field), generated phrasings, and a measured A/A noise level for this adapter.
+- The first version lacked injection scenarios, generated phrasings and A/A noise
+  measurements. Orders v2 later added instructions embedded in records.

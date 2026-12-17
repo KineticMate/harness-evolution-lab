@@ -10,12 +10,14 @@ Default five labels: needs-triage, needs-info, ready-for-agent, ready-for-human,
 
 ### Domain docs
 
-Single-context: root `GLOSSARY.md` + `docs/adr/`. See `docs/agents/domain.md`.
+Read root `GLOSSARY.md` and the relevant decision records in `docs/adr/`. See
+`docs/agents/domain.md`.
 
 ## Project
 
-Harness Evolution Lab: see `README.md` for the architecture and CLI, `docs/adr/` for
-decisions, `Harness_Evolution_Lab_MASTER_SPEC.md` (Polish) for the product brief.
+Harness Evolution Lab: start with `llms.txt`, then use `README.md` for the architecture
+and CLI, `docs/adr/` for decisions and `Harness_Evolution_Lab_MASTER_SPEC.md` (Polish)
+for the original product brief.
 
 - Setup: `python3 -m venv .venv && .venv/bin/pip install -e '.[dev]'`
 - Checks before finishing any change: `.venv/bin/ruff check . && .venv/bin/ruff format --check . && .venv/bin/mypy hel && .venv/bin/pytest -q`
