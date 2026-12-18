@@ -5,6 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "harness-evolution-lab"
 version = "0.1.0"
+authors = [{ name = "Mateusz Kin" }]
 description = "Agent Harness CI/CD: observe, replay, evaluate, diagnose, propose, compare and promote agent harness changes with evidence."
 readme = "README.md"
 requires-python = ">=3.11"

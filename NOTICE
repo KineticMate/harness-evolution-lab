@@ -1,0 +1,12 @@
+Harness Evolution Lab
+Copyright 2026 Mateusz Kin
+
+Licensed under the Apache License, Version 2.0.
+
+This project includes material from the tau-bench retail domain.
+Copyright (c) 2024 Sierra. Distributed under the MIT License.
+See hel/adapters/tau_retail/data/LICENSE and hel/adapters/tau_retail/data/SOURCE.md.
+
+The source distribution includes the hello-hitch test fixture from
+rsi-gear/agent-hitch under the Apache License, Version 2.0.
+See tests/fixtures/harbor-hello-hitch-v0.2.19/SOURCE.md.

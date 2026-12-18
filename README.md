@@ -234,4 +234,8 @@ python3 docs/research/bfcl/check.py
 
 ## Documentation
 
-[Glossary](GLOSSARY.md) · [Verification guide](AGENTS.md) · [Orders v2](docs/adr/0014-held-out-situations.md) · [Model tier study](docs/adr/0015-model-tier-study.md) · [Runtime](docs/runtime.md) · [Research records](docs/research/README.md) · [Design decisions](docs/adr) · [Original brief](docs/origin/README.md) · [License](LICENSE)
+[Glossary](GLOSSARY.md) · [Verification guide](AGENTS.md) · [Orders v2](docs/adr/0014-held-out-situations.md) · [Model tier study](docs/adr/0015-model-tier-study.md) · [Runtime](docs/runtime.md) · [Research records](docs/research/README.md) · [Design decisions](docs/adr) · [Original brief](docs/origin/README.md)
+
+---
+
+Built by [Mateusz Kin](https://github.com/KineticMate) · [Apache 2.0](LICENSE) · [Copyright and credits](NOTICE)

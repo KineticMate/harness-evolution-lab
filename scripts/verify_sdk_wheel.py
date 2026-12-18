@@ -8,10 +8,32 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import tomllib
+from email.parser import BytesParser
 from pathlib import Path
 from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def bundled_assets(includes: dict[str, str]) -> set[str]:
+    # Only the public lab files declared in the wheel build belong under hel/_lab.
+    patterns = {
+        "control": ("release_gate.yaml",),
+        "datasets": ("*/MANIFEST.json", "*/catalog.json", "*/dev.jsonl", "*/selection.jsonl"),
+    }
+    harness = ("*/harness.yaml", "*/policies/*.yaml", "*/prompts/*.yaml", "*/prompts/*.md")
+    assets = set()
+    for source, target in includes.items():
+        folder = ROOT / source
+        globs = patterns.get(source, harness)
+        if source.startswith("tests/fixtures/"):
+            globs = tuple(pattern.removeprefix("*/") for pattern in harness)
+        for pattern in globs:
+            assets.update(
+                f"{target}/{p.relative_to(folder).as_posix()}" for p in folder.glob(pattern)
+            )
+    return assets
 
 
 def verify(work: Path) -> None:
@@ -38,7 +60,19 @@ def verify(work: Path) -> None:
         )
     }
     assets.add("hel/adapters/harbor/solutions/write_answer.sh")
+    config = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    includes = config["tool"]["hatch"]["build"]["targets"]["wheel"]["force-include"]
+    assets.update(bundled_assets(includes))
+    authors = ", ".join(author["name"] for author in config["project"]["authors"])
     with ZipFile(wheel) as archive:
+        (metadata,) = [p for p in archive.namelist() if p.endswith(".dist-info/METADATA")]
+        headers = BytesParser().parsebytes(archive.read(metadata), headersonly=True)
+        if not authors or headers["Author"] != authors:
+            raise RuntimeError("Missing or incorrect project author")
+        for name in ("LICENSE", "NOTICE"):
+            path = f"{metadata.removesuffix('METADATA')}licenses/{name}"
+            if archive.read(path) != (ROOT / name).read_bytes():
+                raise RuntimeError(f"Incorrect wheel attribution: {name}")
         if not assets.issubset(archive.namelist()):
             raise RuntimeError("Missing benchmark assets or attribution")
         for entry in archive.namelist():
