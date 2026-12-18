@@ -99,6 +99,22 @@ hel runtime inspect docs/research/p23/handoff/lost_ack.json
 
 This evidence is offline. It uses scripted planners, synthetic signatures and a stub transport. It tests fault paths, not model quality. [Runtime guide](docs/runtime.md)
 
+## Origin
+
+The method was first used on the product search of an online shop (private code). A
+loop there proposed a change, measured it against a local replica of production and gave
+a verdict: keep, revert or invalid. It merged nothing itself. In November 2026 it ran 67
+experiments: 1 kept, 57 reverted, 9 invalid.
+
+Each retrospective of that loop turned a repeated failure into a mechanism. Three
+examples: a phrase that six rejected hypotheses had targeted left the proposer's evidence
+and went to a person; a run that was invalid through a fault of the environment got a
+retry command; a candidate that broke a test was still measured.
+
+Harness Evolution Lab is the general form of that loop: a proposer that sees only DEV
+failures, a held-out split, guard metrics and a gate that is allowed to say no. None of
+those 67 experiments ran on this code, and no result of that system is reported here.
+
 ## Quickstart
 
 Run the offline helpdesk demo with Python 3.11+ on macOS or Linux. It needs no API key or Docker.
