@@ -20,6 +20,15 @@ def bundled_assets(includes: dict[str, str]) -> set[str]:
     # Only the public lab files declared in the wheel build belong under hel/_lab.
     patterns = {
         "control": ("release_gate.yaml",),
+        "docs/research/p23/evolution": (
+            "dev.json",
+            "index.json",
+            "release.json",
+            "runs.json",
+            "selection.json",
+            "summary.json",
+        ),
+        "docs/research/p23/handoff": ("false_ack.json", "lost_ack.json"),
         "datasets": ("*/MANIFEST.json", "*/catalog.json", "*/dev.jsonl", "*/selection.jsonl"),
     }
     harness = ("*/harness.yaml", "*/policies/*.yaml", "*/prompts/*.yaml", "*/prompts/*.md")
@@ -93,6 +102,8 @@ def verify(work: Path) -> None:
         cwd=work,
         check=True,
     )
+    # Run outside the repository before seeding any lab data.
+    subprocess.run([python, "-I", str(ROOT / "scripts/verify_installed_cli.py")], check=True)
     consumer = work / "consumer"
     fixture = "tests/fixtures/search-agent-v0.1.0"
     for folder in (fixture, "control", "datasets/search-v1"):

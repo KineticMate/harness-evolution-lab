@@ -1,16 +1,24 @@
 [build-system]
-requires = ["hatchling"]
+requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
 [project]
 name = "harness-evolution-lab"
-version = "0.1.0"
+version = "0.1.1"
 authors = [{ name = "Mateusz Kin" }]
-description = "Agent Harness CI/CD: observe, replay, evaluate, diagnose, propose, compare and promote agent harness changes with evidence."
-readme = "README.md"
+description = "Evaluate AI agent harness changes, replay tool calls and verify their effects in simulated services."
+readme = "docs/PYPI.md"
 requires-python = ">=3.11"
-license = { text = "Apache-2.0" }
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+keywords = ["agent-harness", "harness-optimization", "agent-reliability", "evaluation", "mcp"]
 dependencies = ["pydantic>=2.6", "pyyaml>=6.0"]
+
+[project.urls]
+Homepage = "https://github.com/KineticMate/harness-evolution-lab"
+Documentation = "https://github.com/KineticMate/harness-evolution-lab#quickstart"
+Issues = "https://github.com/KineticMate/harness-evolution-lab/issues"
+Releases = "https://github.com/KineticMate/harness-evolution-lab/releases"
 
 [project.optional-dependencies]
 retail = ["claude-agent-sdk>=0.2.195,<0.3"]
@@ -35,6 +43,10 @@ packages = ["hel"]
 "tests/fixtures/orders-agent-v0.1.0" = "hel/_lab/baselines/orders-agent-v0.1.0"
 "tests/fixtures/orders-llm-agent-v0.1.0" = "hel/_lab/baselines/orders-llm-agent-v0.1.0"
 "tests/fixtures/search-agent-v0.1.0" = "hel/_lab/baselines/search-agent-v0.1.0"
+
+# Only the two public demo archives are needed outside a checkout.
+"docs/research/p23/evolution" = "hel/_lab/research/p23/evolution"
+"docs/research/p23/handoff" = "hel/_lab/research/p23/handoff"
 
 [tool.ruff]
 line-length = 100

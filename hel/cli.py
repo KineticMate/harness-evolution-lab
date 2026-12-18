@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import math
+import shlex
 import sys
 from collections.abc import Callable
 from dataclasses import replace
@@ -683,9 +684,9 @@ def cmd_runtime(args: argparse.Namespace) -> int:
 def cmd_demo(args: argparse.Namespace) -> int:
     from hel import demo
 
-    data = repo_root() / "docs/research/p23"
-    if not data.is_dir():
-        print("Run hel demo from the HEL repository root or set HEL_ROOT.", file=sys.stderr)
+    data = demo.data_path(repo_root())
+    if data is None:
+        print("The HEL demo evidence is unavailable in this installation.", file=sys.stderr)
         return 2
     try:
         if args.example == "tickets":
@@ -696,6 +697,34 @@ def cmd_demo(args: argparse.Namespace) -> int:
         print(f"Demo evidence check failed ({type(exc).__name__})", file=sys.stderr)
         return 2
     return 0
+
+
+def cmd_init(args: argparse.Namespace) -> int:
+    """Copy the bundled public lab into one safe, empty destination."""
+    from hel.core.lab import LAB_DIRS, is_lab, seed_lab
+
+    root = Path(args.directory).expanduser().resolve()
+    if root.exists() and not root.is_dir():
+        print(f"error: {root} is not a directory", file=sys.stderr)
+        return 2
+    try:
+        created = seed_lab(root)
+    except OSError as exc:
+        print(f"Could not initialize {root}: {exc}", file=sys.stderr)
+        return 2
+    if created:
+        print(f"Initialized HEL lab at {root}")
+        print(f"Next: cd {shlex.quote(str(root))} && hel eval smoke")
+        return 0
+    if is_lab(root):
+        print(f"error: {root} is already a HEL lab; no files were changed", file=sys.stderr)
+    else:
+        print(
+            f"error: {root} is not empty; choose an empty directory for a new HEL lab "
+            f"({', '.join(LAB_DIRS)})",
+            file=sys.stderr,
+        )
+    return 2
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -713,8 +742,11 @@ def build_parser() -> argparse.ArgumentParser:
         g = sub.add_parser(name, help=help_)
         return g.add_subparsers(dest="subcommand", required=True)
 
-    demo = add(sub, "demo", cmd_demo, "replay the offline README examples from the checkout")
+    demo = add(sub, "demo", cmd_demo, "replay the bundled offline helpdesk examples")
     demo.add_argument("example", nargs="?", choices=("evolution", "tickets"), default="evolution")
+
+    init = add(sub, "init", cmd_init, "copy the bundled example lab into an empty directory")
+    init.add_argument("directory", nargs="?", default=".")
 
     dataset = group("dataset", "dataset registry")
     add(dataset, "build", cmd_dataset_build, "generate the synthetic benchmarks")
