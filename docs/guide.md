@@ -460,7 +460,8 @@ may change and caps patch size.
 
 | Command | Purpose |
 |---|---|
-| `hel demo` / `hel demo tickets` | Audit the offline ticket experiment or replay both acknowledgement faults from the checkout |
+| `hel demo` / `hel demo tickets` | Audit the bundled offline ticket experiment or replay the two delivery faults. A checkout uses its own archive. |
+| `hel init [DIRECTORY]` | Create the public example lab in a new or empty directory. Defaults to the current directory. |
 | `hel dataset build` | Generate `search-v1`, `search-v2` and `orders-v1`; sealed split goes to `HEL_SEALED_DIR` |
 | `hel harness validate [path]` | Schema-check a harness and print its SHA |
 | `hel run --task ID` | Run one task; prints run, trace and capsule IDs and the score |

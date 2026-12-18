@@ -24,7 +24,8 @@ arguments without executing tools. The helpdesk demo has a scripted planner and 
 model calls.
 
 After [installation](README.md#quickstart), `hel demo` reruns the scripted helpdesk
-simulation and checks it against the archive. `hel demo tickets` replays two separate
+simulation and checks it against the checkout or bundled archive.
+`hel demo tickets` replays two separate
 delivery faults. A successful HTTP response alone does not establish a write.
 
 ## Change the code
