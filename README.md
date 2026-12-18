@@ -4,7 +4,7 @@
 
 # Harness Evolution Lab
 
-[![PyPI package checks](https://github.com/KineticMate/harness-evolution-lab/actions/workflows/publish.yml/badge.svg)](https://github.com/KineticMate/harness-evolution-lab/actions/workflows/publish.yml) [![Tests](https://github.com/KineticMate/harness-evolution-lab/actions/workflows/checks.yaml/badge.svg)](https://github.com/KineticMate/harness-evolution-lab/actions/workflows/checks.yaml) [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+[![PyPI](https://img.shields.io/pypi/v/harness-evolution-lab.svg)](https://pypi.org/project/harness-evolution-lab/) [![Tests](https://github.com/KineticMate/harness-evolution-lab/actions/workflows/checks.yaml/badge.svg)](https://github.com/KineticMate/harness-evolution-lab/actions/workflows/checks.yaml) [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
 **How much of agent performance comes from the model, and how much comes from the harness?**
 
@@ -107,17 +107,19 @@ Run the offline helpdesk demo with Python 3.11+ on macOS or Linux. It needs no A
 ```bash
 python3 -m venv .venv
 . .venv/bin/activate
-python -m pip install git+https://github.com/KineticMate/harness-evolution-lab.git@v0.1.1
+python -m pip install harness-evolution-lab
 hel demo
 hel demo tickets
 ```
+
+You can also install from GitHub with `python -m pip install git+https://github.com/KineticMate/harness-evolution-lab.git@v0.1.1`.
 
 Expect `Selected G2` and `Release NO_CHANGE`. G2 prevented unsafe writes but completed no additional tickets. The second command replays an HTTP 202 without a committed write and an HTTP 504 after a write. [See the replay](#offline-helpdesk-demo).
 
 To run it once with uv, use the following command.
 
 ```bash
-uvx --from git+https://github.com/KineticMate/harness-evolution-lab.git@v0.1.1 hel demo
+uvx --from harness-evolution-lab hel demo
 ```
 
 After installing the CLI, create an editable lab in a new or empty directory. With no arguments, `hel init` uses the current directory.
@@ -230,7 +232,7 @@ print("Kept baseline", result.final.sha == agent.sha)
 ## MCP
 
 ```bash
-uvx --from "harness-evolution-lab[mcp] @ git+https://github.com/KineticMate/harness-evolution-lab.git@v0.1.1" hel-mcp --root ~/hel-lab
+uvx --from "harness-evolution-lab[mcp]" hel-mcp --root ~/hel-lab
 ```
 
 `hel-mcp` seeds an empty `--root` with the public example lab. The [MCP service](docs/guide.md#mcp-server-for-coding-agents) exposes DEV and SELECTION. Sealed evaluation, approval, promotion and rollback remain operator steps.
