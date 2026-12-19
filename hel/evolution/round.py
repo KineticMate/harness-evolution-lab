@@ -10,9 +10,9 @@ from __future__ import annotations
 import sys
 from collections.abc import Callable
 from contextlib import nullcontext
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 from uuid import uuid4
 
 from hel.control.policy import GatePolicy
@@ -41,13 +41,15 @@ from hel.evaluation.datasets import Dataset
 from hel.evaluation.runner import evaluate_repeats, load_spans
 from hel.evaluation.statistics import percentile
 from hel.evolution import registry
-from hel.evolution.evidence import analyze
+from hel.evolution.composition import CompositionPlan, compose_proposals
+from hel.evolution.evidence import analyze_repeats, repeat_evidence_archive
 from hel.evolution.experience import (
     ExperienceScope,
     import_compatible_rounds,
     load_experience,
     record_experience,
 )
+from hel.evolution.objectives import describe_gain, dev_gain, dev_gaps, dev_preflight
 from hel.evolution.operators import (
     OperatorPlan,
     ParentDecision,
@@ -66,14 +68,26 @@ MAX_REGRESSION_EXAMPLES = 6
 FULL = Screening()
 
 
-def cost_profile(scored: list[ScoredRun]) -> dict[str, float]:
+def _all_scored(scored: list[ScoredRun] | list[list[ScoredRun]]) -> list[ScoredRun]:
+    """Normalize legacy evidence and repeat-major evaluation results."""
+    if not scored:
+        return []
+    first = scored[0]
+    if isinstance(first, ScoredRun):
+        return cast(list[ScoredRun], scored)
+    repeats = cast(list[list[ScoredRun]], scored)
+    return [item for repeat in repeats for item in repeat]
+
+
+def cost_profile(scored: list[ScoredRun] | list[list[ScoredRun]]) -> dict[str, float]:
     """Where a harness spends, per task: model calls, tool calls and tokens.
 
     Read from the recorded spans, so it works for cached runs. Token counts exist only
     for model-backed adapters, whose model replies carry ``usage``.
     """
     totals = {"model_calls": 0.0, "tool_calls": 0.0, "input_tokens": 0.0, "output_tokens": 0.0}
-    for item in scored:
+    observations = _all_scored(scored)
+    for item in observations:
         for span in load_spans(item.run.run_id):
             if span.operation == "model.call":
                 totals["model_calls"] += 1
@@ -82,11 +96,11 @@ def cost_profile(scored: list[ScoredRun]) -> dict[str, float]:
                 totals["output_tokens"] += usage.get("output_tokens", 0)
             elif span.operation == "tool.call":
                 totals["tool_calls"] += 1
-    n = max(1, len(scored))
+    n = max(1, len(observations))
     profile = {f"mean_{key}_per_task": round(value / n, 1) for key, value in totals.items()}
-    profile["mean_cost_usd_per_task"] = round(sum(s.run.cost_units for s in scored) / n, 7)
+    profile["mean_cost_usd_per_task"] = round(sum(s.run.cost_units for s in observations) / n, 7)
     profile["p95_latency_ms_per_task"] = round(
-        percentile([s.run.latency_ms for s in scored], 0.95), 1
+        percentile([s.run.latency_ms for s in observations], 0.95), 1
     )
     return profile
 
@@ -102,6 +116,23 @@ class RoundResult:
     selection_reports: dict[str, PairedReport] = field(default_factory=dict)
     winner: Harness | None = None
     attempts: list[Attempt] = field(default_factory=list)
+    dev_reports: dict[str, PairedReport] = field(default_factory=dict)
+
+
+def _search_settings(
+    screening: Screening, gate: GatePolicy, compose: bool, probe_dev: bool
+) -> dict[str, Any]:
+    goal = gate.selection.objective
+    if screening.strategy in ("staged", "predicted") and goal != "quality":
+        raise ValueError(
+            "This screen ranks only success. Use full, random or hybrid for this goal."
+        )
+    settings = asdict(replace(screening, objective=goal))
+    if compose:
+        settings["composition"] = "pairwise-dev-v1"
+    if probe_dev:
+        settings["probe_dev"] = True
+    return settings
 
 
 def run_round(
@@ -113,6 +144,8 @@ def run_round(
     *,
     count: int = 5,
     screening: Screening = FULL,
+    compose: bool = False,
+    probe_dev: bool = False,
     budget_usd: float | None = None,
     history: list[Attempt] | None = None,
     recipe: ResolvedRecipe | None = None,
@@ -124,8 +157,11 @@ def run_round(
     adapter = get_adapter(champion.manifest.adapter)
     if count < 1:
         raise ValueError("Candidate count must be positive")
-    if screening.strategy == "staged" and not adapter.deterministic:
+    if probe_dev and not adapter.deterministic:
+        raise ValueError("DEV probes require a deterministic adapter")
+    if screening.strategy in ("staged", "hybrid") and not adapter.deterministic:
         raise ValueError("Staged screening requires a deterministic adapter")
+    search_settings = _search_settings(screening, gate, compose, probe_dev)
     recipe_data = (
         recipe.checked_settings(champion.manifest.adapter, proposer, screening, budget_usd)
         if recipe is not None
@@ -145,7 +181,7 @@ def run_round(
         dev,
         selection,
         gate,
-        asdict(screening),
+        search_settings,
         count,
         proposer_name=proposer.name,
         recipe=recipe_data,
@@ -160,7 +196,7 @@ def run_round(
         "count": count,
         "gate": gate.model_dump(),
         "history_sha": sha256_text(canonical_json([a.model_dump() for a in history])),
-        "screening": asdict(screening),
+        "screening": search_settings,
         "budget_usd": budget_usd,
         "repeats": adapter.repeats,
     }
@@ -186,7 +222,9 @@ def run_round(
                 proposer,
                 gate,
                 count,
-                screening,
+                replace(screening, objective=gate.selection.objective),
+                compose,
+                probe_dev,
                 history,
                 directory,
                 operators,
@@ -206,6 +244,8 @@ def _evaluate_round(
     gate: GatePolicy,
     count: int,
     screening: Screening,
+    compose: bool,
+    probe_dev: bool,
     history: list[Attempt],
     directory: Path,
     operators: OperatorPlan,
@@ -215,19 +255,26 @@ def _evaluate_round(
     snapshot_harness(champion)
 
     dev_champion = evaluate_repeats(champion, dev)
-    failures, evidence = analyze(champion, dev, dev_champion[0], adapter)
+    failures, evidence = analyze_repeats(champion, dev, dev_champion, adapter)
+    goal = gate.selection.objective
+    preflight = dev_preflight(_all_scored(dev_champion), goal)
+    blocked = preflight["blocked"]
+    write_json(directory / "preflight.json", preflight)
     # The limits a candidate must meet are policy, not secrets: show them.
     evidence = evidence.model_copy(
         update={
             "constraints": {
                 **evidence.constraints,
                 "gate": gate.selection.model_dump(),
-                "champion_cost_profile_dev": cost_profile(dev_champion[0]),
+                "dev_headroom": preflight,
+                "champion_cost_profile_dev": cost_profile(dev_champion),
+                "cost_unit": "simulated fixture units" if adapter.deterministic else "USD",
             }
         }
     )
     write_json(directory / "evidence.json", evidence.model_dump())
     write_json(directory / "failures.json", [f.model_dump() for f in failures])
+    write_json(directory / "repeat_evidence.json", repeat_evidence_archive(dev_champion, failures))
 
     context = ProposerContext(
         evidence=evidence,
@@ -236,7 +283,10 @@ def _evaluate_round(
         mutable_files={rel: champion.files[rel] for rel in champion.manifest.allowed_mutations},
         history=history,
     )
-    proposals = rank_proposals(operators, proposer.propose(context, count))
+    raw = proposer.propose(context, count) if not blocked else []
+    if compose:
+        raw = compose_proposals(context, raw, count, plan=CompositionPlan("pairwise-dev-v1"))
+    proposals = rank_proposals(operators, raw)
     write_json(directory / "critic.json", review_dev_playbook(operators, evidence, proposals))
     selection_champion = None
 
@@ -287,9 +337,7 @@ def _evaluate_round(
         )
         report_io.save(dev_report)
         dev_results[proposal.proposal_id] = (dev_report, dev_candidate)
-        smoke: list[str] = []
-        if dev_report.delta_pp <= 0:
-            smoke.append(f"no improvement on DEV ({dev_report.delta_pp:+.2f} pp)")
+        smoke = dev_gaps(dev_report, gate.selection)
         # A regression already visible on DEV must not be waved through to SELECTION.
         smoke.extend(
             f"on DEV: {reason}" for reason in constraint_violations(dev_report, gate.selection)
@@ -309,6 +357,20 @@ def _evaluate_round(
             )
             continue
 
+        if probe_dev:
+            verdicts.append(
+                CandidateVerdict(
+                    proposal_id=proposal.proposal_id,
+                    candidate_sha=sha,
+                    stage="dev_probe",
+                    eligible=False,
+                    reasons=[],
+                    dev_delta_pp=dev_report.delta_pp,
+                    predicted_delta_pp=predicted,
+                    experiment_id=dev_report.experiment_id,
+                )
+            )
+            continue
         registry.record(sha, "CANDIDATE", proposal_id=proposal.proposal_id)
         if selection_champion is None:
             selection_champion = evaluate_repeats(champion, selection)
@@ -341,12 +403,45 @@ def _evaluate_round(
         if reasons:
             registry.record(sha, "REJECTED", stage="selection", reasons=reasons)
 
+    measured = {
+        pid: {
+            "experiment_id": report.experiment_id,
+            "gain": dev_gain(report, gate.selection),
+            "constraints": constraint_violations(report, gate.selection),
+            "advances": not dev_gaps(report, gate.selection)
+            and not constraint_violations(report, gate.selection),
+        }
+        for pid, (report, _) in dev_results.items()
+    }
+    advances = sum(row["advances"] is True for row in measured.values())
+    write_json(
+        directory / "reachability.json",
+        {
+            "objective": goal,
+            "probe_dev": probe_dev,
+            "blocked": blocked,
+            "proposed": len(candidates),
+            "legal": sum(c.ok for c in candidates),
+            "measured": measured,
+            "advances": advances,
+        },
+    )
     decision = decide(
         round_id,
         champion.sha,
         verdicts,
         {c.proposal.proposal_id: c.changed_lines for c in candidates},
+        gate=gate.selection,
+        reports=reports,
     )
+    if blocked or probe_dev or not advances:
+        rationale = (
+            f"DEV baseline for {goal}: {blocked}. No proposal requested."
+            if blocked
+            else f"{advances}/{len(measured)} DEV proposals improved {goal} within constraints. "
+            "SELECTION was not run."
+        )
+        decision = decision.model_copy(update={"rationale": rationale})
     winner = next(
         (c.harness for c in candidates if c.proposal.proposal_id == decision.winner_proposal_id),
         None,
@@ -355,6 +450,8 @@ def _evaluate_round(
         registry.record(
             winner.sha,
             "SELECTED",
+            objective=goal,
+            dataset_id=selection.dataset_id,
             round_id=round_id,
             proposal_id=decision.winner_proposal_id,
             parent_sha=champion.sha,
@@ -377,40 +474,83 @@ def _evaluate_round(
             predicted_delta_pp=proposal.predicted_effect.expected_delta_pp,
             outcome=(
                 "passed DEV"
-                if verdict.stage in ("selection", "eligible")
+                if verdict.stage in ("selection", "eligible", "dev_probe")
                 else f"rejected at {verdict.stage}: {'; '.join(verdict.reasons)}"
             ),
         )
         if proposal.proposal_id in dev_results:
             dev_report, dev_candidate = dev_results[proposal.proposal_id]
+            champion_successes: dict[str, list[ScoredRun]] = {}
+            champion_counts: dict[str, int] = {}
+            for repeat in dev_champion:
+                for item in repeat:
+                    champion_counts[item.task.id] = champion_counts.get(item.task.id, 0) + 1
+                    if item.score.success:
+                        champion_successes.setdefault(item.task.id, []).append(item)
+            candidate_successes: dict[str, int] = {}
+            candidate_counts: dict[str, int] = {}
+            for repeat in dev_candidate:
+                for item in repeat:
+                    candidate_counts[item.task.id] = candidate_counts.get(item.task.id, 0) + 1
+                    candidate_successes[item.task.id] = candidate_successes.get(
+                        item.task.id, 0
+                    ) + int(item.score.success)
+            regressed_tasks = {
+                task_id
+                for task_id, successful_runs in champion_successes.items()
+                if candidate_counts.get(task_id, 0)
+                and len(successful_runs) / champion_counts[task_id]
+                > candidate_successes.get(task_id, 0) / candidate_counts[task_id]
+            }
             regressed = [
-                (before, after)
-                for before, after in zip(dev_champion[0], dev_candidate[0], strict=True)
-                if before.score.success and not after.score.success
+                item
+                for repeat in dev_candidate
+                for item in repeat
+                if not item.score.success and item.task.id in regressed_tasks
             ]
             examples: list[dict[str, Any]] = []
             seen_families: set[str] = set()
-            for before, item in regressed:
-                if item.task.family_id in seen_families or len(examples) >= MAX_REGRESSION_EXAMPLES:
-                    continue
+            diagnosed: list[tuple[ScoredRun, list[ScoredRun], Any]] = []
+            for item in regressed:
                 failure = adapter.diagnose(item, load_spans(item.run.run_id), dev.fixture_dir)
                 if failure is not None:
-                    seen_families.add(item.task.family_id)
-                    examples.append(
-                        {
-                            "failure": failure.category,
-                            **failure.evidence,
-                            # the same task under the champion, which passed it
-                            "champion_behaviour": before.run.output.metadata
-                            if before.run.output
-                            else None,
-                        }
-                    )
+                    if (
+                        failure.run_id != item.run.run_id
+                        or failure.trace_id != item.run.trace_id
+                        or failure.task_id != item.task.id
+                        or failure.family_id != item.task.family_id
+                    ):
+                        raise ValueError("candidate regression diagnosis does not match its run")
+                    diagnosed.append((item, champion_successes[item.task.id], failure))
+            for item, successful_runs, failure in sorted(
+                diagnosed,
+                key=lambda value: (value[2].category, value[0].task.id, value[0].run.trace_id),
+            ):
+                if item.task.family_id in seen_families or len(examples) >= MAX_REGRESSION_EXAMPLES:
+                    continue
+                seen_families.add(item.task.family_id)
+                ordered_successes = sorted(successful_runs, key=lambda run: run.run.trace_id)
+                examples.append(
+                    {
+                        "failure": failure.category,
+                        **failure.evidence,
+                        "matched_success_trace_ids": [
+                            run.run.trace_id for run in ordered_successes
+                        ],
+                        "champion_behaviour": (
+                            ordered_successes[0].run.output.metadata
+                            if ordered_successes[0].run.output
+                            else None
+                        ),
+                    }
+                )
             attempt = attempt.model_copy(
                 update={
                     "dev_delta_pp": dev_report.delta_pp,
+                    "dev_objective_gain": dev_gain(dev_report, gate.selection),
+                    "dev_violations": constraint_violations(dev_report, gate.selection),
                     "dev_cost_multiplier": dev_report.cost_multiplier,
-                    "dev_cost_profile": cost_profile(dev_candidate[0]),
+                    "dev_cost_profile": cost_profile(dev_candidate),
                     "dev_delta_by_category_pp": {
                         name: c.delta_pp for name, c in dev_report.per_category.items()
                     },
@@ -427,6 +567,7 @@ def _evaluate_round(
         candidates=candidates,
         decision=decision,
         selection_reports=reports,
+        dev_reports={pid: report for pid, (report, _) in dev_results.items()},
         attempts=attempts,
         winner=winner,
     )
@@ -439,6 +580,8 @@ def round_markdown(result: RoundResult) -> str:
     metrics = evidence.baseline_metrics
     lines = [
         f"# Evolution round `{result.round_id}`",
+        "",
+        f"Objective **{decision.objective}**",
         "",
         f"Champion `{result.champion.short_sha}` on DEV: success {metrics['success']:.3f}, "
         f"Recall@5 {metrics['recall_at_5']:.3f} over {int(metrics['n_tasks'])} tasks.",
@@ -459,6 +602,8 @@ def round_markdown(result: RoundResult) -> str:
         p = candidate.proposal
         v = by_id[p.proposal_id]
         outcome = "ELIGIBLE" if v.eligible else "rejected at " + v.stage
+        if v.stage == "dev_probe":
+            outcome = "advanced on DEV only"
         if v.stage == "screened_out":
             outcome = "screened out"
         lines += [
@@ -492,7 +637,9 @@ def round_markdown(result: RoundResult) -> str:
         )
         cost = "-" if v.cost_multiplier is None else f"{v.cost_multiplier:.2f}x"
         verdict = (
-            "screened out"
+            "DEV probe"
+            if v.stage == "dev_probe"
+            else "screened out"
             if v.stage == "screened_out"
             else "eligible"
             if v.eligible
@@ -502,6 +649,14 @@ def round_markdown(result: RoundResult) -> str:
             f"| `{v.proposal_id}` | {mechanism[v.proposal_id]} | {pp(v.predicted_delta_pp)} "
             f"| {pp(v.dev_delta_pp)} | {pp(v.selection_delta_pp)} | {ci} | {cost} | {verdict} |"
         )
+    if result.dev_reports:
+        lines += ["", "## Objective on DEV", ""]
+        for pid, report in result.dev_reports.items():
+            lines.append(f"- `{pid}` {describe_gain(report, decision.objective)}")
+    if result.selection_reports:
+        lines += ["", "## Objective on SELECTION", ""]
+        for pid, report in result.selection_reports.items():
+            lines.append(f"- `{pid}` {describe_gain(report, decision.objective)}")
     lines += ["", f"## Decision: **{decision.decision}**", "", decision.rationale, ""]
     return "\n".join(lines)
 
@@ -527,6 +682,8 @@ def evolve(
     max_rounds: int = 4,
     count: int = 5,
     screening: Screening = FULL,
+    compose: bool = False,
+    probe_dev: bool = False,
     budget_usd: float | None = None,
     patience: int = 2,
     resume: bool = False,
@@ -539,6 +696,7 @@ def evolve(
     history = list(history or [])
     if max_rounds < 1 or patience < 1:
         raise ValueError("Rounds and patience must be positive")
+    search_settings = _search_settings(screening, gate, compose, probe_dev)
     recipe_data = (
         recipe.checked_settings(champion.manifest.adapter, proposer, screening, budget_usd)
         if recipe is not None
@@ -557,7 +715,7 @@ def evolve(
             dev,
             selection,
             gate,
-            asdict(screening),
+            search_settings,
             count,
             proposer_name=proposer.name,
             recipe=recipe_data,
@@ -585,11 +743,19 @@ def evolve(
                     count=count,
                     history=history,
                     screening=screening,
+                    compose=compose,
+                    probe_dev=probe_dev,
                     budget_usd=budget_usd,
                     recipe=recipe,
                     selected_parent=parent,
                 )
                 rounds.append(result)
+                if probe_dev:
+                    reason = "dev_probe"
+                    break
+                if result.evidence.constraints["dev_headroom"]["blocked"]:
+                    reason = "no_dev_headroom"
+                    break
                 history = history + result.attempts
                 if result.winner is not None:
                     champion, stalled = result.winner, 0
@@ -628,7 +794,7 @@ def evolve(
         "start": start.sha,
         "proposer": proposer.name,
         "count": count,
-        "screening": asdict(screening),
+        "screening": search_settings,
         "budget_usd": budget_usd,
         "gate": gate.model_dump(),
         "dev": dev.describe(),
@@ -646,7 +812,7 @@ def evolve(
             "evolution_id": evolution_id,
             "config_sha": config_sha,
             "settings": settings,
-            "screening": asdict(screening),
+            "screening": search_settings,
             "stop_reason": reason or "max_rounds",
             "incomplete_reason": incomplete,
             "start_sha": start.sha,
@@ -676,6 +842,8 @@ def evolution_markdown(outcome: EvolutionResult, recipe: ResolvedRecipe | None =
         f"Start `{outcome.start.short_sha}` -> final `{outcome.final.short_sha}` "
         f"in {len(outcome.rounds)} round(s).",
     ]
+    if outcome.rounds:
+        lines += ["", f"Objective **{outcome.rounds[0].decision.objective}**"]
     if recipe is not None:
         lines += ["", f"Recipe: `{recipe.recipe.identifier}` ({recipe.proposer_name})."]
     lines += [
@@ -703,6 +871,7 @@ def evolution_markdown(outcome: EvolutionResult, recipe: ResolvedRecipe | None =
         lines += ["", f"INCOMPLETE: {outcome.incomplete_reason}. Only completed rounds count."]
     if outcome.cumulative:
         c = outcome.cumulative
+        lines += ["", describe_gain(c, outcome.rounds[0].decision.objective)]
         lines += [
             "",
             f"Cumulative on SELECTION: {c.success_baseline:.3f} -> {c.success_candidate:.3f} "

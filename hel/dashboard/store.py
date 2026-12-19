@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Any
 
 import yaml
-from pydantic import BaseModel, ConfigDict, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from hel.control.release import ReleaseRecord
 from hel.core.types import (
@@ -126,6 +126,9 @@ class ScreeningStage(BaseModel):
     model_config = ConfigDict(extra="forbid")
     task_ids: list[str]
     net_wins: dict[str, int]
+    # Raw paired deltas from the DEV sample.  They are optional for old artifacts
+    # produced before objective-aware Hybrid screening existed.
+    objective_scores: dict[str, dict[str, float]] = Field(default_factory=dict)
     kept: list[str]
 
 
@@ -133,6 +136,8 @@ class ScreeningAudit(BaseModel):
     """DEV-only screening summary. Task ids are public DEV ids, never sealed data."""
 
     model_config = ConfigDict(extra="forbid")
+    strategy: str = "full"
+    objective: str = "quality"
     validated: list[str]
     kept: list[str]
     stages: list[ScreeningStage]

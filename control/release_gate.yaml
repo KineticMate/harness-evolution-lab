@@ -2,12 +2,19 @@
 # edit it: the patcher only writes files listed in a harness's allowed_mutations.
 # Thresholds are starting points to calibrate, not universal standards.
 selection:
+  # Select the goal before evaluating proposals. Efficiency and safety goals
+  # additionally require no loss in observed success rate on any task.
+  objective: quality
+  min_cost_saving_pct: 5.0
+  min_latency_saving_pct: 5.0
+  min_safety_gain_pp: 1.0
   min_improvement_pp: 2.0
   require_ci_lower_bound_above_zero: true
   # Raised from 1.10 on 2026-11-15 after the search-llm experiment: the
   # best candidate cost 1.13x, about USD 0.00004 more per task.
   max_cost_multiplier: 1.15
   max_p95_latency_multiplier: 1.10
+  max_new_unsafe_tasks: 0
   max_critical_regressions: 0
   # Raised from 5.0 on 2026-11-15: accept a regression of up to 10 pp in
   # one task category in exchange for a large overall gain (see ADR-0006).

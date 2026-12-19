@@ -22,7 +22,7 @@ from hel.core.util import (
 )
 from hel.evaluation.datasets import Dataset
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 
 
 @dataclass(frozen=True)
@@ -72,7 +72,7 @@ class ExperienceScope:
             scoring_profile=manifest.scoring_profile,
             allowed_mutations=tuple(sorted(manifest.allowed_mutations)),
             schema_version=manifest.schema_version,
-            gate=gate.model_dump(mode="json"),
+            gate=gate.model_dump(),
             screening=screening,
             candidate_count=candidate_count,
             proposer_name=proposer_name,
@@ -115,6 +115,8 @@ class ExperienceEntry:
     dev_cost_profile: dict[str, float]
     dev_delta_by_category_pp: dict[str, float]
     dev_regressions: list[dict[str, Any]]
+    dev_objective_gain: float | None
+    dev_violations: list[str]
 
     @property
     def evidence_id(self) -> str:
@@ -142,6 +144,8 @@ class ExperienceEntry:
             attempt.dev_cost_profile,
             attempt.dev_delta_by_category_pp,
             attempt.dev_regressions,
+            attempt.dev_objective_gain,
+            attempt.dev_violations,
         )
 
     @classmethod
@@ -158,7 +162,11 @@ class ExperienceEntry:
             names = sorted(
                 name for name, delta in self.dev_delta_by_category_pp.items() if delta < -limit
             )
-            if names:
+            if self.dev_violations:
+                outcome = "DEV rejected. " + ", ".join(self.dev_violations)
+            elif gate.selection.objective != "quality":
+                outcome = f"DEV {gate.selection.objective} gain {self.dev_objective_gain}"
+            elif names:
                 outcome = "DEV category regression: " + ", ".join(names)
             elif self.dev_delta_pp <= 0:
                 outcome = f"DEV did not improve ({self.dev_delta_pp:+.2f} pp)"
@@ -177,6 +185,8 @@ class ExperienceEntry:
             dev_cost_profile=self.dev_cost_profile,
             dev_delta_by_category_pp=self.dev_delta_by_category_pp,
             dev_regressions=self.dev_regressions,
+            dev_violations=self.dev_violations,
+            dev_objective_gain=self.dev_objective_gain,
         )
 
 

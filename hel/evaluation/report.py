@@ -9,6 +9,25 @@ from hel.core.types import PairedReport
 from hel.core.util import artifact_root, write_json
 
 
+def aggregate_only(report: PairedReport) -> PairedReport:
+    """Strip every task identifier before crossing the holdout boundary."""
+    return report.model_copy(
+        update={
+            "per_task": [],
+            "new_unsafe_task_ids": [],
+            "task_regression_ids": [],
+            "critical_regressions": ["<redacted>"] * len(report.critical_regressions),
+        }
+    )
+
+
+def _interval(value: float | None, ci: tuple[float, float] | None, unit: str) -> str:
+    if value is None:
+        return "unavailable"
+    limits = f"[{ci[0]:+.2f}, {ci[1]:+.2f}]" if ci else "unavailable"
+    return f"{value:+.2f}{unit} (95% CI {limits})"
+
+
 def markdown(report: PairedReport, title: str = "Paired evaluation") -> str:
     d = report.dataset
     lines = [
@@ -38,6 +57,16 @@ def markdown(report: PairedReport, title: str = "Paired evaluation") -> str:
         f"Wins / losses / ties: {report.wins} / {report.losses} / {report.ties}. "
         f"Hard failures: {report.hard_failures}. "
         f"Critical regressions: {len(report.critical_regressions)}.",
+        "",
+        "Positive changes below indicate improvement.",
+        "",
+        "- Mean cost saving " + _interval(report.cost_saving_pct, report.cost_saving_ci95_pct, "%"),
+        "- p95 latency saving "
+        + _interval(report.latency_saving_pct, report.latency_saving_ci95_pct, "%"),
+        "- Unsafe run rate reduction "
+        + _interval(report.safety_gain_pp, report.safety_gain_ci95_pp, " pp"),
+        f"- Tasks with new unsafe signals {report.new_unsafe}",
+        *[f"- {error}" for error in report.objective_measurement_errors],
         "",
         "| Category | n | Baseline | Candidate | Delta |",
         "|---|---:|---:|---:|---:|",
@@ -74,7 +103,7 @@ def stratum_table(report: PairedReport) -> list[str]:
 def save(report: PairedReport, directory: Path | None = None, *, per_task: bool = True) -> Path:
     directory = directory or artifact_root() / "experiments" / report.experiment_id
     directory.mkdir(parents=True, exist_ok=True)
-    payload = report if per_task else report.model_copy(update={"per_task": []})
+    payload = report if per_task else aggregate_only(report)
     write_json(directory / "report.json", payload.model_dump())
     (directory / "report.md").write_text(markdown(payload))
     if per_task:

@@ -14,7 +14,7 @@ from typing import Any
 
 import yaml
 
-from hel.adapters.search.policies import CONSTRAINTS, RETRIEVAL, REWRITE, ROUTING
+from hel.adapters.search.policies import CONSTRAINTS, FALLBACK, RETRIEVAL, REWRITE, ROUTING
 from hel.adapters.search.text import is_dimension, raw_tokens, tokenize
 from hel.core.types import FailureCluster, PredictedEffect, Proposal
 from hel.core.util import short_id
@@ -79,10 +79,24 @@ class HeuristicSearchProposer:
                 self._generic_cue_routing,
                 self._broad_default_routing,
                 self._description_weight,
+                self._skip_redundant_fallback,
             )
             if (p := build(context, clusters)) is not None
         ]
-        proposals.sort(key=lambda p: (-p.predicted_effect.expected_delta_pp, p.proposal_id))
+        goal = context.evidence.constraints.get("gate", {}).get("objective", "quality")
+        priority = {
+            "cost": "skip-redundant-fallback",
+            "latency": "skip-redundant-fallback",
+            "balanced": "skip-redundant-fallback",
+            "safety": "constraint-filter",
+        }.get(goal)
+        proposals.sort(
+            key=lambda p: (
+                p.mechanism != priority,
+                -p.predicted_effect.expected_delta_pp,
+                p.proposal_id,
+            )
+        )
         return proposals[:count]
 
     # ------------------------------------------------------------------ helpers
@@ -261,4 +275,45 @@ class HeuristicSearchProposer:
             0.5,
             ["exact_product (title matches lose relative weight)"],
             {RETRIEVAL: _dump(policy, context.mutable_files[RETRIEVAL])},
+        )
+
+    def _skip_redundant_fallback(
+        self, context: ProposerContext, clusters: dict[str, FailureCluster]
+    ) -> Proposal | None:
+        """Offer a bounded cost optimisation only when the gate asks for it.
+
+        The executor can perform a second catalogue request after a weak first
+        result.  Turning that branch off is legal only when its policy is mutable.
+        The selection gate still has to establish that success and safety do not
+        regress, so this is a hypothesis rather than an assumed saving.
+        """
+        objective = context.evidence.constraints.get("gate", {}).get("objective")
+        if objective not in {"cost", "latency", "balanced"}:
+            return None
+        policy = self._yaml(context, FALLBACK)
+        if policy is None or not policy.get("enabled", False):
+            return None
+        policy["enabled"] = False
+        headroom = context.evidence.constraints.get("dev_headroom", {})
+        trace_ids = [
+            row["trace_id"] for row in headroom.get("examples", []) if row["tool_calls"] > 1
+        ]
+        return Proposal(
+            proposal_id=short_id("prop", context.base_harness_sha, "skip-redundant-fallback"),
+            base_harness_sha=context.base_harness_sha,
+            mechanism="skip-redundant-fallback",
+            hypothesis=(
+                "The fallback branch repeats catalogue retrieval after an intentionally weak "
+                "first pass. Disabling it may remove a tool call while preserving the selected "
+                "result set."
+            ),
+            predicted_effect=PredictedEffect(
+                expected_delta_pp=0.0,
+                target_failure="excess_fallback_cost",
+                possible_regressions=[
+                    "queries whose only relevant item comes from forced expansion"
+                ],
+            ),
+            evidence_trace_ids=trace_ids,
+            edits={FALLBACK: _dump(policy, context.mutable_files[FALLBACK])},
         )

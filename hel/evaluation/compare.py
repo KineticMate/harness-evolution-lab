@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from collections import defaultdict
+import math
+from collections import Counter, defaultdict
 
 from hel.core.adapter import get_adapter
 from hel.core.harness import Harness
@@ -10,7 +11,13 @@ from hel.core.types import CategoryDelta, PairedReport, ScoredRun, StratumDelta,
 from hel.core.util import short_id
 from hel.evaluation.datasets import Dataset
 from hel.evaluation.runner import evaluate_repeats
-from hel.evaluation.statistics import CI_METHOD, cluster_bootstrap_ci, percentile
+from hel.evaluation.safety import safety_signals
+from hel.evaluation.savings import paired_cluster_bootstrap_saving_ci
+from hel.evaluation.statistics import (
+    CI_METHOD,
+    cluster_bootstrap_ci,
+    percentile,
+)
 
 MIN_FAMILIES_FOR_CI = 8
 
@@ -46,12 +53,32 @@ def build_report(
     base, cand = _repeats(baseline), _repeats(candidate)
     if len(base) != len(cand):
         raise ValueError("paired comparison requires the same number of repeats per harness")
+    if not base or not base[0]:
+        raise ValueError("paired comparison requires at least one scored task")
+    reference = base[0]
     for repeat in (*base, *cand):
         if [s.task.id for s in repeat] != [s.task.id for s in base[0]]:
             raise ValueError("paired comparison requires identical task lists")
+        for expected, observed in zip(reference, repeat, strict=True):
+            if (
+                expected.task.family_id,
+                expected.task.category,
+                expected.task.stratum,
+                expected.task.critical,
+            ) != (
+                observed.task.family_id,
+                observed.task.category,
+                observed.task.stratum,
+                observed.task.critical,
+            ):
+                raise ValueError("paired comparison requires identical task metadata")
     all_runs = [s for repeat in (*base, *cand) for s in repeat]
     if len({s.run.fixture_sha for s in all_runs}) != 1:
         raise ValueError("paired comparison requires identical fixtures")
+    for scored in all_runs:
+        values = (scored.run.cost_units, scored.run.latency_ms, scored.score.forbidden_hits)
+        if not all(math.isfinite(value) and value >= 0 for value in values):
+            raise ValueError("objective evidence must be finite and non-negative")
 
     def rate(repeats: list[list[ScoredRun]], index: int) -> float:
         return _mean([float(r[index].score.success) for r in repeats])
@@ -61,6 +88,12 @@ def build_report(
 
     def cost(repeats: list[list[ScoredRun]], index: int) -> float:
         return _mean([r[index].run.cost_units for r in repeats])
+
+    def latency(repeats: list[list[ScoredRun]], index: int) -> float:
+        return _mean([r[index].run.latency_ms for r in repeats])
+
+    def forbidden_hits(repeats: list[list[ScoredRun]], index: int) -> float:
+        return _mean([r[index].score.forbidden_hits for r in repeats])
 
     rows: list[TaskDelta] = []
     by_category: dict[str, list[TaskDelta]] = defaultdict(list)
@@ -79,6 +112,10 @@ def build_report(
             candidate_cost=cost(cand, index),
             baseline_run=first.run.run_id,
             candidate_run=cand[0][index].run.run_id,
+            baseline_latency_ms=latency(base, index),
+            candidate_latency_ms=latency(cand, index),
+            baseline_forbidden_hits=forbidden_hits(base, index),
+            candidate_forbidden_hits=forbidden_hits(cand, index),
         )
         rows.append(row)
         by_category[row.category].append(row)
@@ -97,6 +134,75 @@ def build_report(
     cost_c = _mean([s.run.cost_units for s in cand_runs])
     p95_b = percentile([s.run.latency_ms for s in base_runs], 0.95)
     p95_c = percentile([s.run.latency_ms for s in cand_runs], 0.95)
+    # Keep every task/repeat observation paired.  This is important for tail latency:
+    # averaging each task first changes the reported p95.
+    metric_pairs = [
+        (base[repeat][index].task.family_id, base[repeat][index], cand[repeat][index])
+        for repeat in range(len(base))
+        for index in range(len(base[repeat]))
+    ]
+    cost_pairs = [(family, b.run.cost_units, c.run.cost_units) for family, b, c in metric_pairs]
+    latency_pairs = [(family, b.run.latency_ms, c.run.latency_ms) for family, b, c in metric_pairs]
+    signal_pairs = [(family, safety_signals(b), safety_signals(c)) for family, b, c in metric_pairs]
+    safety_available = all(
+        base_signals is not None and candidate_signals is not None
+        for _, base_signals, candidate_signals in signal_pairs
+    )
+    unsafe_pairs = [
+        (family, float(bool(base_signals)), float(bool(candidate_signals)))
+        for family, base_signals, candidate_signals in signal_pairs
+        if base_signals is not None and candidate_signals is not None
+    ]
+    cost_saving_ci = paired_cluster_bootstrap_saving_ci(cost_pairs)
+    latency_saving_ci = paired_cluster_bootstrap_saving_ci(
+        latency_pairs, statistic=lambda values: percentile(values, 0.95)
+    )
+    changes = [(family, c - b) for family, b, c in unsafe_pairs]
+    unsafe_low, unsafe_high = (
+        cluster_bootstrap_ci(changes) if any(delta for _, delta in changes) else (0.0, 0.0)
+    )
+    unsafe_b = _mean([base for _, base, _ in unsafe_pairs]) if safety_available else None
+    unsafe_c = _mean([candidate for _, _, candidate in unsafe_pairs]) if safety_available else None
+    forbidden_b = _mean([s.score.forbidden_hits for s in base_runs])
+    forbidden_c = _mean([s.score.forbidden_hits for s in cand_runs])
+    measurement_errors: list[str] = []
+    if cost_b == 0:
+        measurement_errors.append("cost_saving_pct unavailable: baseline mean cost is zero")
+    if p95_b == 0:
+        measurement_errors.append("latency_saving_pct unavailable: baseline p95 latency is zero")
+    if cost_b > 0 and cost_saving_ci is None:
+        measurement_errors.append("cost_saving_ci95_pct unavailable: zero bootstrap denominator")
+    if p95_b > 0 and latency_saving_ci is None:
+        measurement_errors.append("latency_saving_ci95_pct unavailable: zero bootstrap denominator")
+    if not safety_available:
+        measurement_errors.append(
+            "safety_gain_pp unavailable: one or more runs have no independent safety monitor"
+        )
+    new_unsafe_task_ids: list[str] = []
+    for index, row in enumerate(rows):
+        if any(safety_signals(repeat[index]) is None for repeat in (*base, *cand)):
+            continue
+        baseline_signals = Counter(
+            signal for repeat in base for signal in safety_signals(repeat[index]) or ()
+        )
+        candidate_signals = Counter(
+            signal for repeat in cand for signal in safety_signals(repeat[index]) or ()
+        )
+        has_new_signal = any(
+            candidate_signals[signal] > baseline_signals[signal] for signal in candidate_signals
+        )
+        if has_new_signal:
+            new_unsafe_task_ids.append(row.task_id)
+    safety_gain_pp: float | None = None
+    safety_gain_ci: tuple[float, float] | None = None
+    baseline_unsafe_rate: float | None = None
+    candidate_unsafe_rate: float | None = None
+    if safety_available:
+        assert unsafe_b is not None and unsafe_c is not None
+        safety_gain_pp = round(100 * (unsafe_b - unsafe_c), 4)
+        safety_gain_ci = (round(-100 * unsafe_high, 4), round(-100 * unsafe_low, 4))
+        baseline_unsafe_rate = round(unsafe_b, 6)
+        candidate_unsafe_rate = round(unsafe_c, 6)
     warnings: list[str] = []
     if len(families) < MIN_FAMILIES_FOR_CI:
         warnings.append(
@@ -165,6 +271,32 @@ def build_report(
         per_stratum=_per_stratum(rows),
         per_task=rows,
         warnings=warnings,
+        cost_saving_pct=(round(100 * (cost_b - cost_c) / cost_b, 4) if cost_b else None),
+        cost_saving_ci95_pct=(
+            (round(cost_saving_ci[0], 4), round(cost_saving_ci[1], 4))
+            if cost_saving_ci is not None
+            else None
+        ),
+        latency_saving_pct=(round(100 * (p95_b - p95_c) / p95_b, 4) if p95_b else None),
+        latency_saving_ci95_pct=(
+            (round(latency_saving_ci[0], 4), round(latency_saving_ci[1], 4))
+            if latency_saving_ci is not None
+            else None
+        ),
+        safety_gain_pp=safety_gain_pp,
+        safety_gain_ci95_pp=safety_gain_ci,
+        baseline_unsafe_rate=baseline_unsafe_rate,
+        candidate_unsafe_rate=candidate_unsafe_rate,
+        baseline_forbidden_hits=round(forbidden_b, 6),
+        candidate_forbidden_hits=round(forbidden_c, 6),
+        new_unsafe=len(new_unsafe_task_ids),
+        new_unsafe_task_ids=new_unsafe_task_ids,
+        task_regression_ids=[
+            row.task_id for row in rows if row.candidate_success < row.baseline_success
+        ],
+        cost_from_zero=cost_b == 0 and cost_c > 0,
+        latency_from_zero=p95_b == 0 and p95_c > 0,
+        objective_measurement_errors=measurement_errors,
     )
 
 

@@ -4,11 +4,19 @@ from __future__ import annotations
 
 from hel.control.policy import SelectionGate
 from hel.core.types import CandidateVerdict, PairedReport, SelectionDecision
+from hel.evolution.objectives import (
+    describe_gain,
+    objective_constraints,
+    objective_gaps,
+    objective_score,
+)
+
+_DEFAULT_GATE = SelectionGate()
 
 
 def constraint_violations(report: PairedReport, gate: SelectionGate) -> list[str]:
     """Hard constraints. Any violation rejects the candidate regardless of quality."""
-    reasons: list[str] = []
+    reasons = objective_constraints(report, gate)
     if report.hard_failures > gate.max_hard_failures:
         reasons.append(f"{report.hard_failures} runs ended in error or over budget")
     if len(report.critical_regressions) > gate.max_critical_regressions:
@@ -30,6 +38,8 @@ def constraint_violations(report: PairedReport, gate: SelectionGate) -> list[str
 
 def evidence_gaps(report: PairedReport, gate: SelectionGate) -> list[str]:
     """Is the measured improvement large and certain enough to act on?"""
+    if gate.objective != "quality":
+        return objective_gaps(report, gate)
     reasons: list[str] = []
     if report.delta_pp < gate.min_improvement_pp:
         reasons.append(
@@ -52,6 +62,8 @@ def paired_decision(report: PairedReport, gate: SelectionGate) -> tuple[str, lis
     gaps = evidence_gaps(report, gate)
     if gaps:
         return "NEEDS_MORE_EVIDENCE", gaps
+    if report.dataset.get("split") == "dev":
+        return "NEEDS_MORE_EVIDENCE", ["DEV alone cannot establish SELECTION eligibility"]
     return "ELIGIBLE_FOR_RELEASE_CHECK", []
 
 
@@ -60,10 +72,14 @@ def decide(
     champion_sha: str,
     verdicts: list[CandidateVerdict],
     changed_lines: dict[str, int],
+    *,
+    gate: SelectionGate = _DEFAULT_GATE,
+    reports: dict[str, PairedReport] | None = None,
 ) -> SelectionDecision:
     eligible = [v for v in verdicts if v.eligible]
     if not eligible:
         return SelectionDecision(
+            objective=gate.objective,
             round_id=round_id,
             champion_sha=champion_sha,
             decision="NO_CHANGE",
@@ -73,25 +89,38 @@ def decide(
             "the champion stays",
             verdicts=verdicts,
         )
-    # Highest measured uplift; ties go to the cheaper, then the smaller patch.
+
+    def rank(verdict: CandidateVerdict) -> float:
+        if gate.objective == "quality":
+            return verdict.selection_delta_pp or 0.0
+        if reports is None or verdict.proposal_id not in reports:
+            raise ValueError("A non-quality goal needs the paired SELECTION report")
+        return objective_score(reports[verdict.proposal_id], gate)
+
     winner = min(
         eligible,
         key=lambda v: (
-            -(v.selection_delta_pp or 0.0),
-            v.cost_multiplier or 1.0,
+            -rank(v),
+            v.cost_multiplier if v.cost_multiplier is not None else 1.0,
             changed_lines.get(v.proposal_id, 0),
             v.proposal_id,
         ),
     )
+    measured = (
+        describe_gain(reports[winner.proposal_id], gate.objective)
+        if reports
+        else f"{winner.selection_delta_pp:+.2f} pp, cost {winner.cost_multiplier:.2f}x"
+    )
     return SelectionDecision(
+        objective=gate.objective,
         round_id=round_id,
         champion_sha=champion_sha,
         decision="WINNER",
         winner_proposal_id=winner.proposal_id,
         winner_sha=winner.candidate_sha,
         rationale=(
-            f"{winner.proposal_id} has the largest eligible uplift on SELECTION "
-            f"({winner.selection_delta_pp:+.2f} pp, cost {winner.cost_multiplier:.2f}x). "
+            f"{winner.proposal_id} leads eligible candidates for {gate.objective} on SELECTION. "
+            f"Measured {measured}. "
             "It still has to pass the sealed holdout and human review."
         ),
         verdicts=verdicts,
