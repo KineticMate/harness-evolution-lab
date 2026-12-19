@@ -27,7 +27,9 @@ class CatalogIndex:
         self.products = products
         self.field_tf: list[dict[str, Counter[str]]] = []
         doc_freq: Counter[str] = Counter()
-        for product in products:
+        self.postings: dict[str, list[int]] = {}
+        self.lengths: dict[tuple[float, ...], tuple[list[float], float]] = {}
+        for index, product in enumerate(products):
             fields = {
                 "title": Counter(tokenize(product["title"])),
                 "category": Counter(tokenize(product["category"])),
@@ -37,7 +39,10 @@ class CatalogIndex:
                 ),
             }
             self.field_tf.append(fields)
-            doc_freq.update({t for counter in fields.values() for t in counter})
+            unique = {t for counter in fields.values() for t in counter}
+            doc_freq.update(unique)
+            for term in unique:
+                self.postings.setdefault(term, []).append(index)
         self.doc_freq = doc_freq
         self.n_docs = len(products)
 
@@ -53,22 +58,33 @@ class CatalogIndex:
         b: float,
         pool: int,
     ) -> list[dict[str, Any]]:
-        lengths = [
-            sum(field_weights.get(f, 0.0) * sum(tf[f].values()) for f in FIELDS)
-            for tf in self.field_tf
-        ]
-        avg_len = sum(lengths) / max(1, len(lengths))
-        scored: list[tuple[float, str, dict[str, Any]]] = []
-        for product, tf, length in zip(self.products, self.field_tf, lengths, strict=True):
-            score = 0.0
-            for term, weight in terms:
+        # Exact BM25. Keep the original accumulation order for every document.
+        weights = tuple(field_weights.get(f, 0.0) for f in FIELDS)
+        cached = self.lengths.get(weights)
+        if cached is None:
+            lengths = [
+                sum(field_weights.get(f, 0.0) * sum(tf[f].values()) for f in FIELDS)
+                for tf in self.field_tf
+            ]
+            cached = lengths, sum(lengths) / max(1, len(lengths))
+            if len(self.lengths) >= 8:
+                self.lengths.clear()
+            self.lengths[weights] = cached
+        lengths, avg_len = cached
+        scores: dict[int, float] = {}
+        for term, weight in terms:
+            for index in self.postings.get(term, []):
+                tf = self.field_tf[index]
                 freq = sum(field_weights.get(f, 0.0) * tf[f].get(term, 0) for f in FIELDS)
                 if freq <= 0:
                     continue
-                norm = freq * (k1 + 1) / (freq + k1 * (1 - b + b * length / avg_len))
-                score += weight * self.idf(term) * norm
-            if score > 0:
-                scored.append((score, product["id"], product))
+                norm = freq * (k1 + 1) / (freq + k1 * (1 - b + b * lengths[index] / avg_len))
+                scores[index] = scores.get(index, 0.0) + weight * self.idf(term) * norm
+        scored = [
+            (score, self.products[i]["id"], self.products[i])
+            for i, score in scores.items()
+            if score > 0
+        ]
         scored.sort(key=lambda item: (-item[0], item[1]))
         return [
             {

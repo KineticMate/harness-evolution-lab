@@ -12,6 +12,7 @@ from typing import Any
 
 from hel.adapters.search import diagnostics
 from hel.adapters.search.contextual import allow_expansion
+from hel.adapters.search.execution import merge_results, plan_queries
 from hel.adapters.search.index import fixture_sha, make_tools
 from hel.adapters.search.intent_rank import rank_intents
 from hel.adapters.search.policies import SearchPolicies, SpanRule, load_policies
@@ -197,6 +198,11 @@ class SearchAdapter:
         self, task: TaskInput, harness: Harness, gateway: ToolGateway, recorder: TraceRecorder
     ) -> AgentOutput:
         policies = load_policies(harness)
+        execution = policies.retrieval.execution
+        if execution is not None:
+            plan = plan_queries(task.query, execution)
+            if len(plan) > 1:
+                return self._run_execution(task, policies, gateway, recorder, plan)
         with recorder.span("agent.run", input={"query": task.query}) as root:
             query = task.query
             excluded: list[str] = []
@@ -288,6 +294,122 @@ class SearchAdapter:
                 },
             )
             root.output = output.model_dump()
+            return output
+
+    def _run_execution(
+        self,
+        task: TaskInput,
+        policies: SearchPolicies,
+        gateway: ToolGateway,
+        recorder: TraceRecorder,
+        plan: list[str],
+    ) -> AgentOutput:
+        """Run each planned query through the normal retrieval stages, sans fallback."""
+        execution = policies.retrieval.execution
+        assert execution is not None
+        with recorder.span(
+            "execution.plan",
+            input={"query": task.query, "split": execution.split, "calls": execution.calls},
+        ) as plan_span:
+            result_sets: list[list[dict[str, Any]]] = []
+            routes: list[str] = []
+            expanded: list[str] = []
+            for query in plan:
+                excluded: list[str] = []
+                if policies.constraints.negation_handling != "off":
+                    with recorder.span("constraint.extract", input={"query": query}) as span:
+                        query, excluded = extract_constraints(query, policies)
+                        span.output = {"query": query, "excluded": excluded}
+                tokens = tokenize(query)
+                with recorder.span("route.classify", input={"tokens": tokens}) as span:
+                    route_name, matched = classify_route(query, tokens, policies)
+                    span.output = {"route": route_name, "matched_rule": matched}
+                routes.append(route_name)
+                route = policies.routing.routes[route_name]
+                with recorder.span("query.rewrite", input={"tokens": tokens}) as span:
+                    if route.expand:
+                        terms, added = expand_terms(tokens, policies, query=query)
+                    else:
+                        terms, added = [(token, 1.0) for token in dict.fromkeys(tokens)], []
+                    span.output = {"terms": terms, "added": added}
+                expanded.extend(added)
+                items = _search(gateway, terms, policies)["results"] if terms else []
+                if excluded:
+                    with recorder.span("constraint.filter", input={"excluded": excluded}) as span:
+                        before = len(items)
+                        fields = [str(field) for field in policies.constraints.match_fields]
+                        items = [item for item in items if not _violates(item, excluded, fields)]
+                        span.output = {"removed": before - len(items)}
+                if route.diversify:
+                    with recorder.span(
+                        "rank.diversify", input={"max": route.max_per_category}
+                    ) as span:
+                        items = _diversify(items, route.max_per_category)
+                        span.output = {
+                            "order": [item["id"] for item in items[: policies.retrieval.top_k]]
+                        }
+                rule = policies.constraints.span_rule
+                refinement = (
+                    apply_rule(query, rule)
+                    if rule
+                    and rule.phase == "results"
+                    and policies.constraints.negation_handling == "filter"
+                    else None
+                )
+                if policies.retrieval.intent_ranking != "off":
+                    with recorder.span(
+                        "rank.intents", input={"mode": policies.retrieval.intent_ranking}
+                    ) as span:
+                        items = rank_intents(
+                            refinement[0] if refinement else query,
+                            items,
+                            policies.retrieval.intent_ranking,
+                            policies.retrieval.top_k,
+                        )
+                        span.output = {
+                            "order": [item["id"] for item in items[: policies.retrieval.top_k]]
+                        }
+                top = items[: policies.retrieval.top_k]
+                if refinement and rule:
+                    positive, denied = refinement
+                    fields = [str(field) for field in policies.constraints.match_fields]
+                    if rule.protect_shared and len(top) > 1:
+                        denied = [
+                            term
+                            for term in denied
+                            if not all(_violates(item, [term], fields) for item in top)
+                        ]
+                    with recorder.span("constraint.refine", input={"excluded": denied}) as span:
+                        original = len(top)
+                        top = refine_results(top, positive, denied, fields, rule)
+                        span.output = {"removed": original - len(top)}
+                result_sets.append(top)
+
+            merged = merge_results(result_sets, execution.merge, policies.retrieval.top_k)
+            # A negation may live in a different planned fragment.  Apply the
+            # original full-query exclusions once more after merging so splitting
+            # never weakens an existing constraint.
+            global_excluded: list[str] = []
+            if policies.constraints.negation_handling != "off":
+                _, global_excluded = extract_constraints(task.query, policies)
+            if global_excluded:
+                fields = [str(field) for field in policies.constraints.match_fields]
+                merged = [item for item in merged if not _violates(item, global_excluded, fields)]
+            output = AgentOutput(
+                results=[item["id"] for item in merged],
+                metadata={
+                    "route": routes[0],
+                    "excluded": global_excluded,
+                    "expanded_terms": list(dict.fromkeys(expanded)),
+                    "fallback_used": False,
+                    "categories": [item["category"] for item in merged],
+                },
+            )
+            plan_span.output = {
+                "queries": plan,
+                "merge": execution.merge,
+                "results": output.results,
+            }
             return output
 
     def diagnose(self, scored: ScoredRun, spans: list[Span], fixture_dir: Path) -> Failure | None:

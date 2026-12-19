@@ -68,6 +68,12 @@ class ConstraintPolicy(_Policy):
     match_fields: list[Literal["material", "title"]] = ["material", "title"]
 
 
+class ExecutionPolicy(_Policy):
+    split: Literal["clauses", "punctuation", "windows"]
+    calls: int = Field(strict=True, ge=2, le=4)
+    merge: Literal["round_robin", "score", "rrf"]
+
+
 class RetrievalPolicy(_Policy):
     intent_ranking: Literal["off", "coverage"] = "off"
     k1: float = Field(1.2, ge=0.1, le=3.0)
@@ -75,6 +81,7 @@ class RetrievalPolicy(_Policy):
     field_weights: dict[Literal["title", "category", "description", "attributes"], float]
     candidate_pool: int = Field(20, ge=5, le=50)
     top_k: int = Field(5, ge=1, le=5)  # the product surface shows five results
+    execution: ExecutionPolicy | None = None
 
 
 class FallbackPolicy(_Policy):
