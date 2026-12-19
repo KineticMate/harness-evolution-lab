@@ -59,6 +59,7 @@ from hel.evolution.operators import (
 )
 from hel.evolution.operators import stop_reason as operator_stop_reason
 from hel.evolution.patcher import Candidate, materialize
+from hel.evolution.progress import ProgressWindow
 from hel.evolution.proposer import Proposer, ProposerContext
 from hel.evolution.recipes import ResolvedRecipe
 from hel.evolution.screening import Screening, screen
@@ -120,14 +121,20 @@ class RoundResult:
 
 
 def _search_settings(
-    screening: Screening, gate: GatePolicy, compose: bool, probe_dev: bool
+    screening: Screening, gate: GatePolicy, compose: bool, probe_dev: bool, tie_pairs: int = 0
 ) -> dict[str, Any]:
     goal = gate.selection.objective
-    if screening.strategy in ("staged", "predicted") and goal != "quality":
+    if screening.strategy in ("staged", "predicted", "adaptive") and goal != "quality":
         raise ValueError(
             "This screen ranks only success. Use full, random or hybrid for this goal."
         )
     settings = asdict(replace(screening, objective=goal))
+    if type(tie_pairs) is not int:
+        raise ValueError("Tie probes require a nonnegative integer")
+    if tie_pairs:
+        if screening.strategy != "adaptive" or tie_pairs < 0:
+            raise ValueError("Tie probes require adaptive screening and a nonnegative allowance")
+        settings["tie_pairs"] = tie_pairs
     if compose:
         settings["composition"] = "pairwise-dev-v1"
     if probe_dev:
@@ -144,6 +151,7 @@ def run_round(
     *,
     count: int = 5,
     screening: Screening = FULL,
+    tie_pairs: int = 0,
     compose: bool = False,
     probe_dev: bool = False,
     budget_usd: float | None = None,
@@ -159,9 +167,9 @@ def run_round(
         raise ValueError("Candidate count must be positive")
     if probe_dev and not adapter.deterministic:
         raise ValueError("DEV probes require a deterministic adapter")
-    if screening.strategy in ("staged", "hybrid") and not adapter.deterministic:
+    if screening.strategy in ("staged", "hybrid", "adaptive") and not adapter.deterministic:
         raise ValueError("Staged screening requires a deterministic adapter")
-    search_settings = _search_settings(screening, gate, compose, probe_dev)
+    search_settings = _search_settings(screening, gate, compose, probe_dev, tie_pairs)
     recipe_data = (
         recipe.checked_settings(champion.manifest.adapter, proposer, screening, budget_usd)
         if recipe is not None
@@ -228,6 +236,7 @@ def run_round(
                 history,
                 directory,
                 operators,
+                tie_pairs,
             )
             record_experience(scope, round_id, result.attempts)
             return result
@@ -249,6 +258,7 @@ def _evaluate_round(
     history: list[Attempt],
     directory: Path,
     operators: OperatorPlan,
+    tie_pairs: int,
 ) -> RoundResult:
     round_id = directory.name
     adapter = get_adapter(champion.manifest.adapter)
@@ -299,7 +309,7 @@ def _evaluate_round(
         candidate = materialize(champion, proposal)
         candidates.append(candidate)
         (directory / "proposals" / f"{proposal.proposal_id}.diff").write_text(candidate.diff)
-    kept, audit = screen(screening, candidates, dev, dev_champion[0])
+    kept, audit = screen(screening, candidates, dev, dev_champion[0], extra_pairs=tie_pairs)
     write_json(directory / "screening.json", audit)
     for candidate in candidates:
         proposal = candidate.proposal
@@ -682,10 +692,12 @@ def evolve(
     max_rounds: int = 4,
     count: int = 5,
     screening: Screening = FULL,
+    tie_pairs: int = 0,
     compose: bool = False,
     probe_dev: bool = False,
     budget_usd: float | None = None,
     patience: int = 2,
+    min_progress_pp: float | None = None,
     resume: bool = False,
     history: list[Attempt] | None = None,
     should_stop: Callable[[], str | None] | None = None,
@@ -694,9 +706,14 @@ def evolve(
     start = champion
     rounds: list[RoundResult] = []
     history = list(history or [])
+    progress = None
+    if min_progress_pp is not None:
+        if gate.selection.objective != "quality":
+            raise ValueError("Minimum DEV progress applies only to quality")
+        progress = ProgressWindow(patience, min_progress_pp)
     if max_rounds < 1 or patience < 1:
         raise ValueError("Rounds and patience must be positive")
-    search_settings = _search_settings(screening, gate, compose, probe_dev)
+    search_settings = _search_settings(screening, gate, compose, probe_dev, tie_pairs)
     recipe_data = (
         recipe.checked_settings(champion.manifest.adapter, proposer, screening, budget_usd)
         if recipe is not None
@@ -743,6 +760,7 @@ def evolve(
                     count=count,
                     history=history,
                     screening=screening,
+                    tie_pairs=tie_pairs,
                     compose=compose,
                     probe_dev=probe_dev,
                     budget_usd=budget_usd,
@@ -766,6 +784,12 @@ def evolve(
                 if reason:
                     print(f"stopping after round {len(rounds)}: {reason}", file=sys.stderr)
                     break
+                if progress is not None:
+                    winner_id = result.decision.winner_proposal_id
+                    gain = result.dev_reports[winner_id].delta_pp if winner_id else 0.0
+                    if progress.observe(gain):
+                        reason = "low_dev_progress"
+                        break
                 if result.winner is not None:
                     continue
                 stalled += 1
@@ -800,6 +824,9 @@ def evolve(
         "dev": dev.describe(),
         "selection": selection.describe(),
     }
+    if progress is not None:
+        settings["min_progress_pp"] = progress.minimum_pp
+        write_json(directory / "progress.json", {"dev_gains_pp": progress.gains})
     if recipe_data is not None:
         settings["recipe"] = recipe_data
     config_sha = sha256_text(canonical_json(settings))

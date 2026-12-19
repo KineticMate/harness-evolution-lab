@@ -16,6 +16,7 @@ from hel.adapters.tau_retail.agent import TauRetailSDKAdapter
 from hel.core.adapter import register
 from hel.evolution.llm_proposer import LLMProposer, OPROProposer
 from hel.evolution.proposer import Proposer
+from hel.evolution.search_proposer import EvidenceRankedSearchProposer
 
 register(SearchAdapter())
 register(SearchLLMAdapter())
@@ -25,6 +26,7 @@ register(TauRetailSDKAdapter())
 
 # (adapter id, proposer name) -> factory
 PROPOSERS: dict[tuple[str, str], Callable[[], Proposer]] = {
+    ("search", "evidence-ranked"): EvidenceRankedSearchProposer,
     ("search", "heuristic"): HeuristicSearchProposer,
     ("search", "llm"): lambda: LLMProposer(SURFACE_GUIDE),
     ("search-llm", "opro"): lambda: OPROProposer(LLM_AGENT_GUIDE),

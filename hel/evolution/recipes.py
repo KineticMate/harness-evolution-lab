@@ -43,9 +43,11 @@ class Recipe:
             raise ValueError(f"recipe {self.identifier} requires --budget-usd")
         if budget_usd is not None and (not math.isfinite(budget_usd) or budget_usd <= 0):
             raise ValueError("--budget-usd must be finite and positive")
-        requires_determinism = self.screening.strategy in ("staged", "hybrid")
+        requires_determinism = self.screening.strategy in ("staged", "hybrid", "adaptive")
         if requires_determinism and not get_adapter(adapter).deterministic:
-            raise ValueError("Staged and Hybrid screening require a deterministic adapter")
+            raise ValueError(
+                "Staged, Hybrid and Adaptive screening require a deterministic adapter"
+            )
 
     @property
     def identifier(self) -> str:
