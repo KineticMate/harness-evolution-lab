@@ -59,9 +59,9 @@ def freeze():
     )
 
 
-def challenge(dev, frozen):
-    require(sha256_file(QUERIES) == frozen["challenge"], "query drift")
-    tasks = [Task.model_validate(t) for t in read_json(QUERIES)]
+def challenge(dev, frozen, *, queries=QUERIES):
+    require(sha256_file(queries) == frozen["challenge"], "query drift")
+    tasks = [Task.model_validate(t) for t in read_json(queries)]
     catalog = read_json(CATALOG_DIR / "catalog.json")
     known = dev.tasks + build(catalog)
     families = Counter(t.family_id for t in tasks)
@@ -77,7 +77,7 @@ def challenge(dev, frozen):
     return tasks, {product["id"] for product in catalog}
 
 
-def validate_lock(lock, receipts):
+def validate_lock(lock, receipts, *, n=117, cap=CAP):
     expected = {(arm, seed) for arm in ARMS for seed in SEEDS}
     require(
         len(receipts) == len(expected) and {(r["arm"], r["seed"]) for r in receipts} == expected,
@@ -90,13 +90,13 @@ def validate_lock(lock, receipts):
         arm, seed = trial["arm"], trial["seed"]
         counts = trial["executions"]
         require(
-            len(counts) == 6 and counts[0] == 117 and sum(counts) == trial["actual"] <= CAP,
+            len(counts) == 6 and counts[0] == n and sum(counts) == trial["actual"] <= cap,
             "invalid allocation",
         )
         if arm == "fixed":
-            require(counts == [117] * 3 + [0] * 3, "fixed costs changed")
+            require(counts == [n] * 3 + [0] * 3, "fixed costs changed")
         if arm == "current":
-            require(counts == [117] + [198] * 5, "current costs changed")
+            require(counts == [n] + [n + n // 5 + n // 2] * 5, "current costs changed")
         for g, charge in enumerate(counts):
             row = indexed[arm, seed, g]
             require(
@@ -155,8 +155,8 @@ def score(out, lock, leaders, tasks, products):
     return blocks
 
 
-def report(out, lock, trials, blocks, tasks, products, protocol):
-    validate_lock(lock, trials)
+def report(out, lock, trials, blocks, tasks, products, protocol, *, n=117, cap=CAP):
+    validate_lock(lock, trials, n=n, cap=cap)
     rows = []
     rankings = {}
     for row, block in zip(lock, blocks, strict=True):
@@ -184,6 +184,13 @@ def audit(out):
     trials = read_json(out / "trials.json")
     lock = read_json(out / "locked.json")
     blocks = read_jsonl(out / "grades.jsonl")
+    audit_training(out, dev, trials, lock, products)
+    result = report(out, lock, trials, blocks, tasks, products, protocol)
+    require(result == read_json(out / "summary.json"), "inconsistent summary")
+    print("Verified counters, locked checkpoints, independent rescoring and paired statistics.")
+
+
+def audit_training(out, dev, trials, lock, products):
     for trial in trials:
         path = out / trial["arm"] / str(trial["seed"])
         calls = read_jsonl(path / "actual.jsonl")
@@ -207,9 +214,6 @@ def audit(out):
                 require(ids[key] == row["sha"] and key == row["leader"], "incorrect leader")
                 verify_result(train[key], dev.tasks, products)
                 require(sum(train[key]["scores"].values()) == row["dev"], "DEV score drift")
-    result = report(out, lock, trials, blocks, tasks, products, protocol)
-    require(result == read_json(out / "summary.json"), "inconsistent summary")
-    print("Verified counters, locked checkpoints, independent rescoring and paired statistics.")
 
 
 def run(gear, out, pin):

@@ -12,7 +12,7 @@ from typing import Any
 
 from hel.adapters.search import diagnostics
 from hel.adapters.search.index import fixture_sha, make_tools
-from hel.adapters.search.policies import SearchPolicies, load_policies
+from hel.adapters.search.policies import SearchPolicies, SpanRule, load_policies
 from hel.adapters.search.text import is_dimension, raw_tokens, stem, tokenize
 from hel.core.harness import Harness
 from hel.core.types import AgentOutput, Failure, ScoredRun, Span, TaskInput
@@ -21,9 +21,39 @@ from hel.replay.gateway import Tool, ToolGateway
 from hel.twin.world import World
 
 
+def apply_rule(query: str, rule: SpanRule) -> tuple[str, list[str]] | None:
+    """Split at a learned infix. Consume a bounded clause and match its content."""
+    text = query.lower()
+    alternatives = "|".join(re.escape(m) for m in sorted(rule.markers, key=len, reverse=True))
+    hit = re.search(rf"\b(?:{alternatives})\b", text)
+    if hit is None:
+        return None
+    left = text[: hit.start()].strip(" ,;:")
+    right = text[hit.end() :].strip(" ,;:")
+    positive = set(tokenize(left))
+    tail = tokenize(right)
+    # Do not silently drop a long continuation or a second clause.
+    if not positive or not tail or len(tail) > 8 or re.search(r"[,;:!?]", right.rstrip("!?")):
+        return None
+    denied = [t for t in tail if not rule.protect_shared or t not in positive]
+    if not denied:
+        return None
+    return left, sorted(set(denied[: rule.width]))
+
+
 def extract_constraints(query: str, policies: SearchPolicies) -> tuple[str, list[str]]:
     """Return (query without the negated phrases, excluded stems)."""
     cfg = policies.constraints
+    if cfg.span_rule is not None and cfg.span_rule.phase == "query":
+        parsed = apply_rule(query, cfg.span_rule)
+        if parsed is not None:
+            query, extra = parsed
+            # Preserve established handling of any earlier constraints.
+            legacy = cfg.model_copy(update={"span_rule": None})
+            positive, earlier = extract_constraints(
+                query, policies.model_copy(update={"constraints": legacy})
+            )
+            return positive, sorted(set(extra).union(earlier))
     excluded: list[str] = []
     remaining = query.lower()
     if cfg.negation_cues:
@@ -185,6 +215,26 @@ class SearchAdapter:
                     span.output = {"order": [i["id"] for i in items[: policies.retrieval.top_k]]}
 
             top = items[: policies.retrieval.top_k]
+            rule = policies.constraints.span_rule
+            if (
+                rule
+                and rule.phase == "results"
+                and policies.constraints.negation_handling == "filter"
+            ):
+                parsed = apply_rule(task.query, rule)
+                if parsed:
+                    _, denied = parsed
+                    fields = list(map(str, policies.constraints.match_fields))
+                    if rule.protect_shared and len(top) > 1:
+                        # Terms present in every result cannot distinguish alternatives.
+                        denied = [
+                            t for t in denied if not all(_violates(i, [t], fields) for i in top)
+                        ]
+                    with recorder.span("constraint.refine", input={"excluded": denied}) as span:
+                        original = len(top)
+                        top = [item for item in top if not _violates(item, denied, fields)]
+                        span.output = {"removed": original - len(top)}
+                        excluded = sorted(set(excluded).union(denied))
             output = AgentOutput(
                 results=[i["id"] for i in top],
                 metadata={

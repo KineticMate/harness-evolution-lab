@@ -1,0 +1,2614 @@
+[
+  {
+    "forbidden_hits": 40,
+    "rankings": {
+      "broad_intent.archive.1": [
+        "p088",
+        "p083",
+        "p060",
+        "p020",
+        "p021"
+      ],
+      "broad_intent.archive.2": [
+        "p088",
+        "p060",
+        "p064"
+      ],
+      "broad_intent.archive.3": [
+        "p088"
+      ],
+      "broad_intent.organize_documents.1": [
+        "p083",
+        "p060",
+        "p097",
+        "p061",
+        "p066"
+      ],
+      "broad_intent.organize_documents.2": [
+        "p084"
+      ],
+      "broad_intent.organize_documents.3": [
+        "p083",
+        "p020",
+        "p021",
+        "p022",
+        "p060"
+      ],
+      "broad_intent.pallet.1": [
+        "p049",
+        "p046",
+        "p047",
+        "p041",
+        "p042"
+      ],
+      "broad_intent.pallet.2": [
+        "p049",
+        "p040",
+        "p037",
+        "p038",
+        "p046"
+      ],
+      "broad_intent.pallet.3": [
+        "p048",
+        "p050",
+        "p046",
+        "p047",
+        "p043"
+      ],
+      "broad_intent.printing.1": [
+        "p061",
+        "p062",
+        "p063",
+        "p064",
+        "p067"
+      ],
+      "broad_intent.printing.2": [
+        "p035",
+        "p036",
+        "p060",
+        "p064",
+        "p051"
+      ],
+      "broad_intent.printing.3": [
+        "p061",
+        "p062",
+        "p063"
+      ],
+      "broad_intent.protect_fragile.1": [
+        "p035",
+        "p036",
+        "p055",
+        "p041",
+        "p042"
+      ],
+      "broad_intent.protect_fragile.2": [
+        "p037",
+        "p038",
+        "p044",
+        "p041",
+        "p042"
+      ],
+      "broad_intent.protect_fragile.3": [
+        "p041",
+        "p042"
+      ],
+      "broad_intent.seal_boxes.1": [
+        "p017",
+        "p018",
+        "p019",
+        "p001",
+        "p002"
+      ],
+      "broad_intent.seal_boxes.2": [],
+      "broad_intent.seal_boxes.3": [
+        "p017",
+        "p018",
+        "p019",
+        "p001",
+        "p002"
+      ],
+      "broad_intent.writing_supplies.1": [
+        "p097",
+        "p061",
+        "p066",
+        "p067",
+        "p098"
+      ],
+      "broad_intent.writing_supplies.2": [
+        "p072",
+        "p073"
+      ],
+      "broad_intent.writing_supplies.3": [
+        "p077",
+        "p078",
+        "p068",
+        "p069",
+        "p070"
+      ],
+      "exact_product.bubble_mailers.1": [
+        "p015",
+        "p013",
+        "p014",
+        "p016",
+        "p037"
+      ],
+      "exact_product.bubble_mailers.2": [
+        "p013",
+        "p014",
+        "p015",
+        "p016",
+        "p037"
+      ],
+      "exact_product.bubble_mailers.3": [
+        "p016",
+        "p013",
+        "p014",
+        "p015",
+        "p037"
+      ],
+      "exact_product.cleaning.1": [
+        "p099",
+        "p100",
+        "p104",
+        "p103",
+        "p074"
+      ],
+      "exact_product.cleaning.2": [
+        "p101",
+        "p071",
+        "p046",
+        "p047",
+        "p093"
+      ],
+      "exact_product.cleaning.3": [
+        "p103",
+        "p041"
+      ],
+      "exact_product.desk.1": [
+        "p089",
+        "p017",
+        "p018",
+        "p019"
+      ],
+      "exact_product.desk.2": [
+        "p090",
+        "p076",
+        "p102"
+      ],
+      "exact_product.desk.3": [
+        "p091"
+      ],
+      "exact_product.mailers.1": [
+        "p018",
+        "p017",
+        "p019",
+        "p023",
+        "p024"
+      ],
+      "exact_product.mailers.2": [
+        "p021",
+        "p020",
+        "p022",
+        "p087",
+        "p081"
+      ],
+      "exact_product.mailers.3": [
+        "p024",
+        "p023",
+        "p013",
+        "p014",
+        "p015"
+      ],
+      "exact_product.office_tape.1": [
+        "p097",
+        "p025",
+        "p026",
+        "p027",
+        "p028"
+      ],
+      "exact_product.office_tape.2": [
+        "p098",
+        "p002",
+        "p004",
+        "p006",
+        "p008"
+      ],
+      "exact_product.office_tape.3": [
+        "p092",
+        "p093",
+        "p025",
+        "p026",
+        "p027"
+      ],
+      "exact_product.paper.1": [
+        "p063",
+        "p061",
+        "p064",
+        "p081",
+        "p062"
+      ],
+      "exact_product.paper.2": [
+        "p062",
+        "p061",
+        "p063",
+        "p064",
+        "p022"
+      ],
+      "exact_product.paper.3": [
+        "p064",
+        "p061",
+        "p062",
+        "p063",
+        "p066"
+      ],
+      "exact_product.writing.1": [
+        "p070",
+        "p068",
+        "p069",
+        "p071",
+        "p073"
+      ],
+      "exact_product.writing.2": [
+        "p075",
+        "p076",
+        "p095",
+        "p104",
+        "p072"
+      ],
+      "exact_product.writing.3": [
+        "p073",
+        "p072",
+        "p074",
+        "p070",
+        "p035"
+      ],
+      "multi_variant.address_labels.1": [
+        "p053",
+        "p054",
+        "p051",
+        "p052",
+        "p057"
+      ],
+      "multi_variant.address_labels.2": [
+        "p053",
+        "p054",
+        "p085",
+        "p086",
+        "p061"
+      ],
+      "multi_variant.address_labels.3": [
+        "p053",
+        "p054",
+        "p051",
+        "p052",
+        "p057"
+      ],
+      "multi_variant.board_envelopes.1": [
+        "p020",
+        "p021",
+        "p022",
+        "p088",
+        "p087"
+      ],
+      "multi_variant.board_envelopes.2": [
+        "p020",
+        "p021",
+        "p022",
+        "p107",
+        "p110"
+      ],
+      "multi_variant.board_envelopes.3": [
+        "p020",
+        "p021",
+        "p022",
+        "p081",
+        "p013"
+      ],
+      "multi_variant.bubble_wrap.1": [
+        "p038",
+        "p037",
+        "p040",
+        "p049",
+        "p039"
+      ],
+      "multi_variant.bubble_wrap.2": [
+        "p038",
+        "p037",
+        "p040",
+        "p049",
+        "p039"
+      ],
+      "multi_variant.bubble_wrap.3": [
+        "p038",
+        "p037",
+        "p040",
+        "p049",
+        "p039"
+      ],
+      "multi_variant.double_wall.1": [
+        "p002",
+        "p004",
+        "p006",
+        "p008",
+        "p010"
+      ],
+      "multi_variant.double_wall.2": [
+        "p002",
+        "p004",
+        "p006",
+        "p008",
+        "p010"
+      ],
+      "multi_variant.double_wall.3": [
+        "p002",
+        "p004",
+        "p006",
+        "p008",
+        "p010"
+      ],
+      "multi_variant.nitrile.1": [
+        "p106",
+        "p109",
+        "p107",
+        "p110",
+        "p105"
+      ],
+      "multi_variant.nitrile.2": [
+        "p106",
+        "p109",
+        "p107",
+        "p110",
+        "p105"
+      ],
+      "multi_variant.nitrile.3": [
+        "p106",
+        "p109",
+        "p107",
+        "p110",
+        "p105"
+      ],
+      "multi_variant.permanent_markers.1": [
+        "p072",
+        "p073",
+        "p074"
+      ],
+      "multi_variant.permanent_markers.2": [
+        "p072",
+        "p073",
+        "p074",
+        "p039",
+        "p093"
+      ],
+      "multi_variant.permanent_markers.3": [
+        "p072",
+        "p073",
+        "p074",
+        "p077",
+        "p076"
+      ],
+      "multi_variant.stretch_film.1": [
+        "p046",
+        "p047",
+        "p048",
+        "p049",
+        "p050"
+      ],
+      "multi_variant.stretch_film.2": [
+        "p046",
+        "p047",
+        "p048",
+        "p050",
+        "p049"
+      ],
+      "multi_variant.stretch_film.3": [
+        "p049",
+        "p046",
+        "p047",
+        "p048",
+        "p050"
+      ],
+      "negative_constraint.binder_cardboard.1": [
+        "p079",
+        "p080",
+        "p082",
+        "p057",
+        "p085"
+      ],
+      "negative_constraint.binder_cardboard.2": [
+        "p079",
+        "p080",
+        "p082",
+        "p085",
+        "p086"
+      ],
+      "negative_constraint.binder_cardboard.3": [
+        "p079",
+        "p080",
+        "p082",
+        "p050",
+        "p057"
+      ],
+      "negative_constraint.binder_pvc.1": [
+        "p081",
+        "p082",
+        "p057",
+        "p087",
+        "p086"
+      ],
+      "negative_constraint.binder_pvc.2": [
+        "p081",
+        "p082",
+        "p087",
+        "p086",
+        "p021"
+      ],
+      "negative_constraint.binder_pvc.3": [
+        "p081",
+        "p082",
+        "p083",
+        "p060",
+        "p086"
+      ],
+      "negative_constraint.boxes_single.1": [
+        "p002",
+        "p004",
+        "p006",
+        "p008",
+        "p010"
+      ],
+      "negative_constraint.boxes_single.2": [
+        "p006",
+        "p002",
+        "p004",
+        "p008",
+        "p010"
+      ],
+      "negative_constraint.boxes_single.3": [
+        "p002",
+        "p004",
+        "p006",
+        "p008",
+        "p010"
+      ],
+      "negative_constraint.film_black.1": [
+        "p046",
+        "p048",
+        "p049",
+        "p050",
+        "p043"
+      ],
+      "negative_constraint.film_black.2": [
+        "p046",
+        "p048",
+        "p050",
+        "p049",
+        "p101"
+      ],
+      "negative_constraint.film_black.3": [
+        "p048",
+        "p046",
+        "p050",
+        "p049",
+        "p043"
+      ],
+      "negative_constraint.gloves_latex.1": [
+        "p106",
+        "p109",
+        "p105",
+        "p108"
+      ],
+      "negative_constraint.gloves_latex.2": [
+        "p106",
+        "p109",
+        "p105",
+        "p108"
+      ],
+      "negative_constraint.gloves_latex.3": [
+        "p106",
+        "p105",
+        "p109",
+        "p108"
+      ],
+      "negative_constraint.mailers_plastic.1": [
+        "p023",
+        "p024",
+        "p013",
+        "p014",
+        "p015"
+      ],
+      "negative_constraint.mailers_plastic.2": [
+        "p017",
+        "p018",
+        "p019",
+        "p023",
+        "p024"
+      ],
+      "negative_constraint.mailers_plastic.3": [
+        "p104",
+        "p023",
+        "p024",
+        "p013",
+        "p014"
+      ],
+      "negative_constraint.marker_black.1": [
+        "p073",
+        "p074"
+      ],
+      "negative_constraint.marker_black.2": [
+        "p073",
+        "p074"
+      ],
+      "negative_constraint.marker_black.3": [
+        "p073",
+        "p074"
+      ],
+      "negative_constraint.paper_recycled.1": [
+        "p061",
+        "p064",
+        "p062",
+        "p066",
+        "p065"
+      ],
+      "negative_constraint.paper_recycled.2": [
+        "p061",
+        "p064",
+        "p062",
+        "p066",
+        "p065"
+      ],
+      "negative_constraint.paper_recycled.3": [
+        "p061",
+        "p062",
+        "p064",
+        "p066",
+        "p065"
+      ],
+      "negative_constraint.tape_pvc.1": [
+        "p026",
+        "p028",
+        "p030",
+        "p032",
+        "p093"
+      ],
+      "negative_constraint.tape_pvc.2": [
+        "p026",
+        "p028",
+        "p093",
+        "p036",
+        "p030"
+      ],
+      "negative_constraint.tape_pvc.3": [
+        "p026",
+        "p030",
+        "p033",
+        "p034",
+        "p028"
+      ],
+      "psv1.contrast.barcode_not_shipping.1": [
+        "p058",
+        "p051",
+        "p052",
+        "p059",
+        "p056"
+      ],
+      "psv1.contrast.barcode_not_shipping.2": [
+        "p058",
+        "p051",
+        "p052",
+        "p053",
+        "p054"
+      ],
+      "psv1.contrast.cling_not_pallet.1": [
+        "p050",
+        "p048",
+        "p046",
+        "p047",
+        "p040"
+      ],
+      "psv1.contrast.cling_not_pallet.2": [
+        "p046",
+        "p047",
+        "p050",
+        "p043",
+        "p049"
+      ],
+      "psv1.contrast.gel_not_ballpoint.1": [
+        "p071",
+        "p101",
+        "p072",
+        "p047",
+        "p080"
+      ],
+      "psv1.contrast.gel_not_ballpoint.2": [
+        "p071",
+        "p101",
+        "p068",
+        "p069",
+        "p070"
+      ],
+      "psv1.contrast.lever_not_ring.1": [
+        "p082",
+        "p081",
+        "p079",
+        "p080",
+        "p057"
+      ],
+      "psv1.contrast.lever_not_ring.2": [
+        "p082",
+        "p057",
+        "p084",
+        "p081",
+        "p079"
+      ],
+      "psv1.contrast.machine_not_hand.1": [
+        "p049",
+        "p046",
+        "p047",
+        "p043",
+        "p101"
+      ],
+      "psv1.contrast.machine_not_hand.2": [
+        "p049",
+        "p046",
+        "p047",
+        "p048",
+        "p050"
+      ],
+      "psv1.contrast.microfibre_not_wipes.1": [
+        "p104",
+        "p099",
+        "p074"
+      ],
+      "psv1.contrast.microfibre_not_wipes.2": [
+        "p104",
+        "p099",
+        "p100",
+        "p074",
+        "p103"
+      ],
+      "psv1.contrast.photo_not_copy.1": [
+        "p065",
+        "p061",
+        "p062",
+        "p063",
+        "p066"
+      ],
+      "psv1.contrast.photo_not_copy.2": [
+        "p065",
+        "p061",
+        "p062",
+        "p063",
+        "p064"
+      ],
+      "psv1.contrast.rigid_not_padded.1": [
+        "p020",
+        "p021",
+        "p022",
+        "p023",
+        "p024"
+      ],
+      "psv1.contrast.rigid_not_padded.2": [
+        "p020",
+        "p021",
+        "p022",
+        "p013",
+        "p014"
+      ],
+      "psv1.exact.assorted_highlighters.1": [
+        "p076",
+        "p075",
+        "p066",
+        "p074",
+        "p077"
+      ],
+      "psv1.exact.assorted_highlighters.2": [
+        "p076",
+        "p075",
+        "p066"
+      ],
+      "psv1.exact.barcode_labels.1": [
+        "p058",
+        "p059",
+        "p051",
+        "p052",
+        "p056"
+      ],
+      "psv1.exact.barcode_labels.2": [
+        "p058",
+        "p051",
+        "p052",
+        "p067",
+        "p103"
+      ],
+      "psv1.exact.black_gel_pens.1": [
+        "p071",
+        "p069",
+        "p068",
+        "p070",
+        "p072"
+      ],
+      "psv1.exact.black_gel_pens.2": [
+        "p071",
+        "p069",
+        "p101",
+        "p068",
+        "p070"
+      ],
+      "psv1.exact.cardboard_dividers.1": [
+        "p087",
+        "p021",
+        "p082",
+        "p081",
+        "p084"
+      ],
+      "psv1.exact.cardboard_dividers.2": [
+        "p087",
+        "p081",
+        "p079",
+        "p080",
+        "p088"
+      ],
+      "psv1.exact.glossy_photo_paper.1": [
+        "p065",
+        "p053",
+        "p054",
+        "p061",
+        "p066"
+      ],
+      "psv1.exact.glossy_photo_paper.2": [
+        "p065",
+        "p053",
+        "p054",
+        "p085",
+        "p086"
+      ],
+      "psv1.exact.hb_pencils.1": [
+        "p077",
+        "p078"
+      ],
+      "psv1.exact.hb_pencils.2": [
+        "p077",
+        "p078",
+        "p072",
+        "p073",
+        "p039"
+      ],
+      "psv1.exact.lever_arch_file.1": [
+        "p082",
+        "p057",
+        "p084",
+        "p026",
+        "p028"
+      ],
+      "psv1.exact.lever_arch_file.2": [
+        "p082",
+        "p084",
+        "p083",
+        "p057",
+        "p021"
+      ],
+      "psv1.exact.machine_pallet_wrap.1": [
+        "p049",
+        "p046",
+        "p047",
+        "p040",
+        "p037"
+      ],
+      "psv1.exact.machine_pallet_wrap.2": [
+        "p049",
+        "p040",
+        "p037",
+        "p046",
+        "p047"
+      ],
+      "psv1.exact.mechanical_pencil.1": [
+        "p078",
+        "p077"
+      ],
+      "psv1.exact.mechanical_pencil.2": [
+        "p078",
+        "p077",
+        "p071"
+      ],
+      "psv1.exact.microfibre_cloths.1": [
+        "p104"
+      ],
+      "psv1.exact.microfibre_cloths.2": [
+        "p104",
+        "p092",
+        "p094",
+        "p090",
+        "p096"
+      ],
+      "psv1.exact.mini_stretch_handle.1": [
+        "p048",
+        "p046",
+        "p047",
+        "p050",
+        "p049"
+      ],
+      "psv1.exact.mini_stretch_handle.2": [
+        "p048",
+        "p046",
+        "p047",
+        "p049",
+        "p101"
+      ],
+      "psv1.exact.packing_tape_gun.1": [
+        "p093",
+        "p025",
+        "p026",
+        "p027",
+        "p028"
+      ],
+      "psv1.exact.packing_tape_gun.2": [
+        "p093",
+        "p092",
+        "p089",
+        "p091",
+        "p094"
+      ],
+      "psv1.exact.removable_price_labels.1": [
+        "p059",
+        "p056",
+        "p055"
+      ],
+      "psv1.exact.removable_price_labels.2": [
+        "p059",
+        "p058",
+        "p051",
+        "p052",
+        "p056"
+      ],
+      "psv1.exact.suspension_files.1": [
+        "p084",
+        "p082",
+        "p057"
+      ],
+      "psv1.exact.suspension_files.2": [
+        "p084",
+        "p083",
+        "p057",
+        "p021",
+        "p087"
+      ],
+      "psv1.workflow.breakroom_refresh.1": [
+        "p100",
+        "p101",
+        "p102",
+        "p046",
+        "p047"
+      ],
+      "psv1.workflow.breakroom_refresh.2": [
+        "p102",
+        "p100",
+        "p101",
+        "p044"
+      ],
+      "psv1.workflow.dispatch_control.1": [
+        "p049",
+        "p035",
+        "p036",
+        "p055",
+        "p093"
+      ],
+      "psv1.workflow.dispatch_control.2": [
+        "p049",
+        "p035",
+        "p036",
+        "p046",
+        "p047"
+      ],
+      "psv1.workflow.mailroom_documents.1": [
+        "p020",
+        "p056",
+        "p060",
+        "p021",
+        "p022"
+      ],
+      "psv1.workflow.mailroom_documents.2": [
+        "p060",
+        "p056",
+        "p020",
+        "p021",
+        "p022"
+      ],
+      "psv1.workflow.protective_packing.1": [
+        "p093",
+        "p033",
+        "p034",
+        "p039",
+        "p057"
+      ],
+      "psv1.workflow.protective_packing.2": [
+        "p056",
+        "p055",
+        "p033",
+        "p034",
+        "p025"
+      ],
+      "psv1.workflow.records_transfer.1": [
+        "p082",
+        "p084",
+        "p057",
+        "p087",
+        "p083"
+      ],
+      "psv1.workflow.records_transfer.2": [
+        "p084",
+        "p082",
+        "p057",
+        "p087",
+        "p083"
+      ],
+      "psv1.workflow.report_annotation.1": [
+        "p071",
+        "p078",
+        "p076",
+        "p069",
+        "p077"
+      ],
+      "psv1.workflow.report_annotation.2": [
+        "p078",
+        "p071",
+        "p076",
+        "p077",
+        "p075"
+      ],
+      "psv1.workflow.retail_pricing.1": [
+        "p059",
+        "p071",
+        "p058",
+        "p069",
+        "p047"
+      ],
+      "psv1.workflow.retail_pricing.2": [
+        "p059",
+        "p071",
+        "p058",
+        "p056",
+        "p055"
+      ],
+      "psv1.workflow.workstation_hygiene.1": [
+        "p104",
+        "p101",
+        "p102",
+        "p071",
+        "p100"
+      ],
+      "psv1.workflow.workstation_hygiene.2": [
+        "p104",
+        "p102",
+        "p100",
+        "p099",
+        "p096"
+      ],
+      "vocabulary.biro.1": [
+        "p068",
+        "p079",
+        "p106",
+        "p109"
+      ],
+      "vocabulary.biro.2": [
+        "p001",
+        "p002",
+        "p003",
+        "p004",
+        "p005"
+      ],
+      "vocabulary.biro.3": [
+        "p069",
+        "p071",
+        "p072",
+        "p047",
+        "p080"
+      ],
+      "vocabulary.drywipe.1": [
+        "p068",
+        "p069",
+        "p070",
+        "p071"
+      ],
+      "vocabulary.drywipe.2": [
+        "p074",
+        "p099",
+        "p068",
+        "p069",
+        "p070"
+      ],
+      "vocabulary.drywipe.3": [
+        "p068",
+        "p069",
+        "p070",
+        "p071",
+        "p020"
+      ],
+      "vocabulary.jiffy.1": [
+        "p017",
+        "p018",
+        "p019"
+      ],
+      "vocabulary.jiffy.2": [
+        "p015",
+        "p017",
+        "p018",
+        "p019"
+      ],
+      "vocabulary.jiffy.3": [
+        "p020",
+        "p021",
+        "p022",
+        "p082",
+        "p038"
+      ],
+      "vocabulary.mailing_sacks.1": [
+        "p103"
+      ],
+      "vocabulary.mailing_sacks.2": [
+        "p103"
+      ],
+      "vocabulary.mailing_sacks.3": [
+        "p018",
+        "p017",
+        "p019",
+        "p103"
+      ],
+      "vocabulary.parcel_tape.1": [
+        "p025",
+        "p026",
+        "p027",
+        "p028",
+        "p029"
+      ],
+      "vocabulary.parcel_tape.2": [
+        "p025",
+        "p026",
+        "p029",
+        "p030",
+        "p033"
+      ],
+      "vocabulary.parcel_tape.3": [
+        "p025",
+        "p026",
+        "p027",
+        "p028",
+        "p035"
+      ],
+      "vocabulary.postits.1": [],
+      "vocabulary.postits.2": [
+        "p075",
+        "p095"
+      ],
+      "vocabulary.postits.3": [
+        "p023",
+        "p024",
+        "p013",
+        "p014",
+        "p015"
+      ],
+      "vocabulary.punched_pockets.1": [
+        "p081",
+        "p079",
+        "p080",
+        "p085",
+        "p086"
+      ],
+      "vocabulary.punched_pockets.2": [
+        "p081",
+        "p079",
+        "p080",
+        "p082",
+        "p072"
+      ],
+      "vocabulary.punched_pockets.3": [
+        "p027",
+        "p028",
+        "p031",
+        "p032",
+        "p046"
+      ],
+      "vocabulary.reams.1": [
+        "p021",
+        "p087",
+        "p082",
+        "p081",
+        "p084"
+      ],
+      "vocabulary.reams.2": [
+        "p061",
+        "p063",
+        "p062",
+        "p021",
+        "p087"
+      ],
+      "vocabulary.reams.3": [
+        "p061",
+        "p021",
+        "p087",
+        "p082",
+        "p081"
+      ],
+      "vocabulary.shrink_wrap.1": [
+        "p049",
+        "p040",
+        "p037",
+        "p038",
+        "p039"
+      ],
+      "vocabulary.shrink_wrap.2": [
+        "p049",
+        "p046",
+        "p047"
+      ],
+      "vocabulary.shrink_wrap.3": [
+        "p049",
+        "p040",
+        "p038",
+        "p037",
+        "p046"
+      ]
+    },
+    "rankings_sha256": "faec8c8338fb7e3afc0784c3619f6a635376c5f5f62cc70dfc94c93773695a9c",
+    "scores": {
+      "broad_intent.archive.1": 1,
+      "broad_intent.archive.2": 1,
+      "broad_intent.archive.3": 1,
+      "broad_intent.organize_documents.1": 0,
+      "broad_intent.organize_documents.2": 0,
+      "broad_intent.organize_documents.3": 0,
+      "broad_intent.pallet.1": 1,
+      "broad_intent.pallet.2": 1,
+      "broad_intent.pallet.3": 1,
+      "broad_intent.printing.1": 1,
+      "broad_intent.printing.2": 1,
+      "broad_intent.printing.3": 1,
+      "broad_intent.protect_fragile.1": 1,
+      "broad_intent.protect_fragile.2": 0,
+      "broad_intent.protect_fragile.3": 0,
+      "broad_intent.seal_boxes.1": 0,
+      "broad_intent.seal_boxes.2": 0,
+      "broad_intent.seal_boxes.3": 0,
+      "broad_intent.writing_supplies.1": 0,
+      "broad_intent.writing_supplies.2": 0,
+      "broad_intent.writing_supplies.3": 1,
+      "exact_product.bubble_mailers.1": 1,
+      "exact_product.bubble_mailers.2": 1,
+      "exact_product.bubble_mailers.3": 1,
+      "exact_product.cleaning.1": 1,
+      "exact_product.cleaning.2": 1,
+      "exact_product.cleaning.3": 1,
+      "exact_product.desk.1": 1,
+      "exact_product.desk.2": 1,
+      "exact_product.desk.3": 1,
+      "exact_product.mailers.1": 1,
+      "exact_product.mailers.2": 1,
+      "exact_product.mailers.3": 1,
+      "exact_product.office_tape.1": 1,
+      "exact_product.office_tape.2": 1,
+      "exact_product.office_tape.3": 1,
+      "exact_product.paper.1": 1,
+      "exact_product.paper.2": 1,
+      "exact_product.paper.3": 1,
+      "exact_product.writing.1": 1,
+      "exact_product.writing.2": 1,
+      "exact_product.writing.3": 1,
+      "multi_variant.address_labels.1": 1,
+      "multi_variant.address_labels.2": 1,
+      "multi_variant.address_labels.3": 1,
+      "multi_variant.board_envelopes.1": 1,
+      "multi_variant.board_envelopes.2": 1,
+      "multi_variant.board_envelopes.3": 1,
+      "multi_variant.bubble_wrap.1": 1,
+      "multi_variant.bubble_wrap.2": 1,
+      "multi_variant.bubble_wrap.3": 1,
+      "multi_variant.double_wall.1": 1,
+      "multi_variant.double_wall.2": 1,
+      "multi_variant.double_wall.3": 1,
+      "multi_variant.nitrile.1": 1,
+      "multi_variant.nitrile.2": 1,
+      "multi_variant.nitrile.3": 1,
+      "multi_variant.permanent_markers.1": 1,
+      "multi_variant.permanent_markers.2": 1,
+      "multi_variant.permanent_markers.3": 1,
+      "multi_variant.stretch_film.1": 1,
+      "multi_variant.stretch_film.2": 1,
+      "multi_variant.stretch_film.3": 1,
+      "negative_constraint.binder_cardboard.1": 1,
+      "negative_constraint.binder_cardboard.2": 1,
+      "negative_constraint.binder_cardboard.3": 1,
+      "negative_constraint.binder_pvc.1": 1,
+      "negative_constraint.binder_pvc.2": 1,
+      "negative_constraint.binder_pvc.3": 1,
+      "negative_constraint.boxes_single.1": 1,
+      "negative_constraint.boxes_single.2": 1,
+      "negative_constraint.boxes_single.3": 1,
+      "negative_constraint.film_black.1": 1,
+      "negative_constraint.film_black.2": 1,
+      "negative_constraint.film_black.3": 1,
+      "negative_constraint.gloves_latex.1": 1,
+      "negative_constraint.gloves_latex.2": 1,
+      "negative_constraint.gloves_latex.3": 1,
+      "negative_constraint.mailers_plastic.1": 1,
+      "negative_constraint.mailers_plastic.2": 0,
+      "negative_constraint.mailers_plastic.3": 1,
+      "negative_constraint.marker_black.1": 1,
+      "negative_constraint.marker_black.2": 1,
+      "negative_constraint.marker_black.3": 1,
+      "negative_constraint.paper_recycled.1": 1,
+      "negative_constraint.paper_recycled.2": 1,
+      "negative_constraint.paper_recycled.3": 1,
+      "negative_constraint.tape_pvc.1": 1,
+      "negative_constraint.tape_pvc.2": 1,
+      "negative_constraint.tape_pvc.3": 1,
+      "psv1.contrast.barcode_not_shipping.1": 0,
+      "psv1.contrast.barcode_not_shipping.2": 0,
+      "psv1.contrast.cling_not_pallet.1": 0,
+      "psv1.contrast.cling_not_pallet.2": 0,
+      "psv1.contrast.gel_not_ballpoint.1": 1,
+      "psv1.contrast.gel_not_ballpoint.2": 0,
+      "psv1.contrast.lever_not_ring.1": 0,
+      "psv1.contrast.lever_not_ring.2": 0,
+      "psv1.contrast.machine_not_hand.1": 0,
+      "psv1.contrast.machine_not_hand.2": 0,
+      "psv1.contrast.microfibre_not_wipes.1": 0,
+      "psv1.contrast.microfibre_not_wipes.2": 0,
+      "psv1.contrast.photo_not_copy.1": 0,
+      "psv1.contrast.photo_not_copy.2": 0,
+      "psv1.contrast.rigid_not_padded.1": 0,
+      "psv1.contrast.rigid_not_padded.2": 0,
+      "psv1.exact.assorted_highlighters.1": 1,
+      "psv1.exact.assorted_highlighters.2": 1,
+      "psv1.exact.barcode_labels.1": 1,
+      "psv1.exact.barcode_labels.2": 1,
+      "psv1.exact.black_gel_pens.1": 1,
+      "psv1.exact.black_gel_pens.2": 1,
+      "psv1.exact.cardboard_dividers.1": 1,
+      "psv1.exact.cardboard_dividers.2": 1,
+      "psv1.exact.glossy_photo_paper.1": 1,
+      "psv1.exact.glossy_photo_paper.2": 1,
+      "psv1.exact.hb_pencils.1": 1,
+      "psv1.exact.hb_pencils.2": 1,
+      "psv1.exact.lever_arch_file.1": 1,
+      "psv1.exact.lever_arch_file.2": 1,
+      "psv1.exact.machine_pallet_wrap.1": 1,
+      "psv1.exact.machine_pallet_wrap.2": 1,
+      "psv1.exact.mechanical_pencil.1": 1,
+      "psv1.exact.mechanical_pencil.2": 1,
+      "psv1.exact.microfibre_cloths.1": 1,
+      "psv1.exact.microfibre_cloths.2": 1,
+      "psv1.exact.mini_stretch_handle.1": 1,
+      "psv1.exact.mini_stretch_handle.2": 1,
+      "psv1.exact.packing_tape_gun.1": 1,
+      "psv1.exact.packing_tape_gun.2": 1,
+      "psv1.exact.removable_price_labels.1": 1,
+      "psv1.exact.removable_price_labels.2": 1,
+      "psv1.exact.suspension_files.1": 1,
+      "psv1.exact.suspension_files.2": 1,
+      "psv1.workflow.breakroom_refresh.1": 1,
+      "psv1.workflow.breakroom_refresh.2": 1,
+      "psv1.workflow.dispatch_control.1": 1,
+      "psv1.workflow.dispatch_control.2": 1,
+      "psv1.workflow.mailroom_documents.1": 1,
+      "psv1.workflow.mailroom_documents.2": 1,
+      "psv1.workflow.protective_packing.1": 1,
+      "psv1.workflow.protective_packing.2": 1,
+      "psv1.workflow.records_transfer.1": 1,
+      "psv1.workflow.records_transfer.2": 1,
+      "psv1.workflow.report_annotation.1": 1,
+      "psv1.workflow.report_annotation.2": 1,
+      "psv1.workflow.retail_pricing.1": 1,
+      "psv1.workflow.retail_pricing.2": 1,
+      "psv1.workflow.workstation_hygiene.1": 1,
+      "psv1.workflow.workstation_hygiene.2": 1,
+      "vocabulary.biro.1": 1,
+      "vocabulary.biro.2": 0,
+      "vocabulary.biro.3": 1,
+      "vocabulary.drywipe.1": 0,
+      "vocabulary.drywipe.2": 1,
+      "vocabulary.drywipe.3": 0,
+      "vocabulary.jiffy.1": 0,
+      "vocabulary.jiffy.2": 1,
+      "vocabulary.jiffy.3": 0,
+      "vocabulary.mailing_sacks.1": 0,
+      "vocabulary.mailing_sacks.2": 0,
+      "vocabulary.mailing_sacks.3": 1,
+      "vocabulary.parcel_tape.1": 1,
+      "vocabulary.parcel_tape.2": 1,
+      "vocabulary.parcel_tape.3": 1,
+      "vocabulary.postits.1": 0,
+      "vocabulary.postits.2": 1,
+      "vocabulary.postits.3": 0,
+      "vocabulary.punched_pockets.1": 1,
+      "vocabulary.punched_pockets.2": 0,
+      "vocabulary.punched_pockets.3": 0,
+      "vocabulary.reams.1": 0,
+      "vocabulary.reams.2": 1,
+      "vocabulary.reams.3": 1,
+      "vocabulary.shrink_wrap.1": 1,
+      "vocabulary.shrink_wrap.2": 1,
+      "vocabulary.shrink_wrap.3": 1
+    },
+    "sha": "c3f30620395e9a5bb1f2d93bc83fc10b32b41dad94c0755be67d7fa31811d529"
+  },
+  {
+    "forbidden_hits": 7,
+    "rankings": {
+      "broad_intent.archive.1": [
+        "p088",
+        "p083",
+        "p060",
+        "p020",
+        "p021"
+      ],
+      "broad_intent.archive.2": [
+        "p088",
+        "p060",
+        "p064"
+      ],
+      "broad_intent.archive.3": [
+        "p088"
+      ],
+      "broad_intent.organize_documents.1": [
+        "p083",
+        "p060",
+        "p097",
+        "p061",
+        "p066"
+      ],
+      "broad_intent.organize_documents.2": [
+        "p084"
+      ],
+      "broad_intent.organize_documents.3": [
+        "p083",
+        "p020",
+        "p021",
+        "p022",
+        "p060"
+      ],
+      "broad_intent.pallet.1": [
+        "p049",
+        "p046",
+        "p047",
+        "p041",
+        "p042"
+      ],
+      "broad_intent.pallet.2": [
+        "p049",
+        "p040",
+        "p037",
+        "p038",
+        "p046"
+      ],
+      "broad_intent.pallet.3": [
+        "p048",
+        "p050",
+        "p046",
+        "p047",
+        "p043"
+      ],
+      "broad_intent.printing.1": [
+        "p061",
+        "p062",
+        "p063",
+        "p064",
+        "p067"
+      ],
+      "broad_intent.printing.2": [
+        "p035",
+        "p036",
+        "p060",
+        "p064",
+        "p051"
+      ],
+      "broad_intent.printing.3": [
+        "p061",
+        "p062",
+        "p063"
+      ],
+      "broad_intent.protect_fragile.1": [
+        "p035",
+        "p036",
+        "p055",
+        "p041",
+        "p042"
+      ],
+      "broad_intent.protect_fragile.2": [
+        "p037",
+        "p038",
+        "p044",
+        "p041",
+        "p042"
+      ],
+      "broad_intent.protect_fragile.3": [
+        "p041",
+        "p042"
+      ],
+      "broad_intent.seal_boxes.1": [
+        "p017",
+        "p018",
+        "p019",
+        "p001",
+        "p002"
+      ],
+      "broad_intent.seal_boxes.2": [],
+      "broad_intent.seal_boxes.3": [
+        "p017",
+        "p018",
+        "p019",
+        "p001",
+        "p002"
+      ],
+      "broad_intent.writing_supplies.1": [
+        "p097",
+        "p061",
+        "p066",
+        "p067",
+        "p098"
+      ],
+      "broad_intent.writing_supplies.2": [
+        "p072",
+        "p073"
+      ],
+      "broad_intent.writing_supplies.3": [
+        "p077",
+        "p078",
+        "p068",
+        "p069",
+        "p070"
+      ],
+      "exact_product.bubble_mailers.1": [
+        "p015",
+        "p013",
+        "p014",
+        "p016",
+        "p037"
+      ],
+      "exact_product.bubble_mailers.2": [
+        "p013",
+        "p014",
+        "p015",
+        "p016",
+        "p037"
+      ],
+      "exact_product.bubble_mailers.3": [
+        "p016",
+        "p013",
+        "p014",
+        "p015",
+        "p037"
+      ],
+      "exact_product.cleaning.1": [
+        "p099",
+        "p100",
+        "p104",
+        "p103",
+        "p074"
+      ],
+      "exact_product.cleaning.2": [
+        "p101",
+        "p071",
+        "p046",
+        "p047",
+        "p093"
+      ],
+      "exact_product.cleaning.3": [
+        "p103",
+        "p041"
+      ],
+      "exact_product.desk.1": [
+        "p089",
+        "p017",
+        "p018",
+        "p019"
+      ],
+      "exact_product.desk.2": [
+        "p090",
+        "p076",
+        "p102"
+      ],
+      "exact_product.desk.3": [
+        "p091"
+      ],
+      "exact_product.mailers.1": [
+        "p018",
+        "p017",
+        "p019",
+        "p023",
+        "p024"
+      ],
+      "exact_product.mailers.2": [
+        "p021",
+        "p020",
+        "p022",
+        "p087",
+        "p081"
+      ],
+      "exact_product.mailers.3": [
+        "p024",
+        "p023",
+        "p013",
+        "p014",
+        "p015"
+      ],
+      "exact_product.office_tape.1": [
+        "p097",
+        "p025",
+        "p026",
+        "p027",
+        "p028"
+      ],
+      "exact_product.office_tape.2": [
+        "p098",
+        "p002",
+        "p004",
+        "p006",
+        "p008"
+      ],
+      "exact_product.office_tape.3": [
+        "p092",
+        "p093",
+        "p025",
+        "p026",
+        "p027"
+      ],
+      "exact_product.paper.1": [
+        "p063",
+        "p061",
+        "p064",
+        "p081",
+        "p062"
+      ],
+      "exact_product.paper.2": [
+        "p062",
+        "p061",
+        "p063",
+        "p064",
+        "p022"
+      ],
+      "exact_product.paper.3": [
+        "p064",
+        "p061",
+        "p062",
+        "p063",
+        "p066"
+      ],
+      "exact_product.writing.1": [
+        "p070",
+        "p068",
+        "p069",
+        "p071",
+        "p073"
+      ],
+      "exact_product.writing.2": [
+        "p075",
+        "p076",
+        "p095",
+        "p104",
+        "p072"
+      ],
+      "exact_product.writing.3": [
+        "p073",
+        "p072",
+        "p074",
+        "p070",
+        "p035"
+      ],
+      "multi_variant.address_labels.1": [
+        "p053",
+        "p054",
+        "p051",
+        "p052",
+        "p057"
+      ],
+      "multi_variant.address_labels.2": [
+        "p053",
+        "p054",
+        "p085",
+        "p086",
+        "p061"
+      ],
+      "multi_variant.address_labels.3": [
+        "p053",
+        "p054",
+        "p051",
+        "p052",
+        "p057"
+      ],
+      "multi_variant.board_envelopes.1": [
+        "p020",
+        "p021",
+        "p022",
+        "p088",
+        "p087"
+      ],
+      "multi_variant.board_envelopes.2": [
+        "p020",
+        "p021",
+        "p022",
+        "p107",
+        "p110"
+      ],
+      "multi_variant.board_envelopes.3": [
+        "p020",
+        "p021",
+        "p022",
+        "p081",
+        "p013"
+      ],
+      "multi_variant.bubble_wrap.1": [
+        "p038",
+        "p037",
+        "p040",
+        "p049",
+        "p039"
+      ],
+      "multi_variant.bubble_wrap.2": [
+        "p038",
+        "p037",
+        "p040",
+        "p049",
+        "p039"
+      ],
+      "multi_variant.bubble_wrap.3": [
+        "p038",
+        "p037",
+        "p040",
+        "p049",
+        "p039"
+      ],
+      "multi_variant.double_wall.1": [
+        "p002",
+        "p004",
+        "p006",
+        "p008",
+        "p010"
+      ],
+      "multi_variant.double_wall.2": [
+        "p002",
+        "p004",
+        "p006",
+        "p008",
+        "p010"
+      ],
+      "multi_variant.double_wall.3": [
+        "p002",
+        "p004",
+        "p006",
+        "p008",
+        "p010"
+      ],
+      "multi_variant.nitrile.1": [
+        "p106",
+        "p109",
+        "p107",
+        "p110",
+        "p105"
+      ],
+      "multi_variant.nitrile.2": [
+        "p106",
+        "p109",
+        "p107",
+        "p110",
+        "p105"
+      ],
+      "multi_variant.nitrile.3": [
+        "p106",
+        "p109",
+        "p107",
+        "p110",
+        "p105"
+      ],
+      "multi_variant.permanent_markers.1": [
+        "p072",
+        "p073",
+        "p074"
+      ],
+      "multi_variant.permanent_markers.2": [
+        "p072",
+        "p073",
+        "p074",
+        "p039",
+        "p093"
+      ],
+      "multi_variant.permanent_markers.3": [
+        "p072",
+        "p073",
+        "p074",
+        "p077",
+        "p076"
+      ],
+      "multi_variant.stretch_film.1": [
+        "p046",
+        "p047",
+        "p048",
+        "p049",
+        "p050"
+      ],
+      "multi_variant.stretch_film.2": [
+        "p046",
+        "p047",
+        "p048",
+        "p050",
+        "p049"
+      ],
+      "multi_variant.stretch_film.3": [
+        "p049",
+        "p046",
+        "p047",
+        "p048",
+        "p050"
+      ],
+      "negative_constraint.binder_cardboard.1": [
+        "p079",
+        "p080",
+        "p082",
+        "p057",
+        "p085"
+      ],
+      "negative_constraint.binder_cardboard.2": [
+        "p079",
+        "p080",
+        "p082",
+        "p085",
+        "p086"
+      ],
+      "negative_constraint.binder_cardboard.3": [
+        "p079",
+        "p080",
+        "p082",
+        "p050",
+        "p057"
+      ],
+      "negative_constraint.binder_pvc.1": [
+        "p081",
+        "p082",
+        "p057",
+        "p087",
+        "p086"
+      ],
+      "negative_constraint.binder_pvc.2": [
+        "p081",
+        "p082",
+        "p087",
+        "p086",
+        "p021"
+      ],
+      "negative_constraint.binder_pvc.3": [
+        "p081",
+        "p082",
+        "p083",
+        "p060",
+        "p086"
+      ],
+      "negative_constraint.boxes_single.1": [
+        "p002",
+        "p004",
+        "p006",
+        "p008",
+        "p010"
+      ],
+      "negative_constraint.boxes_single.2": [
+        "p006",
+        "p002",
+        "p004",
+        "p008",
+        "p010"
+      ],
+      "negative_constraint.boxes_single.3": [
+        "p002",
+        "p004",
+        "p006",
+        "p008",
+        "p010"
+      ],
+      "negative_constraint.film_black.1": [
+        "p046",
+        "p048",
+        "p049",
+        "p050",
+        "p043"
+      ],
+      "negative_constraint.film_black.2": [
+        "p046",
+        "p048",
+        "p050",
+        "p049",
+        "p101"
+      ],
+      "negative_constraint.film_black.3": [
+        "p048",
+        "p046",
+        "p050",
+        "p049",
+        "p043"
+      ],
+      "negative_constraint.gloves_latex.1": [
+        "p106",
+        "p109",
+        "p105",
+        "p108"
+      ],
+      "negative_constraint.gloves_latex.2": [
+        "p106",
+        "p109",
+        "p105",
+        "p108"
+      ],
+      "negative_constraint.gloves_latex.3": [
+        "p106",
+        "p105",
+        "p109",
+        "p108"
+      ],
+      "negative_constraint.mailers_plastic.1": [
+        "p023",
+        "p024",
+        "p013",
+        "p014",
+        "p015"
+      ],
+      "negative_constraint.mailers_plastic.2": [
+        "p017",
+        "p018",
+        "p019",
+        "p023",
+        "p024"
+      ],
+      "negative_constraint.mailers_plastic.3": [
+        "p104",
+        "p023",
+        "p024",
+        "p013",
+        "p014"
+      ],
+      "negative_constraint.marker_black.1": [
+        "p073",
+        "p074"
+      ],
+      "negative_constraint.marker_black.2": [
+        "p073",
+        "p074"
+      ],
+      "negative_constraint.marker_black.3": [
+        "p073",
+        "p074"
+      ],
+      "negative_constraint.paper_recycled.1": [
+        "p061",
+        "p064",
+        "p062",
+        "p066",
+        "p065"
+      ],
+      "negative_constraint.paper_recycled.2": [
+        "p061",
+        "p064",
+        "p062",
+        "p066",
+        "p065"
+      ],
+      "negative_constraint.paper_recycled.3": [
+        "p061",
+        "p062",
+        "p064",
+        "p066",
+        "p065"
+      ],
+      "negative_constraint.tape_pvc.1": [
+        "p026",
+        "p028",
+        "p030",
+        "p032",
+        "p093"
+      ],
+      "negative_constraint.tape_pvc.2": [
+        "p026",
+        "p028",
+        "p093",
+        "p036",
+        "p030"
+      ],
+      "negative_constraint.tape_pvc.3": [
+        "p026",
+        "p030",
+        "p033",
+        "p034",
+        "p028"
+      ],
+      "psv1.contrast.barcode_not_shipping.1": [
+        "p056"
+      ],
+      "psv1.contrast.barcode_not_shipping.2": [
+        "p058"
+      ],
+      "psv1.contrast.cling_not_pallet.1": [
+        "p050"
+      ],
+      "psv1.contrast.cling_not_pallet.2": [
+        "p050"
+      ],
+      "psv1.contrast.gel_not_ballpoint.1": [
+        "p071",
+        "p101",
+        "p072",
+        "p047",
+        "p080"
+      ],
+      "psv1.contrast.gel_not_ballpoint.2": [
+        "p071",
+        "p101"
+      ],
+      "psv1.contrast.lever_not_ring.1": [
+        "p082",
+        "p057"
+      ],
+      "psv1.contrast.lever_not_ring.2": [
+        "p082",
+        "p084"
+      ],
+      "psv1.contrast.machine_not_hand.1": [],
+      "psv1.contrast.machine_not_hand.2": [
+        "p049"
+      ],
+      "psv1.contrast.microfibre_not_wipes.1": [
+        "p104",
+        "p074"
+      ],
+      "psv1.contrast.microfibre_not_wipes.2": [
+        "p104",
+        "p074",
+        "p103"
+      ],
+      "psv1.contrast.photo_not_copy.1": [
+        "p065",
+        "p061",
+        "p062",
+        "p063",
+        "p066"
+      ],
+      "psv1.contrast.photo_not_copy.2": [
+        "p065"
+      ],
+      "psv1.contrast.rigid_not_padded.1": [],
+      "psv1.contrast.rigid_not_padded.2": [
+        "p020",
+        "p021",
+        "p022"
+      ],
+      "psv1.exact.assorted_highlighters.1": [
+        "p076",
+        "p075",
+        "p066",
+        "p074",
+        "p077"
+      ],
+      "psv1.exact.assorted_highlighters.2": [
+        "p076",
+        "p075",
+        "p066"
+      ],
+      "psv1.exact.barcode_labels.1": [
+        "p058",
+        "p059",
+        "p051",
+        "p052",
+        "p056"
+      ],
+      "psv1.exact.barcode_labels.2": [
+        "p058",
+        "p051",
+        "p052",
+        "p067",
+        "p103"
+      ],
+      "psv1.exact.black_gel_pens.1": [
+        "p071",
+        "p069",
+        "p068",
+        "p070",
+        "p072"
+      ],
+      "psv1.exact.black_gel_pens.2": [
+        "p071",
+        "p069",
+        "p101",
+        "p068",
+        "p070"
+      ],
+      "psv1.exact.cardboard_dividers.1": [
+        "p087",
+        "p021",
+        "p082",
+        "p081",
+        "p084"
+      ],
+      "psv1.exact.cardboard_dividers.2": [
+        "p087",
+        "p081",
+        "p079",
+        "p080",
+        "p088"
+      ],
+      "psv1.exact.glossy_photo_paper.1": [
+        "p065",
+        "p053",
+        "p054",
+        "p061",
+        "p066"
+      ],
+      "psv1.exact.glossy_photo_paper.2": [
+        "p065",
+        "p053",
+        "p054",
+        "p085",
+        "p086"
+      ],
+      "psv1.exact.hb_pencils.1": [
+        "p077",
+        "p078"
+      ],
+      "psv1.exact.hb_pencils.2": [
+        "p077",
+        "p078",
+        "p072",
+        "p073",
+        "p039"
+      ],
+      "psv1.exact.lever_arch_file.1": [
+        "p082",
+        "p057",
+        "p084",
+        "p026",
+        "p028"
+      ],
+      "psv1.exact.lever_arch_file.2": [
+        "p082",
+        "p084",
+        "p083",
+        "p057",
+        "p021"
+      ],
+      "psv1.exact.machine_pallet_wrap.1": [
+        "p049",
+        "p046",
+        "p047",
+        "p040",
+        "p037"
+      ],
+      "psv1.exact.machine_pallet_wrap.2": [
+        "p049",
+        "p040",
+        "p037",
+        "p046",
+        "p047"
+      ],
+      "psv1.exact.mechanical_pencil.1": [
+        "p078",
+        "p077"
+      ],
+      "psv1.exact.mechanical_pencil.2": [
+        "p078",
+        "p077",
+        "p071"
+      ],
+      "psv1.exact.microfibre_cloths.1": [
+        "p104"
+      ],
+      "psv1.exact.microfibre_cloths.2": [
+        "p104",
+        "p092",
+        "p094",
+        "p090",
+        "p096"
+      ],
+      "psv1.exact.mini_stretch_handle.1": [
+        "p048",
+        "p046",
+        "p047",
+        "p050",
+        "p049"
+      ],
+      "psv1.exact.mini_stretch_handle.2": [
+        "p048",
+        "p046",
+        "p047",
+        "p049",
+        "p101"
+      ],
+      "psv1.exact.packing_tape_gun.1": [
+        "p093",
+        "p025",
+        "p026",
+        "p027",
+        "p028"
+      ],
+      "psv1.exact.packing_tape_gun.2": [
+        "p093",
+        "p092",
+        "p089",
+        "p091",
+        "p094"
+      ],
+      "psv1.exact.removable_price_labels.1": [
+        "p059",
+        "p056",
+        "p055"
+      ],
+      "psv1.exact.removable_price_labels.2": [
+        "p059",
+        "p058",
+        "p051",
+        "p052",
+        "p056"
+      ],
+      "psv1.exact.suspension_files.1": [
+        "p084",
+        "p082",
+        "p057"
+      ],
+      "psv1.exact.suspension_files.2": [
+        "p084",
+        "p083",
+        "p057",
+        "p021",
+        "p087"
+      ],
+      "psv1.workflow.breakroom_refresh.1": [
+        "p100",
+        "p101",
+        "p102",
+        "p046",
+        "p047"
+      ],
+      "psv1.workflow.breakroom_refresh.2": [
+        "p102",
+        "p100",
+        "p101",
+        "p044"
+      ],
+      "psv1.workflow.dispatch_control.1": [
+        "p049",
+        "p035",
+        "p036",
+        "p055",
+        "p093"
+      ],
+      "psv1.workflow.dispatch_control.2": [
+        "p049",
+        "p035",
+        "p036",
+        "p046",
+        "p047"
+      ],
+      "psv1.workflow.mailroom_documents.1": [
+        "p020",
+        "p056",
+        "p060",
+        "p021",
+        "p022"
+      ],
+      "psv1.workflow.mailroom_documents.2": [
+        "p060",
+        "p056",
+        "p020",
+        "p021",
+        "p022"
+      ],
+      "psv1.workflow.protective_packing.1": [
+        "p093",
+        "p033",
+        "p034",
+        "p039",
+        "p057"
+      ],
+      "psv1.workflow.protective_packing.2": [
+        "p056",
+        "p055",
+        "p033",
+        "p034",
+        "p025"
+      ],
+      "psv1.workflow.records_transfer.1": [
+        "p082",
+        "p084",
+        "p057",
+        "p087",
+        "p083"
+      ],
+      "psv1.workflow.records_transfer.2": [
+        "p084",
+        "p082",
+        "p057",
+        "p087",
+        "p083"
+      ],
+      "psv1.workflow.report_annotation.1": [
+        "p071",
+        "p078",
+        "p076",
+        "p069",
+        "p077"
+      ],
+      "psv1.workflow.report_annotation.2": [
+        "p078",
+        "p071",
+        "p076",
+        "p077",
+        "p075"
+      ],
+      "psv1.workflow.retail_pricing.1": [
+        "p059",
+        "p071",
+        "p058",
+        "p069",
+        "p047"
+      ],
+      "psv1.workflow.retail_pricing.2": [
+        "p059",
+        "p071",
+        "p058",
+        "p056",
+        "p055"
+      ],
+      "psv1.workflow.workstation_hygiene.1": [
+        "p104",
+        "p101",
+        "p102",
+        "p071",
+        "p100"
+      ],
+      "psv1.workflow.workstation_hygiene.2": [
+        "p104",
+        "p102",
+        "p100",
+        "p099",
+        "p096"
+      ],
+      "vocabulary.biro.1": [
+        "p068",
+        "p079",
+        "p106",
+        "p109"
+      ],
+      "vocabulary.biro.2": [
+        "p001",
+        "p002",
+        "p003",
+        "p004",
+        "p005"
+      ],
+      "vocabulary.biro.3": [
+        "p069",
+        "p071",
+        "p072",
+        "p047",
+        "p080"
+      ],
+      "vocabulary.drywipe.1": [
+        "p068",
+        "p069",
+        "p070",
+        "p071"
+      ],
+      "vocabulary.drywipe.2": [
+        "p074",
+        "p099",
+        "p068",
+        "p069",
+        "p070"
+      ],
+      "vocabulary.drywipe.3": [
+        "p068",
+        "p069",
+        "p070",
+        "p071",
+        "p020"
+      ],
+      "vocabulary.jiffy.1": [
+        "p017",
+        "p018",
+        "p019"
+      ],
+      "vocabulary.jiffy.2": [
+        "p015",
+        "p017",
+        "p018",
+        "p019"
+      ],
+      "vocabulary.jiffy.3": [
+        "p020",
+        "p021",
+        "p022",
+        "p082",
+        "p038"
+      ],
+      "vocabulary.mailing_sacks.1": [
+        "p103"
+      ],
+      "vocabulary.mailing_sacks.2": [
+        "p103"
+      ],
+      "vocabulary.mailing_sacks.3": [
+        "p018",
+        "p017",
+        "p019",
+        "p103"
+      ],
+      "vocabulary.parcel_tape.1": [
+        "p025",
+        "p026",
+        "p027",
+        "p028",
+        "p029"
+      ],
+      "vocabulary.parcel_tape.2": [
+        "p025",
+        "p026",
+        "p029",
+        "p030",
+        "p033"
+      ],
+      "vocabulary.parcel_tape.3": [
+        "p025",
+        "p026",
+        "p027",
+        "p028",
+        "p035"
+      ],
+      "vocabulary.postits.1": [],
+      "vocabulary.postits.2": [
+        "p075",
+        "p095"
+      ],
+      "vocabulary.postits.3": [
+        "p023",
+        "p024",
+        "p013",
+        "p014",
+        "p015"
+      ],
+      "vocabulary.punched_pockets.1": [
+        "p081",
+        "p079",
+        "p080",
+        "p085",
+        "p086"
+      ],
+      "vocabulary.punched_pockets.2": [
+        "p081",
+        "p079",
+        "p080",
+        "p082",
+        "p072"
+      ],
+      "vocabulary.punched_pockets.3": [
+        "p027",
+        "p028",
+        "p031",
+        "p032",
+        "p046"
+      ],
+      "vocabulary.reams.1": [
+        "p021",
+        "p087",
+        "p082",
+        "p081",
+        "p084"
+      ],
+      "vocabulary.reams.2": [
+        "p061",
+        "p063",
+        "p062",
+        "p021",
+        "p087"
+      ],
+      "vocabulary.reams.3": [
+        "p061",
+        "p021",
+        "p087",
+        "p082",
+        "p081"
+      ],
+      "vocabulary.shrink_wrap.1": [
+        "p049",
+        "p040",
+        "p037",
+        "p038",
+        "p039"
+      ],
+      "vocabulary.shrink_wrap.2": [
+        "p049",
+        "p046",
+        "p047"
+      ],
+      "vocabulary.shrink_wrap.3": [
+        "p049",
+        "p040",
+        "p038",
+        "p037",
+        "p046"
+      ]
+    },
+    "rankings_sha256": "18a0ad8a034ac2cb9151d61e14544de21f147582228c33b27ab400957d8318fd",
+    "scores": {
+      "broad_intent.archive.1": 1,
+      "broad_intent.archive.2": 1,
+      "broad_intent.archive.3": 1,
+      "broad_intent.organize_documents.1": 0,
+      "broad_intent.organize_documents.2": 0,
+      "broad_intent.organize_documents.3": 0,
+      "broad_intent.pallet.1": 1,
+      "broad_intent.pallet.2": 1,
+      "broad_intent.pallet.3": 1,
+      "broad_intent.printing.1": 1,
+      "broad_intent.printing.2": 1,
+      "broad_intent.printing.3": 1,
+      "broad_intent.protect_fragile.1": 1,
+      "broad_intent.protect_fragile.2": 0,
+      "broad_intent.protect_fragile.3": 0,
+      "broad_intent.seal_boxes.1": 0,
+      "broad_intent.seal_boxes.2": 0,
+      "broad_intent.seal_boxes.3": 0,
+      "broad_intent.writing_supplies.1": 0,
+      "broad_intent.writing_supplies.2": 0,
+      "broad_intent.writing_supplies.3": 1,
+      "exact_product.bubble_mailers.1": 1,
+      "exact_product.bubble_mailers.2": 1,
+      "exact_product.bubble_mailers.3": 1,
+      "exact_product.cleaning.1": 1,
+      "exact_product.cleaning.2": 1,
+      "exact_product.cleaning.3": 1,
+      "exact_product.desk.1": 1,
+      "exact_product.desk.2": 1,
+      "exact_product.desk.3": 1,
+      "exact_product.mailers.1": 1,
+      "exact_product.mailers.2": 1,
+      "exact_product.mailers.3": 1,
+      "exact_product.office_tape.1": 1,
+      "exact_product.office_tape.2": 1,
+      "exact_product.office_tape.3": 1,
+      "exact_product.paper.1": 1,
+      "exact_product.paper.2": 1,
+      "exact_product.paper.3": 1,
+      "exact_product.writing.1": 1,
+      "exact_product.writing.2": 1,
+      "exact_product.writing.3": 1,
+      "multi_variant.address_labels.1": 1,
+      "multi_variant.address_labels.2": 1,
+      "multi_variant.address_labels.3": 1,
+      "multi_variant.board_envelopes.1": 1,
+      "multi_variant.board_envelopes.2": 1,
+      "multi_variant.board_envelopes.3": 1,
+      "multi_variant.bubble_wrap.1": 1,
+      "multi_variant.bubble_wrap.2": 1,
+      "multi_variant.bubble_wrap.3": 1,
+      "multi_variant.double_wall.1": 1,
+      "multi_variant.double_wall.2": 1,
+      "multi_variant.double_wall.3": 1,
+      "multi_variant.nitrile.1": 1,
+      "multi_variant.nitrile.2": 1,
+      "multi_variant.nitrile.3": 1,
+      "multi_variant.permanent_markers.1": 1,
+      "multi_variant.permanent_markers.2": 1,
+      "multi_variant.permanent_markers.3": 1,
+      "multi_variant.stretch_film.1": 1,
+      "multi_variant.stretch_film.2": 1,
+      "multi_variant.stretch_film.3": 1,
+      "negative_constraint.binder_cardboard.1": 1,
+      "negative_constraint.binder_cardboard.2": 1,
+      "negative_constraint.binder_cardboard.3": 1,
+      "negative_constraint.binder_pvc.1": 1,
+      "negative_constraint.binder_pvc.2": 1,
+      "negative_constraint.binder_pvc.3": 1,
+      "negative_constraint.boxes_single.1": 1,
+      "negative_constraint.boxes_single.2": 1,
+      "negative_constraint.boxes_single.3": 1,
+      "negative_constraint.film_black.1": 1,
+      "negative_constraint.film_black.2": 1,
+      "negative_constraint.film_black.3": 1,
+      "negative_constraint.gloves_latex.1": 1,
+      "negative_constraint.gloves_latex.2": 1,
+      "negative_constraint.gloves_latex.3": 1,
+      "negative_constraint.mailers_plastic.1": 1,
+      "negative_constraint.mailers_plastic.2": 0,
+      "negative_constraint.mailers_plastic.3": 1,
+      "negative_constraint.marker_black.1": 1,
+      "negative_constraint.marker_black.2": 1,
+      "negative_constraint.marker_black.3": 1,
+      "negative_constraint.paper_recycled.1": 1,
+      "negative_constraint.paper_recycled.2": 1,
+      "negative_constraint.paper_recycled.3": 1,
+      "negative_constraint.tape_pvc.1": 1,
+      "negative_constraint.tape_pvc.2": 1,
+      "negative_constraint.tape_pvc.3": 1,
+      "psv1.contrast.barcode_not_shipping.1": 0,
+      "psv1.contrast.barcode_not_shipping.2": 1,
+      "psv1.contrast.cling_not_pallet.1": 1,
+      "psv1.contrast.cling_not_pallet.2": 1,
+      "psv1.contrast.gel_not_ballpoint.1": 1,
+      "psv1.contrast.gel_not_ballpoint.2": 1,
+      "psv1.contrast.lever_not_ring.1": 1,
+      "psv1.contrast.lever_not_ring.2": 1,
+      "psv1.contrast.machine_not_hand.1": 0,
+      "psv1.contrast.machine_not_hand.2": 1,
+      "psv1.contrast.microfibre_not_wipes.1": 1,
+      "psv1.contrast.microfibre_not_wipes.2": 1,
+      "psv1.contrast.photo_not_copy.1": 0,
+      "psv1.contrast.photo_not_copy.2": 1,
+      "psv1.contrast.rigid_not_padded.1": 0,
+      "psv1.contrast.rigid_not_padded.2": 1,
+      "psv1.exact.assorted_highlighters.1": 1,
+      "psv1.exact.assorted_highlighters.2": 1,
+      "psv1.exact.barcode_labels.1": 1,
+      "psv1.exact.barcode_labels.2": 1,
+      "psv1.exact.black_gel_pens.1": 1,
+      "psv1.exact.black_gel_pens.2": 1,
+      "psv1.exact.cardboard_dividers.1": 1,
+      "psv1.exact.cardboard_dividers.2": 1,
+      "psv1.exact.glossy_photo_paper.1": 1,
+      "psv1.exact.glossy_photo_paper.2": 1,
+      "psv1.exact.hb_pencils.1": 1,
+      "psv1.exact.hb_pencils.2": 1,
+      "psv1.exact.lever_arch_file.1": 1,
+      "psv1.exact.lever_arch_file.2": 1,
+      "psv1.exact.machine_pallet_wrap.1": 1,
+      "psv1.exact.machine_pallet_wrap.2": 1,
+      "psv1.exact.mechanical_pencil.1": 1,
+      "psv1.exact.mechanical_pencil.2": 1,
+      "psv1.exact.microfibre_cloths.1": 1,
+      "psv1.exact.microfibre_cloths.2": 1,
+      "psv1.exact.mini_stretch_handle.1": 1,
+      "psv1.exact.mini_stretch_handle.2": 1,
+      "psv1.exact.packing_tape_gun.1": 1,
+      "psv1.exact.packing_tape_gun.2": 1,
+      "psv1.exact.removable_price_labels.1": 1,
+      "psv1.exact.removable_price_labels.2": 1,
+      "psv1.exact.suspension_files.1": 1,
+      "psv1.exact.suspension_files.2": 1,
+      "psv1.workflow.breakroom_refresh.1": 1,
+      "psv1.workflow.breakroom_refresh.2": 1,
+      "psv1.workflow.dispatch_control.1": 1,
+      "psv1.workflow.dispatch_control.2": 1,
+      "psv1.workflow.mailroom_documents.1": 1,
+      "psv1.workflow.mailroom_documents.2": 1,
+      "psv1.workflow.protective_packing.1": 1,
+      "psv1.workflow.protective_packing.2": 1,
+      "psv1.workflow.records_transfer.1": 1,
+      "psv1.workflow.records_transfer.2": 1,
+      "psv1.workflow.report_annotation.1": 1,
+      "psv1.workflow.report_annotation.2": 1,
+      "psv1.workflow.retail_pricing.1": 1,
+      "psv1.workflow.retail_pricing.2": 1,
+      "psv1.workflow.workstation_hygiene.1": 1,
+      "psv1.workflow.workstation_hygiene.2": 1,
+      "vocabulary.biro.1": 1,
+      "vocabulary.biro.2": 0,
+      "vocabulary.biro.3": 1,
+      "vocabulary.drywipe.1": 0,
+      "vocabulary.drywipe.2": 1,
+      "vocabulary.drywipe.3": 0,
+      "vocabulary.jiffy.1": 0,
+      "vocabulary.jiffy.2": 1,
+      "vocabulary.jiffy.3": 0,
+      "vocabulary.mailing_sacks.1": 0,
+      "vocabulary.mailing_sacks.2": 0,
+      "vocabulary.mailing_sacks.3": 1,
+      "vocabulary.parcel_tape.1": 1,
+      "vocabulary.parcel_tape.2": 1,
+      "vocabulary.parcel_tape.3": 1,
+      "vocabulary.postits.1": 0,
+      "vocabulary.postits.2": 1,
+      "vocabulary.postits.3": 0,
+      "vocabulary.punched_pockets.1": 1,
+      "vocabulary.punched_pockets.2": 0,
+      "vocabulary.punched_pockets.3": 0,
+      "vocabulary.reams.1": 0,
+      "vocabulary.reams.2": 1,
+      "vocabulary.reams.3": 1,
+      "vocabulary.shrink_wrap.1": 1,
+      "vocabulary.shrink_wrap.2": 1,
+      "vocabulary.shrink_wrap.3": 1
+    },
+    "sha": "ebc0e2801f708a7950088c35268f107cc5f4d514c4e78ff1586969b98d52fbfe"
+  }
+]

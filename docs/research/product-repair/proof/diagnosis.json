@@ -1,0 +1,140 @@
+{
+  "alternative_controls": {
+    "changed_tasks": 65,
+    "regressed_tasks": 22,
+    "repaired_tasks": 20
+  },
+  "alternatives": [
+    "bm25-b-0.25",
+    "bm25-b-1",
+    "bm25-k1-0.5",
+    "bm25-k1-2",
+    "broad-default-routing",
+    "description-weight",
+    "diversify-precise-1",
+    "diversify-precise-2",
+    "diversify-precise-3",
+    "expansion-weight-0.2",
+    "expansion-weight-0.8",
+    "expansion-weight-1.0",
+    "fallback-expand",
+    "generic-cue-routing",
+    "mined-expansions",
+    "weight-attributes-0.5",
+    "weight-attributes-2",
+    "weight-category-0.5",
+    "weight-category-2",
+    "weight-description-0",
+    "weight-description-2",
+    "weight-title-1",
+    "weight-title-3"
+  ],
+  "baseline_tasks": 177,
+  "claim": "Observed persistent failure across supplied DEV alternatives",
+  "competing_stages": [
+    {
+      "covered_by_constraint_synthesis": false,
+      "families": 1,
+      "stage": "ranking",
+      "task_ids": [
+        "vocabulary.punched_pockets.2"
+      ],
+      "tasks": 1
+    },
+    {
+      "covered_by_constraint_synthesis": false,
+      "families": 5,
+      "stage": "retrieval",
+      "task_ids": [
+        "broad_intent.organize_documents.2",
+        "broad_intent.protect_fragile.2",
+        "broad_intent.seal_boxes.1",
+        "broad_intent.seal_boxes.2",
+        "broad_intent.seal_boxes.3",
+        "broad_intent.writing_supplies.1",
+        "broad_intent.writing_supplies.2",
+        "vocabulary.drywipe.1",
+        "vocabulary.drywipe.3"
+      ],
+      "tasks": 9
+    }
+  ],
+  "groups": [
+    {
+      "families": 5,
+      "stage": "empty_extraction",
+      "task_ids": [
+        "psv1.contrast.barcode_not_shipping.2",
+        "psv1.contrast.cling_not_pallet.2",
+        "psv1.contrast.gel_not_ballpoint.2",
+        "psv1.contrast.lever_not_ring.2",
+        "psv1.contrast.machine_not_hand.2"
+      ],
+      "tasks": 5
+    },
+    {
+      "families": 1,
+      "stage": "ranking",
+      "task_ids": [
+        "vocabulary.punched_pockets.2"
+      ],
+      "tasks": 1
+    },
+    {
+      "families": 5,
+      "stage": "retrieval",
+      "task_ids": [
+        "broad_intent.organize_documents.2",
+        "broad_intent.protect_fragile.2",
+        "broad_intent.seal_boxes.1",
+        "broad_intent.seal_boxes.2",
+        "broad_intent.seal_boxes.3",
+        "broad_intent.writing_supplies.1",
+        "broad_intent.writing_supplies.2",
+        "vocabulary.drywipe.1",
+        "vocabulary.drywipe.3"
+      ],
+      "tasks": 9
+    },
+    {
+      "families": 3,
+      "stage": "under_specified_filter",
+      "task_ids": [
+        "negative_constraint.mailers_plastic.2",
+        "psv1.contrast.barcode_not_shipping.1",
+        "psv1.contrast.microfibre_not_wipes.1"
+      ],
+      "tasks": 3
+    }
+  ],
+  "persistent_constraint_failures": 8,
+  "persistent_failures": 18,
+  "repair_ids": [
+    "negative_constraint.mailers_plastic.2",
+    "psv1.contrast.barcode_not_shipping.1",
+    "psv1.contrast.barcode_not_shipping.2",
+    "psv1.contrast.cling_not_pallet.2",
+    "psv1.contrast.gel_not_ballpoint.2",
+    "psv1.contrast.lever_not_ring.2",
+    "psv1.contrast.machine_not_hand.2",
+    "psv1.contrast.microfibre_not_wipes.1"
+  ],
+  "scope": "measured_dev_actions_only",
+  "synthesis_grammar": {
+    "covered_stages": [
+      "empty_extraction",
+      "missing_extraction",
+      "under_specified_filter"
+    ],
+    "name": "constraint_phrase_rules_v1"
+  },
+  "target": "constraints",
+  "target_stage_counts": {
+    "empty_extraction": 5,
+    "under_specified_filter": 3
+  },
+  "uncovered_stages": [
+    "ranking",
+    "retrieval"
+  ]
+}

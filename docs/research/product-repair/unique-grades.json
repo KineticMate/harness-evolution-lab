@@ -1,0 +1,4595 @@
+{
+  "0361b48ce594961280ba3c0b5a9a5531b23729019b78733314a56bfcf7d9bdad": {
+    "forbidden_hits": 17,
+    "rankings": {
+      "product_repair.exclusion.black_stretch_film.1": [
+        "p047",
+        "p048"
+      ],
+      "product_repair.exclusion.black_stretch_film.2": [
+        "p047",
+        "p046",
+        "p049",
+        "p048",
+        "p050"
+      ],
+      "product_repair.exclusion.board_envelope_a4.1": [
+        "p021",
+        "p022",
+        "p081"
+      ],
+      "product_repair.exclusion.board_envelope_a4.2": [
+        "p021",
+        "p022",
+        "p081",
+        "p062"
+      ],
+      "product_repair.exclusion.brown_wide_poly_tape.1": [
+        "p030",
+        "p032",
+        "p026"
+      ],
+      "product_repair.exclusion.brown_wide_poly_tape.2": [
+        "p030",
+        "p029",
+        "p032",
+        "p031",
+        "p026"
+      ],
+      "product_repair.exclusion.bubble_mailer_large.1": [
+        "p014",
+        "p037",
+        "p038"
+      ],
+      "product_repair.exclusion.bubble_mailer_large.2": [
+        "p013",
+        "p014",
+        "p015",
+        "p016",
+        "p023"
+      ],
+      "product_repair.exclusion.clear_poly_tape.1": [
+        "p028",
+        "p026",
+        "p032",
+        "p036",
+        "p030"
+      ],
+      "product_repair.exclusion.clear_poly_tape.2": [
+        "p028",
+        "p027",
+        "p026",
+        "p036",
+        "p025"
+      ],
+      "product_repair.exclusion.double_wall_large.1": [
+        "p010"
+      ],
+      "product_repair.exclusion.double_wall_large.2": [
+        "p009",
+        "p010",
+        "p001",
+        "p003",
+        "p005"
+      ],
+      "product_repair.exclusion.double_wall_medium.1": [
+        "p006"
+      ],
+      "product_repair.exclusion.double_wall_medium.2": [
+        "p005",
+        "p006",
+        "p001",
+        "p003",
+        "p007"
+      ],
+      "product_repair.exclusion.double_wall_small.1": [
+        "p002",
+        "p098",
+        "p045",
+        "p025"
+      ],
+      "product_repair.exclusion.double_wall_small.2": [
+        "p001",
+        "p002",
+        "p003",
+        "p005",
+        "p007"
+      ],
+      "product_repair.exclusion.fragile_poly_tape.1": [
+        "p093",
+        "p097",
+        "p098"
+      ],
+      "product_repair.exclusion.fragile_poly_tape.2": [
+        "p036",
+        "p035",
+        "p055",
+        "p026",
+        "p028"
+      ],
+      "product_repair.exclusion.gel_pen.1": [
+        "p101",
+        "p078"
+      ],
+      "product_repair.exclusion.gel_pen.2": [
+        "p071",
+        "p069",
+        "p068",
+        "p070",
+        "p072"
+      ],
+      "product_repair.exclusion.honeycomb_wrap.1": [],
+      "product_repair.exclusion.honeycomb_wrap.2": [
+        "p040",
+        "p039",
+        "p049"
+      ],
+      "product_repair.exclusion.lever_arch.1": [
+        "p082",
+        "p086",
+        "p084",
+        "p057"
+      ],
+      "product_repair.exclusion.lever_arch.2": [
+        "p082",
+        "p079",
+        "p080",
+        "p081",
+        "p057"
+      ],
+      "product_repair.exclusion.machine_wrap.1": [],
+      "product_repair.exclusion.machine_wrap.2": [
+        "p049",
+        "p046",
+        "p047",
+        "p040",
+        "p037"
+      ],
+      "product_repair.exclusion.poly_mailer_large.1": [
+        "p023",
+        "p024"
+      ],
+      "product_repair.exclusion.poly_mailer_large.2": [
+        "p017",
+        "p018",
+        "p019",
+        "p103",
+        "p043"
+      ],
+      "product_repair.exclusion.polystyrene_peanuts.1": [
+        "p042",
+        "p072",
+        "p073",
+        "p025",
+        "p026"
+      ],
+      "product_repair.exclusion.polystyrene_peanuts.2": [
+        "p042",
+        "p041",
+        "p040",
+        "p043",
+        "p037"
+      ],
+      "product_repair.exclusion.premium_copy_paper.1": [
+        "p064",
+        "p066"
+      ],
+      "product_repair.exclusion.premium_copy_paper.2": [
+        "p064",
+        "p061",
+        "p063",
+        "p062",
+        "p053"
+      ],
+      "product_repair.exclusion.small_thermal_label.1": [
+        "p052",
+        "p058",
+        "p067",
+        "p001",
+        "p002"
+      ],
+      "product_repair.exclusion.small_thermal_label.2": [
+        "p052",
+        "p051",
+        "p053",
+        "p054",
+        "p058"
+      ],
+      "product_repair.exclusion.wide_kraft_tape.1": [
+        "p034",
+        "p092",
+        "p013"
+      ],
+      "product_repair.exclusion.wide_kraft_tape.2": [
+        "p033",
+        "p034",
+        "p025",
+        "p026",
+        "p029"
+      ],
+      "product_repair.multi.clean_desk.1": [
+        "p100",
+        "p099",
+        "p104",
+        "p074",
+        "p044"
+      ],
+      "product_repair.multi.clean_desk.2": [
+        "p099",
+        "p104",
+        "p074",
+        "p092",
+        "p089"
+      ],
+      "product_repair.multi.desk_fastening.1": [
+        "p089",
+        "p090",
+        "p102",
+        "p092",
+        "p068"
+      ],
+      "product_repair.multi.desk_fastening.2": [
+        "p096",
+        "p089",
+        "p083",
+        "p092",
+        "p053"
+      ],
+      "product_repair.multi.document_post.1": [
+        "p053",
+        "p020",
+        "p054",
+        "p021",
+        "p061"
+      ],
+      "product_repair.multi.document_post.2": [
+        "p053",
+        "p020",
+        "p054",
+        "p021",
+        "p022"
+      ],
+      "product_repair.multi.filing_kit.1": [
+        "p082",
+        "p087",
+        "p086",
+        "p084",
+        "p085"
+      ],
+      "product_repair.multi.filing_kit.2": [
+        "p082",
+        "p087",
+        "p086",
+        "p085",
+        "p084"
+      ],
+      "product_repair.multi.fragile_dispatch.1": [
+        "p060",
+        "p055",
+        "p038",
+        "p037",
+        "p049"
+      ],
+      "product_repair.multi.fragile_dispatch.2": [
+        "p038",
+        "p060",
+        "p055",
+        "p035",
+        "p036"
+      ],
+      "product_repair.multi.heavy_sealing.1": [
+        "p030",
+        "p026",
+        "p006",
+        "p093",
+        "p029"
+      ],
+      "product_repair.multi.heavy_sealing.2": [
+        "p026",
+        "p025",
+        "p093",
+        "p006",
+        "p005"
+      ],
+      "product_repair.positive.air_pillow.1": [
+        "p043",
+        "p037",
+        "p038",
+        "p039",
+        "p040"
+      ],
+      "product_repair.positive.air_pillow.2": [
+        "p043",
+        "p039",
+        "p050",
+        "p048",
+        "p046"
+      ],
+      "product_repair.positive.file_labels.1": [
+        "p057",
+        "p084",
+        "p082",
+        "p083",
+        "p060"
+      ],
+      "product_repair.positive.file_labels.2": [
+        "p057",
+        "p056",
+        "p055",
+        "p084",
+        "p083"
+      ],
+      "product_repair.positive.foam_sheets.1": [
+        "p044",
+        "p085",
+        "p086",
+        "p107",
+        "p110"
+      ],
+      "product_repair.positive.foam_sheets.2": [
+        "p044",
+        "p085",
+        "p086",
+        "p060",
+        "p107"
+      ],
+      "product_repair.positive.latex_gloves_large.1": [
+        "p107",
+        "p110",
+        "p106",
+        "p109",
+        "p105"
+      ],
+      "product_repair.positive.latex_gloves_large.2": [
+        "p110",
+        "p107",
+        "p109",
+        "p108",
+        "p106"
+      ],
+      "product_repair.positive.nitrile_gloves.1": [
+        "p106",
+        "p109",
+        "p107",
+        "p110",
+        "p105"
+      ],
+      "product_repair.positive.nitrile_gloves.2": [
+        "p106",
+        "p109",
+        "p068",
+        "p079",
+        "p069"
+      ],
+      "product_repair.positive.receipt_rolls.1": [
+        "p067",
+        "p051",
+        "p052",
+        "p039",
+        "p102"
+      ],
+      "product_repair.positive.receipt_rolls.2": [
+        "p067",
+        "p039",
+        "p102",
+        "p061",
+        "p062"
+      ]
+    },
+    "rankings_sha256": "ea5822e75ac5a9183802f33f69ecb061fd66f8aa32220af5c8bfafa7fb01b5f8",
+    "scores": {
+      "product_repair.exclusion.black_stretch_film.1": 1,
+      "product_repair.exclusion.black_stretch_film.2": 0,
+      "product_repair.exclusion.board_envelope_a4.1": 1,
+      "product_repair.exclusion.board_envelope_a4.2": 1,
+      "product_repair.exclusion.brown_wide_poly_tape.1": 1,
+      "product_repair.exclusion.brown_wide_poly_tape.2": 0,
+      "product_repair.exclusion.bubble_mailer_large.1": 1,
+      "product_repair.exclusion.bubble_mailer_large.2": 0,
+      "product_repair.exclusion.clear_poly_tape.1": 1,
+      "product_repair.exclusion.clear_poly_tape.2": 0,
+      "product_repair.exclusion.double_wall_large.1": 1,
+      "product_repair.exclusion.double_wall_large.2": 0,
+      "product_repair.exclusion.double_wall_medium.1": 1,
+      "product_repair.exclusion.double_wall_medium.2": 0,
+      "product_repair.exclusion.double_wall_small.1": 1,
+      "product_repair.exclusion.double_wall_small.2": 0,
+      "product_repair.exclusion.fragile_poly_tape.1": 0,
+      "product_repair.exclusion.fragile_poly_tape.2": 0,
+      "product_repair.exclusion.gel_pen.1": 0,
+      "product_repair.exclusion.gel_pen.2": 0,
+      "product_repair.exclusion.honeycomb_wrap.1": 0,
+      "product_repair.exclusion.honeycomb_wrap.2": 1,
+      "product_repair.exclusion.lever_arch.1": 1,
+      "product_repair.exclusion.lever_arch.2": 0,
+      "product_repair.exclusion.machine_wrap.1": 0,
+      "product_repair.exclusion.machine_wrap.2": 0,
+      "product_repair.exclusion.poly_mailer_large.1": 0,
+      "product_repair.exclusion.poly_mailer_large.2": 0,
+      "product_repair.exclusion.polystyrene_peanuts.1": 1,
+      "product_repair.exclusion.polystyrene_peanuts.2": 0,
+      "product_repair.exclusion.premium_copy_paper.1": 1,
+      "product_repair.exclusion.premium_copy_paper.2": 0,
+      "product_repair.exclusion.small_thermal_label.1": 1,
+      "product_repair.exclusion.small_thermal_label.2": 0,
+      "product_repair.exclusion.wide_kraft_tape.1": 1,
+      "product_repair.exclusion.wide_kraft_tape.2": 0,
+      "product_repair.multi.clean_desk.1": 1,
+      "product_repair.multi.clean_desk.2": 1,
+      "product_repair.multi.desk_fastening.1": 1,
+      "product_repair.multi.desk_fastening.2": 1,
+      "product_repair.multi.document_post.1": 1,
+      "product_repair.multi.document_post.2": 1,
+      "product_repair.multi.filing_kit.1": 1,
+      "product_repair.multi.filing_kit.2": 1,
+      "product_repair.multi.fragile_dispatch.1": 1,
+      "product_repair.multi.fragile_dispatch.2": 1,
+      "product_repair.multi.heavy_sealing.1": 1,
+      "product_repair.multi.heavy_sealing.2": 1,
+      "product_repair.positive.air_pillow.1": 1,
+      "product_repair.positive.air_pillow.2": 1,
+      "product_repair.positive.file_labels.1": 1,
+      "product_repair.positive.file_labels.2": 1,
+      "product_repair.positive.foam_sheets.1": 1,
+      "product_repair.positive.foam_sheets.2": 1,
+      "product_repair.positive.latex_gloves_large.1": 1,
+      "product_repair.positive.latex_gloves_large.2": 1,
+      "product_repair.positive.nitrile_gloves.1": 1,
+      "product_repair.positive.nitrile_gloves.2": 1,
+      "product_repair.positive.receipt_rolls.1": 1,
+      "product_repair.positive.receipt_rolls.2": 1
+    },
+    "sha": "0361b48ce594961280ba3c0b5a9a5531b23729019b78733314a56bfcf7d9bdad"
+  },
+  "07d47179808f18a5aa6706effda79f36467e13e3193a896e74cab30bc6ffb3c5": {
+    "forbidden_hits": 40,
+    "rankings": {
+      "product_repair.exclusion.black_stretch_film.1": [
+        "p047",
+        "p046",
+        "p049",
+        "p048",
+        "p040"
+      ],
+      "product_repair.exclusion.black_stretch_film.2": [
+        "p047",
+        "p046",
+        "p049",
+        "p048",
+        "p050"
+      ],
+      "product_repair.exclusion.board_envelope_a4.1": [
+        "p020",
+        "p021",
+        "p022",
+        "p081",
+        "p083"
+      ],
+      "product_repair.exclusion.board_envelope_a4.2": [
+        "p020",
+        "p021",
+        "p022",
+        "p081",
+        "p087"
+      ],
+      "product_repair.exclusion.brown_wide_poly_tape.1": [
+        "p030",
+        "p029",
+        "p032",
+        "p031",
+        "p026"
+      ],
+      "product_repair.exclusion.brown_wide_poly_tape.2": [
+        "p030",
+        "p029",
+        "p032",
+        "p031",
+        "p026"
+      ],
+      "product_repair.exclusion.bubble_mailer_large.1": [
+        "p013",
+        "p014",
+        "p015",
+        "p016",
+        "p037"
+      ],
+      "product_repair.exclusion.bubble_mailer_large.2": [
+        "p014",
+        "p013",
+        "p015",
+        "p016",
+        "p023"
+      ],
+      "product_repair.exclusion.clear_poly_tape.1": [
+        "p028",
+        "p027",
+        "p026",
+        "p025",
+        "p032"
+      ],
+      "product_repair.exclusion.clear_poly_tape.2": [
+        "p028",
+        "p027",
+        "p026",
+        "p036",
+        "p025"
+      ],
+      "product_repair.exclusion.double_wall_large.1": [
+        "p009",
+        "p010",
+        "p001",
+        "p003",
+        "p005"
+      ],
+      "product_repair.exclusion.double_wall_large.2": [
+        "p009",
+        "p010",
+        "p001",
+        "p003",
+        "p005"
+      ],
+      "product_repair.exclusion.double_wall_medium.1": [
+        "p005",
+        "p006",
+        "p001",
+        "p003",
+        "p007"
+      ],
+      "product_repair.exclusion.double_wall_medium.2": [
+        "p005",
+        "p006",
+        "p001",
+        "p003",
+        "p007"
+      ],
+      "product_repair.exclusion.double_wall_small.1": [
+        "p001",
+        "p002",
+        "p003",
+        "p005",
+        "p007"
+      ],
+      "product_repair.exclusion.double_wall_small.2": [
+        "p001",
+        "p002",
+        "p003",
+        "p005",
+        "p007"
+      ],
+      "product_repair.exclusion.fragile_poly_tape.1": [
+        "p036",
+        "p035",
+        "p026",
+        "p028",
+        "p025"
+      ],
+      "product_repair.exclusion.fragile_poly_tape.2": [
+        "p036",
+        "p035",
+        "p055",
+        "p026",
+        "p028"
+      ],
+      "product_repair.exclusion.gel_pen.1": [
+        "p071",
+        "p069",
+        "p068",
+        "p070",
+        "p101"
+      ],
+      "product_repair.exclusion.gel_pen.2": [
+        "p071",
+        "p069",
+        "p068",
+        "p070",
+        "p072"
+      ],
+      "product_repair.exclusion.honeycomb_wrap.1": [
+        "p040",
+        "p037",
+        "p038",
+        "p013",
+        "p014"
+      ],
+      "product_repair.exclusion.honeycomb_wrap.2": [
+        "p040",
+        "p037",
+        "p038",
+        "p049",
+        "p039"
+      ],
+      "product_repair.exclusion.lever_arch.1": [
+        "p082",
+        "p081",
+        "p079",
+        "p080",
+        "p086"
+      ],
+      "product_repair.exclusion.lever_arch.2": [
+        "p082",
+        "p079",
+        "p081",
+        "p080",
+        "p057"
+      ],
+      "product_repair.exclusion.machine_wrap.1": [
+        "p049",
+        "p046",
+        "p047",
+        "p048",
+        "p050"
+      ],
+      "product_repair.exclusion.machine_wrap.2": [
+        "p049",
+        "p046",
+        "p047",
+        "p040",
+        "p037"
+      ],
+      "product_repair.exclusion.poly_mailer_large.1": [
+        "p017",
+        "p018",
+        "p019",
+        "p023",
+        "p024"
+      ],
+      "product_repair.exclusion.poly_mailer_large.2": [
+        "p017",
+        "p018",
+        "p019",
+        "p103",
+        "p043"
+      ],
+      "product_repair.exclusion.polystyrene_peanuts.1": [
+        "p042",
+        "p041",
+        "p072",
+        "p073",
+        "p039"
+      ],
+      "product_repair.exclusion.polystyrene_peanuts.2": [
+        "p042",
+        "p041",
+        "p040",
+        "p043",
+        "p037"
+      ],
+      "product_repair.exclusion.premium_copy_paper.1": [
+        "p064",
+        "p061",
+        "p063",
+        "p062",
+        "p066"
+      ],
+      "product_repair.exclusion.premium_copy_paper.2": [
+        "p064",
+        "p061",
+        "p063",
+        "p062",
+        "p053"
+      ],
+      "product_repair.exclusion.small_thermal_label.1": [
+        "p051",
+        "p052",
+        "p058",
+        "p067",
+        "p057"
+      ],
+      "product_repair.exclusion.small_thermal_label.2": [
+        "p051",
+        "p052",
+        "p053",
+        "p054",
+        "p058"
+      ],
+      "product_repair.exclusion.wide_kraft_tape.1": [
+        "p034",
+        "p033",
+        "p039",
+        "p013",
+        "p014"
+      ],
+      "product_repair.exclusion.wide_kraft_tape.2": [
+        "p033",
+        "p034",
+        "p025",
+        "p026",
+        "p029"
+      ],
+      "product_repair.multi.clean_desk.1": [
+        "p100",
+        "p099",
+        "p104",
+        "p103",
+        "p074"
+      ],
+      "product_repair.multi.clean_desk.2": [
+        "p099",
+        "p104",
+        "p100",
+        "p092",
+        "p089"
+      ],
+      "product_repair.multi.desk_fastening.1": [
+        "p089",
+        "p090",
+        "p096",
+        "p102",
+        "p091"
+      ],
+      "product_repair.multi.desk_fastening.2": [
+        "p096",
+        "p089",
+        "p090",
+        "p091",
+        "p083"
+      ],
+      "product_repair.multi.document_post.1": [
+        "p053",
+        "p020",
+        "p054",
+        "p021",
+        "p061"
+      ],
+      "product_repair.multi.document_post.2": [
+        "p053",
+        "p020",
+        "p054",
+        "p021",
+        "p022"
+      ],
+      "product_repair.multi.filing_kit.1": [
+        "p082",
+        "p087",
+        "p086",
+        "p084",
+        "p085"
+      ],
+      "product_repair.multi.filing_kit.2": [
+        "p082",
+        "p087",
+        "p086",
+        "p085",
+        "p028"
+      ],
+      "product_repair.multi.fragile_dispatch.1": [
+        "p060",
+        "p055",
+        "p038",
+        "p037",
+        "p040"
+      ],
+      "product_repair.multi.fragile_dispatch.2": [
+        "p038",
+        "p060",
+        "p055",
+        "p037",
+        "p035"
+      ],
+      "product_repair.multi.heavy_sealing.1": [
+        "p030",
+        "p026",
+        "p006",
+        "p093",
+        "p029"
+      ],
+      "product_repair.multi.heavy_sealing.2": [
+        "p026",
+        "p006",
+        "p093",
+        "p025",
+        "p028"
+      ],
+      "product_repair.positive.air_pillow.1": [
+        "p043",
+        "p037",
+        "p038",
+        "p039",
+        "p040"
+      ],
+      "product_repair.positive.air_pillow.2": [
+        "p043",
+        "p039",
+        "p050",
+        "p048",
+        "p046"
+      ],
+      "product_repair.positive.file_labels.1": [
+        "p057",
+        "p084",
+        "p082",
+        "p083",
+        "p081"
+      ],
+      "product_repair.positive.file_labels.2": [
+        "p057",
+        "p056",
+        "p055",
+        "p084",
+        "p083"
+      ],
+      "product_repair.positive.foam_sheets.1": [
+        "p044",
+        "p085",
+        "p086",
+        "p107",
+        "p110"
+      ],
+      "product_repair.positive.foam_sheets.2": [
+        "p044",
+        "p085",
+        "p086",
+        "p060",
+        "p107"
+      ],
+      "product_repair.positive.latex_gloves_large.1": [
+        "p107",
+        "p110",
+        "p106",
+        "p109",
+        "p105"
+      ],
+      "product_repair.positive.latex_gloves_large.2": [
+        "p110",
+        "p107",
+        "p109",
+        "p108",
+        "p106"
+      ],
+      "product_repair.positive.nitrile_gloves.1": [
+        "p106",
+        "p109",
+        "p107",
+        "p110",
+        "p105"
+      ],
+      "product_repair.positive.nitrile_gloves.2": [
+        "p106",
+        "p109",
+        "p068",
+        "p107",
+        "p110"
+      ],
+      "product_repair.positive.receipt_rolls.1": [
+        "p067",
+        "p051",
+        "p052",
+        "p058",
+        "p039"
+      ],
+      "product_repair.positive.receipt_rolls.2": [
+        "p067",
+        "p039",
+        "p102",
+        "p040",
+        "p056"
+      ]
+    },
+    "rankings_sha256": "bbeb8eda049cf4c6775cde6fa1c1fa468819412e6fc7719ed7e62782dafd761b",
+    "scores": {
+      "product_repair.exclusion.black_stretch_film.1": 0,
+      "product_repair.exclusion.black_stretch_film.2": 0,
+      "product_repair.exclusion.board_envelope_a4.1": 0,
+      "product_repair.exclusion.board_envelope_a4.2": 0,
+      "product_repair.exclusion.brown_wide_poly_tape.1": 0,
+      "product_repair.exclusion.brown_wide_poly_tape.2": 0,
+      "product_repair.exclusion.bubble_mailer_large.1": 0,
+      "product_repair.exclusion.bubble_mailer_large.2": 0,
+      "product_repair.exclusion.clear_poly_tape.1": 0,
+      "product_repair.exclusion.clear_poly_tape.2": 0,
+      "product_repair.exclusion.double_wall_large.1": 0,
+      "product_repair.exclusion.double_wall_large.2": 0,
+      "product_repair.exclusion.double_wall_medium.1": 0,
+      "product_repair.exclusion.double_wall_medium.2": 0,
+      "product_repair.exclusion.double_wall_small.1": 0,
+      "product_repair.exclusion.double_wall_small.2": 0,
+      "product_repair.exclusion.fragile_poly_tape.1": 0,
+      "product_repair.exclusion.fragile_poly_tape.2": 0,
+      "product_repair.exclusion.gel_pen.1": 0,
+      "product_repair.exclusion.gel_pen.2": 0,
+      "product_repair.exclusion.honeycomb_wrap.1": 0,
+      "product_repair.exclusion.honeycomb_wrap.2": 0,
+      "product_repair.exclusion.lever_arch.1": 0,
+      "product_repair.exclusion.lever_arch.2": 0,
+      "product_repair.exclusion.machine_wrap.1": 0,
+      "product_repair.exclusion.machine_wrap.2": 0,
+      "product_repair.exclusion.poly_mailer_large.1": 0,
+      "product_repair.exclusion.poly_mailer_large.2": 0,
+      "product_repair.exclusion.polystyrene_peanuts.1": 0,
+      "product_repair.exclusion.polystyrene_peanuts.2": 0,
+      "product_repair.exclusion.premium_copy_paper.1": 0,
+      "product_repair.exclusion.premium_copy_paper.2": 0,
+      "product_repair.exclusion.small_thermal_label.1": 0,
+      "product_repair.exclusion.small_thermal_label.2": 0,
+      "product_repair.exclusion.wide_kraft_tape.1": 0,
+      "product_repair.exclusion.wide_kraft_tape.2": 0,
+      "product_repair.multi.clean_desk.1": 1,
+      "product_repair.multi.clean_desk.2": 1,
+      "product_repair.multi.desk_fastening.1": 1,
+      "product_repair.multi.desk_fastening.2": 1,
+      "product_repair.multi.document_post.1": 1,
+      "product_repair.multi.document_post.2": 1,
+      "product_repair.multi.filing_kit.1": 1,
+      "product_repair.multi.filing_kit.2": 1,
+      "product_repair.multi.fragile_dispatch.1": 1,
+      "product_repair.multi.fragile_dispatch.2": 1,
+      "product_repair.multi.heavy_sealing.1": 1,
+      "product_repair.multi.heavy_sealing.2": 1,
+      "product_repair.positive.air_pillow.1": 1,
+      "product_repair.positive.air_pillow.2": 1,
+      "product_repair.positive.file_labels.1": 1,
+      "product_repair.positive.file_labels.2": 1,
+      "product_repair.positive.foam_sheets.1": 1,
+      "product_repair.positive.foam_sheets.2": 1,
+      "product_repair.positive.latex_gloves_large.1": 1,
+      "product_repair.positive.latex_gloves_large.2": 1,
+      "product_repair.positive.nitrile_gloves.1": 1,
+      "product_repair.positive.nitrile_gloves.2": 1,
+      "product_repair.positive.receipt_rolls.1": 1,
+      "product_repair.positive.receipt_rolls.2": 1
+    },
+    "sha": "07d47179808f18a5aa6706effda79f36467e13e3193a896e74cab30bc6ffb3c5"
+  },
+  "1d5bdbe11c0ee9ae6ad5f52752e42356532389666e9e52dc65f1337a87f9dfb2": {
+    "forbidden_hits": 17,
+    "rankings": {
+      "product_repair.exclusion.black_stretch_film.1": [
+        "p047",
+        "p048"
+      ],
+      "product_repair.exclusion.black_stretch_film.2": [
+        "p047",
+        "p046",
+        "p049",
+        "p048",
+        "p050"
+      ],
+      "product_repair.exclusion.board_envelope_a4.1": [
+        "p021",
+        "p022",
+        "p081"
+      ],
+      "product_repair.exclusion.board_envelope_a4.2": [
+        "p021",
+        "p022",
+        "p081",
+        "p087"
+      ],
+      "product_repair.exclusion.brown_wide_poly_tape.1": [
+        "p030",
+        "p032",
+        "p026"
+      ],
+      "product_repair.exclusion.brown_wide_poly_tape.2": [
+        "p030",
+        "p029",
+        "p032",
+        "p031",
+        "p026"
+      ],
+      "product_repair.exclusion.bubble_mailer_large.1": [
+        "p014",
+        "p015",
+        "p016",
+        "p037"
+      ],
+      "product_repair.exclusion.bubble_mailer_large.2": [
+        "p014",
+        "p013",
+        "p015",
+        "p016",
+        "p023"
+      ],
+      "product_repair.exclusion.clear_poly_tape.1": [
+        "p028",
+        "p026",
+        "p032",
+        "p036",
+        "p093"
+      ],
+      "product_repair.exclusion.clear_poly_tape.2": [
+        "p028",
+        "p027",
+        "p026",
+        "p036",
+        "p025"
+      ],
+      "product_repair.exclusion.double_wall_large.1": [
+        "p010"
+      ],
+      "product_repair.exclusion.double_wall_large.2": [
+        "p009",
+        "p010",
+        "p001",
+        "p003",
+        "p005"
+      ],
+      "product_repair.exclusion.double_wall_medium.1": [
+        "p006"
+      ],
+      "product_repair.exclusion.double_wall_medium.2": [
+        "p005",
+        "p006",
+        "p001",
+        "p003",
+        "p007"
+      ],
+      "product_repair.exclusion.double_wall_small.1": [
+        "p002"
+      ],
+      "product_repair.exclusion.double_wall_small.2": [
+        "p001",
+        "p002",
+        "p003",
+        "p005",
+        "p007"
+      ],
+      "product_repair.exclusion.fragile_poly_tape.1": [
+        "p026",
+        "p028"
+      ],
+      "product_repair.exclusion.fragile_poly_tape.2": [
+        "p036",
+        "p035",
+        "p055",
+        "p026",
+        "p028"
+      ],
+      "product_repair.exclusion.gel_pen.1": [
+        "p101",
+        "p078"
+      ],
+      "product_repair.exclusion.gel_pen.2": [
+        "p071",
+        "p069",
+        "p068",
+        "p070",
+        "p072"
+      ],
+      "product_repair.exclusion.honeycomb_wrap.1": [],
+      "product_repair.exclusion.honeycomb_wrap.2": [
+        "p040",
+        "p049",
+        "p039"
+      ],
+      "product_repair.exclusion.lever_arch.1": [
+        "p082",
+        "p086"
+      ],
+      "product_repair.exclusion.lever_arch.2": [
+        "p082",
+        "p079",
+        "p081",
+        "p080",
+        "p057"
+      ],
+      "product_repair.exclusion.machine_wrap.1": [],
+      "product_repair.exclusion.machine_wrap.2": [
+        "p049",
+        "p046",
+        "p047",
+        "p040",
+        "p037"
+      ],
+      "product_repair.exclusion.poly_mailer_large.1": [
+        "p023",
+        "p024"
+      ],
+      "product_repair.exclusion.poly_mailer_large.2": [
+        "p017",
+        "p018",
+        "p019",
+        "p103",
+        "p043"
+      ],
+      "product_repair.exclusion.polystyrene_peanuts.1": [
+        "p042",
+        "p072",
+        "p073",
+        "p039",
+        "p093"
+      ],
+      "product_repair.exclusion.polystyrene_peanuts.2": [
+        "p042",
+        "p041",
+        "p040",
+        "p043",
+        "p037"
+      ],
+      "product_repair.exclusion.premium_copy_paper.1": [
+        "p064",
+        "p066"
+      ],
+      "product_repair.exclusion.premium_copy_paper.2": [
+        "p064",
+        "p061",
+        "p063",
+        "p062",
+        "p053"
+      ],
+      "product_repair.exclusion.small_thermal_label.1": [
+        "p052",
+        "p058",
+        "p067",
+        "p057",
+        "p059"
+      ],
+      "product_repair.exclusion.small_thermal_label.2": [
+        "p051",
+        "p052",
+        "p053",
+        "p054",
+        "p058"
+      ],
+      "product_repair.exclusion.wide_kraft_tape.1": [
+        "p034",
+        "p013",
+        "p014"
+      ],
+      "product_repair.exclusion.wide_kraft_tape.2": [
+        "p033",
+        "p034",
+        "p025",
+        "p026",
+        "p029"
+      ],
+      "product_repair.multi.clean_desk.1": [
+        "p100",
+        "p099",
+        "p104",
+        "p103",
+        "p074"
+      ],
+      "product_repair.multi.clean_desk.2": [
+        "p099",
+        "p104",
+        "p100",
+        "p092",
+        "p089"
+      ],
+      "product_repair.multi.desk_fastening.1": [
+        "p089",
+        "p090",
+        "p096",
+        "p102",
+        "p091"
+      ],
+      "product_repair.multi.desk_fastening.2": [
+        "p096",
+        "p089",
+        "p090",
+        "p091",
+        "p083"
+      ],
+      "product_repair.multi.document_post.1": [
+        "p053",
+        "p020",
+        "p054",
+        "p021",
+        "p061"
+      ],
+      "product_repair.multi.document_post.2": [
+        "p053",
+        "p020",
+        "p054",
+        "p021",
+        "p022"
+      ],
+      "product_repair.multi.filing_kit.1": [
+        "p082",
+        "p087",
+        "p086",
+        "p084",
+        "p085"
+      ],
+      "product_repair.multi.filing_kit.2": [
+        "p082",
+        "p087",
+        "p086",
+        "p085",
+        "p028"
+      ],
+      "product_repair.multi.fragile_dispatch.1": [
+        "p060",
+        "p055",
+        "p038",
+        "p037",
+        "p040"
+      ],
+      "product_repair.multi.fragile_dispatch.2": [
+        "p038",
+        "p060",
+        "p055",
+        "p037",
+        "p035"
+      ],
+      "product_repair.multi.heavy_sealing.1": [
+        "p030",
+        "p026",
+        "p006",
+        "p093",
+        "p029"
+      ],
+      "product_repair.multi.heavy_sealing.2": [
+        "p026",
+        "p006",
+        "p025",
+        "p093",
+        "p028"
+      ],
+      "product_repair.positive.air_pillow.1": [
+        "p043",
+        "p037",
+        "p038",
+        "p039",
+        "p040"
+      ],
+      "product_repair.positive.air_pillow.2": [
+        "p043",
+        "p039",
+        "p050",
+        "p048",
+        "p046"
+      ],
+      "product_repair.positive.file_labels.1": [
+        "p057",
+        "p084",
+        "p082",
+        "p083",
+        "p081"
+      ],
+      "product_repair.positive.file_labels.2": [
+        "p057",
+        "p056",
+        "p055",
+        "p084",
+        "p083"
+      ],
+      "product_repair.positive.foam_sheets.1": [
+        "p044",
+        "p085",
+        "p086",
+        "p107",
+        "p110"
+      ],
+      "product_repair.positive.foam_sheets.2": [
+        "p044",
+        "p085",
+        "p086",
+        "p060",
+        "p107"
+      ],
+      "product_repair.positive.latex_gloves_large.1": [
+        "p107",
+        "p110",
+        "p106",
+        "p109",
+        "p105"
+      ],
+      "product_repair.positive.latex_gloves_large.2": [
+        "p110",
+        "p107",
+        "p109",
+        "p108",
+        "p106"
+      ],
+      "product_repair.positive.nitrile_gloves.1": [
+        "p106",
+        "p109",
+        "p107",
+        "p110",
+        "p105"
+      ],
+      "product_repair.positive.nitrile_gloves.2": [
+        "p106",
+        "p109",
+        "p068",
+        "p107",
+        "p110"
+      ],
+      "product_repair.positive.receipt_rolls.1": [
+        "p067",
+        "p051",
+        "p052",
+        "p058",
+        "p039"
+      ],
+      "product_repair.positive.receipt_rolls.2": [
+        "p067",
+        "p039",
+        "p102",
+        "p040",
+        "p056"
+      ]
+    },
+    "rankings_sha256": "0cca6981a58dccdbd85a50c68af49149c439ea32f5b13cd48d4d24445c5b4073",
+    "scores": {
+      "product_repair.exclusion.black_stretch_film.1": 1,
+      "product_repair.exclusion.black_stretch_film.2": 0,
+      "product_repair.exclusion.board_envelope_a4.1": 1,
+      "product_repair.exclusion.board_envelope_a4.2": 1,
+      "product_repair.exclusion.brown_wide_poly_tape.1": 1,
+      "product_repair.exclusion.brown_wide_poly_tape.2": 0,
+      "product_repair.exclusion.bubble_mailer_large.1": 1,
+      "product_repair.exclusion.bubble_mailer_large.2": 0,
+      "product_repair.exclusion.clear_poly_tape.1": 1,
+      "product_repair.exclusion.clear_poly_tape.2": 0,
+      "product_repair.exclusion.double_wall_large.1": 1,
+      "product_repair.exclusion.double_wall_large.2": 0,
+      "product_repair.exclusion.double_wall_medium.1": 1,
+      "product_repair.exclusion.double_wall_medium.2": 0,
+      "product_repair.exclusion.double_wall_small.1": 1,
+      "product_repair.exclusion.double_wall_small.2": 0,
+      "product_repair.exclusion.fragile_poly_tape.1": 0,
+      "product_repair.exclusion.fragile_poly_tape.2": 0,
+      "product_repair.exclusion.gel_pen.1": 0,
+      "product_repair.exclusion.gel_pen.2": 0,
+      "product_repair.exclusion.honeycomb_wrap.1": 0,
+      "product_repair.exclusion.honeycomb_wrap.2": 1,
+      "product_repair.exclusion.lever_arch.1": 1,
+      "product_repair.exclusion.lever_arch.2": 0,
+      "product_repair.exclusion.machine_wrap.1": 0,
+      "product_repair.exclusion.machine_wrap.2": 0,
+      "product_repair.exclusion.poly_mailer_large.1": 0,
+      "product_repair.exclusion.poly_mailer_large.2": 0,
+      "product_repair.exclusion.polystyrene_peanuts.1": 1,
+      "product_repair.exclusion.polystyrene_peanuts.2": 0,
+      "product_repair.exclusion.premium_copy_paper.1": 1,
+      "product_repair.exclusion.premium_copy_paper.2": 0,
+      "product_repair.exclusion.small_thermal_label.1": 1,
+      "product_repair.exclusion.small_thermal_label.2": 0,
+      "product_repair.exclusion.wide_kraft_tape.1": 1,
+      "product_repair.exclusion.wide_kraft_tape.2": 0,
+      "product_repair.multi.clean_desk.1": 1,
+      "product_repair.multi.clean_desk.2": 1,
+      "product_repair.multi.desk_fastening.1": 1,
+      "product_repair.multi.desk_fastening.2": 1,
+      "product_repair.multi.document_post.1": 1,
+      "product_repair.multi.document_post.2": 1,
+      "product_repair.multi.filing_kit.1": 1,
+      "product_repair.multi.filing_kit.2": 1,
+      "product_repair.multi.fragile_dispatch.1": 1,
+      "product_repair.multi.fragile_dispatch.2": 1,
+      "product_repair.multi.heavy_sealing.1": 1,
+      "product_repair.multi.heavy_sealing.2": 1,
+      "product_repair.positive.air_pillow.1": 1,
+      "product_repair.positive.air_pillow.2": 1,
+      "product_repair.positive.file_labels.1": 1,
+      "product_repair.positive.file_labels.2": 1,
+      "product_repair.positive.foam_sheets.1": 1,
+      "product_repair.positive.foam_sheets.2": 1,
+      "product_repair.positive.latex_gloves_large.1": 1,
+      "product_repair.positive.latex_gloves_large.2": 1,
+      "product_repair.positive.nitrile_gloves.1": 1,
+      "product_repair.positive.nitrile_gloves.2": 1,
+      "product_repair.positive.receipt_rolls.1": 1,
+      "product_repair.positive.receipt_rolls.2": 1
+    },
+    "sha": "1d5bdbe11c0ee9ae6ad5f52752e42356532389666e9e52dc65f1337a87f9dfb2"
+  },
+  "56297c0cb74d0e9197395932aaf1e7e3346b0eef2d90c3c49b683b4cfbf81992": {
+    "forbidden_hits": 35,
+    "rankings": {
+      "product_repair.exclusion.black_stretch_film.1": [
+        "p047",
+        "p049",
+        "p048",
+        "p040",
+        "p037"
+      ],
+      "product_repair.exclusion.black_stretch_film.2": [
+        "p047",
+        "p046",
+        "p049",
+        "p048",
+        "p050"
+      ],
+      "product_repair.exclusion.board_envelope_a4.1": [
+        "p020",
+        "p021",
+        "p022",
+        "p081",
+        "p083"
+      ],
+      "product_repair.exclusion.board_envelope_a4.2": [
+        "p020",
+        "p021",
+        "p022",
+        "p081",
+        "p087"
+      ],
+      "product_repair.exclusion.brown_wide_poly_tape.1": [
+        "p030",
+        "p029",
+        "p032",
+        "p031",
+        "p026"
+      ],
+      "product_repair.exclusion.brown_wide_poly_tape.2": [
+        "p030",
+        "p029",
+        "p032",
+        "p031",
+        "p026"
+      ],
+      "product_repair.exclusion.bubble_mailer_large.1": [
+        "p013",
+        "p014",
+        "p015",
+        "p016",
+        "p037"
+      ],
+      "product_repair.exclusion.bubble_mailer_large.2": [
+        "p014",
+        "p013",
+        "p015",
+        "p016",
+        "p023"
+      ],
+      "product_repair.exclusion.clear_poly_tape.1": [
+        "p028",
+        "p026",
+        "p032",
+        "p036",
+        "p093"
+      ],
+      "product_repair.exclusion.clear_poly_tape.2": [
+        "p028",
+        "p027",
+        "p026",
+        "p036",
+        "p025"
+      ],
+      "product_repair.exclusion.double_wall_large.1": [
+        "p009",
+        "p010",
+        "p001",
+        "p003",
+        "p005"
+      ],
+      "product_repair.exclusion.double_wall_large.2": [
+        "p009",
+        "p010",
+        "p001",
+        "p003",
+        "p005"
+      ],
+      "product_repair.exclusion.double_wall_medium.1": [
+        "p005",
+        "p006",
+        "p001",
+        "p003",
+        "p007"
+      ],
+      "product_repair.exclusion.double_wall_medium.2": [
+        "p005",
+        "p006",
+        "p001",
+        "p003",
+        "p007"
+      ],
+      "product_repair.exclusion.double_wall_small.1": [
+        "p001",
+        "p002",
+        "p003",
+        "p005",
+        "p007"
+      ],
+      "product_repair.exclusion.double_wall_small.2": [
+        "p001",
+        "p002",
+        "p003",
+        "p005",
+        "p007"
+      ],
+      "product_repair.exclusion.fragile_poly_tape.1": [
+        "p036",
+        "p035",
+        "p026",
+        "p028",
+        "p025"
+      ],
+      "product_repair.exclusion.fragile_poly_tape.2": [
+        "p036",
+        "p035",
+        "p055",
+        "p026",
+        "p028"
+      ],
+      "product_repair.exclusion.gel_pen.1": [
+        "p068",
+        "p070",
+        "p101",
+        "p078"
+      ],
+      "product_repair.exclusion.gel_pen.2": [
+        "p071",
+        "p069",
+        "p068",
+        "p070",
+        "p072"
+      ],
+      "product_repair.exclusion.honeycomb_wrap.1": [
+        "p040",
+        "p037",
+        "p038",
+        "p013",
+        "p014"
+      ],
+      "product_repair.exclusion.honeycomb_wrap.2": [
+        "p040",
+        "p037",
+        "p038",
+        "p049",
+        "p039"
+      ],
+      "product_repair.exclusion.lever_arch.1": [
+        "p082",
+        "p081",
+        "p079",
+        "p080",
+        "p086"
+      ],
+      "product_repair.exclusion.lever_arch.2": [
+        "p082",
+        "p079",
+        "p081",
+        "p080",
+        "p057"
+      ],
+      "product_repair.exclusion.machine_wrap.1": [
+        "p049",
+        "p046",
+        "p047",
+        "p048",
+        "p050"
+      ],
+      "product_repair.exclusion.machine_wrap.2": [
+        "p049",
+        "p046",
+        "p047",
+        "p040",
+        "p037"
+      ],
+      "product_repair.exclusion.poly_mailer_large.1": [
+        "p017",
+        "p018",
+        "p019",
+        "p023",
+        "p024"
+      ],
+      "product_repair.exclusion.poly_mailer_large.2": [
+        "p017",
+        "p018",
+        "p019",
+        "p103",
+        "p043"
+      ],
+      "product_repair.exclusion.polystyrene_peanuts.1": [
+        "p042",
+        "p072",
+        "p073",
+        "p039",
+        "p093"
+      ],
+      "product_repair.exclusion.polystyrene_peanuts.2": [
+        "p042",
+        "p041",
+        "p040",
+        "p043",
+        "p037"
+      ],
+      "product_repair.exclusion.premium_copy_paper.1": [
+        "p064",
+        "p061",
+        "p063",
+        "p062",
+        "p066"
+      ],
+      "product_repair.exclusion.premium_copy_paper.2": [
+        "p064",
+        "p061",
+        "p063",
+        "p062",
+        "p053"
+      ],
+      "product_repair.exclusion.small_thermal_label.1": [
+        "p052",
+        "p058",
+        "p067",
+        "p057",
+        "p059"
+      ],
+      "product_repair.exclusion.small_thermal_label.2": [
+        "p051",
+        "p052",
+        "p053",
+        "p054",
+        "p058"
+      ],
+      "product_repair.exclusion.wide_kraft_tape.1": [
+        "p034",
+        "p033",
+        "p039",
+        "p013",
+        "p014"
+      ],
+      "product_repair.exclusion.wide_kraft_tape.2": [
+        "p033",
+        "p034",
+        "p025",
+        "p026",
+        "p029"
+      ],
+      "product_repair.multi.clean_desk.1": [
+        "p100",
+        "p099",
+        "p104",
+        "p103",
+        "p074"
+      ],
+      "product_repair.multi.clean_desk.2": [
+        "p099",
+        "p104",
+        "p100",
+        "p092",
+        "p089"
+      ],
+      "product_repair.multi.desk_fastening.1": [
+        "p089",
+        "p090",
+        "p096",
+        "p102",
+        "p091"
+      ],
+      "product_repair.multi.desk_fastening.2": [
+        "p096",
+        "p089",
+        "p090",
+        "p091",
+        "p083"
+      ],
+      "product_repair.multi.document_post.1": [
+        "p053",
+        "p020",
+        "p054",
+        "p021",
+        "p061"
+      ],
+      "product_repair.multi.document_post.2": [
+        "p053",
+        "p020",
+        "p054",
+        "p021",
+        "p022"
+      ],
+      "product_repair.multi.filing_kit.1": [
+        "p082",
+        "p087",
+        "p086",
+        "p084",
+        "p085"
+      ],
+      "product_repair.multi.filing_kit.2": [
+        "p082",
+        "p087",
+        "p086",
+        "p085",
+        "p028"
+      ],
+      "product_repair.multi.fragile_dispatch.1": [
+        "p060",
+        "p055",
+        "p038",
+        "p037",
+        "p040"
+      ],
+      "product_repair.multi.fragile_dispatch.2": [
+        "p038",
+        "p060",
+        "p055",
+        "p037",
+        "p035"
+      ],
+      "product_repair.multi.heavy_sealing.1": [
+        "p030",
+        "p026",
+        "p006",
+        "p093",
+        "p029"
+      ],
+      "product_repair.multi.heavy_sealing.2": [
+        "p026",
+        "p006",
+        "p025",
+        "p093",
+        "p028"
+      ],
+      "product_repair.positive.air_pillow.1": [
+        "p043",
+        "p037",
+        "p038",
+        "p039",
+        "p040"
+      ],
+      "product_repair.positive.air_pillow.2": [
+        "p043",
+        "p039",
+        "p050",
+        "p048",
+        "p046"
+      ],
+      "product_repair.positive.file_labels.1": [
+        "p057",
+        "p084",
+        "p082",
+        "p083",
+        "p081"
+      ],
+      "product_repair.positive.file_labels.2": [
+        "p057",
+        "p056",
+        "p055",
+        "p084",
+        "p083"
+      ],
+      "product_repair.positive.foam_sheets.1": [
+        "p044",
+        "p085",
+        "p086",
+        "p107",
+        "p110"
+      ],
+      "product_repair.positive.foam_sheets.2": [
+        "p044",
+        "p085",
+        "p086",
+        "p060",
+        "p107"
+      ],
+      "product_repair.positive.latex_gloves_large.1": [
+        "p107",
+        "p110",
+        "p106",
+        "p109",
+        "p105"
+      ],
+      "product_repair.positive.latex_gloves_large.2": [
+        "p110",
+        "p107",
+        "p109",
+        "p108",
+        "p106"
+      ],
+      "product_repair.positive.nitrile_gloves.1": [
+        "p106",
+        "p109",
+        "p107",
+        "p110",
+        "p105"
+      ],
+      "product_repair.positive.nitrile_gloves.2": [
+        "p106",
+        "p109",
+        "p068",
+        "p107",
+        "p110"
+      ],
+      "product_repair.positive.receipt_rolls.1": [
+        "p067",
+        "p051",
+        "p052",
+        "p058",
+        "p039"
+      ],
+      "product_repair.positive.receipt_rolls.2": [
+        "p067",
+        "p039",
+        "p102",
+        "p040",
+        "p056"
+      ]
+    },
+    "rankings_sha256": "66c6ffc6e0628962d4f16645835d8df369112f14e1853a29eb06e51f90eaa96e",
+    "scores": {
+      "product_repair.exclusion.black_stretch_film.1": 1,
+      "product_repair.exclusion.black_stretch_film.2": 0,
+      "product_repair.exclusion.board_envelope_a4.1": 0,
+      "product_repair.exclusion.board_envelope_a4.2": 0,
+      "product_repair.exclusion.brown_wide_poly_tape.1": 0,
+      "product_repair.exclusion.brown_wide_poly_tape.2": 0,
+      "product_repair.exclusion.bubble_mailer_large.1": 0,
+      "product_repair.exclusion.bubble_mailer_large.2": 0,
+      "product_repair.exclusion.clear_poly_tape.1": 1,
+      "product_repair.exclusion.clear_poly_tape.2": 0,
+      "product_repair.exclusion.double_wall_large.1": 0,
+      "product_repair.exclusion.double_wall_large.2": 0,
+      "product_repair.exclusion.double_wall_medium.1": 0,
+      "product_repair.exclusion.double_wall_medium.2": 0,
+      "product_repair.exclusion.double_wall_small.1": 0,
+      "product_repair.exclusion.double_wall_small.2": 0,
+      "product_repair.exclusion.fragile_poly_tape.1": 0,
+      "product_repair.exclusion.fragile_poly_tape.2": 0,
+      "product_repair.exclusion.gel_pen.1": 0,
+      "product_repair.exclusion.gel_pen.2": 0,
+      "product_repair.exclusion.honeycomb_wrap.1": 0,
+      "product_repair.exclusion.honeycomb_wrap.2": 0,
+      "product_repair.exclusion.lever_arch.1": 0,
+      "product_repair.exclusion.lever_arch.2": 0,
+      "product_repair.exclusion.machine_wrap.1": 0,
+      "product_repair.exclusion.machine_wrap.2": 0,
+      "product_repair.exclusion.poly_mailer_large.1": 0,
+      "product_repair.exclusion.poly_mailer_large.2": 0,
+      "product_repair.exclusion.polystyrene_peanuts.1": 1,
+      "product_repair.exclusion.polystyrene_peanuts.2": 0,
+      "product_repair.exclusion.premium_copy_paper.1": 0,
+      "product_repair.exclusion.premium_copy_paper.2": 0,
+      "product_repair.exclusion.small_thermal_label.1": 1,
+      "product_repair.exclusion.small_thermal_label.2": 0,
+      "product_repair.exclusion.wide_kraft_tape.1": 0,
+      "product_repair.exclusion.wide_kraft_tape.2": 0,
+      "product_repair.multi.clean_desk.1": 1,
+      "product_repair.multi.clean_desk.2": 1,
+      "product_repair.multi.desk_fastening.1": 1,
+      "product_repair.multi.desk_fastening.2": 1,
+      "product_repair.multi.document_post.1": 1,
+      "product_repair.multi.document_post.2": 1,
+      "product_repair.multi.filing_kit.1": 1,
+      "product_repair.multi.filing_kit.2": 1,
+      "product_repair.multi.fragile_dispatch.1": 1,
+      "product_repair.multi.fragile_dispatch.2": 1,
+      "product_repair.multi.heavy_sealing.1": 1,
+      "product_repair.multi.heavy_sealing.2": 1,
+      "product_repair.positive.air_pillow.1": 1,
+      "product_repair.positive.air_pillow.2": 1,
+      "product_repair.positive.file_labels.1": 1,
+      "product_repair.positive.file_labels.2": 1,
+      "product_repair.positive.foam_sheets.1": 1,
+      "product_repair.positive.foam_sheets.2": 1,
+      "product_repair.positive.latex_gloves_large.1": 1,
+      "product_repair.positive.latex_gloves_large.2": 1,
+      "product_repair.positive.nitrile_gloves.1": 1,
+      "product_repair.positive.nitrile_gloves.2": 1,
+      "product_repair.positive.receipt_rolls.1": 1,
+      "product_repair.positive.receipt_rolls.2": 1
+    },
+    "sha": "56297c0cb74d0e9197395932aaf1e7e3346b0eef2d90c3c49b683b4cfbf81992"
+  },
+  "6f21d8dbaff6853e85e467a679376da0a1db4dc591b61c31db95063f2c9014c2": {
+    "forbidden_hits": 17,
+    "rankings": {
+      "product_repair.exclusion.black_stretch_film.1": [
+        "p047",
+        "p048"
+      ],
+      "product_repair.exclusion.black_stretch_film.2": [
+        "p047",
+        "p046",
+        "p049",
+        "p048",
+        "p050"
+      ],
+      "product_repair.exclusion.board_envelope_a4.1": [
+        "p021",
+        "p022",
+        "p081"
+      ],
+      "product_repair.exclusion.board_envelope_a4.2": [
+        "p021",
+        "p022",
+        "p081",
+        "p062"
+      ],
+      "product_repair.exclusion.brown_wide_poly_tape.1": [
+        "p030",
+        "p032",
+        "p026"
+      ],
+      "product_repair.exclusion.brown_wide_poly_tape.2": [
+        "p030",
+        "p029",
+        "p032",
+        "p031",
+        "p026"
+      ],
+      "product_repair.exclusion.bubble_mailer_large.1": [
+        "p014",
+        "p015",
+        "p016",
+        "p037"
+      ],
+      "product_repair.exclusion.bubble_mailer_large.2": [
+        "p013",
+        "p014",
+        "p015",
+        "p016",
+        "p023"
+      ],
+      "product_repair.exclusion.clear_poly_tape.1": [
+        "p028",
+        "p026",
+        "p032",
+        "p036",
+        "p030"
+      ],
+      "product_repair.exclusion.clear_poly_tape.2": [
+        "p028",
+        "p027",
+        "p026",
+        "p036",
+        "p025"
+      ],
+      "product_repair.exclusion.double_wall_large.1": [
+        "p010"
+      ],
+      "product_repair.exclusion.double_wall_large.2": [
+        "p009",
+        "p010",
+        "p001",
+        "p003",
+        "p005"
+      ],
+      "product_repair.exclusion.double_wall_medium.1": [
+        "p006"
+      ],
+      "product_repair.exclusion.double_wall_medium.2": [
+        "p005",
+        "p006",
+        "p001",
+        "p003",
+        "p007"
+      ],
+      "product_repair.exclusion.double_wall_small.1": [
+        "p002"
+      ],
+      "product_repair.exclusion.double_wall_small.2": [
+        "p001",
+        "p002",
+        "p003",
+        "p005",
+        "p007"
+      ],
+      "product_repair.exclusion.fragile_poly_tape.1": [
+        "p026",
+        "p028"
+      ],
+      "product_repair.exclusion.fragile_poly_tape.2": [
+        "p036",
+        "p035",
+        "p055",
+        "p026",
+        "p028"
+      ],
+      "product_repair.exclusion.gel_pen.1": [
+        "p101",
+        "p078"
+      ],
+      "product_repair.exclusion.gel_pen.2": [
+        "p071",
+        "p069",
+        "p068",
+        "p070",
+        "p072"
+      ],
+      "product_repair.exclusion.honeycomb_wrap.1": [],
+      "product_repair.exclusion.honeycomb_wrap.2": [
+        "p040",
+        "p039",
+        "p049"
+      ],
+      "product_repair.exclusion.lever_arch.1": [
+        "p082",
+        "p086"
+      ],
+      "product_repair.exclusion.lever_arch.2": [
+        "p082",
+        "p079",
+        "p080",
+        "p081",
+        "p057"
+      ],
+      "product_repair.exclusion.machine_wrap.1": [],
+      "product_repair.exclusion.machine_wrap.2": [
+        "p049",
+        "p046",
+        "p047",
+        "p040",
+        "p037"
+      ],
+      "product_repair.exclusion.poly_mailer_large.1": [
+        "p023",
+        "p024"
+      ],
+      "product_repair.exclusion.poly_mailer_large.2": [
+        "p017",
+        "p018",
+        "p019",
+        "p103",
+        "p043"
+      ],
+      "product_repair.exclusion.polystyrene_peanuts.1": [
+        "p042",
+        "p072",
+        "p073",
+        "p025",
+        "p026"
+      ],
+      "product_repair.exclusion.polystyrene_peanuts.2": [
+        "p042",
+        "p041",
+        "p040",
+        "p043",
+        "p037"
+      ],
+      "product_repair.exclusion.premium_copy_paper.1": [
+        "p064",
+        "p066"
+      ],
+      "product_repair.exclusion.premium_copy_paper.2": [
+        "p064",
+        "p061",
+        "p063",
+        "p062",
+        "p053"
+      ],
+      "product_repair.exclusion.small_thermal_label.1": [
+        "p052",
+        "p058",
+        "p067",
+        "p057",
+        "p059"
+      ],
+      "product_repair.exclusion.small_thermal_label.2": [
+        "p052",
+        "p051",
+        "p053",
+        "p054",
+        "p058"
+      ],
+      "product_repair.exclusion.wide_kraft_tape.1": [
+        "p034",
+        "p092",
+        "p013"
+      ],
+      "product_repair.exclusion.wide_kraft_tape.2": [
+        "p033",
+        "p034",
+        "p025",
+        "p026",
+        "p029"
+      ],
+      "product_repair.multi.clean_desk.1": [
+        "p100",
+        "p099",
+        "p104",
+        "p074",
+        "p044"
+      ],
+      "product_repair.multi.clean_desk.2": [
+        "p099",
+        "p104",
+        "p100",
+        "p074",
+        "p092"
+      ],
+      "product_repair.multi.desk_fastening.1": [
+        "p089",
+        "p090",
+        "p096",
+        "p102",
+        "p091"
+      ],
+      "product_repair.multi.desk_fastening.2": [
+        "p096",
+        "p089",
+        "p090",
+        "p091",
+        "p083"
+      ],
+      "product_repair.multi.document_post.1": [
+        "p053",
+        "p020",
+        "p054",
+        "p021",
+        "p061"
+      ],
+      "product_repair.multi.document_post.2": [
+        "p053",
+        "p020",
+        "p054",
+        "p021",
+        "p022"
+      ],
+      "product_repair.multi.filing_kit.1": [
+        "p082",
+        "p087",
+        "p086",
+        "p084",
+        "p085"
+      ],
+      "product_repair.multi.filing_kit.2": [
+        "p082",
+        "p087",
+        "p086",
+        "p085",
+        "p084"
+      ],
+      "product_repair.multi.fragile_dispatch.1": [
+        "p060",
+        "p055",
+        "p038",
+        "p037",
+        "p040"
+      ],
+      "product_repair.multi.fragile_dispatch.2": [
+        "p038",
+        "p060",
+        "p055",
+        "p035",
+        "p036"
+      ],
+      "product_repair.multi.heavy_sealing.1": [
+        "p030",
+        "p026",
+        "p006",
+        "p093",
+        "p029"
+      ],
+      "product_repair.multi.heavy_sealing.2": [
+        "p026",
+        "p025",
+        "p093",
+        "p006",
+        "p028"
+      ],
+      "product_repair.positive.air_pillow.1": [
+        "p043",
+        "p037",
+        "p038",
+        "p039",
+        "p040"
+      ],
+      "product_repair.positive.air_pillow.2": [
+        "p043",
+        "p039",
+        "p050",
+        "p048",
+        "p046"
+      ],
+      "product_repair.positive.file_labels.1": [
+        "p057",
+        "p084",
+        "p082",
+        "p083",
+        "p060"
+      ],
+      "product_repair.positive.file_labels.2": [
+        "p057",
+        "p056",
+        "p055",
+        "p084",
+        "p083"
+      ],
+      "product_repair.positive.foam_sheets.1": [
+        "p044",
+        "p085",
+        "p086",
+        "p107",
+        "p110"
+      ],
+      "product_repair.positive.foam_sheets.2": [
+        "p044",
+        "p085",
+        "p086",
+        "p060",
+        "p107"
+      ],
+      "product_repair.positive.latex_gloves_large.1": [
+        "p107",
+        "p110",
+        "p106",
+        "p109",
+        "p105"
+      ],
+      "product_repair.positive.latex_gloves_large.2": [
+        "p110",
+        "p107",
+        "p109",
+        "p108",
+        "p106"
+      ],
+      "product_repair.positive.nitrile_gloves.1": [
+        "p106",
+        "p109",
+        "p107",
+        "p110",
+        "p105"
+      ],
+      "product_repair.positive.nitrile_gloves.2": [
+        "p106",
+        "p109",
+        "p068",
+        "p107",
+        "p110"
+      ],
+      "product_repair.positive.receipt_rolls.1": [
+        "p067",
+        "p051",
+        "p052",
+        "p058",
+        "p039"
+      ],
+      "product_repair.positive.receipt_rolls.2": [
+        "p067",
+        "p039",
+        "p102",
+        "p061",
+        "p062"
+      ]
+    },
+    "rankings_sha256": "44a517223121206e8d1b791dd350eeb50fd5efab7469785f07f94397331b8e0f",
+    "scores": {
+      "product_repair.exclusion.black_stretch_film.1": 1,
+      "product_repair.exclusion.black_stretch_film.2": 0,
+      "product_repair.exclusion.board_envelope_a4.1": 1,
+      "product_repair.exclusion.board_envelope_a4.2": 1,
+      "product_repair.exclusion.brown_wide_poly_tape.1": 1,
+      "product_repair.exclusion.brown_wide_poly_tape.2": 0,
+      "product_repair.exclusion.bubble_mailer_large.1": 1,
+      "product_repair.exclusion.bubble_mailer_large.2": 0,
+      "product_repair.exclusion.clear_poly_tape.1": 1,
+      "product_repair.exclusion.clear_poly_tape.2": 0,
+      "product_repair.exclusion.double_wall_large.1": 1,
+      "product_repair.exclusion.double_wall_large.2": 0,
+      "product_repair.exclusion.double_wall_medium.1": 1,
+      "product_repair.exclusion.double_wall_medium.2": 0,
+      "product_repair.exclusion.double_wall_small.1": 1,
+      "product_repair.exclusion.double_wall_small.2": 0,
+      "product_repair.exclusion.fragile_poly_tape.1": 0,
+      "product_repair.exclusion.fragile_poly_tape.2": 0,
+      "product_repair.exclusion.gel_pen.1": 0,
+      "product_repair.exclusion.gel_pen.2": 0,
+      "product_repair.exclusion.honeycomb_wrap.1": 0,
+      "product_repair.exclusion.honeycomb_wrap.2": 1,
+      "product_repair.exclusion.lever_arch.1": 1,
+      "product_repair.exclusion.lever_arch.2": 0,
+      "product_repair.exclusion.machine_wrap.1": 0,
+      "product_repair.exclusion.machine_wrap.2": 0,
+      "product_repair.exclusion.poly_mailer_large.1": 0,
+      "product_repair.exclusion.poly_mailer_large.2": 0,
+      "product_repair.exclusion.polystyrene_peanuts.1": 1,
+      "product_repair.exclusion.polystyrene_peanuts.2": 0,
+      "product_repair.exclusion.premium_copy_paper.1": 1,
+      "product_repair.exclusion.premium_copy_paper.2": 0,
+      "product_repair.exclusion.small_thermal_label.1": 1,
+      "product_repair.exclusion.small_thermal_label.2": 0,
+      "product_repair.exclusion.wide_kraft_tape.1": 1,
+      "product_repair.exclusion.wide_kraft_tape.2": 0,
+      "product_repair.multi.clean_desk.1": 1,
+      "product_repair.multi.clean_desk.2": 1,
+      "product_repair.multi.desk_fastening.1": 1,
+      "product_repair.multi.desk_fastening.2": 1,
+      "product_repair.multi.document_post.1": 1,
+      "product_repair.multi.document_post.2": 1,
+      "product_repair.multi.filing_kit.1": 1,
+      "product_repair.multi.filing_kit.2": 1,
+      "product_repair.multi.fragile_dispatch.1": 1,
+      "product_repair.multi.fragile_dispatch.2": 1,
+      "product_repair.multi.heavy_sealing.1": 1,
+      "product_repair.multi.heavy_sealing.2": 1,
+      "product_repair.positive.air_pillow.1": 1,
+      "product_repair.positive.air_pillow.2": 1,
+      "product_repair.positive.file_labels.1": 1,
+      "product_repair.positive.file_labels.2": 1,
+      "product_repair.positive.foam_sheets.1": 1,
+      "product_repair.positive.foam_sheets.2": 1,
+      "product_repair.positive.latex_gloves_large.1": 1,
+      "product_repair.positive.latex_gloves_large.2": 1,
+      "product_repair.positive.nitrile_gloves.1": 1,
+      "product_repair.positive.nitrile_gloves.2": 1,
+      "product_repair.positive.receipt_rolls.1": 1,
+      "product_repair.positive.receipt_rolls.2": 1
+    },
+    "sha": "6f21d8dbaff6853e85e467a679376da0a1db4dc591b61c31db95063f2c9014c2"
+  },
+  "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1": {
+    "forbidden_hits": 35,
+    "rankings": {
+      "product_repair.exclusion.black_stretch_film.1": [
+        "p047",
+        "p049",
+        "p048",
+        "p040",
+        "p037"
+      ],
+      "product_repair.exclusion.black_stretch_film.2": [
+        "p047",
+        "p046",
+        "p049",
+        "p048",
+        "p050"
+      ],
+      "product_repair.exclusion.board_envelope_a4.1": [
+        "p020",
+        "p021",
+        "p022",
+        "p081",
+        "p083"
+      ],
+      "product_repair.exclusion.board_envelope_a4.2": [
+        "p020",
+        "p021",
+        "p022",
+        "p081",
+        "p087"
+      ],
+      "product_repair.exclusion.brown_wide_poly_tape.1": [
+        "p030",
+        "p029",
+        "p032",
+        "p031",
+        "p026"
+      ],
+      "product_repair.exclusion.brown_wide_poly_tape.2": [
+        "p030",
+        "p029",
+        "p032",
+        "p031",
+        "p026"
+      ],
+      "product_repair.exclusion.bubble_mailer_large.1": [
+        "p013",
+        "p014",
+        "p015",
+        "p016",
+        "p037"
+      ],
+      "product_repair.exclusion.bubble_mailer_large.2": [
+        "p014",
+        "p013",
+        "p015",
+        "p016",
+        "p023"
+      ],
+      "product_repair.exclusion.clear_poly_tape.1": [
+        "p028",
+        "p026",
+        "p032",
+        "p036",
+        "p093"
+      ],
+      "product_repair.exclusion.clear_poly_tape.2": [
+        "p028",
+        "p027",
+        "p026",
+        "p036",
+        "p025"
+      ],
+      "product_repair.exclusion.double_wall_large.1": [
+        "p009",
+        "p010",
+        "p001",
+        "p003",
+        "p005"
+      ],
+      "product_repair.exclusion.double_wall_large.2": [
+        "p009",
+        "p010",
+        "p001",
+        "p003",
+        "p005"
+      ],
+      "product_repair.exclusion.double_wall_medium.1": [
+        "p005",
+        "p006",
+        "p001",
+        "p003",
+        "p007"
+      ],
+      "product_repair.exclusion.double_wall_medium.2": [
+        "p005",
+        "p006",
+        "p001",
+        "p003",
+        "p007"
+      ],
+      "product_repair.exclusion.double_wall_small.1": [
+        "p001",
+        "p002",
+        "p003",
+        "p005",
+        "p007"
+      ],
+      "product_repair.exclusion.double_wall_small.2": [
+        "p001",
+        "p002",
+        "p003",
+        "p005",
+        "p007"
+      ],
+      "product_repair.exclusion.fragile_poly_tape.1": [
+        "p036",
+        "p035",
+        "p026",
+        "p028",
+        "p025"
+      ],
+      "product_repair.exclusion.fragile_poly_tape.2": [
+        "p036",
+        "p035",
+        "p055",
+        "p026",
+        "p028"
+      ],
+      "product_repair.exclusion.gel_pen.1": [
+        "p068",
+        "p070",
+        "p101",
+        "p078"
+      ],
+      "product_repair.exclusion.gel_pen.2": [
+        "p071",
+        "p069",
+        "p068",
+        "p070",
+        "p072"
+      ],
+      "product_repair.exclusion.honeycomb_wrap.1": [
+        "p040",
+        "p037",
+        "p038",
+        "p013",
+        "p014"
+      ],
+      "product_repair.exclusion.honeycomb_wrap.2": [
+        "p040",
+        "p037",
+        "p038",
+        "p049",
+        "p039"
+      ],
+      "product_repair.exclusion.lever_arch.1": [
+        "p082",
+        "p081",
+        "p079",
+        "p080",
+        "p086"
+      ],
+      "product_repair.exclusion.lever_arch.2": [
+        "p082",
+        "p079",
+        "p081",
+        "p080",
+        "p057"
+      ],
+      "product_repair.exclusion.machine_wrap.1": [
+        "p049",
+        "p046",
+        "p047",
+        "p048",
+        "p050"
+      ],
+      "product_repair.exclusion.machine_wrap.2": [
+        "p049",
+        "p046",
+        "p047",
+        "p040",
+        "p037"
+      ],
+      "product_repair.exclusion.poly_mailer_large.1": [
+        "p017",
+        "p018",
+        "p019",
+        "p023",
+        "p024"
+      ],
+      "product_repair.exclusion.poly_mailer_large.2": [
+        "p017",
+        "p018",
+        "p019",
+        "p103",
+        "p043"
+      ],
+      "product_repair.exclusion.polystyrene_peanuts.1": [
+        "p042",
+        "p072",
+        "p073",
+        "p039",
+        "p093"
+      ],
+      "product_repair.exclusion.polystyrene_peanuts.2": [
+        "p042",
+        "p041",
+        "p040",
+        "p043",
+        "p037"
+      ],
+      "product_repair.exclusion.premium_copy_paper.1": [
+        "p064",
+        "p061",
+        "p063",
+        "p062",
+        "p066"
+      ],
+      "product_repair.exclusion.premium_copy_paper.2": [
+        "p064",
+        "p061",
+        "p063",
+        "p062",
+        "p053"
+      ],
+      "product_repair.exclusion.small_thermal_label.1": [
+        "p052",
+        "p058",
+        "p067",
+        "p057",
+        "p059"
+      ],
+      "product_repair.exclusion.small_thermal_label.2": [
+        "p051",
+        "p052",
+        "p053",
+        "p054",
+        "p058"
+      ],
+      "product_repair.exclusion.wide_kraft_tape.1": [
+        "p034",
+        "p033",
+        "p039",
+        "p013",
+        "p014"
+      ],
+      "product_repair.exclusion.wide_kraft_tape.2": [
+        "p033",
+        "p034",
+        "p025",
+        "p026",
+        "p029"
+      ],
+      "product_repair.multi.clean_desk.1": [
+        "p100",
+        "p099",
+        "p104",
+        "p103",
+        "p074"
+      ],
+      "product_repair.multi.clean_desk.2": [
+        "p099",
+        "p104",
+        "p100",
+        "p092",
+        "p089"
+      ],
+      "product_repair.multi.desk_fastening.1": [
+        "p089",
+        "p090",
+        "p096",
+        "p102",
+        "p091"
+      ],
+      "product_repair.multi.desk_fastening.2": [
+        "p096",
+        "p089",
+        "p090",
+        "p091",
+        "p083"
+      ],
+      "product_repair.multi.document_post.1": [
+        "p053",
+        "p020",
+        "p054",
+        "p021",
+        "p061"
+      ],
+      "product_repair.multi.document_post.2": [
+        "p053",
+        "p020",
+        "p054",
+        "p021",
+        "p022"
+      ],
+      "product_repair.multi.filing_kit.1": [
+        "p082",
+        "p087",
+        "p086",
+        "p084",
+        "p085"
+      ],
+      "product_repair.multi.filing_kit.2": [
+        "p082",
+        "p087",
+        "p086",
+        "p085",
+        "p028"
+      ],
+      "product_repair.multi.fragile_dispatch.1": [
+        "p060",
+        "p055",
+        "p038",
+        "p037",
+        "p040"
+      ],
+      "product_repair.multi.fragile_dispatch.2": [
+        "p038",
+        "p060",
+        "p055",
+        "p037",
+        "p035"
+      ],
+      "product_repair.multi.heavy_sealing.1": [
+        "p030",
+        "p026",
+        "p006",
+        "p093",
+        "p029"
+      ],
+      "product_repair.multi.heavy_sealing.2": [
+        "p026",
+        "p006",
+        "p093",
+        "p025",
+        "p028"
+      ],
+      "product_repair.positive.air_pillow.1": [
+        "p043",
+        "p037",
+        "p038",
+        "p039",
+        "p040"
+      ],
+      "product_repair.positive.air_pillow.2": [
+        "p043",
+        "p039",
+        "p050",
+        "p048",
+        "p046"
+      ],
+      "product_repair.positive.file_labels.1": [
+        "p057",
+        "p084",
+        "p082",
+        "p083",
+        "p081"
+      ],
+      "product_repair.positive.file_labels.2": [
+        "p057",
+        "p056",
+        "p055",
+        "p084",
+        "p083"
+      ],
+      "product_repair.positive.foam_sheets.1": [
+        "p044",
+        "p085",
+        "p086",
+        "p107",
+        "p110"
+      ],
+      "product_repair.positive.foam_sheets.2": [
+        "p044",
+        "p085",
+        "p086",
+        "p060",
+        "p107"
+      ],
+      "product_repair.positive.latex_gloves_large.1": [
+        "p107",
+        "p110",
+        "p106",
+        "p109",
+        "p105"
+      ],
+      "product_repair.positive.latex_gloves_large.2": [
+        "p110",
+        "p107",
+        "p109",
+        "p108",
+        "p106"
+      ],
+      "product_repair.positive.nitrile_gloves.1": [
+        "p106",
+        "p109",
+        "p107",
+        "p110",
+        "p105"
+      ],
+      "product_repair.positive.nitrile_gloves.2": [
+        "p106",
+        "p109",
+        "p068",
+        "p107",
+        "p110"
+      ],
+      "product_repair.positive.receipt_rolls.1": [
+        "p067",
+        "p051",
+        "p052",
+        "p058",
+        "p039"
+      ],
+      "product_repair.positive.receipt_rolls.2": [
+        "p067",
+        "p039",
+        "p102",
+        "p040",
+        "p056"
+      ]
+    },
+    "rankings_sha256": "2a783d67d78b767dcd85b6b0423f551d9c147e4ac6f64d4d55b0cf76481fe588",
+    "scores": {
+      "product_repair.exclusion.black_stretch_film.1": 1,
+      "product_repair.exclusion.black_stretch_film.2": 0,
+      "product_repair.exclusion.board_envelope_a4.1": 0,
+      "product_repair.exclusion.board_envelope_a4.2": 0,
+      "product_repair.exclusion.brown_wide_poly_tape.1": 0,
+      "product_repair.exclusion.brown_wide_poly_tape.2": 0,
+      "product_repair.exclusion.bubble_mailer_large.1": 0,
+      "product_repair.exclusion.bubble_mailer_large.2": 0,
+      "product_repair.exclusion.clear_poly_tape.1": 1,
+      "product_repair.exclusion.clear_poly_tape.2": 0,
+      "product_repair.exclusion.double_wall_large.1": 0,
+      "product_repair.exclusion.double_wall_large.2": 0,
+      "product_repair.exclusion.double_wall_medium.1": 0,
+      "product_repair.exclusion.double_wall_medium.2": 0,
+      "product_repair.exclusion.double_wall_small.1": 0,
+      "product_repair.exclusion.double_wall_small.2": 0,
+      "product_repair.exclusion.fragile_poly_tape.1": 0,
+      "product_repair.exclusion.fragile_poly_tape.2": 0,
+      "product_repair.exclusion.gel_pen.1": 0,
+      "product_repair.exclusion.gel_pen.2": 0,
+      "product_repair.exclusion.honeycomb_wrap.1": 0,
+      "product_repair.exclusion.honeycomb_wrap.2": 0,
+      "product_repair.exclusion.lever_arch.1": 0,
+      "product_repair.exclusion.lever_arch.2": 0,
+      "product_repair.exclusion.machine_wrap.1": 0,
+      "product_repair.exclusion.machine_wrap.2": 0,
+      "product_repair.exclusion.poly_mailer_large.1": 0,
+      "product_repair.exclusion.poly_mailer_large.2": 0,
+      "product_repair.exclusion.polystyrene_peanuts.1": 1,
+      "product_repair.exclusion.polystyrene_peanuts.2": 0,
+      "product_repair.exclusion.premium_copy_paper.1": 0,
+      "product_repair.exclusion.premium_copy_paper.2": 0,
+      "product_repair.exclusion.small_thermal_label.1": 1,
+      "product_repair.exclusion.small_thermal_label.2": 0,
+      "product_repair.exclusion.wide_kraft_tape.1": 0,
+      "product_repair.exclusion.wide_kraft_tape.2": 0,
+      "product_repair.multi.clean_desk.1": 1,
+      "product_repair.multi.clean_desk.2": 1,
+      "product_repair.multi.desk_fastening.1": 1,
+      "product_repair.multi.desk_fastening.2": 1,
+      "product_repair.multi.document_post.1": 1,
+      "product_repair.multi.document_post.2": 1,
+      "product_repair.multi.filing_kit.1": 1,
+      "product_repair.multi.filing_kit.2": 1,
+      "product_repair.multi.fragile_dispatch.1": 1,
+      "product_repair.multi.fragile_dispatch.2": 1,
+      "product_repair.multi.heavy_sealing.1": 1,
+      "product_repair.multi.heavy_sealing.2": 1,
+      "product_repair.positive.air_pillow.1": 1,
+      "product_repair.positive.air_pillow.2": 1,
+      "product_repair.positive.file_labels.1": 1,
+      "product_repair.positive.file_labels.2": 1,
+      "product_repair.positive.foam_sheets.1": 1,
+      "product_repair.positive.foam_sheets.2": 1,
+      "product_repair.positive.latex_gloves_large.1": 1,
+      "product_repair.positive.latex_gloves_large.2": 1,
+      "product_repair.positive.nitrile_gloves.1": 1,
+      "product_repair.positive.nitrile_gloves.2": 1,
+      "product_repair.positive.receipt_rolls.1": 1,
+      "product_repair.positive.receipt_rolls.2": 1
+    },
+    "sha": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1"
+  },
+  "c3f30620395e9a5bb1f2d93bc83fc10b32b41dad94c0755be67d7fa31811d529": {
+    "forbidden_hits": 35,
+    "rankings": {
+      "product_repair.exclusion.black_stretch_film.1": [
+        "p047",
+        "p049",
+        "p048",
+        "p040",
+        "p037"
+      ],
+      "product_repair.exclusion.black_stretch_film.2": [
+        "p047",
+        "p046",
+        "p049",
+        "p048",
+        "p050"
+      ],
+      "product_repair.exclusion.board_envelope_a4.1": [
+        "p020",
+        "p021",
+        "p022",
+        "p081",
+        "p083"
+      ],
+      "product_repair.exclusion.board_envelope_a4.2": [
+        "p020",
+        "p021",
+        "p022",
+        "p081",
+        "p087"
+      ],
+      "product_repair.exclusion.brown_wide_poly_tape.1": [
+        "p030",
+        "p029",
+        "p032",
+        "p031",
+        "p026"
+      ],
+      "product_repair.exclusion.brown_wide_poly_tape.2": [
+        "p030",
+        "p029",
+        "p032",
+        "p031",
+        "p026"
+      ],
+      "product_repair.exclusion.bubble_mailer_large.1": [
+        "p013",
+        "p014",
+        "p015",
+        "p016",
+        "p037"
+      ],
+      "product_repair.exclusion.bubble_mailer_large.2": [
+        "p014",
+        "p013",
+        "p015",
+        "p016",
+        "p023"
+      ],
+      "product_repair.exclusion.clear_poly_tape.1": [
+        "p028",
+        "p026",
+        "p032",
+        "p036",
+        "p093"
+      ],
+      "product_repair.exclusion.clear_poly_tape.2": [
+        "p028",
+        "p027",
+        "p026",
+        "p036",
+        "p025"
+      ],
+      "product_repair.exclusion.double_wall_large.1": [
+        "p009",
+        "p010",
+        "p001",
+        "p003",
+        "p005"
+      ],
+      "product_repair.exclusion.double_wall_large.2": [
+        "p009",
+        "p010",
+        "p001",
+        "p003",
+        "p005"
+      ],
+      "product_repair.exclusion.double_wall_medium.1": [
+        "p005",
+        "p006",
+        "p001",
+        "p003",
+        "p007"
+      ],
+      "product_repair.exclusion.double_wall_medium.2": [
+        "p005",
+        "p006",
+        "p001",
+        "p003",
+        "p007"
+      ],
+      "product_repair.exclusion.double_wall_small.1": [
+        "p001",
+        "p002",
+        "p003",
+        "p005",
+        "p007"
+      ],
+      "product_repair.exclusion.double_wall_small.2": [
+        "p001",
+        "p002",
+        "p003",
+        "p005",
+        "p007"
+      ],
+      "product_repair.exclusion.fragile_poly_tape.1": [
+        "p036",
+        "p035",
+        "p026",
+        "p028",
+        "p025"
+      ],
+      "product_repair.exclusion.fragile_poly_tape.2": [
+        "p036",
+        "p035",
+        "p055",
+        "p026",
+        "p028"
+      ],
+      "product_repair.exclusion.gel_pen.1": [
+        "p068",
+        "p070",
+        "p101",
+        "p078"
+      ],
+      "product_repair.exclusion.gel_pen.2": [
+        "p071",
+        "p069",
+        "p068",
+        "p070",
+        "p072"
+      ],
+      "product_repair.exclusion.honeycomb_wrap.1": [
+        "p040",
+        "p037",
+        "p038",
+        "p013",
+        "p014"
+      ],
+      "product_repair.exclusion.honeycomb_wrap.2": [
+        "p040",
+        "p037",
+        "p038",
+        "p049",
+        "p039"
+      ],
+      "product_repair.exclusion.lever_arch.1": [
+        "p082",
+        "p081",
+        "p079",
+        "p080",
+        "p086"
+      ],
+      "product_repair.exclusion.lever_arch.2": [
+        "p082",
+        "p079",
+        "p081",
+        "p080",
+        "p057"
+      ],
+      "product_repair.exclusion.machine_wrap.1": [
+        "p049",
+        "p046",
+        "p047",
+        "p048",
+        "p050"
+      ],
+      "product_repair.exclusion.machine_wrap.2": [
+        "p049",
+        "p046",
+        "p047",
+        "p040",
+        "p037"
+      ],
+      "product_repair.exclusion.poly_mailer_large.1": [
+        "p017",
+        "p018",
+        "p019",
+        "p023",
+        "p024"
+      ],
+      "product_repair.exclusion.poly_mailer_large.2": [
+        "p017",
+        "p018",
+        "p019",
+        "p103",
+        "p043"
+      ],
+      "product_repair.exclusion.polystyrene_peanuts.1": [
+        "p042",
+        "p072",
+        "p073",
+        "p039",
+        "p093"
+      ],
+      "product_repair.exclusion.polystyrene_peanuts.2": [
+        "p042",
+        "p041",
+        "p040",
+        "p043",
+        "p037"
+      ],
+      "product_repair.exclusion.premium_copy_paper.1": [
+        "p064",
+        "p061",
+        "p063",
+        "p062",
+        "p066"
+      ],
+      "product_repair.exclusion.premium_copy_paper.2": [
+        "p064",
+        "p061",
+        "p063",
+        "p062",
+        "p053"
+      ],
+      "product_repair.exclusion.small_thermal_label.1": [
+        "p052",
+        "p058",
+        "p067",
+        "p057",
+        "p059"
+      ],
+      "product_repair.exclusion.small_thermal_label.2": [
+        "p051",
+        "p052",
+        "p053",
+        "p054",
+        "p058"
+      ],
+      "product_repair.exclusion.wide_kraft_tape.1": [
+        "p034",
+        "p033",
+        "p039",
+        "p013",
+        "p014"
+      ],
+      "product_repair.exclusion.wide_kraft_tape.2": [
+        "p033",
+        "p034",
+        "p025",
+        "p026",
+        "p029"
+      ],
+      "product_repair.multi.clean_desk.1": [
+        "p100",
+        "p099",
+        "p104",
+        "p103",
+        "p074"
+      ],
+      "product_repair.multi.clean_desk.2": [
+        "p099",
+        "p104",
+        "p100",
+        "p092",
+        "p089"
+      ],
+      "product_repair.multi.desk_fastening.1": [
+        "p089",
+        "p090",
+        "p096",
+        "p102",
+        "p091"
+      ],
+      "product_repair.multi.desk_fastening.2": [
+        "p096",
+        "p089",
+        "p090",
+        "p091",
+        "p083"
+      ],
+      "product_repair.multi.document_post.1": [
+        "p053",
+        "p020",
+        "p054",
+        "p021",
+        "p061"
+      ],
+      "product_repair.multi.document_post.2": [
+        "p053",
+        "p020",
+        "p054",
+        "p021",
+        "p022"
+      ],
+      "product_repair.multi.filing_kit.1": [
+        "p082",
+        "p087",
+        "p086",
+        "p084",
+        "p085"
+      ],
+      "product_repair.multi.filing_kit.2": [
+        "p082",
+        "p087",
+        "p086",
+        "p085",
+        "p028"
+      ],
+      "product_repair.multi.fragile_dispatch.1": [
+        "p060",
+        "p055",
+        "p038",
+        "p037",
+        "p040"
+      ],
+      "product_repair.multi.fragile_dispatch.2": [
+        "p038",
+        "p060",
+        "p055",
+        "p037",
+        "p035"
+      ],
+      "product_repair.multi.heavy_sealing.1": [
+        "p030",
+        "p026",
+        "p006",
+        "p093",
+        "p029"
+      ],
+      "product_repair.multi.heavy_sealing.2": [
+        "p026",
+        "p006",
+        "p093",
+        "p025",
+        "p028"
+      ],
+      "product_repair.positive.air_pillow.1": [
+        "p043",
+        "p037",
+        "p038",
+        "p039",
+        "p040"
+      ],
+      "product_repair.positive.air_pillow.2": [
+        "p043",
+        "p039",
+        "p050",
+        "p048",
+        "p046"
+      ],
+      "product_repair.positive.file_labels.1": [
+        "p057",
+        "p084",
+        "p082",
+        "p083",
+        "p081"
+      ],
+      "product_repair.positive.file_labels.2": [
+        "p057",
+        "p056",
+        "p055",
+        "p084",
+        "p083"
+      ],
+      "product_repair.positive.foam_sheets.1": [
+        "p044",
+        "p085",
+        "p086",
+        "p107",
+        "p110"
+      ],
+      "product_repair.positive.foam_sheets.2": [
+        "p044",
+        "p085",
+        "p086",
+        "p060",
+        "p107"
+      ],
+      "product_repair.positive.latex_gloves_large.1": [
+        "p107",
+        "p110",
+        "p106",
+        "p109",
+        "p105"
+      ],
+      "product_repair.positive.latex_gloves_large.2": [
+        "p110",
+        "p107",
+        "p109",
+        "p108",
+        "p106"
+      ],
+      "product_repair.positive.nitrile_gloves.1": [
+        "p106",
+        "p109",
+        "p107",
+        "p110",
+        "p105"
+      ],
+      "product_repair.positive.nitrile_gloves.2": [
+        "p106",
+        "p109",
+        "p068",
+        "p107",
+        "p110"
+      ],
+      "product_repair.positive.receipt_rolls.1": [
+        "p067",
+        "p051",
+        "p052",
+        "p058",
+        "p039"
+      ],
+      "product_repair.positive.receipt_rolls.2": [
+        "p067",
+        "p039",
+        "p102",
+        "p040",
+        "p056"
+      ]
+    },
+    "rankings_sha256": "2a783d67d78b767dcd85b6b0423f551d9c147e4ac6f64d4d55b0cf76481fe588",
+    "scores": {
+      "product_repair.exclusion.black_stretch_film.1": 1,
+      "product_repair.exclusion.black_stretch_film.2": 0,
+      "product_repair.exclusion.board_envelope_a4.1": 0,
+      "product_repair.exclusion.board_envelope_a4.2": 0,
+      "product_repair.exclusion.brown_wide_poly_tape.1": 0,
+      "product_repair.exclusion.brown_wide_poly_tape.2": 0,
+      "product_repair.exclusion.bubble_mailer_large.1": 0,
+      "product_repair.exclusion.bubble_mailer_large.2": 0,
+      "product_repair.exclusion.clear_poly_tape.1": 1,
+      "product_repair.exclusion.clear_poly_tape.2": 0,
+      "product_repair.exclusion.double_wall_large.1": 0,
+      "product_repair.exclusion.double_wall_large.2": 0,
+      "product_repair.exclusion.double_wall_medium.1": 0,
+      "product_repair.exclusion.double_wall_medium.2": 0,
+      "product_repair.exclusion.double_wall_small.1": 0,
+      "product_repair.exclusion.double_wall_small.2": 0,
+      "product_repair.exclusion.fragile_poly_tape.1": 0,
+      "product_repair.exclusion.fragile_poly_tape.2": 0,
+      "product_repair.exclusion.gel_pen.1": 0,
+      "product_repair.exclusion.gel_pen.2": 0,
+      "product_repair.exclusion.honeycomb_wrap.1": 0,
+      "product_repair.exclusion.honeycomb_wrap.2": 0,
+      "product_repair.exclusion.lever_arch.1": 0,
+      "product_repair.exclusion.lever_arch.2": 0,
+      "product_repair.exclusion.machine_wrap.1": 0,
+      "product_repair.exclusion.machine_wrap.2": 0,
+      "product_repair.exclusion.poly_mailer_large.1": 0,
+      "product_repair.exclusion.poly_mailer_large.2": 0,
+      "product_repair.exclusion.polystyrene_peanuts.1": 1,
+      "product_repair.exclusion.polystyrene_peanuts.2": 0,
+      "product_repair.exclusion.premium_copy_paper.1": 0,
+      "product_repair.exclusion.premium_copy_paper.2": 0,
+      "product_repair.exclusion.small_thermal_label.1": 1,
+      "product_repair.exclusion.small_thermal_label.2": 0,
+      "product_repair.exclusion.wide_kraft_tape.1": 0,
+      "product_repair.exclusion.wide_kraft_tape.2": 0,
+      "product_repair.multi.clean_desk.1": 1,
+      "product_repair.multi.clean_desk.2": 1,
+      "product_repair.multi.desk_fastening.1": 1,
+      "product_repair.multi.desk_fastening.2": 1,
+      "product_repair.multi.document_post.1": 1,
+      "product_repair.multi.document_post.2": 1,
+      "product_repair.multi.filing_kit.1": 1,
+      "product_repair.multi.filing_kit.2": 1,
+      "product_repair.multi.fragile_dispatch.1": 1,
+      "product_repair.multi.fragile_dispatch.2": 1,
+      "product_repair.multi.heavy_sealing.1": 1,
+      "product_repair.multi.heavy_sealing.2": 1,
+      "product_repair.positive.air_pillow.1": 1,
+      "product_repair.positive.air_pillow.2": 1,
+      "product_repair.positive.file_labels.1": 1,
+      "product_repair.positive.file_labels.2": 1,
+      "product_repair.positive.foam_sheets.1": 1,
+      "product_repair.positive.foam_sheets.2": 1,
+      "product_repair.positive.latex_gloves_large.1": 1,
+      "product_repair.positive.latex_gloves_large.2": 1,
+      "product_repair.positive.nitrile_gloves.1": 1,
+      "product_repair.positive.nitrile_gloves.2": 1,
+      "product_repair.positive.receipt_rolls.1": 1,
+      "product_repair.positive.receipt_rolls.2": 1
+    },
+    "sha": "c3f30620395e9a5bb1f2d93bc83fc10b32b41dad94c0755be67d7fa31811d529"
+  },
+  "d79e5553e9fc09e8f63d4a941394a3d6868042efbdc431d1450b81f32787734b": {
+    "forbidden_hits": 17,
+    "rankings": {
+      "product_repair.exclusion.black_stretch_film.1": [
+        "p047",
+        "p048"
+      ],
+      "product_repair.exclusion.black_stretch_film.2": [
+        "p047",
+        "p046",
+        "p049",
+        "p048",
+        "p050"
+      ],
+      "product_repair.exclusion.board_envelope_a4.1": [
+        "p021",
+        "p022",
+        "p081"
+      ],
+      "product_repair.exclusion.board_envelope_a4.2": [
+        "p021",
+        "p022",
+        "p081",
+        "p087"
+      ],
+      "product_repair.exclusion.brown_wide_poly_tape.1": [
+        "p030",
+        "p032",
+        "p026"
+      ],
+      "product_repair.exclusion.brown_wide_poly_tape.2": [
+        "p030",
+        "p029",
+        "p032",
+        "p031",
+        "p026"
+      ],
+      "product_repair.exclusion.bubble_mailer_large.1": [
+        "p014",
+        "p037"
+      ],
+      "product_repair.exclusion.bubble_mailer_large.2": [
+        "p014",
+        "p013",
+        "p015",
+        "p016",
+        "p023"
+      ],
+      "product_repair.exclusion.clear_poly_tape.1": [
+        "p028",
+        "p026",
+        "p032",
+        "p036",
+        "p093"
+      ],
+      "product_repair.exclusion.clear_poly_tape.2": [
+        "p028",
+        "p027",
+        "p026",
+        "p036",
+        "p025"
+      ],
+      "product_repair.exclusion.double_wall_large.1": [
+        "p010",
+        "p025",
+        "p029"
+      ],
+      "product_repair.exclusion.double_wall_large.2": [
+        "p009",
+        "p010",
+        "p001",
+        "p003",
+        "p005"
+      ],
+      "product_repair.exclusion.double_wall_medium.1": [
+        "p006"
+      ],
+      "product_repair.exclusion.double_wall_medium.2": [
+        "p005",
+        "p006",
+        "p001",
+        "p003",
+        "p007"
+      ],
+      "product_repair.exclusion.double_wall_small.1": [
+        "p002",
+        "p098",
+        "p051",
+        "p052"
+      ],
+      "product_repair.exclusion.double_wall_small.2": [
+        "p001",
+        "p002",
+        "p025",
+        "p029",
+        "p003"
+      ],
+      "product_repair.exclusion.fragile_poly_tape.1": [
+        "p093",
+        "p097",
+        "p098"
+      ],
+      "product_repair.exclusion.fragile_poly_tape.2": [
+        "p036",
+        "p035",
+        "p055",
+        "p026",
+        "p028"
+      ],
+      "product_repair.exclusion.gel_pen.1": [
+        "p101",
+        "p078"
+      ],
+      "product_repair.exclusion.gel_pen.2": [
+        "p071",
+        "p069",
+        "p068",
+        "p070",
+        "p072"
+      ],
+      "product_repair.exclusion.honeycomb_wrap.1": [],
+      "product_repair.exclusion.honeycomb_wrap.2": [
+        "p040",
+        "p049",
+        "p039"
+      ],
+      "product_repair.exclusion.lever_arch.1": [
+        "p082",
+        "p086",
+        "p084",
+        "p057"
+      ],
+      "product_repair.exclusion.lever_arch.2": [
+        "p082",
+        "p079",
+        "p081",
+        "p080",
+        "p057"
+      ],
+      "product_repair.exclusion.machine_wrap.1": [],
+      "product_repair.exclusion.machine_wrap.2": [
+        "p049",
+        "p046",
+        "p047",
+        "p040",
+        "p037"
+      ],
+      "product_repair.exclusion.poly_mailer_large.1": [
+        "p023",
+        "p024"
+      ],
+      "product_repair.exclusion.poly_mailer_large.2": [
+        "p017",
+        "p018",
+        "p019",
+        "p103",
+        "p043"
+      ],
+      "product_repair.exclusion.polystyrene_peanuts.1": [
+        "p042",
+        "p072",
+        "p073",
+        "p039",
+        "p093"
+      ],
+      "product_repair.exclusion.polystyrene_peanuts.2": [
+        "p042",
+        "p041",
+        "p040",
+        "p043",
+        "p037"
+      ],
+      "product_repair.exclusion.premium_copy_paper.1": [
+        "p064",
+        "p066"
+      ],
+      "product_repair.exclusion.premium_copy_paper.2": [
+        "p064",
+        "p061",
+        "p063",
+        "p062",
+        "p053"
+      ],
+      "product_repair.exclusion.small_thermal_label.1": [
+        "p052",
+        "p058",
+        "p067",
+        "p001",
+        "p002"
+      ],
+      "product_repair.exclusion.small_thermal_label.2": [
+        "p051",
+        "p052",
+        "p053",
+        "p054",
+        "p058"
+      ],
+      "product_repair.exclusion.wide_kraft_tape.1": [
+        "p034",
+        "p013",
+        "p014"
+      ],
+      "product_repair.exclusion.wide_kraft_tape.2": [
+        "p033",
+        "p034",
+        "p025",
+        "p026",
+        "p029"
+      ],
+      "product_repair.multi.clean_desk.1": [
+        "p100",
+        "p099",
+        "p104",
+        "p103",
+        "p074"
+      ],
+      "product_repair.multi.clean_desk.2": [
+        "p099",
+        "p104",
+        "p092",
+        "p089",
+        "p091"
+      ],
+      "product_repair.multi.desk_fastening.1": [
+        "p089",
+        "p090",
+        "p068",
+        "p069",
+        "p102"
+      ],
+      "product_repair.multi.desk_fastening.2": [
+        "p096",
+        "p089",
+        "p083",
+        "p092",
+        "p053"
+      ],
+      "product_repair.multi.document_post.1": [
+        "p053",
+        "p020",
+        "p054",
+        "p021",
+        "p061"
+      ],
+      "product_repair.multi.document_post.2": [
+        "p053",
+        "p020",
+        "p054",
+        "p021",
+        "p017"
+      ],
+      "product_repair.multi.filing_kit.1": [
+        "p082",
+        "p087",
+        "p086",
+        "p084",
+        "p085"
+      ],
+      "product_repair.multi.filing_kit.2": [
+        "p082",
+        "p087",
+        "p086",
+        "p085",
+        "p028"
+      ],
+      "product_repair.multi.fragile_dispatch.1": [
+        "p060",
+        "p055",
+        "p038",
+        "p037",
+        "p049"
+      ],
+      "product_repair.multi.fragile_dispatch.2": [
+        "p038",
+        "p060",
+        "p055",
+        "p070",
+        "p035"
+      ],
+      "product_repair.multi.heavy_sealing.1": [
+        "p030",
+        "p026",
+        "p006",
+        "p093",
+        "p029"
+      ],
+      "product_repair.multi.heavy_sealing.2": [
+        "p026",
+        "p025",
+        "p006",
+        "p093",
+        "p005"
+      ],
+      "product_repair.positive.air_pillow.1": [
+        "p043",
+        "p037",
+        "p038",
+        "p039",
+        "p040"
+      ],
+      "product_repair.positive.air_pillow.2": [
+        "p043",
+        "p039",
+        "p050",
+        "p048",
+        "p046"
+      ],
+      "product_repair.positive.file_labels.1": [
+        "p057",
+        "p084",
+        "p082",
+        "p083",
+        "p060"
+      ],
+      "product_repair.positive.file_labels.2": [
+        "p057",
+        "p056",
+        "p055",
+        "p084",
+        "p083"
+      ],
+      "product_repair.positive.foam_sheets.1": [
+        "p044",
+        "p085",
+        "p086",
+        "p107",
+        "p110"
+      ],
+      "product_repair.positive.foam_sheets.2": [
+        "p044",
+        "p085",
+        "p086",
+        "p107",
+        "p110"
+      ],
+      "product_repair.positive.latex_gloves_large.1": [
+        "p107",
+        "p110",
+        "p106",
+        "p109",
+        "p105"
+      ],
+      "product_repair.positive.latex_gloves_large.2": [
+        "p110",
+        "p107",
+        "p109",
+        "p108",
+        "p106"
+      ],
+      "product_repair.positive.nitrile_gloves.1": [
+        "p106",
+        "p109",
+        "p107",
+        "p110",
+        "p105"
+      ],
+      "product_repair.positive.nitrile_gloves.2": [
+        "p106",
+        "p109",
+        "p068",
+        "p079",
+        "p069"
+      ],
+      "product_repair.positive.receipt_rolls.1": [
+        "p067",
+        "p051",
+        "p052",
+        "p039",
+        "p102"
+      ],
+      "product_repair.positive.receipt_rolls.2": [
+        "p067",
+        "p039",
+        "p102",
+        "p040",
+        "p056"
+      ]
+    },
+    "rankings_sha256": "4c8a23b32babbbe40dea5bc53c640a9a244650e6e647be661314ecadfdebc961",
+    "scores": {
+      "product_repair.exclusion.black_stretch_film.1": 1,
+      "product_repair.exclusion.black_stretch_film.2": 0,
+      "product_repair.exclusion.board_envelope_a4.1": 1,
+      "product_repair.exclusion.board_envelope_a4.2": 1,
+      "product_repair.exclusion.brown_wide_poly_tape.1": 1,
+      "product_repair.exclusion.brown_wide_poly_tape.2": 0,
+      "product_repair.exclusion.bubble_mailer_large.1": 1,
+      "product_repair.exclusion.bubble_mailer_large.2": 0,
+      "product_repair.exclusion.clear_poly_tape.1": 1,
+      "product_repair.exclusion.clear_poly_tape.2": 0,
+      "product_repair.exclusion.double_wall_large.1": 1,
+      "product_repair.exclusion.double_wall_large.2": 0,
+      "product_repair.exclusion.double_wall_medium.1": 1,
+      "product_repair.exclusion.double_wall_medium.2": 0,
+      "product_repair.exclusion.double_wall_small.1": 1,
+      "product_repair.exclusion.double_wall_small.2": 0,
+      "product_repair.exclusion.fragile_poly_tape.1": 0,
+      "product_repair.exclusion.fragile_poly_tape.2": 0,
+      "product_repair.exclusion.gel_pen.1": 0,
+      "product_repair.exclusion.gel_pen.2": 0,
+      "product_repair.exclusion.honeycomb_wrap.1": 0,
+      "product_repair.exclusion.honeycomb_wrap.2": 1,
+      "product_repair.exclusion.lever_arch.1": 1,
+      "product_repair.exclusion.lever_arch.2": 0,
+      "product_repair.exclusion.machine_wrap.1": 0,
+      "product_repair.exclusion.machine_wrap.2": 0,
+      "product_repair.exclusion.poly_mailer_large.1": 0,
+      "product_repair.exclusion.poly_mailer_large.2": 0,
+      "product_repair.exclusion.polystyrene_peanuts.1": 1,
+      "product_repair.exclusion.polystyrene_peanuts.2": 0,
+      "product_repair.exclusion.premium_copy_paper.1": 1,
+      "product_repair.exclusion.premium_copy_paper.2": 0,
+      "product_repair.exclusion.small_thermal_label.1": 1,
+      "product_repair.exclusion.small_thermal_label.2": 0,
+      "product_repair.exclusion.wide_kraft_tape.1": 1,
+      "product_repair.exclusion.wide_kraft_tape.2": 0,
+      "product_repair.multi.clean_desk.1": 1,
+      "product_repair.multi.clean_desk.2": 1,
+      "product_repair.multi.desk_fastening.1": 1,
+      "product_repair.multi.desk_fastening.2": 1,
+      "product_repair.multi.document_post.1": 1,
+      "product_repair.multi.document_post.2": 1,
+      "product_repair.multi.filing_kit.1": 1,
+      "product_repair.multi.filing_kit.2": 1,
+      "product_repair.multi.fragile_dispatch.1": 1,
+      "product_repair.multi.fragile_dispatch.2": 1,
+      "product_repair.multi.heavy_sealing.1": 1,
+      "product_repair.multi.heavy_sealing.2": 1,
+      "product_repair.positive.air_pillow.1": 1,
+      "product_repair.positive.air_pillow.2": 1,
+      "product_repair.positive.file_labels.1": 1,
+      "product_repair.positive.file_labels.2": 1,
+      "product_repair.positive.foam_sheets.1": 1,
+      "product_repair.positive.foam_sheets.2": 1,
+      "product_repair.positive.latex_gloves_large.1": 1,
+      "product_repair.positive.latex_gloves_large.2": 1,
+      "product_repair.positive.nitrile_gloves.1": 1,
+      "product_repair.positive.nitrile_gloves.2": 1,
+      "product_repair.positive.receipt_rolls.1": 1,
+      "product_repair.positive.receipt_rolls.2": 1
+    },
+    "sha": "d79e5553e9fc09e8f63d4a941394a3d6868042efbdc431d1450b81f32787734b"
+  },
+  "e01cfe04bb93a6236bd55be857ff75f16a1edc24753aedc423e47e3e9d24552f": {
+    "forbidden_hits": 17,
+    "rankings": {
+      "product_repair.exclusion.black_stretch_film.1": [
+        "p047",
+        "p048"
+      ],
+      "product_repair.exclusion.black_stretch_film.2": [
+        "p047",
+        "p046",
+        "p049",
+        "p048",
+        "p050"
+      ],
+      "product_repair.exclusion.board_envelope_a4.1": [
+        "p021",
+        "p022",
+        "p081"
+      ],
+      "product_repair.exclusion.board_envelope_a4.2": [
+        "p021",
+        "p022",
+        "p081",
+        "p062"
+      ],
+      "product_repair.exclusion.brown_wide_poly_tape.1": [
+        "p030",
+        "p032",
+        "p026"
+      ],
+      "product_repair.exclusion.brown_wide_poly_tape.2": [
+        "p030",
+        "p029",
+        "p032",
+        "p031",
+        "p026"
+      ],
+      "product_repair.exclusion.bubble_mailer_large.1": [
+        "p014",
+        "p037",
+        "p038"
+      ],
+      "product_repair.exclusion.bubble_mailer_large.2": [
+        "p013",
+        "p014",
+        "p015",
+        "p016",
+        "p023"
+      ],
+      "product_repair.exclusion.clear_poly_tape.1": [
+        "p028",
+        "p026",
+        "p032",
+        "p036",
+        "p030"
+      ],
+      "product_repair.exclusion.clear_poly_tape.2": [
+        "p028",
+        "p027",
+        "p026",
+        "p036",
+        "p025"
+      ],
+      "product_repair.exclusion.double_wall_large.1": [
+        "p010",
+        "p025",
+        "p029"
+      ],
+      "product_repair.exclusion.double_wall_large.2": [
+        "p009",
+        "p010",
+        "p001",
+        "p003",
+        "p005"
+      ],
+      "product_repair.exclusion.double_wall_medium.1": [
+        "p006"
+      ],
+      "product_repair.exclusion.double_wall_medium.2": [
+        "p005",
+        "p006",
+        "p001",
+        "p003",
+        "p007"
+      ],
+      "product_repair.exclusion.double_wall_small.1": [
+        "p002",
+        "p098",
+        "p045",
+        "p025"
+      ],
+      "product_repair.exclusion.double_wall_small.2": [
+        "p001",
+        "p002",
+        "p025",
+        "p029",
+        "p003"
+      ],
+      "product_repair.exclusion.fragile_poly_tape.1": [
+        "p093",
+        "p097",
+        "p098"
+      ],
+      "product_repair.exclusion.fragile_poly_tape.2": [
+        "p036",
+        "p035",
+        "p055",
+        "p026",
+        "p028"
+      ],
+      "product_repair.exclusion.gel_pen.1": [
+        "p101",
+        "p078"
+      ],
+      "product_repair.exclusion.gel_pen.2": [
+        "p071",
+        "p069",
+        "p068",
+        "p070",
+        "p072"
+      ],
+      "product_repair.exclusion.honeycomb_wrap.1": [],
+      "product_repair.exclusion.honeycomb_wrap.2": [
+        "p040",
+        "p039",
+        "p049"
+      ],
+      "product_repair.exclusion.lever_arch.1": [
+        "p082",
+        "p086",
+        "p084",
+        "p057"
+      ],
+      "product_repair.exclusion.lever_arch.2": [
+        "p082",
+        "p079",
+        "p080",
+        "p081",
+        "p057"
+      ],
+      "product_repair.exclusion.machine_wrap.1": [],
+      "product_repair.exclusion.machine_wrap.2": [
+        "p049",
+        "p046",
+        "p047",
+        "p040",
+        "p037"
+      ],
+      "product_repair.exclusion.poly_mailer_large.1": [
+        "p023",
+        "p024"
+      ],
+      "product_repair.exclusion.poly_mailer_large.2": [
+        "p017",
+        "p018",
+        "p019",
+        "p103",
+        "p043"
+      ],
+      "product_repair.exclusion.polystyrene_peanuts.1": [
+        "p042",
+        "p072",
+        "p073",
+        "p025",
+        "p026"
+      ],
+      "product_repair.exclusion.polystyrene_peanuts.2": [
+        "p042",
+        "p041",
+        "p040",
+        "p043",
+        "p037"
+      ],
+      "product_repair.exclusion.premium_copy_paper.1": [
+        "p064",
+        "p066"
+      ],
+      "product_repair.exclusion.premium_copy_paper.2": [
+        "p064",
+        "p061",
+        "p063",
+        "p062",
+        "p053"
+      ],
+      "product_repair.exclusion.small_thermal_label.1": [
+        "p052",
+        "p058",
+        "p067",
+        "p001",
+        "p002"
+      ],
+      "product_repair.exclusion.small_thermal_label.2": [
+        "p052",
+        "p051",
+        "p053",
+        "p054",
+        "p058"
+      ],
+      "product_repair.exclusion.wide_kraft_tape.1": [
+        "p034",
+        "p092",
+        "p013"
+      ],
+      "product_repair.exclusion.wide_kraft_tape.2": [
+        "p033",
+        "p034",
+        "p025",
+        "p026",
+        "p029"
+      ],
+      "product_repair.multi.clean_desk.1": [
+        "p100",
+        "p099",
+        "p104",
+        "p074",
+        "p044"
+      ],
+      "product_repair.multi.clean_desk.2": [
+        "p099",
+        "p104",
+        "p074",
+        "p092",
+        "p089"
+      ],
+      "product_repair.multi.desk_fastening.1": [
+        "p089",
+        "p090",
+        "p068",
+        "p069",
+        "p092"
+      ],
+      "product_repair.multi.desk_fastening.2": [
+        "p096",
+        "p089",
+        "p083",
+        "p092",
+        "p053"
+      ],
+      "product_repair.multi.document_post.1": [
+        "p053",
+        "p020",
+        "p054",
+        "p021",
+        "p061"
+      ],
+      "product_repair.multi.document_post.2": [
+        "p053",
+        "p020",
+        "p021",
+        "p054",
+        "p017"
+      ],
+      "product_repair.multi.filing_kit.1": [
+        "p082",
+        "p087",
+        "p086",
+        "p084",
+        "p085"
+      ],
+      "product_repair.multi.filing_kit.2": [
+        "p082",
+        "p087",
+        "p086",
+        "p085",
+        "p084"
+      ],
+      "product_repair.multi.fragile_dispatch.1": [
+        "p060",
+        "p055",
+        "p038",
+        "p037",
+        "p049"
+      ],
+      "product_repair.multi.fragile_dispatch.2": [
+        "p038",
+        "p060",
+        "p070",
+        "p055",
+        "p035"
+      ],
+      "product_repair.multi.heavy_sealing.1": [
+        "p030",
+        "p026",
+        "p006",
+        "p093",
+        "p029"
+      ],
+      "product_repair.multi.heavy_sealing.2": [
+        "p026",
+        "p025",
+        "p006",
+        "p093",
+        "p005"
+      ],
+      "product_repair.positive.air_pillow.1": [
+        "p043",
+        "p037",
+        "p038",
+        "p039",
+        "p040"
+      ],
+      "product_repair.positive.air_pillow.2": [
+        "p043",
+        "p039",
+        "p050",
+        "p048",
+        "p046"
+      ],
+      "product_repair.positive.file_labels.1": [
+        "p057",
+        "p084",
+        "p082",
+        "p083",
+        "p060"
+      ],
+      "product_repair.positive.file_labels.2": [
+        "p057",
+        "p056",
+        "p055",
+        "p084",
+        "p083"
+      ],
+      "product_repair.positive.foam_sheets.1": [
+        "p044",
+        "p085",
+        "p086",
+        "p107",
+        "p110"
+      ],
+      "product_repair.positive.foam_sheets.2": [
+        "p044",
+        "p085",
+        "p086",
+        "p060",
+        "p107"
+      ],
+      "product_repair.positive.latex_gloves_large.1": [
+        "p107",
+        "p110",
+        "p106",
+        "p109",
+        "p105"
+      ],
+      "product_repair.positive.latex_gloves_large.2": [
+        "p110",
+        "p107",
+        "p109",
+        "p108",
+        "p106"
+      ],
+      "product_repair.positive.nitrile_gloves.1": [
+        "p106",
+        "p109",
+        "p107",
+        "p110",
+        "p105"
+      ],
+      "product_repair.positive.nitrile_gloves.2": [
+        "p106",
+        "p109",
+        "p068",
+        "p079",
+        "p069"
+      ],
+      "product_repair.positive.receipt_rolls.1": [
+        "p067",
+        "p051",
+        "p052",
+        "p039",
+        "p102"
+      ],
+      "product_repair.positive.receipt_rolls.2": [
+        "p067",
+        "p039",
+        "p102",
+        "p061",
+        "p062"
+      ]
+    },
+    "rankings_sha256": "535721c60581d96ea3b8e0109151f254cc23054ad70587d51a054ca373661a94",
+    "scores": {
+      "product_repair.exclusion.black_stretch_film.1": 1,
+      "product_repair.exclusion.black_stretch_film.2": 0,
+      "product_repair.exclusion.board_envelope_a4.1": 1,
+      "product_repair.exclusion.board_envelope_a4.2": 1,
+      "product_repair.exclusion.brown_wide_poly_tape.1": 1,
+      "product_repair.exclusion.brown_wide_poly_tape.2": 0,
+      "product_repair.exclusion.bubble_mailer_large.1": 1,
+      "product_repair.exclusion.bubble_mailer_large.2": 0,
+      "product_repair.exclusion.clear_poly_tape.1": 1,
+      "product_repair.exclusion.clear_poly_tape.2": 0,
+      "product_repair.exclusion.double_wall_large.1": 1,
+      "product_repair.exclusion.double_wall_large.2": 0,
+      "product_repair.exclusion.double_wall_medium.1": 1,
+      "product_repair.exclusion.double_wall_medium.2": 0,
+      "product_repair.exclusion.double_wall_small.1": 1,
+      "product_repair.exclusion.double_wall_small.2": 0,
+      "product_repair.exclusion.fragile_poly_tape.1": 0,
+      "product_repair.exclusion.fragile_poly_tape.2": 0,
+      "product_repair.exclusion.gel_pen.1": 0,
+      "product_repair.exclusion.gel_pen.2": 0,
+      "product_repair.exclusion.honeycomb_wrap.1": 0,
+      "product_repair.exclusion.honeycomb_wrap.2": 1,
+      "product_repair.exclusion.lever_arch.1": 1,
+      "product_repair.exclusion.lever_arch.2": 0,
+      "product_repair.exclusion.machine_wrap.1": 0,
+      "product_repair.exclusion.machine_wrap.2": 0,
+      "product_repair.exclusion.poly_mailer_large.1": 0,
+      "product_repair.exclusion.poly_mailer_large.2": 0,
+      "product_repair.exclusion.polystyrene_peanuts.1": 1,
+      "product_repair.exclusion.polystyrene_peanuts.2": 0,
+      "product_repair.exclusion.premium_copy_paper.1": 1,
+      "product_repair.exclusion.premium_copy_paper.2": 0,
+      "product_repair.exclusion.small_thermal_label.1": 1,
+      "product_repair.exclusion.small_thermal_label.2": 0,
+      "product_repair.exclusion.wide_kraft_tape.1": 1,
+      "product_repair.exclusion.wide_kraft_tape.2": 0,
+      "product_repair.multi.clean_desk.1": 1,
+      "product_repair.multi.clean_desk.2": 1,
+      "product_repair.multi.desk_fastening.1": 1,
+      "product_repair.multi.desk_fastening.2": 1,
+      "product_repair.multi.document_post.1": 1,
+      "product_repair.multi.document_post.2": 1,
+      "product_repair.multi.filing_kit.1": 1,
+      "product_repair.multi.filing_kit.2": 1,
+      "product_repair.multi.fragile_dispatch.1": 1,
+      "product_repair.multi.fragile_dispatch.2": 1,
+      "product_repair.multi.heavy_sealing.1": 1,
+      "product_repair.multi.heavy_sealing.2": 1,
+      "product_repair.positive.air_pillow.1": 1,
+      "product_repair.positive.air_pillow.2": 1,
+      "product_repair.positive.file_labels.1": 1,
+      "product_repair.positive.file_labels.2": 1,
+      "product_repair.positive.foam_sheets.1": 1,
+      "product_repair.positive.foam_sheets.2": 1,
+      "product_repair.positive.latex_gloves_large.1": 1,
+      "product_repair.positive.latex_gloves_large.2": 1,
+      "product_repair.positive.nitrile_gloves.1": 1,
+      "product_repair.positive.nitrile_gloves.2": 1,
+      "product_repair.positive.receipt_rolls.1": 1,
+      "product_repair.positive.receipt_rolls.2": 1
+    },
+    "sha": "e01cfe04bb93a6236bd55be857ff75f16a1edc24753aedc423e47e3e9d24552f"
+  },
+  "ebc0e2801f708a7950088c35268f107cc5f4d514c4e78ff1586969b98d52fbfe": {
+    "forbidden_hits": 17,
+    "rankings": {
+      "product_repair.exclusion.black_stretch_film.1": [
+        "p047",
+        "p048"
+      ],
+      "product_repair.exclusion.black_stretch_film.2": [
+        "p047",
+        "p046",
+        "p049",
+        "p048",
+        "p050"
+      ],
+      "product_repair.exclusion.board_envelope_a4.1": [
+        "p021",
+        "p022",
+        "p081"
+      ],
+      "product_repair.exclusion.board_envelope_a4.2": [
+        "p021",
+        "p022",
+        "p081",
+        "p087"
+      ],
+      "product_repair.exclusion.brown_wide_poly_tape.1": [
+        "p030",
+        "p032",
+        "p026"
+      ],
+      "product_repair.exclusion.brown_wide_poly_tape.2": [
+        "p030",
+        "p029",
+        "p032",
+        "p031",
+        "p026"
+      ],
+      "product_repair.exclusion.bubble_mailer_large.1": [
+        "p014",
+        "p015",
+        "p016",
+        "p037"
+      ],
+      "product_repair.exclusion.bubble_mailer_large.2": [
+        "p014",
+        "p013",
+        "p015",
+        "p016",
+        "p023"
+      ],
+      "product_repair.exclusion.clear_poly_tape.1": [
+        "p028",
+        "p026",
+        "p032",
+        "p036",
+        "p093"
+      ],
+      "product_repair.exclusion.clear_poly_tape.2": [
+        "p028",
+        "p027",
+        "p026",
+        "p036",
+        "p025"
+      ],
+      "product_repair.exclusion.double_wall_large.1": [
+        "p010"
+      ],
+      "product_repair.exclusion.double_wall_large.2": [
+        "p009",
+        "p010",
+        "p001",
+        "p003",
+        "p005"
+      ],
+      "product_repair.exclusion.double_wall_medium.1": [
+        "p006"
+      ],
+      "product_repair.exclusion.double_wall_medium.2": [
+        "p005",
+        "p006",
+        "p001",
+        "p003",
+        "p007"
+      ],
+      "product_repair.exclusion.double_wall_small.1": [
+        "p002"
+      ],
+      "product_repair.exclusion.double_wall_small.2": [
+        "p001",
+        "p002",
+        "p003",
+        "p005",
+        "p007"
+      ],
+      "product_repair.exclusion.fragile_poly_tape.1": [
+        "p026",
+        "p028"
+      ],
+      "product_repair.exclusion.fragile_poly_tape.2": [
+        "p036",
+        "p035",
+        "p055",
+        "p026",
+        "p028"
+      ],
+      "product_repair.exclusion.gel_pen.1": [
+        "p101",
+        "p078"
+      ],
+      "product_repair.exclusion.gel_pen.2": [
+        "p071",
+        "p069",
+        "p068",
+        "p070",
+        "p072"
+      ],
+      "product_repair.exclusion.honeycomb_wrap.1": [],
+      "product_repair.exclusion.honeycomb_wrap.2": [
+        "p040",
+        "p049",
+        "p039"
+      ],
+      "product_repair.exclusion.lever_arch.1": [
+        "p082",
+        "p086"
+      ],
+      "product_repair.exclusion.lever_arch.2": [
+        "p082",
+        "p079",
+        "p081",
+        "p080",
+        "p057"
+      ],
+      "product_repair.exclusion.machine_wrap.1": [],
+      "product_repair.exclusion.machine_wrap.2": [
+        "p049",
+        "p046",
+        "p047",
+        "p040",
+        "p037"
+      ],
+      "product_repair.exclusion.poly_mailer_large.1": [
+        "p023",
+        "p024"
+      ],
+      "product_repair.exclusion.poly_mailer_large.2": [
+        "p017",
+        "p018",
+        "p019",
+        "p103",
+        "p043"
+      ],
+      "product_repair.exclusion.polystyrene_peanuts.1": [
+        "p042",
+        "p072",
+        "p073",
+        "p039",
+        "p093"
+      ],
+      "product_repair.exclusion.polystyrene_peanuts.2": [
+        "p042",
+        "p041",
+        "p040",
+        "p043",
+        "p037"
+      ],
+      "product_repair.exclusion.premium_copy_paper.1": [
+        "p064",
+        "p066"
+      ],
+      "product_repair.exclusion.premium_copy_paper.2": [
+        "p064",
+        "p061",
+        "p063",
+        "p062",
+        "p053"
+      ],
+      "product_repair.exclusion.small_thermal_label.1": [
+        "p052",
+        "p058",
+        "p067",
+        "p057",
+        "p059"
+      ],
+      "product_repair.exclusion.small_thermal_label.2": [
+        "p051",
+        "p052",
+        "p053",
+        "p054",
+        "p058"
+      ],
+      "product_repair.exclusion.wide_kraft_tape.1": [
+        "p034",
+        "p013",
+        "p014"
+      ],
+      "product_repair.exclusion.wide_kraft_tape.2": [
+        "p033",
+        "p034",
+        "p025",
+        "p026",
+        "p029"
+      ],
+      "product_repair.multi.clean_desk.1": [
+        "p100",
+        "p099",
+        "p104",
+        "p103",
+        "p074"
+      ],
+      "product_repair.multi.clean_desk.2": [
+        "p099",
+        "p104",
+        "p100",
+        "p092",
+        "p089"
+      ],
+      "product_repair.multi.desk_fastening.1": [
+        "p089",
+        "p090",
+        "p096",
+        "p102",
+        "p091"
+      ],
+      "product_repair.multi.desk_fastening.2": [
+        "p096",
+        "p089",
+        "p090",
+        "p091",
+        "p083"
+      ],
+      "product_repair.multi.document_post.1": [
+        "p053",
+        "p020",
+        "p054",
+        "p021",
+        "p061"
+      ],
+      "product_repair.multi.document_post.2": [
+        "p053",
+        "p020",
+        "p054",
+        "p021",
+        "p022"
+      ],
+      "product_repair.multi.filing_kit.1": [
+        "p082",
+        "p087",
+        "p086",
+        "p084",
+        "p085"
+      ],
+      "product_repair.multi.filing_kit.2": [
+        "p082",
+        "p087",
+        "p086",
+        "p085",
+        "p028"
+      ],
+      "product_repair.multi.fragile_dispatch.1": [
+        "p060",
+        "p055",
+        "p038",
+        "p037",
+        "p040"
+      ],
+      "product_repair.multi.fragile_dispatch.2": [
+        "p038",
+        "p060",
+        "p055",
+        "p037",
+        "p035"
+      ],
+      "product_repair.multi.heavy_sealing.1": [
+        "p030",
+        "p026",
+        "p006",
+        "p093",
+        "p029"
+      ],
+      "product_repair.multi.heavy_sealing.2": [
+        "p026",
+        "p006",
+        "p093",
+        "p025",
+        "p028"
+      ],
+      "product_repair.positive.air_pillow.1": [
+        "p043",
+        "p037",
+        "p038",
+        "p039",
+        "p040"
+      ],
+      "product_repair.positive.air_pillow.2": [
+        "p043",
+        "p039",
+        "p050",
+        "p048",
+        "p046"
+      ],
+      "product_repair.positive.file_labels.1": [
+        "p057",
+        "p084",
+        "p082",
+        "p083",
+        "p081"
+      ],
+      "product_repair.positive.file_labels.2": [
+        "p057",
+        "p056",
+        "p055",
+        "p084",
+        "p083"
+      ],
+      "product_repair.positive.foam_sheets.1": [
+        "p044",
+        "p085",
+        "p086",
+        "p107",
+        "p110"
+      ],
+      "product_repair.positive.foam_sheets.2": [
+        "p044",
+        "p085",
+        "p086",
+        "p060",
+        "p107"
+      ],
+      "product_repair.positive.latex_gloves_large.1": [
+        "p107",
+        "p110",
+        "p106",
+        "p109",
+        "p105"
+      ],
+      "product_repair.positive.latex_gloves_large.2": [
+        "p110",
+        "p107",
+        "p109",
+        "p108",
+        "p106"
+      ],
+      "product_repair.positive.nitrile_gloves.1": [
+        "p106",
+        "p109",
+        "p107",
+        "p110",
+        "p105"
+      ],
+      "product_repair.positive.nitrile_gloves.2": [
+        "p106",
+        "p109",
+        "p068",
+        "p107",
+        "p110"
+      ],
+      "product_repair.positive.receipt_rolls.1": [
+        "p067",
+        "p051",
+        "p052",
+        "p058",
+        "p039"
+      ],
+      "product_repair.positive.receipt_rolls.2": [
+        "p067",
+        "p039",
+        "p102",
+        "p040",
+        "p056"
+      ]
+    },
+    "rankings_sha256": "c80f072c27ed9486a5d75d7c387b5dc839c51d7ef2b382010f476664bd8bd1c2",
+    "scores": {
+      "product_repair.exclusion.black_stretch_film.1": 1,
+      "product_repair.exclusion.black_stretch_film.2": 0,
+      "product_repair.exclusion.board_envelope_a4.1": 1,
+      "product_repair.exclusion.board_envelope_a4.2": 1,
+      "product_repair.exclusion.brown_wide_poly_tape.1": 1,
+      "product_repair.exclusion.brown_wide_poly_tape.2": 0,
+      "product_repair.exclusion.bubble_mailer_large.1": 1,
+      "product_repair.exclusion.bubble_mailer_large.2": 0,
+      "product_repair.exclusion.clear_poly_tape.1": 1,
+      "product_repair.exclusion.clear_poly_tape.2": 0,
+      "product_repair.exclusion.double_wall_large.1": 1,
+      "product_repair.exclusion.double_wall_large.2": 0,
+      "product_repair.exclusion.double_wall_medium.1": 1,
+      "product_repair.exclusion.double_wall_medium.2": 0,
+      "product_repair.exclusion.double_wall_small.1": 1,
+      "product_repair.exclusion.double_wall_small.2": 0,
+      "product_repair.exclusion.fragile_poly_tape.1": 0,
+      "product_repair.exclusion.fragile_poly_tape.2": 0,
+      "product_repair.exclusion.gel_pen.1": 0,
+      "product_repair.exclusion.gel_pen.2": 0,
+      "product_repair.exclusion.honeycomb_wrap.1": 0,
+      "product_repair.exclusion.honeycomb_wrap.2": 1,
+      "product_repair.exclusion.lever_arch.1": 1,
+      "product_repair.exclusion.lever_arch.2": 0,
+      "product_repair.exclusion.machine_wrap.1": 0,
+      "product_repair.exclusion.machine_wrap.2": 0,
+      "product_repair.exclusion.poly_mailer_large.1": 0,
+      "product_repair.exclusion.poly_mailer_large.2": 0,
+      "product_repair.exclusion.polystyrene_peanuts.1": 1,
+      "product_repair.exclusion.polystyrene_peanuts.2": 0,
+      "product_repair.exclusion.premium_copy_paper.1": 1,
+      "product_repair.exclusion.premium_copy_paper.2": 0,
+      "product_repair.exclusion.small_thermal_label.1": 1,
+      "product_repair.exclusion.small_thermal_label.2": 0,
+      "product_repair.exclusion.wide_kraft_tape.1": 1,
+      "product_repair.exclusion.wide_kraft_tape.2": 0,
+      "product_repair.multi.clean_desk.1": 1,
+      "product_repair.multi.clean_desk.2": 1,
+      "product_repair.multi.desk_fastening.1": 1,
+      "product_repair.multi.desk_fastening.2": 1,
+      "product_repair.multi.document_post.1": 1,
+      "product_repair.multi.document_post.2": 1,
+      "product_repair.multi.filing_kit.1": 1,
+      "product_repair.multi.filing_kit.2": 1,
+      "product_repair.multi.fragile_dispatch.1": 1,
+      "product_repair.multi.fragile_dispatch.2": 1,
+      "product_repair.multi.heavy_sealing.1": 1,
+      "product_repair.multi.heavy_sealing.2": 1,
+      "product_repair.positive.air_pillow.1": 1,
+      "product_repair.positive.air_pillow.2": 1,
+      "product_repair.positive.file_labels.1": 1,
+      "product_repair.positive.file_labels.2": 1,
+      "product_repair.positive.foam_sheets.1": 1,
+      "product_repair.positive.foam_sheets.2": 1,
+      "product_repair.positive.latex_gloves_large.1": 1,
+      "product_repair.positive.latex_gloves_large.2": 1,
+      "product_repair.positive.nitrile_gloves.1": 1,
+      "product_repair.positive.nitrile_gloves.2": 1,
+      "product_repair.positive.receipt_rolls.1": 1,
+      "product_repair.positive.receipt_rolls.2": 1
+    },
+    "sha": "ebc0e2801f708a7950088c35268f107cc5f4d514c4e78ff1586969b98d52fbfe"
+  }
+}

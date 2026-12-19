@@ -1,0 +1,361 @@
+{
+  "markers": {
+    "instead of": 5,
+    "not": 7,
+    "rather than": 3
+  },
+  "trials": [
+    {
+      "extra_tool_calls": 0,
+      "forbidden": 14,
+      "losses": 0,
+      "new_forbidden": 5,
+      "repaired_families": 6,
+      "repairs": 9,
+      "rule": {
+        "markers": [
+          "not",
+          "instead of",
+          "rather than"
+        ],
+        "phase": "query",
+        "protect_shared": true,
+        "width": 1
+      },
+      "sha": "021d55e10e6b21e95ef91b08f05bbf5c100ab1b614a5dfa0e3e5cb4cb65d7a14",
+      "success": 148,
+      "target_families": 4,
+      "target_repaired": 5
+    },
+    {
+      "extra_tool_calls": 0,
+      "forbidden": 14,
+      "losses": 0,
+      "new_forbidden": 5,
+      "repaired_families": 6,
+      "repairs": 9,
+      "rule": {
+        "markers": [
+          "not",
+          "instead of",
+          "rather than"
+        ],
+        "phase": "query",
+        "protect_shared": false,
+        "width": 1
+      },
+      "sha": "63bdb6761fbdd04a596a9d1d2ba543d372a3e12de191a26ae87d35ad9cc17672",
+      "success": 148,
+      "target_families": 4,
+      "target_repaired": 5
+    },
+    {
+      "extra_tool_calls": 0,
+      "forbidden": 11,
+      "losses": 2,
+      "new_forbidden": 7,
+      "repaired_families": 8,
+      "repairs": 11,
+      "rule": {
+        "markers": [
+          "not",
+          "instead of",
+          "rather than"
+        ],
+        "phase": "query",
+        "protect_shared": true,
+        "width": 2
+      },
+      "sha": "d62057d15580bfc8074a50ae35f4277b04d9e337d4ad7837ebad21853df0dce5",
+      "success": 148,
+      "target_families": 5,
+      "target_repaired": 6
+    },
+    {
+      "extra_tool_calls": 0,
+      "forbidden": 11,
+      "losses": 3,
+      "new_forbidden": 7,
+      "repaired_families": 8,
+      "repairs": 11,
+      "rule": {
+        "markers": [
+          "not",
+          "instead of",
+          "rather than"
+        ],
+        "phase": "query",
+        "protect_shared": false,
+        "width": 2
+      },
+      "sha": "7d8836dd3889ad845b808b9435c1465929364dd6c7ea3196755e4486c7233d1b",
+      "success": 147,
+      "target_families": 5,
+      "target_repaired": 6
+    },
+    {
+      "extra_tool_calls": 0,
+      "forbidden": 10,
+      "losses": 2,
+      "new_forbidden": 7,
+      "repaired_families": 7,
+      "repairs": 9,
+      "rule": {
+        "markers": [
+          "not",
+          "instead of",
+          "rather than"
+        ],
+        "phase": "query",
+        "protect_shared": true,
+        "width": 4
+      },
+      "sha": "0f73c445778d468f57a0103c797d36d7487c3d185dc3b14e1b69aeee7c0aefde",
+      "success": 146,
+      "target_families": 5,
+      "target_repaired": 5
+    },
+    {
+      "extra_tool_calls": 0,
+      "forbidden": 9,
+      "losses": 3,
+      "new_forbidden": 6,
+      "repaired_families": 6,
+      "repairs": 8,
+      "rule": {
+        "markers": [
+          "not",
+          "instead of",
+          "rather than"
+        ],
+        "phase": "query",
+        "protect_shared": false,
+        "width": 4
+      },
+      "sha": "a3749e99d8e616f1b61c5dd414cd52653496c793ff3cddecc738b911e2901ce3",
+      "success": 144,
+      "target_families": 4,
+      "target_repaired": 4
+    },
+    {
+      "extra_tool_calls": 0,
+      "forbidden": 10,
+      "losses": 2,
+      "new_forbidden": 7,
+      "repaired_families": 7,
+      "repairs": 9,
+      "rule": {
+        "markers": [
+          "not",
+          "instead of",
+          "rather than"
+        ],
+        "phase": "query",
+        "protect_shared": true,
+        "width": 8
+      },
+      "sha": "7d5986665685fc184b728f3b274652a7bc0d8d0396a086a9bac817d7f46f144d",
+      "success": 146,
+      "target_families": 5,
+      "target_repaired": 5
+    },
+    {
+      "extra_tool_calls": 0,
+      "forbidden": 9,
+      "losses": 3,
+      "new_forbidden": 6,
+      "repaired_families": 6,
+      "repairs": 8,
+      "rule": {
+        "markers": [
+          "not",
+          "instead of",
+          "rather than"
+        ],
+        "phase": "query",
+        "protect_shared": false,
+        "width": 8
+      },
+      "sha": "ddb8901a4933aee036abc993acbe6cb6db5fe5fa32f8d4437d5b5ca92408bd83",
+      "success": 144,
+      "target_families": 4,
+      "target_repaired": 4
+    },
+    {
+      "extra_tool_calls": 0,
+      "forbidden": 29,
+      "losses": 0,
+      "new_forbidden": 0,
+      "repaired_families": 4,
+      "repairs": 5,
+      "rule": {
+        "markers": [
+          "not",
+          "instead of",
+          "rather than"
+        ],
+        "phase": "results",
+        "protect_shared": true,
+        "width": 1
+      },
+      "sha": "75fb2f58458ec70102fa888c6e0953afb07e14675010eacf246e455d03551943",
+      "success": 144,
+      "target_families": 1,
+      "target_repaired": 1
+    },
+    {
+      "extra_tool_calls": 0,
+      "forbidden": 29,
+      "losses": 0,
+      "new_forbidden": 0,
+      "repaired_families": 4,
+      "repairs": 5,
+      "rule": {
+        "markers": [
+          "not",
+          "instead of",
+          "rather than"
+        ],
+        "phase": "results",
+        "protect_shared": false,
+        "width": 1
+      },
+      "sha": "42a2d358211c66737b029e00c90579ac036a95aa904624716848345bc5d80a2f",
+      "success": 144,
+      "target_families": 1,
+      "target_repaired": 1
+    },
+    {
+      "extra_tool_calls": 0,
+      "forbidden": 10,
+      "losses": 0,
+      "new_forbidden": 0,
+      "repaired_families": 8,
+      "repairs": 11,
+      "rule": {
+        "markers": [
+          "not",
+          "instead of",
+          "rather than"
+        ],
+        "phase": "results",
+        "protect_shared": true,
+        "width": 2
+      },
+      "sha": "114c0d72d57483e2eb87672f3e6a6dd5171ca6b42bd0a01d9f8d35c4e18342f4",
+      "success": 150,
+      "target_families": 5,
+      "target_repaired": 6
+    },
+    {
+      "extra_tool_calls": 0,
+      "forbidden": 10,
+      "losses": 3,
+      "new_forbidden": 0,
+      "repaired_families": 8,
+      "repairs": 11,
+      "rule": {
+        "markers": [
+          "not",
+          "instead of",
+          "rather than"
+        ],
+        "phase": "results",
+        "protect_shared": false,
+        "width": 2
+      },
+      "sha": "96af7af350b2861c301a55acc08a7d5c715f5a953dbcefabd67c4b4939540e57",
+      "success": 147,
+      "target_families": 5,
+      "target_repaired": 6
+    },
+    {
+      "extra_tool_calls": 0,
+      "forbidden": 7,
+      "losses": 0,
+      "new_forbidden": 0,
+      "repaired_families": 8,
+      "repairs": 11,
+      "rule": {
+        "markers": [
+          "not",
+          "instead of",
+          "rather than"
+        ],
+        "phase": "results",
+        "protect_shared": true,
+        "width": 4
+      },
+      "sha": "ebc0e2801f708a7950088c35268f107cc5f4d514c4e78ff1586969b98d52fbfe",
+      "success": 150,
+      "target_families": 6,
+      "target_repaired": 6
+    },
+    {
+      "extra_tool_calls": 0,
+      "forbidden": 3,
+      "losses": 3,
+      "new_forbidden": 0,
+      "repaired_families": 6,
+      "repairs": 9,
+      "rule": {
+        "markers": [
+          "not",
+          "instead of",
+          "rather than"
+        ],
+        "phase": "results",
+        "protect_shared": false,
+        "width": 4
+      },
+      "sha": "adaf40bd34b231ba554eb6499ec685ea7940621f083078fcdce6121fdf67403c",
+      "success": 145,
+      "target_families": 5,
+      "target_repaired": 5
+    },
+    {
+      "extra_tool_calls": 0,
+      "forbidden": 7,
+      "losses": 0,
+      "new_forbidden": 0,
+      "repaired_families": 8,
+      "repairs": 11,
+      "rule": {
+        "markers": [
+          "not",
+          "instead of",
+          "rather than"
+        ],
+        "phase": "results",
+        "protect_shared": true,
+        "width": 8
+      },
+      "sha": "f57fda2418d18fe2b54f39ccad0899f4ccf40a08521bae1bf2ad316c52a0ce27",
+      "success": 150,
+      "target_families": 6,
+      "target_repaired": 6
+    },
+    {
+      "extra_tool_calls": 0,
+      "forbidden": 3,
+      "losses": 3,
+      "new_forbidden": 0,
+      "repaired_families": 6,
+      "repairs": 9,
+      "rule": {
+        "markers": [
+          "not",
+          "instead of",
+          "rather than"
+        ],
+        "phase": "results",
+        "protect_shared": false,
+        "width": 8
+      },
+      "sha": "31216c5d3cb42240ca910779e1506e004a64cd4018b7914a8a080e59ab1a1366",
+      "success": 145,
+      "target_families": 5,
+      "target_repaired": 5
+    }
+  ]
+}

@@ -7,6 +7,16 @@ import sys
 from pathlib import Path
 
 
+def first_slate(actions, legal):
+    """For the repair experiment, pair the old and new filter in two of three slots."""
+    if "induced-span" not in legal:
+        return actions
+    shared = ["constraint-filter", "induced-span"]
+    if not set(shared) <= set(legal):
+        raise ValueError("Missing G1 control")
+    return [*shared, next(action for action in actions if action not in shared)]
+
+
 def search(engine, hello, lab):
     from scripts.p14b_hel import _actions
     from scripts.p14b_worker import rpc
@@ -24,7 +34,12 @@ def search(engine, hello, lab):
             choices = choose(g, parent, lab, rng)
         else:
             raise ValueError("Unknown search policy")
-        choices.pop("options", None)
+        options = choices.pop("options", {})
+        if g == 1 and "induced-span" in options:
+            choices["native_plan"] = choices["actions"]
+            choices["actions"] = first_slate(choices["native_plan"], options)
+            if "selected_evidence" in choices:
+                choices["native_evidence"] = choices.pop("selected_evidence")
         decision = rpc("round", g, parent, choices["actions"])
         plan.append(dict(g=g, parent=parent, **choices, **decision))
         parent = decision["leader"]
@@ -52,7 +67,7 @@ def main():
     if engine == "gear":
         from scripts.p14b_gepa import run
 
-        result = run(hello["seed"], lab)
+        result = run(hello["seed"], lab, first_slate=first_slate)
     else:
         result = search(engine, hello, lab)
     print(json.dumps({"op": "done", "args": [result]}), flush=True)

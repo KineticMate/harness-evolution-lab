@@ -20,7 +20,7 @@ CAP = 1200
 TIE_PAIRS = 18
 
 
-def stage_product(gear: Path, temp: Path) -> Path:
+def stage_product(gear: Path, temp: Path, *, cap=CAP) -> Path:
     code = stage(gear, temp)
     (code / "scripts/p14_worker.py").rename(code / "scripts/p14b_worker.py")
     shutil.copyfile(REPO / "scripts/product_worker.py", code / "scripts/p14_worker.py")
@@ -32,11 +32,13 @@ def stage_product(gear: Path, temp: Path) -> Path:
     source = driver.read_text()
     if source.count("16 * len(task_ids)") != 2:
         raise ValueError("Unexpected GEPA budget interface")
-    driver.write_text(source.replace("16 * len(task_ids)", str(CAP)))
+    driver.write_text(source.replace("16 * len(task_ids)", str(cap)))
     return code
 
 
 class ProductLab(LazyLab):
+    cap = CAP
+
     def __init__(self, arm, seed, dev, folder):
         if dev.split != "dev" or arm not in ARMS:
             raise ValueError("Expected a Product Search policy and DEV data")
@@ -51,7 +53,7 @@ class ProductLab(LazyLab):
 
     def _evaluate(self, key, ids, charge_generation):
         missing = set(ids) - self.caches[key].scored.keys()
-        if sum(self.executions) + len(missing) > CAP:
+        if sum(self.executions) + len(missing) > self.cap:
             raise ValueError("Training budget exceeded")
         return super()._evaluate(key, ids, charge_generation)
 
@@ -153,21 +155,21 @@ class ProductLab(LazyLab):
         return self.finalize()
 
 
-def train_trial(out, code, arm, seed, dev):
+def train_trial(out, code, arm, seed, dev, *, lab_class=ProductLab, **kwargs):
     folder = out / arm / str(seed)
     folder.mkdir(parents=True, exist_ok=False)
     actual = []
     original = SearchAdapter.run
 
     def counted(self, task, harness, *args, **kwargs):
-        if len(actual) >= CAP:
+        if len(actual) >= lab_class.cap:
             raise ValueError("Physical execution limit reached")
         actual.append((harness.sha, task.task_id))
         return original(self, task, harness, *args, **kwargs)
 
     store = str(folder / "store")
     with patch.dict(os.environ, HEL_ARTIFACTS=store), patch.object(SearchAdapter, "run", counted):
-        lab = ProductLab(arm, seed, dev, folder)
+        lab = lab_class(arm, seed, dev, folder, **kwargs)
         leaders = lab.plan(code, code.parent / f"{arm}-{seed}")
     expected = {(lab.harnesses[k].sha, i) for k, ids in lab.disclosed.items() for i in ids}
     if (

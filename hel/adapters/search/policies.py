@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 from hel.core.harness import Harness
 
@@ -46,7 +46,20 @@ class RoutingPolicy(_Policy):
     generic_cues: list[str] = Field(default_factory=list)
 
 
+Marker = Annotated[
+    str, StringConstraints(pattern=r"^[a-z]{1,24}( [a-z]{1,24}){0,2}$", max_length=74)
+]
+
+
+class SpanRule(_Policy):
+    markers: list[Marker] = Field(min_length=1, max_length=8)
+    phase: Literal["query", "results"]
+    width: int = Field(strict=True, ge=1, le=8)
+    protect_shared: bool = Field(strict=True)
+
+
 class ConstraintPolicy(_Policy):
+    span_rule: SpanRule | None = None
     negation_handling: Literal["off", "filter"] = "off"
     negation_cues: list[str] = Field(default_factory=lambda: ["without", "no", "not", "non"])
     suffix_cues: list[str] = Field(default_factory=lambda: ["free"])

@@ -1,0 +1,39 @@
+{
+  "accepted": true,
+  "calls": 531,
+  "candidate_sha": "ebc0e2801f708a7950088c35268f107cc5f4d514c4e78ff1586969b98d52fbfe",
+  "paired": {
+    "candidate_successes": 150,
+    "candidate_tool_calls": 177,
+    "new_forbidden_product_ids": [],
+    "new_forbidden_task_ids": [],
+    "parent_successes": 139,
+    "parent_tool_calls": 177,
+    "regressed_task_ids": [],
+    "repaired_task_ids": [
+      "psv1.contrast.machine_not_hand.2",
+      "psv1.contrast.lever_not_ring.1",
+      "psv1.contrast.lever_not_ring.2",
+      "psv1.contrast.gel_not_ballpoint.2",
+      "psv1.contrast.rigid_not_padded.2",
+      "psv1.contrast.cling_not_pallet.1",
+      "psv1.contrast.cling_not_pallet.2",
+      "psv1.contrast.barcode_not_shipping.2",
+      "psv1.contrast.photo_not_copy.2",
+      "psv1.contrast.microfibre_not_wipes.1",
+      "psv1.contrast.microfibre_not_wipes.2"
+    ],
+    "tool_overuse_task_ids": []
+  },
+  "parent_sha": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+  "reasons": [],
+  "rollback": {
+    "error": null,
+    "files_match": true,
+    "outputs_match": true,
+    "parent_sha": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+    "restored_sha": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1"
+  },
+  "schema": "repair-verifier-v1",
+  "task_count": 177
+}
