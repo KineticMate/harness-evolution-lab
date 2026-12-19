@@ -176,6 +176,8 @@ GEAR reached 44/50 one generation after HEL. The strategies ran offline on the s
 
 ## How the loop works
 
+In this checkout, [choose an optimization goal](docs/optimization-goals.md) with `--objective`. The available goals are `quality`, `cost`, `latency`, `safety` and `balanced`. Start with `hel evolve --objective cost --probe-dev` to check the bundled search harness without running selection.
+
 The proposer sees failures on development tasks. HEL validates each patch against the harness manifest, evaluates candidates on paired selection tasks and keeps the original harness if no candidate qualifies.
 
 [![Development tasks generate observations and failure evidence. Proposals return to testing. Separate selection and release checks guard promotion.](assets/readme/loop.svg)](assets/readme/loop.svg)

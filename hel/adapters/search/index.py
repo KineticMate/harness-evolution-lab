@@ -14,6 +14,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
+from hel.adapters.search.catalog_intents import infer_parts
 from hel.adapters.search.text import tokenize
 from hel.core.util import sha256_file
 from hel.replay.gateway import Tool
@@ -27,7 +28,9 @@ class CatalogIndex:
         self.products = products
         self.field_tf: list[dict[str, Counter[str]]] = []
         doc_freq: Counter[str] = Counter()
-        for product in products:
+        self.postings: dict[str, list[int]] = {}
+        self.lengths: dict[tuple[float, ...], tuple[list[float], float]] = {}
+        for index, product in enumerate(products):
             fields = {
                 "title": Counter(tokenize(product["title"])),
                 "category": Counter(tokenize(product["category"])),
@@ -37,7 +40,10 @@ class CatalogIndex:
                 ),
             }
             self.field_tf.append(fields)
-            doc_freq.update({t for counter in fields.values() for t in counter})
+            unique = {t for counter in fields.values() for t in counter}
+            doc_freq.update(unique)
+            for term in unique:
+                self.postings.setdefault(term, []).append(index)
         self.doc_freq = doc_freq
         self.n_docs = len(products)
 
@@ -53,22 +59,33 @@ class CatalogIndex:
         b: float,
         pool: int,
     ) -> list[dict[str, Any]]:
-        lengths = [
-            sum(field_weights.get(f, 0.0) * sum(tf[f].values()) for f in FIELDS)
-            for tf in self.field_tf
-        ]
-        avg_len = sum(lengths) / max(1, len(lengths))
-        scored: list[tuple[float, str, dict[str, Any]]] = []
-        for product, tf, length in zip(self.products, self.field_tf, lengths, strict=True):
-            score = 0.0
-            for term, weight in terms:
+        # Exact BM25. Keep the original accumulation order for every document.
+        weights = tuple(field_weights.get(f, 0.0) for f in FIELDS)
+        cached = self.lengths.get(weights)
+        if cached is None:
+            lengths = [
+                sum(field_weights.get(f, 0.0) * sum(tf[f].values()) for f in FIELDS)
+                for tf in self.field_tf
+            ]
+            cached = lengths, sum(lengths) / max(1, len(lengths))
+            if len(self.lengths) >= 8:
+                self.lengths.clear()
+            self.lengths[weights] = cached
+        lengths, avg_len = cached
+        scores: dict[int, float] = {}
+        for term, weight in terms:
+            for index in self.postings.get(term, []):
+                tf = self.field_tf[index]
                 freq = sum(field_weights.get(f, 0.0) * tf[f].get(term, 0) for f in FIELDS)
                 if freq <= 0:
                     continue
-                norm = freq * (k1 + 1) / (freq + k1 * (1 - b + b * length / avg_len))
-                score += weight * self.idf(term) * norm
-            if score > 0:
-                scored.append((score, product["id"], product))
+                norm = freq * (k1 + 1) / (freq + k1 * (1 - b + b * lengths[index] / avg_len))
+                scores[index] = scores.get(index, 0.0) + weight * self.idf(term) * norm
+        scored = [
+            (score, self.products[i]["id"], self.products[i])
+            for i, score in scores.items()
+            if score > 0
+        ]
         scored.sort(key=lambda item: (-item[0], item[1]))
         return [
             {
@@ -95,6 +112,14 @@ def fixture_sha(fixture_dir: Path) -> str:
 def make_tools(fixture_dir: Path) -> dict[str, Tool]:
     index = load_index(str(fixture_dir.resolve()))
 
+    @lru_cache(maxsize=2048)
+    def documents(term: str) -> frozenset[int]:
+        return frozenset(
+            i
+            for i in index.postings.get(term, ())
+            if term in index.field_tf[i]["title"] or term in index.field_tf[i]["category"]
+        )
+
     def catalog_search(args: dict[str, Any]) -> dict[str, Any]:
         terms = [(str(t), float(w)) for t, w in args["terms"]]
         results = index.search(
@@ -104,8 +129,14 @@ def make_tools(fixture_dir: Path) -> dict[str, Tool]:
             float(args["b"]),
             int(args["pool"]),
         )
+        extra = {}
+        if "segment_query" in args:
+            extra["segments"] = infer_parts(
+                str(args["segment_query"]), min(3, int(args["part_limit"])), documents
+            )
         return {
             "output": {
+                **extra,
                 "results": results,
                 "term_doc_freq": {t: index.doc_freq.get(t, 0) for t, _ in terms},
             },

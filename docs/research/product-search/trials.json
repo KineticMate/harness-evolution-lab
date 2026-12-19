@@ -1,0 +1,342 @@
+[
+  {
+    "actual": 351,
+    "arm": "fixed",
+    "catalog_calls": 351,
+    "counter_sha256": "c95307672a5b21bbd46f81ce45886feeb01dbfc57f1237d956ca901386ab4e42",
+    "executions": [
+      117,
+      117,
+      117,
+      0,
+      0,
+      0
+    ],
+    "seed": 11,
+    "simulated_cost": 374.2,
+    "stop": "fixed_complete"
+  },
+  {
+    "actual": 1107,
+    "arm": "current",
+    "catalog_calls": 1107,
+    "counter_sha256": "7f0bdabe3e27046c6dad20d86017558cf227f27fad474899dab2ad773708a779",
+    "executions": [
+      117,
+      198,
+      198,
+      198,
+      198,
+      198
+    ],
+    "seed": 11,
+    "simulated_cost": 1183.82,
+    "stop": "max_rounds"
+  },
+  {
+    "actual": 1025,
+    "arm": "adaptive",
+    "catalog_calls": 1025,
+    "counter_sha256": "bd19cc200d8b898ea69aac103e52eb48c31478129a193b50c4334286bf744650",
+    "executions": [
+      117,
+      198,
+      198,
+      198,
+      157,
+      157
+    ],
+    "seed": 11,
+    "simulated_cost": 1096.16,
+    "stop": "low_dev_progress"
+  },
+  {
+    "actual": 1186,
+    "arm": "gear",
+    "catalog_calls": 1186,
+    "counter_sha256": "eabee6f7eb8059f082f5d608a6f94d0052ca99a382b592aa61472635bc9d1c60",
+    "executions": [
+      117,
+      183,
+      179,
+      178,
+      281,
+      248
+    ],
+    "seed": 11,
+    "simulated_cost": 1268.62,
+    "stop": "max_rounds"
+  },
+  {
+    "actual": 1107,
+    "arm": "current",
+    "catalog_calls": 1107,
+    "counter_sha256": "163f1f14e65953a3465523f3e0bf579d47c60db6de5833cb70d0d94c76939d56",
+    "executions": [
+      117,
+      198,
+      198,
+      198,
+      198,
+      198
+    ],
+    "seed": 29,
+    "simulated_cost": 1182.72,
+    "stop": "max_rounds"
+  },
+  {
+    "actual": 938,
+    "arm": "adaptive",
+    "catalog_calls": 938,
+    "counter_sha256": "de5f6a88e1a3a5f46a98365a365f4df0b2a11ddf4ccfd9f530705ca63a5a67fc",
+    "executions": [
+      117,
+      198,
+      198,
+      181,
+      157,
+      87
+    ],
+    "seed": 29,
+    "simulated_cost": 1001.52,
+    "stop": "low_dev_progress"
+  },
+  {
+    "actual": 1026,
+    "arm": "gear",
+    "catalog_calls": 1026,
+    "counter_sha256": "15fcb62d3c149d8787567e6f2cbf7cba9aa008a05ebbb105b780eb0517e49f9f",
+    "executions": [
+      117,
+      183,
+      183,
+      181,
+      179,
+      183
+    ],
+    "seed": 29,
+    "simulated_cost": 1096.8,
+    "stop": "max_rounds"
+  },
+  {
+    "actual": 351,
+    "arm": "fixed",
+    "catalog_calls": 351,
+    "counter_sha256": "c95307672a5b21bbd46f81ce45886feeb01dbfc57f1237d956ca901386ab4e42",
+    "executions": [
+      117,
+      117,
+      117,
+      0,
+      0,
+      0
+    ],
+    "seed": 29,
+    "simulated_cost": 374.2,
+    "stop": "fixed_complete"
+  },
+  {
+    "actual": 1049,
+    "arm": "adaptive",
+    "catalog_calls": 1049,
+    "counter_sha256": "97e3a0be9168a7618ae507c3e857013af5c3f3f302d1d3ac4361b6b9221d52a6",
+    "executions": [
+      117,
+      198,
+      198,
+      198,
+      157,
+      181
+    ],
+    "seed": 47,
+    "simulated_cost": 1119.96,
+    "stop": "low_dev_progress"
+  },
+  {
+    "actual": 1023,
+    "arm": "gear",
+    "catalog_calls": 1023,
+    "counter_sha256": "6df1f4a3af50c3a9f5ec94644f2db5482702b25d133e15d2d9559f3b472c3011",
+    "executions": [
+      117,
+      183,
+      182,
+      180,
+      182,
+      179
+    ],
+    "seed": 47,
+    "simulated_cost": 1093.06,
+    "stop": "max_rounds"
+  },
+  {
+    "actual": 351,
+    "arm": "fixed",
+    "catalog_calls": 351,
+    "counter_sha256": "c95307672a5b21bbd46f81ce45886feeb01dbfc57f1237d956ca901386ab4e42",
+    "executions": [
+      117,
+      117,
+      117,
+      0,
+      0,
+      0
+    ],
+    "seed": 47,
+    "simulated_cost": 374.2,
+    "stop": "fixed_complete"
+  },
+  {
+    "actual": 1107,
+    "arm": "current",
+    "catalog_calls": 1107,
+    "counter_sha256": "32386be5aac70a94144695a57065554e364e44f971ad9f37eaf3ce0fcad578f3",
+    "executions": [
+      117,
+      198,
+      198,
+      198,
+      198,
+      198
+    ],
+    "seed": 47,
+    "simulated_cost": 1181.4,
+    "stop": "max_rounds"
+  },
+  {
+    "actual": 1015,
+    "arm": "gear",
+    "catalog_calls": 1015,
+    "counter_sha256": "b1fda849d837f90eb0118f762433738a16bac49298344a6b6dca13990ad81c29",
+    "executions": [
+      117,
+      183,
+      183,
+      176,
+      176,
+      180
+    ],
+    "seed": 71,
+    "simulated_cost": 1084.34,
+    "stop": "max_rounds"
+  },
+  {
+    "actual": 351,
+    "arm": "fixed",
+    "catalog_calls": 351,
+    "counter_sha256": "c95307672a5b21bbd46f81ce45886feeb01dbfc57f1237d956ca901386ab4e42",
+    "executions": [
+      117,
+      117,
+      117,
+      0,
+      0,
+      0
+    ],
+    "seed": 71,
+    "simulated_cost": 374.2,
+    "stop": "fixed_complete"
+  },
+  {
+    "actual": 1107,
+    "arm": "current",
+    "catalog_calls": 1107,
+    "counter_sha256": "daa9518b884681f35cbbb4002f63a4217d59e123ece573e920e8b7b62751e4df",
+    "executions": [
+      117,
+      198,
+      198,
+      198,
+      198,
+      198
+    ],
+    "seed": 71,
+    "simulated_cost": 1183.84,
+    "stop": "max_rounds"
+  },
+  {
+    "actual": 938,
+    "arm": "adaptive",
+    "catalog_calls": 938,
+    "counter_sha256": "a1779e1363c25ceb9fc0ce1024dc29ab9e82470339b807624279c480ba523631",
+    "executions": [
+      117,
+      198,
+      181,
+      198,
+      157,
+      87
+    ],
+    "seed": 71,
+    "simulated_cost": 1002.4,
+    "stop": "low_dev_progress"
+  },
+  {
+    "actual": 351,
+    "arm": "fixed",
+    "catalog_calls": 351,
+    "counter_sha256": "c95307672a5b21bbd46f81ce45886feeb01dbfc57f1237d956ca901386ab4e42",
+    "executions": [
+      117,
+      117,
+      117,
+      0,
+      0,
+      0
+    ],
+    "seed": 97,
+    "simulated_cost": 374.2,
+    "stop": "fixed_complete"
+  },
+  {
+    "actual": 1107,
+    "arm": "current",
+    "catalog_calls": 1107,
+    "counter_sha256": "c7d5dd8dcca6b2b41392df087a3def8c8171d3c62fccd41a20e4de16db7e89f8",
+    "executions": [
+      117,
+      198,
+      198,
+      198,
+      198,
+      198
+    ],
+    "seed": 97,
+    "simulated_cost": 1183.1,
+    "stop": "max_rounds"
+  },
+  {
+    "actual": 1008,
+    "arm": "adaptive",
+    "catalog_calls": 1008,
+    "counter_sha256": "8b9fdfd40510be084a0bcba53005c4daf5b1cda7a01372775e1c3ff47c2b0425",
+    "executions": [
+      117,
+      198,
+      181,
+      198,
+      157,
+      157
+    ],
+    "seed": 97,
+    "simulated_cost": 1077.32,
+    "stop": "low_dev_progress"
+  },
+  {
+    "actual": 1096,
+    "arm": "gear",
+    "catalog_calls": 1096,
+    "counter_sha256": "a00450aa7bf1ebd99f99758afd8be55e40c7ca69a4c2e6c8bf487ddb75e16505",
+    "executions": [
+      117,
+      183,
+      183,
+      251,
+      182,
+      180
+    ],
+    "seed": 97,
+    "simulated_cost": 1171.88,
+    "stop": "max_rounds"
+  }
+]

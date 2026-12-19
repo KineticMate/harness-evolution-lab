@@ -1,0 +1,18 @@
+expansions:
+  biro: [ballpoint, pen, blue]
+  break: [fragile, print, tape]
+  carton: [tape, brown, pvc]
+  close: [tape, brown, pvc]
+  glass: [fragile, print, tape]
+  jiffy: [kraft, bubble, mailer]
+  mail: [poly, mailer, bag]
+  organize: [ring, binder, pvc]
+  parcel: [box]
+  postit: [sticky, note, yellow]
+  securely: [tape, brown, pvc]
+  stop: [fragile, print, tape]
+  supply: [tape, ballpoint, pen]
+  writ: [ballpoint, pen, marker]
+  pack: [box]
+expansion_weight: 0.5
+max_expansion_terms: 8

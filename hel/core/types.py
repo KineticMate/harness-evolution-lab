@@ -220,6 +220,7 @@ class ScoredRun(Model):
     task: Task
     run: RunRecord
     score: Score
+    unsafe_writes: list[str] | None = None
 
 
 class Failure(Model):
@@ -285,6 +286,8 @@ class Attempt(Model):
     predicted_delta_pp: float
     outcome: str
     dev_delta_pp: float | None = None
+    dev_objective_gain: float | None = None
+    dev_violations: list[str] = Field(default_factory=list)
     dev_cost_multiplier: float | None = None
     dev_cost_profile: dict[str, float] = Field(default_factory=dict)
     dev_delta_by_category_pp: dict[str, float] = Field(default_factory=dict)
@@ -321,6 +324,13 @@ class TaskDelta(Model):
     candidate_cost: float
     baseline_run: str
     candidate_run: str
+    # Means over the paired repeats. ``forbidden_hits`` is emitted by the
+    # independent scorer; it is a safety-policy violation signal, not a claim
+    # about every possible side effect in an external system.
+    baseline_latency_ms: float = 0.0
+    candidate_latency_ms: float = 0.0
+    baseline_forbidden_hits: float = 0.0
+    candidate_forbidden_hits: float = 0.0
 
 
 class PairedReport(Model):
@@ -351,12 +361,31 @@ class PairedReport(Model):
     per_stratum: dict[str, StratumDelta] = Field(default_factory=dict)
     per_task: list[TaskDelta]
     warnings: list[str] = Field(default_factory=list)
+    # Objective-selection evidence.  The legacy multipliers above intentionally
+    # stay populated for old reports and consumers; these fields make a missing
+    # baseline denominator explicit instead of treating it as neutral evidence.
+    cost_saving_pct: float | None = None
+    cost_saving_ci95_pct: tuple[float, float] | None = None
+    latency_saving_pct: float | None = None
+    latency_saving_ci95_pct: tuple[float, float] | None = None
+    safety_gain_pp: float | None = None
+    safety_gain_ci95_pp: tuple[float, float] | None = None
+    baseline_unsafe_rate: float | None = None
+    candidate_unsafe_rate: float | None = None
+    baseline_forbidden_hits: float = 0.0
+    candidate_forbidden_hits: float = 0.0
+    new_unsafe: int = 0
+    new_unsafe_task_ids: list[str] = Field(default_factory=list)
+    task_regression_ids: list[str] = Field(default_factory=list)
+    cost_from_zero: bool = False
+    latency_from_zero: bool = False
+    objective_measurement_errors: list[str] = Field(default_factory=list)
 
 
 class CandidateVerdict(Model):
     proposal_id: str
     candidate_sha: str | None
-    stage: Literal["screened_out", "static_gate", "dev_smoke", "selection", "eligible"]
+    stage: Literal["screened_out", "static_gate", "dev_smoke", "dev_probe", "selection", "eligible"]
     eligible: bool
     reasons: list[str]
     dev_delta_pp: float | None = None
@@ -368,6 +397,7 @@ class CandidateVerdict(Model):
 
 
 class SelectionDecision(Model):
+    objective: Literal["quality", "cost", "latency", "safety", "balanced"] = "quality"
     round_id: str
     champion_sha: str
     decision: Literal["WINNER", "NO_CHANGE"]

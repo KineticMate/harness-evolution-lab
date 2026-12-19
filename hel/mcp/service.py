@@ -28,7 +28,7 @@ from uuid import uuid4
 
 import yaml
 
-from hel.control.policy import load_gate
+from hel.control.policy import Objective, load_gate
 from hel.control.spend import SpendLedger, ledger_scope
 from hel.core.adapter import AgentAdapter, get_adapter
 from hel.core.harness import Harness, HarnessError, load_harness, resolve_harness
@@ -407,7 +407,9 @@ def compare(
     dataset: str,
     split: str = "selection",
     max_usd: float | None = None,
+    objective: Objective | None = None,
 ) -> dict[str, Any]:
+    gate = load_gate(objective=objective)
     base, cand = _harness(baseline), _harness(candidate)
     if base.manifest.adapter != cand.manifest.adapter:
         raise ToolRefused(
@@ -422,10 +424,18 @@ def compare(
     if warnings:
         decision, reasons, saved = "INCOMPLETE", warnings, None
     else:
-        decision, reasons = paired_decision(report, load_gate().selection)
+        decision, reasons = paired_decision(report, gate.selection)
         saved = _rel(report_io.save(report) / "report.md")
     return {
         "experiment_id": report.experiment_id,
+        "objective": gate.selection.objective,
+        "cost_saving_pct": report.cost_saving_pct,
+        "cost_saving_ci95_pct": report.cost_saving_ci95_pct,
+        "latency_saving_pct": report.latency_saving_pct,
+        "latency_saving_ci95_pct": report.latency_saving_ci95_pct,
+        "safety_gain_pp": report.safety_gain_pp,
+        "safety_gain_ci95_pp": report.safety_gain_ci95_pp,
+        "new_unsafe": report.new_unsafe,
         "baseline": _describe_harness(base),
         "candidate": _describe_harness(cand),
         "dataset": report.dataset,
@@ -452,7 +462,12 @@ def compare(
 
 
 def evolve(
-    harness: str, dataset: str, rounds: int = 2, candidates: int = 5, patience: int = 2
+    harness: str,
+    dataset: str,
+    rounds: int = 2,
+    candidates: int = 5,
+    patience: int = 2,
+    objective: Objective | None = None,
 ) -> dict[str, Any]:
     from hel.adapters import PROPOSERS
 
@@ -469,7 +484,7 @@ def evolve(
     for name, value, top in (("rounds", rounds, 4), ("candidates", candidates, 8)):
         if not 1 <= value <= top:
             raise ToolRefused(f"{name} must be between 1 and {top}, got {value}")
-    gate = load_gate()
+    gate = load_gate(objective=objective)
     with _RUN_LOCK:
         outcome = evolve_rounds(
             h,
@@ -483,6 +498,7 @@ def evolve(
         )
     changed = outcome.final.sha != outcome.start.sha
     return {
+        "objective": gate.selection.objective,
         "evolution_id": outcome.evolution_id,
         "start_sha": outcome.start.sha,
         "final_sha": outcome.final.sha,

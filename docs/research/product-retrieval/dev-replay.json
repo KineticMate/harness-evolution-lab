@@ -1,0 +1,85 @@
+{
+  "against_base": {
+    "base": {
+      "added_forbidden": 0,
+      "empty": 0,
+      "gained_groups": 0,
+      "losses": 0,
+      "lost_groups": 0,
+      "lost_ids": 0,
+      "wins": 0
+    },
+    "guard_only": {
+      "added_forbidden": 0,
+      "empty": 0,
+      "gained_groups": 0,
+      "losses": 0,
+      "lost_groups": 0,
+      "lost_ids": 0,
+      "wins": 29
+    },
+    "guarded": {
+      "added_forbidden": 0,
+      "empty": 0,
+      "gained_groups": 0,
+      "losses": 0,
+      "lost_groups": 0,
+      "lost_ids": 0,
+      "wins": 41
+    },
+    "joint": {
+      "added_forbidden": 0,
+      "empty": 0,
+      "gained_groups": 13,
+      "losses": 0,
+      "lost_groups": 0,
+      "lost_ids": 3,
+      "wins": 52
+    },
+    "previous": {
+      "added_forbidden": 0,
+      "empty": 4,
+      "gained_groups": 0,
+      "losses": 0,
+      "lost_groups": 7,
+      "lost_ids": 7,
+      "wins": 22
+    },
+    "retrieval": {
+      "added_forbidden": 0,
+      "empty": 0,
+      "gained_groups": 13,
+      "losses": 0,
+      "lost_groups": 0,
+      "lost_ids": 3,
+      "wins": 11
+    },
+    "stock": {
+      "added_forbidden": 0,
+      "empty": 0,
+      "gained_groups": 12,
+      "losses": 0,
+      "lost_groups": 0,
+      "lost_ids": 2,
+      "wins": 50
+    }
+  },
+  "calls": 1659,
+  "passes": {
+    "base": 167,
+    "guard_only": 196,
+    "guarded": 208,
+    "joint": 219,
+    "previous": 189,
+    "retrieval": 178,
+    "stock": 217
+  },
+  "retrieval": {
+    "after": 338,
+    "before": 326,
+    "changed_queries": 27,
+    "gained": 12,
+    "groups": 353,
+    "lost": 0
+  }
+}

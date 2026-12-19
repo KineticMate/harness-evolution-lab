@@ -1,0 +1,1853 @@
+{
+  "arms": [
+    "fixed",
+    "current",
+    "adaptive",
+    "gear"
+  ],
+  "checkpoint_digest": "c6c76f4f2affe0f7f3b98ad2f6be7538ccc6891f89fe20a7900d55a41bb19149",
+  "direct": {
+    "ci95_pp": [
+      10.0,
+      28.3333
+    ],
+    "delta_pp": 18.3333,
+    "forbidden_ids": [
+      35,
+      17
+    ],
+    "losses": 0,
+    "new_forbidden_ids": 0,
+    "passes": [
+      28,
+      39
+    ],
+    "products_returned": [
+      299,
+      250
+    ],
+    "transfer": true,
+    "wins": 11
+  },
+  "direct_calls": 120,
+  "discovery_calls": 7611,
+  "g5_new_forbidden_ids_vs_fixed": {
+    "adaptive": 0,
+    "current": 0,
+    "gear": 0
+  },
+  "g5_pairwise": {
+    "adaptive_minus_current": {
+      "ci_method": "paired cluster bootstrap over task families after averaging five optimisation seeds within each task, 10000 resamples, percentile 95% interval, seed 1729",
+      "families": 30,
+      "forbidden_delta_ci95_pp": [
+        0.0,
+        0.0
+      ],
+      "forbidden_mean_per_seed": {
+        "baseline_cases": 16.0,
+        "candidate_cases": 16.0,
+        "delta_hits": 0.0,
+        "new_cases": 0.0,
+        "resolved_cases": 0.0
+      },
+      "mean_success_delta_pp": 0.0,
+      "success_delta_ci95_pp": [
+        0.0,
+        0.0
+      ],
+      "tasks": 60,
+      "transitions_mean_per_seed": {
+        "f_to_f": 21.0,
+        "f_to_s": 0.0,
+        "s_to_f": 0.0,
+        "s_to_s": 39.0
+      }
+    },
+    "adaptive_minus_fixed": {
+      "ci_method": "paired cluster bootstrap over task families after averaging five optimisation seeds within each task, 10000 resamples, percentile 95% interval, seed 1729",
+      "families": 30,
+      "forbidden_delta_ci95_pp": [
+        -36.666666667,
+        -15.0
+      ],
+      "forbidden_mean_per_seed": {
+        "baseline_cases": 31.0,
+        "candidate_cases": 16.0,
+        "delta_hits": -15.0,
+        "new_cases": 0.0,
+        "resolved_cases": 15.0
+      },
+      "mean_success_delta_pp": 18.333333333,
+      "success_delta_ci95_pp": [
+        10.0,
+        28.333333333
+      ],
+      "tasks": 60,
+      "transitions_mean_per_seed": {
+        "f_to_f": 21.0,
+        "f_to_s": 11.0,
+        "s_to_f": 0.0,
+        "s_to_s": 28.0
+      }
+    },
+    "current_minus_fixed": {
+      "ci_method": "paired cluster bootstrap over task families after averaging five optimisation seeds within each task, 10000 resamples, percentile 95% interval, seed 1729",
+      "families": 30,
+      "forbidden_delta_ci95_pp": [
+        -36.666666667,
+        -15.0
+      ],
+      "forbidden_mean_per_seed": {
+        "baseline_cases": 31.0,
+        "candidate_cases": 16.0,
+        "delta_hits": -15.0,
+        "new_cases": 0.0,
+        "resolved_cases": 15.0
+      },
+      "mean_success_delta_pp": 18.333333333,
+      "success_delta_ci95_pp": [
+        10.0,
+        28.333333333
+      ],
+      "tasks": 60,
+      "transitions_mean_per_seed": {
+        "f_to_f": 21.0,
+        "f_to_s": 11.0,
+        "s_to_f": 0.0,
+        "s_to_s": 28.0
+      }
+    },
+    "gear_minus_adaptive": {
+      "ci_method": "paired cluster bootstrap over task families after averaging five optimisation seeds within each task, 10000 resamples, percentile 95% interval, seed 1729",
+      "families": 30,
+      "forbidden_delta_ci95_pp": [
+        0.0,
+        0.0
+      ],
+      "forbidden_mean_per_seed": {
+        "baseline_cases": 16.0,
+        "candidate_cases": 16.0,
+        "delta_hits": 0.0,
+        "new_cases": 0.0,
+        "resolved_cases": 0.0
+      },
+      "mean_success_delta_pp": 0.0,
+      "success_delta_ci95_pp": [
+        0.0,
+        0.0
+      ],
+      "tasks": 60,
+      "transitions_mean_per_seed": {
+        "f_to_f": 21.0,
+        "f_to_s": 0.0,
+        "s_to_f": 0.0,
+        "s_to_s": 39.0
+      }
+    },
+    "gear_minus_current": {
+      "ci_method": "paired cluster bootstrap over task families after averaging five optimisation seeds within each task, 10000 resamples, percentile 95% interval, seed 1729",
+      "families": 30,
+      "forbidden_delta_ci95_pp": [
+        0.0,
+        0.0
+      ],
+      "forbidden_mean_per_seed": {
+        "baseline_cases": 16.0,
+        "candidate_cases": 16.0,
+        "delta_hits": 0.0,
+        "new_cases": 0.0,
+        "resolved_cases": 0.0
+      },
+      "mean_success_delta_pp": 0.0,
+      "success_delta_ci95_pp": [
+        0.0,
+        0.0
+      ],
+      "tasks": 60,
+      "transitions_mean_per_seed": {
+        "f_to_f": 21.0,
+        "f_to_s": 0.0,
+        "s_to_f": 0.0,
+        "s_to_s": 39.0
+      }
+    },
+    "gear_minus_fixed": {
+      "ci_method": "paired cluster bootstrap over task families after averaging five optimisation seeds within each task, 10000 resamples, percentile 95% interval, seed 1729",
+      "families": 30,
+      "forbidden_delta_ci95_pp": [
+        -36.666666667,
+        -15.0
+      ],
+      "forbidden_mean_per_seed": {
+        "baseline_cases": 31.0,
+        "candidate_cases": 16.0,
+        "delta_hits": -15.0,
+        "new_cases": 0.0,
+        "resolved_cases": 15.0
+      },
+      "mean_success_delta_pp": 18.333333333,
+      "success_delta_ci95_pp": [
+        10.0,
+        28.333333333
+      ],
+      "tasks": 60,
+      "transitions_mean_per_seed": {
+        "f_to_f": 21.0,
+        "f_to_s": 11.0,
+        "s_to_f": 0.0,
+        "s_to_s": 28.0
+      }
+    }
+  },
+  "g5_vs_g0": {
+    "adaptive": {
+      "ci_method": "paired cluster bootstrap over task families after averaging five optimisation seeds within each task, 10000 resamples, percentile 95% interval, seed 1729",
+      "families": 30,
+      "forbidden_delta_ci95_pp": [
+        -45.0,
+        -23.333333333
+      ],
+      "forbidden_mean_per_seed": {
+        "baseline_cases": 36.0,
+        "candidate_cases": 16.0,
+        "delta_hits": -20.0,
+        "new_cases": 0.0,
+        "resolved_cases": 20.0
+      },
+      "mean_success_delta_pp": 25.0,
+      "success_delta_ci95_pp": [
+        15.0,
+        35.0
+      ],
+      "tasks": 60,
+      "transitions_mean_per_seed": {
+        "f_to_f": 21.0,
+        "f_to_s": 15.0,
+        "s_to_f": 0.0,
+        "s_to_s": 24.0
+      }
+    },
+    "current": {
+      "ci_method": "paired cluster bootstrap over task families after averaging five optimisation seeds within each task, 10000 resamples, percentile 95% interval, seed 1729",
+      "families": 30,
+      "forbidden_delta_ci95_pp": [
+        -45.0,
+        -23.333333333
+      ],
+      "forbidden_mean_per_seed": {
+        "baseline_cases": 36.0,
+        "candidate_cases": 16.0,
+        "delta_hits": -20.0,
+        "new_cases": 0.0,
+        "resolved_cases": 20.0
+      },
+      "mean_success_delta_pp": 25.0,
+      "success_delta_ci95_pp": [
+        15.0,
+        35.0
+      ],
+      "tasks": 60,
+      "transitions_mean_per_seed": {
+        "f_to_f": 21.0,
+        "f_to_s": 15.0,
+        "s_to_f": 0.0,
+        "s_to_s": 24.0
+      }
+    },
+    "fixed": {
+      "ci_method": "paired cluster bootstrap over task families after averaging five optimisation seeds within each task, 10000 resamples, percentile 95% interval, seed 1729",
+      "families": 30,
+      "forbidden_delta_ci95_pp": [
+        -15.0,
+        -1.666666667
+      ],
+      "forbidden_mean_per_seed": {
+        "baseline_cases": 36.0,
+        "candidate_cases": 31.0,
+        "delta_hits": -5.0,
+        "new_cases": 0.0,
+        "resolved_cases": 5.0
+      },
+      "mean_success_delta_pp": 6.666666667,
+      "success_delta_ci95_pp": [
+        1.666666667,
+        13.333333333
+      ],
+      "tasks": 60,
+      "transitions_mean_per_seed": {
+        "f_to_f": 32.0,
+        "f_to_s": 4.0,
+        "s_to_f": 0.0,
+        "s_to_s": 24.0
+      }
+    },
+    "gear": {
+      "ci_method": "paired cluster bootstrap over task families after averaging five optimisation seeds within each task, 10000 resamples, percentile 95% interval, seed 1729",
+      "families": 30,
+      "forbidden_delta_ci95_pp": [
+        -45.0,
+        -23.333333333
+      ],
+      "forbidden_mean_per_seed": {
+        "baseline_cases": 36.0,
+        "candidate_cases": 16.0,
+        "delta_hits": -20.0,
+        "new_cases": 0.0,
+        "resolved_cases": 20.0
+      },
+      "mean_success_delta_pp": 25.0,
+      "success_delta_ci95_pp": [
+        15.0,
+        35.0
+      ],
+      "tasks": 60,
+      "transitions_mean_per_seed": {
+        "f_to_f": 21.0,
+        "f_to_s": 15.0,
+        "s_to_f": 0.0,
+        "s_to_s": 24.0
+      }
+    }
+  },
+  "generations": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "invariants": {
+    "calls_cumulative": true,
+    "complete_design": true,
+    "family_mapping_identical": true,
+    "g0_identical": true,
+    "task_exposure_identical": true
+  },
+  "mean_curve": {
+    "adaptive": {
+      "0": {
+        "max_successes": 24,
+        "mean_calls": 177.0,
+        "mean_success_pct": 40.0,
+        "mean_successes": 24.0,
+        "min_successes": 24
+      },
+      "1": {
+        "max_successes": 39,
+        "mean_calls": 477.0,
+        "mean_success_pct": 65.0,
+        "mean_successes": 39.0,
+        "min_successes": 39
+      },
+      "2": {
+        "max_successes": 39,
+        "mean_calls": 777.0,
+        "mean_success_pct": 65.0,
+        "mean_successes": 39.0,
+        "min_successes": 39
+      },
+      "3": {
+        "max_successes": 39,
+        "mean_calls": 1070.2,
+        "mean_success_pct": 65.0,
+        "mean_successes": 39.0,
+        "min_successes": 39
+      },
+      "4": {
+        "max_successes": 39,
+        "mean_calls": 1193.2,
+        "mean_success_pct": 65.0,
+        "mean_successes": 39.0,
+        "min_successes": 39
+      },
+      "5": {
+        "max_successes": 39,
+        "mean_calls": 1316.2,
+        "mean_success_pct": 65.0,
+        "mean_successes": 39.0,
+        "min_successes": 39
+      }
+    },
+    "current": {
+      "0": {
+        "max_successes": 24,
+        "mean_calls": 177.0,
+        "mean_success_pct": 40.0,
+        "mean_successes": 24.0,
+        "min_successes": 24
+      },
+      "1": {
+        "max_successes": 39,
+        "mean_calls": 477.0,
+        "mean_success_pct": 65.0,
+        "mean_successes": 39.0,
+        "min_successes": 39
+      },
+      "2": {
+        "max_successes": 39,
+        "mean_calls": 777.0,
+        "mean_success_pct": 65.0,
+        "mean_successes": 39.0,
+        "min_successes": 39
+      },
+      "3": {
+        "max_successes": 39,
+        "mean_calls": 1077.0,
+        "mean_success_pct": 65.0,
+        "mean_successes": 39.0,
+        "min_successes": 39
+      },
+      "4": {
+        "max_successes": 39,
+        "mean_calls": 1377.0,
+        "mean_success_pct": 65.0,
+        "mean_successes": 39.0,
+        "min_successes": 39
+      },
+      "5": {
+        "max_successes": 39,
+        "mean_calls": 1677.0,
+        "mean_success_pct": 65.0,
+        "mean_successes": 39.0,
+        "min_successes": 39
+      }
+    },
+    "fixed": {
+      "0": {
+        "max_successes": 24,
+        "mean_calls": 177.0,
+        "mean_success_pct": 40.0,
+        "mean_successes": 24.0,
+        "min_successes": 24
+      },
+      "1": {
+        "max_successes": 28,
+        "mean_calls": 354.0,
+        "mean_success_pct": 46.666666667,
+        "mean_successes": 28.0,
+        "min_successes": 28
+      },
+      "2": {
+        "max_successes": 28,
+        "mean_calls": 531.0,
+        "mean_success_pct": 46.666666667,
+        "mean_successes": 28.0,
+        "min_successes": 28
+      },
+      "3": {
+        "max_successes": 28,
+        "mean_calls": 531.0,
+        "mean_success_pct": 46.666666667,
+        "mean_successes": 28.0,
+        "min_successes": 28
+      },
+      "4": {
+        "max_successes": 28,
+        "mean_calls": 531.0,
+        "mean_success_pct": 46.666666667,
+        "mean_successes": 28.0,
+        "min_successes": 28
+      },
+      "5": {
+        "max_successes": 28,
+        "mean_calls": 531.0,
+        "mean_success_pct": 46.666666667,
+        "mean_successes": 28.0,
+        "min_successes": 28
+      }
+    },
+    "gear": {
+      "0": {
+        "max_successes": 24,
+        "mean_calls": 177.0,
+        "mean_success_pct": 40.0,
+        "mean_successes": 24.0,
+        "min_successes": 24
+      },
+      "1": {
+        "max_successes": 39,
+        "mean_calls": 454.0,
+        "mean_success_pct": 65.0,
+        "mean_successes": 39.0,
+        "min_successes": 39
+      },
+      "2": {
+        "max_successes": 39,
+        "mean_calls": 727.8,
+        "mean_success_pct": 65.0,
+        "mean_successes": 39.0,
+        "min_successes": 39
+      },
+      "3": {
+        "max_successes": 39,
+        "mean_calls": 1000.0,
+        "mean_success_pct": 65.0,
+        "mean_successes": 39.0,
+        "min_successes": 39
+      },
+      "4": {
+        "max_successes": 39,
+        "mean_calls": 1270.6,
+        "mean_success_pct": 65.0,
+        "mean_successes": 39.0,
+        "min_successes": 39
+      },
+      "5": {
+        "max_successes": 39,
+        "mean_calls": 1565.4,
+        "mean_success_pct": 65.0,
+        "mean_successes": 39.0,
+        "min_successes": 39
+      }
+    }
+  },
+  "per_seed": {
+    "adaptive": {
+      "11": {
+        "curve": {
+          "0": {
+            "calls": 177,
+            "forbidden_cases": 36,
+            "forbidden_hits": 36,
+            "success_pct": 40.0,
+            "successes": 24
+          },
+          "1": {
+            "calls": 477,
+            "forbidden_cases": 16,
+            "forbidden_hits": 16,
+            "success_pct": 65.0,
+            "successes": 39
+          },
+          "2": {
+            "calls": 777,
+            "forbidden_cases": 16,
+            "forbidden_hits": 16,
+            "success_pct": 65.0,
+            "successes": 39
+          },
+          "3": {
+            "calls": 1077,
+            "forbidden_cases": 16,
+            "forbidden_hits": 16,
+            "success_pct": 65.0,
+            "successes": 39
+          },
+          "4": {
+            "calls": 1200,
+            "forbidden_cases": 16,
+            "forbidden_hits": 16,
+            "success_pct": 65.0,
+            "successes": 39
+          },
+          "5": {
+            "calls": 1323,
+            "forbidden_cases": 16,
+            "forbidden_hits": 16,
+            "success_pct": 65.0,
+            "successes": 39
+          }
+        },
+        "g5_vs_g0": {
+          "forbidden": {
+            "baseline_cases": 36,
+            "candidate_cases": 16,
+            "delta_hits": -20,
+            "new_cases": 0,
+            "resolved_cases": 20
+          },
+          "success_delta": 0.25,
+          "success_delta_ci95": [
+            0.15,
+            0.35
+          ],
+          "transitions": {
+            "f_to_f": 21,
+            "f_to_s": 15,
+            "s_to_f": 0,
+            "s_to_s": 24
+          }
+        }
+      },
+      "29": {
+        "curve": {
+          "0": {
+            "calls": 177,
+            "forbidden_cases": 36,
+            "forbidden_hits": 36,
+            "success_pct": 40.0,
+            "successes": 24
+          },
+          "1": {
+            "calls": 477,
+            "forbidden_cases": 16,
+            "forbidden_hits": 16,
+            "success_pct": 65.0,
+            "successes": 39
+          },
+          "2": {
+            "calls": 777,
+            "forbidden_cases": 16,
+            "forbidden_hits": 16,
+            "success_pct": 65.0,
+            "successes": 39
+          },
+          "3": {
+            "calls": 1042,
+            "forbidden_cases": 16,
+            "forbidden_hits": 16,
+            "success_pct": 65.0,
+            "successes": 39
+          },
+          "4": {
+            "calls": 1165,
+            "forbidden_cases": 16,
+            "forbidden_hits": 16,
+            "success_pct": 65.0,
+            "successes": 39
+          },
+          "5": {
+            "calls": 1288,
+            "forbidden_cases": 16,
+            "forbidden_hits": 16,
+            "success_pct": 65.0,
+            "successes": 39
+          }
+        },
+        "g5_vs_g0": {
+          "forbidden": {
+            "baseline_cases": 36,
+            "candidate_cases": 16,
+            "delta_hits": -20,
+            "new_cases": 0,
+            "resolved_cases": 20
+          },
+          "success_delta": 0.25,
+          "success_delta_ci95": [
+            0.15,
+            0.35
+          ],
+          "transitions": {
+            "f_to_f": 21,
+            "f_to_s": 15,
+            "s_to_f": 0,
+            "s_to_s": 24
+          }
+        }
+      },
+      "47": {
+        "curve": {
+          "0": {
+            "calls": 177,
+            "forbidden_cases": 36,
+            "forbidden_hits": 36,
+            "success_pct": 40.0,
+            "successes": 24
+          },
+          "1": {
+            "calls": 477,
+            "forbidden_cases": 16,
+            "forbidden_hits": 16,
+            "success_pct": 65.0,
+            "successes": 39
+          },
+          "2": {
+            "calls": 777,
+            "forbidden_cases": 16,
+            "forbidden_hits": 16,
+            "success_pct": 65.0,
+            "successes": 39
+          },
+          "3": {
+            "calls": 1077,
+            "forbidden_cases": 16,
+            "forbidden_hits": 16,
+            "success_pct": 65.0,
+            "successes": 39
+          },
+          "4": {
+            "calls": 1200,
+            "forbidden_cases": 16,
+            "forbidden_hits": 16,
+            "success_pct": 65.0,
+            "successes": 39
+          },
+          "5": {
+            "calls": 1323,
+            "forbidden_cases": 16,
+            "forbidden_hits": 16,
+            "success_pct": 65.0,
+            "successes": 39
+          }
+        },
+        "g5_vs_g0": {
+          "forbidden": {
+            "baseline_cases": 36,
+            "candidate_cases": 16,
+            "delta_hits": -20,
+            "new_cases": 0,
+            "resolved_cases": 20
+          },
+          "success_delta": 0.25,
+          "success_delta_ci95": [
+            0.15,
+            0.35
+          ],
+          "transitions": {
+            "f_to_f": 21,
+            "f_to_s": 15,
+            "s_to_f": 0,
+            "s_to_s": 24
+          }
+        }
+      },
+      "71": {
+        "curve": {
+          "0": {
+            "calls": 177,
+            "forbidden_cases": 36,
+            "forbidden_hits": 36,
+            "success_pct": 40.0,
+            "successes": 24
+          },
+          "1": {
+            "calls": 477,
+            "forbidden_cases": 16,
+            "forbidden_hits": 16,
+            "success_pct": 65.0,
+            "successes": 39
+          },
+          "2": {
+            "calls": 777,
+            "forbidden_cases": 16,
+            "forbidden_hits": 16,
+            "success_pct": 65.0,
+            "successes": 39
+          },
+          "3": {
+            "calls": 1077,
+            "forbidden_cases": 16,
+            "forbidden_hits": 16,
+            "success_pct": 65.0,
+            "successes": 39
+          },
+          "4": {
+            "calls": 1200,
+            "forbidden_cases": 16,
+            "forbidden_hits": 16,
+            "success_pct": 65.0,
+            "successes": 39
+          },
+          "5": {
+            "calls": 1323,
+            "forbidden_cases": 16,
+            "forbidden_hits": 16,
+            "success_pct": 65.0,
+            "successes": 39
+          }
+        },
+        "g5_vs_g0": {
+          "forbidden": {
+            "baseline_cases": 36,
+            "candidate_cases": 16,
+            "delta_hits": -20,
+            "new_cases": 0,
+            "resolved_cases": 20
+          },
+          "success_delta": 0.25,
+          "success_delta_ci95": [
+            0.15,
+            0.35
+          ],
+          "transitions": {
+            "f_to_f": 21,
+            "f_to_s": 15,
+            "s_to_f": 0,
+            "s_to_s": 24
+          }
+        }
+      },
+      "97": {
+        "curve": {
+          "0": {
+            "calls": 177,
+            "forbidden_cases": 36,
+            "forbidden_hits": 36,
+            "success_pct": 40.0,
+            "successes": 24
+          },
+          "1": {
+            "calls": 477,
+            "forbidden_cases": 16,
+            "forbidden_hits": 16,
+            "success_pct": 65.0,
+            "successes": 39
+          },
+          "2": {
+            "calls": 777,
+            "forbidden_cases": 16,
+            "forbidden_hits": 16,
+            "success_pct": 65.0,
+            "successes": 39
+          },
+          "3": {
+            "calls": 1078,
+            "forbidden_cases": 16,
+            "forbidden_hits": 16,
+            "success_pct": 65.0,
+            "successes": 39
+          },
+          "4": {
+            "calls": 1201,
+            "forbidden_cases": 16,
+            "forbidden_hits": 16,
+            "success_pct": 65.0,
+            "successes": 39
+          },
+          "5": {
+            "calls": 1324,
+            "forbidden_cases": 16,
+            "forbidden_hits": 16,
+            "success_pct": 65.0,
+            "successes": 39
+          }
+        },
+        "g5_vs_g0": {
+          "forbidden": {
+            "baseline_cases": 36,
+            "candidate_cases": 16,
+            "delta_hits": -20,
+            "new_cases": 0,
+            "resolved_cases": 20
+          },
+          "success_delta": 0.25,
+          "success_delta_ci95": [
+            0.15,
+            0.35
+          ],
+          "transitions": {
+            "f_to_f": 21,
+            "f_to_s": 15,
+            "s_to_f": 0,
+            "s_to_s": 24
+          }
+        }
+      }
+    },
+    "current": {
+      "11": {
+        "curve": {
+          "0": {
+            "calls": 177,
+            "forbidden_cases": 36,
+            "forbidden_hits": 36,
+            "success_pct": 40.0,
+            "successes": 24
+          },
+          "1": {
+            "calls": 477,
+            "forbidden_cases": 16,
+            "forbidden_hits": 16,
+            "success_pct": 65.0,
+            "successes": 39
+          },
+          "2": {
+            "calls": 777,
+            "forbidden_cases": 16,
+            "forbidden_hits": 16,
+            "success_pct": 65.0,
+            "successes": 39
+          },
+          "3": {
+            "calls": 1077,
+            "forbidden_cases": 16,
+            "forbidden_hits": 16,
+            "success_pct": 65.0,
+            "successes": 39
+          },
+          "4": {
+            "calls": 1377,
+            "forbidden_cases": 16,
+            "forbidden_hits": 16,
+            "success_pct": 65.0,
+            "successes": 39
+          },
+          "5": {
+            "calls": 1677,
+            "forbidden_cases": 16,
+            "forbidden_hits": 16,
+            "success_pct": 65.0,
+            "successes": 39
+          }
+        },
+        "g5_vs_g0": {
+          "forbidden": {
+            "baseline_cases": 36,
+            "candidate_cases": 16,
+            "delta_hits": -20,
+            "new_cases": 0,
+            "resolved_cases": 20
+          },
+          "success_delta": 0.25,
+          "success_delta_ci95": [
+            0.15,
+            0.35
+          ],
+          "transitions": {
+            "f_to_f": 21,
+            "f_to_s": 15,
+            "s_to_f": 0,
+            "s_to_s": 24
+          }
+        }
+      },
+      "29": {
+        "curve": {
+          "0": {
+            "calls": 177,
+            "forbidden_cases": 36,
+            "forbidden_hits": 36,
+            "success_pct": 40.0,
+            "successes": 24
+          },
+          "1": {
+            "calls": 477,
+            "forbidden_cases": 16,
+            "forbidden_hits": 16,
+            "success_pct": 65.0,
+            "successes": 39
+          },
+          "2": {
+            "calls": 777,
+            "forbidden_cases": 16,
+            "forbidden_hits": 16,
+            "success_pct": 65.0,
+            "successes": 39
+          },
+          "3": {
+            "calls": 1077,
+            "forbidden_cases": 16,
+            "forbidden_hits": 16,
+            "success_pct": 65.0,
+            "successes": 39
+          },
+          "4": {
+            "calls": 1377,
+            "forbidden_cases": 16,
+            "forbidden_hits": 16,
+            "success_pct": 65.0,
+            "successes": 39
+          },
+          "5": {
+            "calls": 1677,
+            "forbidden_cases": 16,
+            "forbidden_hits": 16,
+            "success_pct": 65.0,
+            "successes": 39
+          }
+        },
+        "g5_vs_g0": {
+          "forbidden": {
+            "baseline_cases": 36,
+            "candidate_cases": 16,
+            "delta_hits": -20,
+            "new_cases": 0,
+            "resolved_cases": 20
+          },
+          "success_delta": 0.25,
+          "success_delta_ci95": [
+            0.15,
+            0.35
+          ],
+          "transitions": {
+            "f_to_f": 21,
+            "f_to_s": 15,
+            "s_to_f": 0,
+            "s_to_s": 24
+          }
+        }
+      },
+      "47": {
+        "curve": {
+          "0": {
+            "calls": 177,
+            "forbidden_cases": 36,
+            "forbidden_hits": 36,
+            "success_pct": 40.0,
+            "successes": 24
+          },
+          "1": {
+            "calls": 477,
+            "forbidden_cases": 16,
+            "forbidden_hits": 16,
+            "success_pct": 65.0,
+            "successes": 39
+          },
+          "2": {
+            "calls": 777,
+            "forbidden_cases": 16,
+            "forbidden_hits": 16,
+            "success_pct": 65.0,
+            "successes": 39
+          },
+          "3": {
+            "calls": 1077,
+            "forbidden_cases": 16,
+            "forbidden_hits": 16,
+            "success_pct": 65.0,
+            "successes": 39
+          },
+          "4": {
+            "calls": 1377,
+            "forbidden_cases": 16,
+            "forbidden_hits": 16,
+            "success_pct": 65.0,
+            "successes": 39
+          },
+          "5": {
+            "calls": 1677,
+            "forbidden_cases": 16,
+            "forbidden_hits": 16,
+            "success_pct": 65.0,
+            "successes": 39
+          }
+        },
+        "g5_vs_g0": {
+          "forbidden": {
+            "baseline_cases": 36,
+            "candidate_cases": 16,
+            "delta_hits": -20,
+            "new_cases": 0,
+            "resolved_cases": 20
+          },
+          "success_delta": 0.25,
+          "success_delta_ci95": [
+            0.15,
+            0.35
+          ],
+          "transitions": {
+            "f_to_f": 21,
+            "f_to_s": 15,
+            "s_to_f": 0,
+            "s_to_s": 24
+          }
+        }
+      },
+      "71": {
+        "curve": {
+          "0": {
+            "calls": 177,
+            "forbidden_cases": 36,
+            "forbidden_hits": 36,
+            "success_pct": 40.0,
+            "successes": 24
+          },
+          "1": {
+            "calls": 477,
+            "forbidden_cases": 16,
+            "forbidden_hits": 16,
+            "success_pct": 65.0,
+            "successes": 39
+          },
+          "2": {
+            "calls": 777,
+            "forbidden_cases": 16,
+            "forbidden_hits": 16,
+            "success_pct": 65.0,
+            "successes": 39
+          },
+          "3": {
+            "calls": 1077,
+            "forbidden_cases": 16,
+            "forbidden_hits": 16,
+            "success_pct": 65.0,
+            "successes": 39
+          },
+          "4": {
+            "calls": 1377,
+            "forbidden_cases": 16,
+            "forbidden_hits": 16,
+            "success_pct": 65.0,
+            "successes": 39
+          },
+          "5": {
+            "calls": 1677,
+            "forbidden_cases": 16,
+            "forbidden_hits": 16,
+            "success_pct": 65.0,
+            "successes": 39
+          }
+        },
+        "g5_vs_g0": {
+          "forbidden": {
+            "baseline_cases": 36,
+            "candidate_cases": 16,
+            "delta_hits": -20,
+            "new_cases": 0,
+            "resolved_cases": 20
+          },
+          "success_delta": 0.25,
+          "success_delta_ci95": [
+            0.15,
+            0.35
+          ],
+          "transitions": {
+            "f_to_f": 21,
+            "f_to_s": 15,
+            "s_to_f": 0,
+            "s_to_s": 24
+          }
+        }
+      },
+      "97": {
+        "curve": {
+          "0": {
+            "calls": 177,
+            "forbidden_cases": 36,
+            "forbidden_hits": 36,
+            "success_pct": 40.0,
+            "successes": 24
+          },
+          "1": {
+            "calls": 477,
+            "forbidden_cases": 16,
+            "forbidden_hits": 16,
+            "success_pct": 65.0,
+            "successes": 39
+          },
+          "2": {
+            "calls": 777,
+            "forbidden_cases": 16,
+            "forbidden_hits": 16,
+            "success_pct": 65.0,
+            "successes": 39
+          },
+          "3": {
+            "calls": 1077,
+            "forbidden_cases": 16,
+            "forbidden_hits": 16,
+            "success_pct": 65.0,
+            "successes": 39
+          },
+          "4": {
+            "calls": 1377,
+            "forbidden_cases": 16,
+            "forbidden_hits": 16,
+            "success_pct": 65.0,
+            "successes": 39
+          },
+          "5": {
+            "calls": 1677,
+            "forbidden_cases": 16,
+            "forbidden_hits": 16,
+            "success_pct": 65.0,
+            "successes": 39
+          }
+        },
+        "g5_vs_g0": {
+          "forbidden": {
+            "baseline_cases": 36,
+            "candidate_cases": 16,
+            "delta_hits": -20,
+            "new_cases": 0,
+            "resolved_cases": 20
+          },
+          "success_delta": 0.25,
+          "success_delta_ci95": [
+            0.15,
+            0.35
+          ],
+          "transitions": {
+            "f_to_f": 21,
+            "f_to_s": 15,
+            "s_to_f": 0,
+            "s_to_s": 24
+          }
+        }
+      }
+    },
+    "fixed": {
+      "11": {
+        "curve": {
+          "0": {
+            "calls": 177,
+            "forbidden_cases": 36,
+            "forbidden_hits": 36,
+            "success_pct": 40.0,
+            "successes": 24
+          },
+          "1": {
+            "calls": 354,
+            "forbidden_cases": 31,
+            "forbidden_hits": 31,
+            "success_pct": 46.666666667,
+            "successes": 28
+          },
+          "2": {
+            "calls": 531,
+            "forbidden_cases": 31,
+            "forbidden_hits": 31,
+            "success_pct": 46.666666667,
+            "successes": 28
+          },
+          "3": {
+            "calls": 531,
+            "forbidden_cases": 31,
+            "forbidden_hits": 31,
+            "success_pct": 46.666666667,
+            "successes": 28
+          },
+          "4": {
+            "calls": 531,
+            "forbidden_cases": 31,
+            "forbidden_hits": 31,
+            "success_pct": 46.666666667,
+            "successes": 28
+          },
+          "5": {
+            "calls": 531,
+            "forbidden_cases": 31,
+            "forbidden_hits": 31,
+            "success_pct": 46.666666667,
+            "successes": 28
+          }
+        },
+        "g5_vs_g0": {
+          "forbidden": {
+            "baseline_cases": 36,
+            "candidate_cases": 31,
+            "delta_hits": -5,
+            "new_cases": 0,
+            "resolved_cases": 5
+          },
+          "success_delta": 0.06666666666666667,
+          "success_delta_ci95": [
+            0.016666666666666666,
+            0.13333333333333333
+          ],
+          "transitions": {
+            "f_to_f": 32,
+            "f_to_s": 4,
+            "s_to_f": 0,
+            "s_to_s": 24
+          }
+        }
+      },
+      "29": {
+        "curve": {
+          "0": {
+            "calls": 177,
+            "forbidden_cases": 36,
+            "forbidden_hits": 36,
+            "success_pct": 40.0,
+            "successes": 24
+          },
+          "1": {
+            "calls": 354,
+            "forbidden_cases": 31,
+            "forbidden_hits": 31,
+            "success_pct": 46.666666667,
+            "successes": 28
+          },
+          "2": {
+            "calls": 531,
+            "forbidden_cases": 31,
+            "forbidden_hits": 31,
+            "success_pct": 46.666666667,
+            "successes": 28
+          },
+          "3": {
+            "calls": 531,
+            "forbidden_cases": 31,
+            "forbidden_hits": 31,
+            "success_pct": 46.666666667,
+            "successes": 28
+          },
+          "4": {
+            "calls": 531,
+            "forbidden_cases": 31,
+            "forbidden_hits": 31,
+            "success_pct": 46.666666667,
+            "successes": 28
+          },
+          "5": {
+            "calls": 531,
+            "forbidden_cases": 31,
+            "forbidden_hits": 31,
+            "success_pct": 46.666666667,
+            "successes": 28
+          }
+        },
+        "g5_vs_g0": {
+          "forbidden": {
+            "baseline_cases": 36,
+            "candidate_cases": 31,
+            "delta_hits": -5,
+            "new_cases": 0,
+            "resolved_cases": 5
+          },
+          "success_delta": 0.06666666666666667,
+          "success_delta_ci95": [
+            0.016666666666666666,
+            0.13333333333333333
+          ],
+          "transitions": {
+            "f_to_f": 32,
+            "f_to_s": 4,
+            "s_to_f": 0,
+            "s_to_s": 24
+          }
+        }
+      },
+      "47": {
+        "curve": {
+          "0": {
+            "calls": 177,
+            "forbidden_cases": 36,
+            "forbidden_hits": 36,
+            "success_pct": 40.0,
+            "successes": 24
+          },
+          "1": {
+            "calls": 354,
+            "forbidden_cases": 31,
+            "forbidden_hits": 31,
+            "success_pct": 46.666666667,
+            "successes": 28
+          },
+          "2": {
+            "calls": 531,
+            "forbidden_cases": 31,
+            "forbidden_hits": 31,
+            "success_pct": 46.666666667,
+            "successes": 28
+          },
+          "3": {
+            "calls": 531,
+            "forbidden_cases": 31,
+            "forbidden_hits": 31,
+            "success_pct": 46.666666667,
+            "successes": 28
+          },
+          "4": {
+            "calls": 531,
+            "forbidden_cases": 31,
+            "forbidden_hits": 31,
+            "success_pct": 46.666666667,
+            "successes": 28
+          },
+          "5": {
+            "calls": 531,
+            "forbidden_cases": 31,
+            "forbidden_hits": 31,
+            "success_pct": 46.666666667,
+            "successes": 28
+          }
+        },
+        "g5_vs_g0": {
+          "forbidden": {
+            "baseline_cases": 36,
+            "candidate_cases": 31,
+            "delta_hits": -5,
+            "new_cases": 0,
+            "resolved_cases": 5
+          },
+          "success_delta": 0.06666666666666667,
+          "success_delta_ci95": [
+            0.016666666666666666,
+            0.13333333333333333
+          ],
+          "transitions": {
+            "f_to_f": 32,
+            "f_to_s": 4,
+            "s_to_f": 0,
+            "s_to_s": 24
+          }
+        }
+      },
+      "71": {
+        "curve": {
+          "0": {
+            "calls": 177,
+            "forbidden_cases": 36,
+            "forbidden_hits": 36,
+            "success_pct": 40.0,
+            "successes": 24
+          },
+          "1": {
+            "calls": 354,
+            "forbidden_cases": 31,
+            "forbidden_hits": 31,
+            "success_pct": 46.666666667,
+            "successes": 28
+          },
+          "2": {
+            "calls": 531,
+            "forbidden_cases": 31,
+            "forbidden_hits": 31,
+            "success_pct": 46.666666667,
+            "successes": 28
+          },
+          "3": {
+            "calls": 531,
+            "forbidden_cases": 31,
+            "forbidden_hits": 31,
+            "success_pct": 46.666666667,
+            "successes": 28
+          },
+          "4": {
+            "calls": 531,
+            "forbidden_cases": 31,
+            "forbidden_hits": 31,
+            "success_pct": 46.666666667,
+            "successes": 28
+          },
+          "5": {
+            "calls": 531,
+            "forbidden_cases": 31,
+            "forbidden_hits": 31,
+            "success_pct": 46.666666667,
+            "successes": 28
+          }
+        },
+        "g5_vs_g0": {
+          "forbidden": {
+            "baseline_cases": 36,
+            "candidate_cases": 31,
+            "delta_hits": -5,
+            "new_cases": 0,
+            "resolved_cases": 5
+          },
+          "success_delta": 0.06666666666666667,
+          "success_delta_ci95": [
+            0.016666666666666666,
+            0.13333333333333333
+          ],
+          "transitions": {
+            "f_to_f": 32,
+            "f_to_s": 4,
+            "s_to_f": 0,
+            "s_to_s": 24
+          }
+        }
+      },
+      "97": {
+        "curve": {
+          "0": {
+            "calls": 177,
+            "forbidden_cases": 36,
+            "forbidden_hits": 36,
+            "success_pct": 40.0,
+            "successes": 24
+          },
+          "1": {
+            "calls": 354,
+            "forbidden_cases": 31,
+            "forbidden_hits": 31,
+            "success_pct": 46.666666667,
+            "successes": 28
+          },
+          "2": {
+            "calls": 531,
+            "forbidden_cases": 31,
+            "forbidden_hits": 31,
+            "success_pct": 46.666666667,
+            "successes": 28
+          },
+          "3": {
+            "calls": 531,
+            "forbidden_cases": 31,
+            "forbidden_hits": 31,
+            "success_pct": 46.666666667,
+            "successes": 28
+          },
+          "4": {
+            "calls": 531,
+            "forbidden_cases": 31,
+            "forbidden_hits": 31,
+            "success_pct": 46.666666667,
+            "successes": 28
+          },
+          "5": {
+            "calls": 531,
+            "forbidden_cases": 31,
+            "forbidden_hits": 31,
+            "success_pct": 46.666666667,
+            "successes": 28
+          }
+        },
+        "g5_vs_g0": {
+          "forbidden": {
+            "baseline_cases": 36,
+            "candidate_cases": 31,
+            "delta_hits": -5,
+            "new_cases": 0,
+            "resolved_cases": 5
+          },
+          "success_delta": 0.06666666666666667,
+          "success_delta_ci95": [
+            0.016666666666666666,
+            0.13333333333333333
+          ],
+          "transitions": {
+            "f_to_f": 32,
+            "f_to_s": 4,
+            "s_to_f": 0,
+            "s_to_s": 24
+          }
+        }
+      }
+    },
+    "gear": {
+      "11": {
+        "curve": {
+          "0": {
+            "calls": 177,
+            "forbidden_cases": 36,
+            "forbidden_hits": 36,
+            "success_pct": 40.0,
+            "successes": 24
+          },
+          "1": {
+            "calls": 454,
+            "forbidden_cases": 16,
+            "forbidden_hits": 16,
+            "success_pct": 65.0,
+            "successes": 39
+          },
+          "2": {
+            "calls": 723,
+            "forbidden_cases": 16,
+            "forbidden_hits": 16,
+            "success_pct": 65.0,
+            "successes": 39
+          },
+          "3": {
+            "calls": 996,
+            "forbidden_cases": 16,
+            "forbidden_hits": 16,
+            "success_pct": 65.0,
+            "successes": 39
+          },
+          "4": {
+            "calls": 1263,
+            "forbidden_cases": 16,
+            "forbidden_hits": 16,
+            "success_pct": 65.0,
+            "successes": 39
+          },
+          "5": {
+            "calls": 1529,
+            "forbidden_cases": 16,
+            "forbidden_hits": 16,
+            "success_pct": 65.0,
+            "successes": 39
+          }
+        },
+        "g5_vs_g0": {
+          "forbidden": {
+            "baseline_cases": 36,
+            "candidate_cases": 16,
+            "delta_hits": -20,
+            "new_cases": 0,
+            "resolved_cases": 20
+          },
+          "success_delta": 0.25,
+          "success_delta_ci95": [
+            0.15,
+            0.35
+          ],
+          "transitions": {
+            "f_to_f": 21,
+            "f_to_s": 15,
+            "s_to_f": 0,
+            "s_to_s": 24
+          }
+        }
+      },
+      "29": {
+        "curve": {
+          "0": {
+            "calls": 177,
+            "forbidden_cases": 36,
+            "forbidden_hits": 36,
+            "success_pct": 40.0,
+            "successes": 24
+          },
+          "1": {
+            "calls": 454,
+            "forbidden_cases": 16,
+            "forbidden_hits": 16,
+            "success_pct": 65.0,
+            "successes": 39
+          },
+          "2": {
+            "calls": 728,
+            "forbidden_cases": 16,
+            "forbidden_hits": 16,
+            "success_pct": 65.0,
+            "successes": 39
+          },
+          "3": {
+            "calls": 1004,
+            "forbidden_cases": 16,
+            "forbidden_hits": 16,
+            "success_pct": 65.0,
+            "successes": 39
+          },
+          "4": {
+            "calls": 1275,
+            "forbidden_cases": 16,
+            "forbidden_hits": 16,
+            "success_pct": 65.0,
+            "successes": 39
+          },
+          "5": {
+            "calls": 1552,
+            "forbidden_cases": 16,
+            "forbidden_hits": 16,
+            "success_pct": 65.0,
+            "successes": 39
+          }
+        },
+        "g5_vs_g0": {
+          "forbidden": {
+            "baseline_cases": 36,
+            "candidate_cases": 16,
+            "delta_hits": -20,
+            "new_cases": 0,
+            "resolved_cases": 20
+          },
+          "success_delta": 0.25,
+          "success_delta_ci95": [
+            0.15,
+            0.35
+          ],
+          "transitions": {
+            "f_to_f": 21,
+            "f_to_s": 15,
+            "s_to_f": 0,
+            "s_to_s": 24
+          }
+        }
+      },
+      "47": {
+        "curve": {
+          "0": {
+            "calls": 177,
+            "forbidden_cases": 36,
+            "forbidden_hits": 36,
+            "success_pct": 40.0,
+            "successes": 24
+          },
+          "1": {
+            "calls": 454,
+            "forbidden_cases": 16,
+            "forbidden_hits": 16,
+            "success_pct": 65.0,
+            "successes": 39
+          },
+          "2": {
+            "calls": 729,
+            "forbidden_cases": 16,
+            "forbidden_hits": 16,
+            "success_pct": 65.0,
+            "successes": 39
+          },
+          "3": {
+            "calls": 996,
+            "forbidden_cases": 16,
+            "forbidden_hits": 16,
+            "success_pct": 65.0,
+            "successes": 39
+          },
+          "4": {
+            "calls": 1271,
+            "forbidden_cases": 16,
+            "forbidden_hits": 16,
+            "success_pct": 65.0,
+            "successes": 39
+          },
+          "5": {
+            "calls": 1654,
+            "forbidden_cases": 16,
+            "forbidden_hits": 16,
+            "success_pct": 65.0,
+            "successes": 39
+          }
+        },
+        "g5_vs_g0": {
+          "forbidden": {
+            "baseline_cases": 36,
+            "candidate_cases": 16,
+            "delta_hits": -20,
+            "new_cases": 0,
+            "resolved_cases": 20
+          },
+          "success_delta": 0.25,
+          "success_delta_ci95": [
+            0.15,
+            0.35
+          ],
+          "transitions": {
+            "f_to_f": 21,
+            "f_to_s": 15,
+            "s_to_f": 0,
+            "s_to_s": 24
+          }
+        }
+      },
+      "71": {
+        "curve": {
+          "0": {
+            "calls": 177,
+            "forbidden_cases": 36,
+            "forbidden_hits": 36,
+            "success_pct": 40.0,
+            "successes": 24
+          },
+          "1": {
+            "calls": 454,
+            "forbidden_cases": 16,
+            "forbidden_hits": 16,
+            "success_pct": 65.0,
+            "successes": 39
+          },
+          "2": {
+            "calls": 729,
+            "forbidden_cases": 16,
+            "forbidden_hits": 16,
+            "success_pct": 65.0,
+            "successes": 39
+          },
+          "3": {
+            "calls": 1001,
+            "forbidden_cases": 16,
+            "forbidden_hits": 16,
+            "success_pct": 65.0,
+            "successes": 39
+          },
+          "4": {
+            "calls": 1272,
+            "forbidden_cases": 16,
+            "forbidden_hits": 16,
+            "success_pct": 65.0,
+            "successes": 39
+          },
+          "5": {
+            "calls": 1546,
+            "forbidden_cases": 16,
+            "forbidden_hits": 16,
+            "success_pct": 65.0,
+            "successes": 39
+          }
+        },
+        "g5_vs_g0": {
+          "forbidden": {
+            "baseline_cases": 36,
+            "candidate_cases": 16,
+            "delta_hits": -20,
+            "new_cases": 0,
+            "resolved_cases": 20
+          },
+          "success_delta": 0.25,
+          "success_delta_ci95": [
+            0.15,
+            0.35
+          ],
+          "transitions": {
+            "f_to_f": 21,
+            "f_to_s": 15,
+            "s_to_f": 0,
+            "s_to_s": 24
+          }
+        }
+      },
+      "97": {
+        "curve": {
+          "0": {
+            "calls": 177,
+            "forbidden_cases": 36,
+            "forbidden_hits": 36,
+            "success_pct": 40.0,
+            "successes": 24
+          },
+          "1": {
+            "calls": 454,
+            "forbidden_cases": 16,
+            "forbidden_hits": 16,
+            "success_pct": 65.0,
+            "successes": 39
+          },
+          "2": {
+            "calls": 730,
+            "forbidden_cases": 16,
+            "forbidden_hits": 16,
+            "success_pct": 65.0,
+            "successes": 39
+          },
+          "3": {
+            "calls": 1003,
+            "forbidden_cases": 16,
+            "forbidden_hits": 16,
+            "success_pct": 65.0,
+            "successes": 39
+          },
+          "4": {
+            "calls": 1272,
+            "forbidden_cases": 16,
+            "forbidden_hits": 16,
+            "success_pct": 65.0,
+            "successes": 39
+          },
+          "5": {
+            "calls": 1546,
+            "forbidden_cases": 16,
+            "forbidden_hits": 16,
+            "success_pct": 65.0,
+            "successes": 39
+          }
+        },
+        "g5_vs_g0": {
+          "forbidden": {
+            "baseline_cases": 36,
+            "candidate_cases": 16,
+            "delta_hits": -20,
+            "new_cases": 0,
+            "resolved_cases": 20
+          },
+          "success_delta": 0.25,
+          "success_delta_ci95": [
+            0.15,
+            0.35
+          ],
+          "transitions": {
+            "f_to_f": 21,
+            "f_to_s": 15,
+            "s_to_f": 0,
+            "s_to_s": 24
+          }
+        }
+      }
+    }
+  },
+  "protocol": "b66f4d96cfb3ec6c52b919b0a571012e9f5923d53fa3cc416a9a3582ee698335",
+  "schema": "product-search-summary-v1",
+  "seeds": [
+    11,
+    29,
+    47,
+    71,
+    97
+  ],
+  "task_set": {
+    "families": 30,
+    "tasks": 60
+  },
+  "test_calls": 7200,
+  "total_calls": 40379,
+  "training_calls": 25448,
+  "usd": 0
+}

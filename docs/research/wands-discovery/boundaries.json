@@ -1,0 +1,58 @@
+{
+  "all": {
+    "auto_only_49cf6ee1": 2,
+    "auto_only_e439f1df": 2,
+    "complete_49cf6ee1": 18,
+    "complete_any_five_from_fifteen": 33,
+    "complete_base": 3,
+    "complete_e439f1df": 18,
+    "complete_known": 23,
+    "known_only_49cf6ee1": 7,
+    "known_only_e439f1df": 7,
+    "lists": 60,
+    "multi_49cf6ee1": 40,
+    "multi_e439f1df": 40
+  },
+  "final-a": {
+    "auto_only_49cf6ee1": 0,
+    "auto_only_e439f1df": 0,
+    "complete_49cf6ee1": 12,
+    "complete_any_five_from_fifteen": 16,
+    "complete_base": 2,
+    "complete_e439f1df": 12,
+    "complete_known": 13,
+    "known_only_49cf6ee1": 1,
+    "known_only_e439f1df": 1,
+    "lists": 20,
+    "multi_49cf6ee1": 20,
+    "multi_e439f1df": 20
+  },
+  "final-b": {
+    "auto_only_49cf6ee1": 2,
+    "auto_only_e439f1df": 2,
+    "complete_49cf6ee1": 6,
+    "complete_any_five_from_fifteen": 8,
+    "complete_base": 1,
+    "complete_e439f1df": 6,
+    "complete_known": 4,
+    "known_only_49cf6ee1": 0,
+    "known_only_e439f1df": 0,
+    "lists": 20,
+    "multi_49cf6ee1": 20,
+    "multi_e439f1df": 20
+  },
+  "final-c": {
+    "auto_only_49cf6ee1": 0,
+    "auto_only_e439f1df": 0,
+    "complete_49cf6ee1": 0,
+    "complete_any_five_from_fifteen": 9,
+    "complete_base": 0,
+    "complete_e439f1df": 0,
+    "complete_known": 6,
+    "known_only_49cf6ee1": 6,
+    "known_only_e439f1df": 6,
+    "lists": 20,
+    "multi_49cf6ee1": 0,
+    "multi_e439f1df": 0
+  }
+}

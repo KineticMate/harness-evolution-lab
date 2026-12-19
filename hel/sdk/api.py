@@ -8,7 +8,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from hel.control.policy import load_gate
+from hel.control.policy import Objective, load_gate
 from hel.core.adapter import AgentAdapter, get_adapter, register
 from hel.core.harness import Harness
 from hel.core.harness import load_harness as _load_harness
@@ -220,7 +220,14 @@ def report(
 
 
 def evolve(
-    harness: Harness, dev: Dataset, selection: Dataset, recipe_id: str = "default-v1"
+    harness: Harness,
+    dev: Dataset,
+    selection: Dataset,
+    recipe_id: str = "default-v1",
+    *,
+    objective: Objective | None = None,
+    compose: bool = False,
+    probe_dev: bool = False,
 ) -> EvolutionResult:
     _require_local(harness)
     from hel.adapters import PROPOSERS
@@ -239,7 +246,9 @@ def evolve(
         dev,
         selection,
         proposer,
-        load_gate(),
+        load_gate(objective=objective),
+        compose=compose,
+        probe_dev=probe_dev,
         screening=recipe.recipe.screening,
         recipe=recipe,
     )

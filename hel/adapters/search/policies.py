@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 from hel.core.harness import Harness
 
@@ -22,6 +22,7 @@ class _Policy(BaseModel):
 
 
 class RewritePolicy(_Policy):
+    context_mode: Literal["always", "focused", "sparse"] = "always"
     expansions: dict[str, list[str]] = Field(default_factory=dict)
     expansion_weight: float = Field(0.5, ge=0.0, le=1.0)
     max_expansion_terms: int = Field(8, ge=0, le=16)
@@ -46,19 +47,49 @@ class RoutingPolicy(_Policy):
     generic_cues: list[str] = Field(default_factory=list)
 
 
+Marker = Annotated[
+    str, StringConstraints(pattern=r"^[a-z]{1,24}( [a-z]{1,24}){0,2}$", max_length=74)
+]
+
+
+class SpanRule(_Policy):
+    markers: list[Marker] = Field(min_length=1, max_length=8)
+    phase: Literal["query", "results"]
+    width: int = Field(strict=True, ge=1, le=8)
+    protect_shared: bool = Field(strict=True)
+    protect_intent: Literal["off", "best", "ties"] = "off"
+
+
 class ConstraintPolicy(_Policy):
+    span_rule: SpanRule | None = None
     negation_handling: Literal["off", "filter"] = "off"
     negation_cues: list[str] = Field(default_factory=lambda: ["without", "no", "not", "non"])
     suffix_cues: list[str] = Field(default_factory=lambda: ["free"])
     match_fields: list[Literal["material", "title"]] = ["material", "title"]
 
 
+class ExecutionPolicy(_Policy):
+    split: Literal["clauses", "punctuation", "windows", "intent", "catalog"]
+    calls: int = Field(strict=True, ge=2, le=4)
+    merge: Literal["round_robin", "score", "rrf", "protected", "adaptive"]
+
+    @property
+    def needs_original(self) -> bool:
+        return self.merge == "protected" or self.split == "catalog"
+
+    @property
+    def part_limit(self) -> int:
+        return self.calls - int(self.needs_original)
+
+
 class RetrievalPolicy(_Policy):
+    intent_ranking: Literal["off", "coverage"] = "off"
     k1: float = Field(1.2, ge=0.1, le=3.0)
     b: float = Field(0.75, ge=0.0, le=1.0)
     field_weights: dict[Literal["title", "category", "description", "attributes"], float]
     candidate_pool: int = Field(20, ge=5, le=50)
     top_k: int = Field(5, ge=1, le=5)  # the product surface shows five results
+    execution: ExecutionPolicy | None = None
 
 
 class FallbackPolicy(_Policy):

@@ -1,0 +1,25 @@
+{
+  "base_harness_sha": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+  "edits": {
+    "policies/constraints.yaml": "negation_handling: filter\nnegation_cues: [without, 'no', not, non]\nsuffix_cues: [free]\nmatch_fields: [material, title]\nspan_rule:\n  markers: [not, instead of, rather than]\n  phase: results\n  width: 4\n  protect_shared: true\n"
+  },
+  "evidence_trace_ids": [
+    "p14c-c06a580c1c3f-negative_constraint.mailers_plastic.2",
+    "p14c-c06a580c1c3f-psv1.contrast.machine_not_hand.2",
+    "p14c-c06a580c1c3f-psv1.contrast.lever_not_ring.2",
+    "p14c-c06a580c1c3f-psv1.contrast.gel_not_ballpoint.2",
+    "p14c-c06a580c1c3f-psv1.contrast.cling_not_pallet.2",
+    "p14c-c06a580c1c3f-psv1.contrast.barcode_not_shipping.1",
+    "p14c-c06a580c1c3f-psv1.contrast.barcode_not_shipping.2",
+    "p14c-c06a580c1c3f-psv1.contrast.microfibre_not_wipes.1"
+  ],
+  "hypothesis": "Separate conflicting search terms at recurring DEV boundaries",
+  "mechanism": "induced-span",
+  "predicted_effect": {
+    "expected_delta_pp": 0.0,
+    "metric": "success",
+    "possible_regressions": [],
+    "target_failure": "constraint_lost"
+  },
+  "proposal_id": "span_77ccf10c065e"
+}

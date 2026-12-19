@@ -1,0 +1,477 @@
+{
+  "markers": {
+    "exclude": 5,
+    "instead of": 6,
+    "leave": 3,
+    "not": 18,
+    "omit": 3,
+    "out": 2,
+    "rather than": 5
+  },
+  "trials": [
+    {
+      "extra_tool_calls": 0,
+      "forbidden": 47,
+      "losses": 0,
+      "lost_groups": 0,
+      "lost_relevant": 0,
+      "new_empty": 0,
+      "new_forbidden": 0,
+      "repaired_families": 17,
+      "repairs": 19,
+      "rule": {
+        "markers": [
+          "not",
+          "instead of",
+          "rather than",
+          "exclude",
+          "out",
+          "leave",
+          "omit"
+        ],
+        "phase": "results",
+        "protect_intent": "best",
+        "protect_shared": true,
+        "width": 1
+      },
+      "safe": true,
+      "sha": "81cff051c48b8b8212447cd5c3861ef3abd168d5713d3cb5898abf677a03ab5c",
+      "success": 186,
+      "target_families": 8,
+      "target_wins": 8
+    },
+    {
+      "extra_tool_calls": 0,
+      "forbidden": 47,
+      "losses": 0,
+      "lost_groups": 0,
+      "lost_relevant": 0,
+      "new_empty": 0,
+      "new_forbidden": 0,
+      "repaired_families": 17,
+      "repairs": 19,
+      "rule": {
+        "markers": [
+          "not",
+          "instead of",
+          "rather than",
+          "exclude",
+          "out",
+          "leave",
+          "omit"
+        ],
+        "phase": "results",
+        "protect_intent": "ties",
+        "protect_shared": true,
+        "width": 1
+      },
+      "safe": true,
+      "sha": "11156601b7c513cfe1243fc0552560e310b664d77f7735a2799a4751539e5b20",
+      "success": 186,
+      "target_families": 8,
+      "target_wins": 8
+    },
+    {
+      "extra_tool_calls": 0,
+      "forbidden": 15,
+      "losses": 0,
+      "lost_groups": 0,
+      "lost_relevant": 0,
+      "new_empty": 0,
+      "new_forbidden": 0,
+      "repaired_families": 25,
+      "repairs": 39,
+      "rule": {
+        "markers": [
+          "not",
+          "instead of",
+          "rather than",
+          "exclude",
+          "out",
+          "leave",
+          "omit"
+        ],
+        "phase": "results",
+        "protect_intent": "best",
+        "protect_shared": true,
+        "width": 2
+      },
+      "safe": true,
+      "sha": "020cb1aed7417d9065f15a2120dea6b89d9e8e1951159521e35c2ff423dcb257",
+      "success": 206,
+      "target_families": 14,
+      "target_wins": 19
+    },
+    {
+      "extra_tool_calls": 0,
+      "forbidden": 16,
+      "losses": 0,
+      "lost_groups": 0,
+      "lost_relevant": 0,
+      "new_empty": 0,
+      "new_forbidden": 0,
+      "repaired_families": 24,
+      "repairs": 38,
+      "rule": {
+        "markers": [
+          "not",
+          "instead of",
+          "rather than",
+          "exclude",
+          "out",
+          "leave",
+          "omit"
+        ],
+        "phase": "results",
+        "protect_intent": "ties",
+        "protect_shared": true,
+        "width": 2
+      },
+      "safe": true,
+      "sha": "517945f681cbba879498dc2cf768067695d4cb344bd6bcc5ca8070a310d70216",
+      "success": 205,
+      "target_families": 14,
+      "target_wins": 19
+    },
+    {
+      "extra_tool_calls": 0,
+      "forbidden": 11,
+      "losses": 0,
+      "lost_groups": 0,
+      "lost_relevant": 0,
+      "new_empty": 0,
+      "new_forbidden": 0,
+      "repaired_families": 25,
+      "repairs": 41,
+      "rule": {
+        "markers": [
+          "not",
+          "instead of",
+          "rather than",
+          "exclude",
+          "out",
+          "leave",
+          "omit"
+        ],
+        "phase": "results",
+        "protect_intent": "best",
+        "protect_shared": true,
+        "width": 4
+      },
+      "safe": true,
+      "sha": "74cef62668222256bd9446bbad2bce320a5ce608ebbfa516c9f43c1dc93de1f9",
+      "success": 208,
+      "target_families": 15,
+      "target_wins": 20
+    },
+    {
+      "extra_tool_calls": 0,
+      "forbidden": 12,
+      "losses": 0,
+      "lost_groups": 0,
+      "lost_relevant": 0,
+      "new_empty": 0,
+      "new_forbidden": 0,
+      "repaired_families": 24,
+      "repairs": 40,
+      "rule": {
+        "markers": [
+          "not",
+          "instead of",
+          "rather than",
+          "exclude",
+          "out",
+          "leave",
+          "omit"
+        ],
+        "phase": "results",
+        "protect_intent": "ties",
+        "protect_shared": true,
+        "width": 4
+      },
+      "safe": true,
+      "sha": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "success": 207,
+      "target_families": 15,
+      "target_wins": 20
+    },
+    {
+      "extra_tool_calls": 0,
+      "forbidden": 11,
+      "losses": 0,
+      "lost_groups": 0,
+      "lost_relevant": 0,
+      "new_empty": 0,
+      "new_forbidden": 0,
+      "repaired_families": 25,
+      "repairs": 41,
+      "rule": {
+        "markers": [
+          "not",
+          "instead of",
+          "rather than",
+          "exclude",
+          "out",
+          "leave",
+          "omit"
+        ],
+        "phase": "results",
+        "protect_intent": "best",
+        "protect_shared": true,
+        "width": 8
+      },
+      "safe": true,
+      "sha": "acad663c84f362237b8f48e5587df02934693c4dd88a87987f6d6646b08853ff",
+      "success": 208,
+      "target_families": 15,
+      "target_wins": 20
+    },
+    {
+      "extra_tool_calls": 0,
+      "forbidden": 12,
+      "losses": 0,
+      "lost_groups": 0,
+      "lost_relevant": 0,
+      "new_empty": 0,
+      "new_forbidden": 0,
+      "repaired_families": 24,
+      "repairs": 40,
+      "rule": {
+        "markers": [
+          "not",
+          "instead of",
+          "rather than",
+          "exclude",
+          "out",
+          "leave",
+          "omit"
+        ],
+        "phase": "results",
+        "protect_intent": "ties",
+        "protect_shared": true,
+        "width": 8
+      },
+      "safe": true,
+      "sha": "3c871fa0cc26915f686068f187213805e72d8d42311c1d92877c3c0340405fb1",
+      "success": 207,
+      "target_families": 15,
+      "target_wins": 20
+    },
+    {
+      "extra_tool_calls": 0,
+      "forbidden": 54,
+      "losses": 0,
+      "lost_groups": 0,
+      "lost_relevant": 0,
+      "new_empty": 0,
+      "new_forbidden": 0,
+      "repaired_families": 12,
+      "repairs": 13,
+      "rule": {
+        "markers": [
+          "not",
+          "instead of",
+          "rather than"
+        ],
+        "phase": "results",
+        "protect_intent": "best",
+        "protect_shared": true,
+        "width": 1
+      },
+      "safe": true,
+      "sha": "a5fd4225afabe583bbcdea733348b765182c1992a497974cf86d19fd6fc2b965",
+      "success": 180,
+      "target_families": 5,
+      "target_wins": 5
+    },
+    {
+      "extra_tool_calls": 0,
+      "forbidden": 54,
+      "losses": 0,
+      "lost_groups": 0,
+      "lost_relevant": 0,
+      "new_empty": 0,
+      "new_forbidden": 0,
+      "repaired_families": 12,
+      "repairs": 13,
+      "rule": {
+        "markers": [
+          "not",
+          "instead of",
+          "rather than"
+        ],
+        "phase": "results",
+        "protect_intent": "ties",
+        "protect_shared": true,
+        "width": 1
+      },
+      "safe": true,
+      "sha": "88e8371c5236d09d596a9d65e01d2fe564fd4ae6157ef1db6b6bab486526e3b9",
+      "success": 180,
+      "target_families": 5,
+      "target_wins": 5
+    },
+    {
+      "extra_tool_calls": 0,
+      "forbidden": 27,
+      "losses": 0,
+      "lost_groups": 0,
+      "lost_relevant": 0,
+      "new_empty": 0,
+      "new_forbidden": 0,
+      "repaired_families": 21,
+      "repairs": 28,
+      "rule": {
+        "markers": [
+          "not",
+          "instead of",
+          "rather than"
+        ],
+        "phase": "results",
+        "protect_intent": "best",
+        "protect_shared": true,
+        "width": 2
+      },
+      "safe": true,
+      "sha": "51545016641c4206981b77c8e5470d3cd4eb3482b25939ce8378fc61a198382f",
+      "success": 195,
+      "target_families": 11,
+      "target_wins": 13
+    },
+    {
+      "extra_tool_calls": 0,
+      "forbidden": 27,
+      "losses": 0,
+      "lost_groups": 0,
+      "lost_relevant": 0,
+      "new_empty": 0,
+      "new_forbidden": 0,
+      "repaired_families": 21,
+      "repairs": 28,
+      "rule": {
+        "markers": [
+          "not",
+          "instead of",
+          "rather than"
+        ],
+        "phase": "results",
+        "protect_intent": "ties",
+        "protect_shared": true,
+        "width": 2
+      },
+      "safe": true,
+      "sha": "ca7cd652f0c6b842abad92a5b83e07aefcc2f3fb28307fbc0624c88d8812626d",
+      "success": 195,
+      "target_families": 11,
+      "target_wins": 13
+    },
+    {
+      "extra_tool_calls": 0,
+      "forbidden": 24,
+      "losses": 0,
+      "lost_groups": 0,
+      "lost_relevant": 0,
+      "new_empty": 0,
+      "new_forbidden": 0,
+      "repaired_families": 21,
+      "repairs": 29,
+      "rule": {
+        "markers": [
+          "not",
+          "instead of",
+          "rather than"
+        ],
+        "phase": "results",
+        "protect_intent": "best",
+        "protect_shared": true,
+        "width": 4
+      },
+      "safe": true,
+      "sha": "8eb7287a2a01a4f9cf14d0fc5e298faeb4311acc9ea2d18910c51c9f300b2d17",
+      "success": 196,
+      "target_families": 12,
+      "target_wins": 14
+    },
+    {
+      "extra_tool_calls": 0,
+      "forbidden": 24,
+      "losses": 0,
+      "lost_groups": 0,
+      "lost_relevant": 0,
+      "new_empty": 0,
+      "new_forbidden": 0,
+      "repaired_families": 21,
+      "repairs": 29,
+      "rule": {
+        "markers": [
+          "not",
+          "instead of",
+          "rather than"
+        ],
+        "phase": "results",
+        "protect_intent": "ties",
+        "protect_shared": true,
+        "width": 4
+      },
+      "safe": true,
+      "sha": "907c5cf2c22e20a0b0f24e60d87200f95d9be23df1f80d0aac8922e0b5cc5f55",
+      "success": 196,
+      "target_families": 12,
+      "target_wins": 14
+    },
+    {
+      "extra_tool_calls": 0,
+      "forbidden": 24,
+      "losses": 0,
+      "lost_groups": 0,
+      "lost_relevant": 0,
+      "new_empty": 0,
+      "new_forbidden": 0,
+      "repaired_families": 21,
+      "repairs": 29,
+      "rule": {
+        "markers": [
+          "not",
+          "instead of",
+          "rather than"
+        ],
+        "phase": "results",
+        "protect_intent": "best",
+        "protect_shared": true,
+        "width": 8
+      },
+      "safe": true,
+      "sha": "6d46044c00b89d9de3dd1d08c01ef888879e0b06ab08187efaf44d1fa0ebfd31",
+      "success": 196,
+      "target_families": 12,
+      "target_wins": 14
+    },
+    {
+      "extra_tool_calls": 0,
+      "forbidden": 24,
+      "losses": 0,
+      "lost_groups": 0,
+      "lost_relevant": 0,
+      "new_empty": 0,
+      "new_forbidden": 0,
+      "repaired_families": 21,
+      "repairs": 29,
+      "rule": {
+        "markers": [
+          "not",
+          "instead of",
+          "rather than"
+        ],
+        "phase": "results",
+        "protect_intent": "ties",
+        "protect_shared": true,
+        "width": 8
+      },
+      "safe": true,
+      "sha": "5356fb774ae539e11ccd5ea618c23c8ea9d92cd93ab606e4b765ea380e4b5b7f",
+      "success": 196,
+      "target_families": 12,
+      "target_wins": 14
+    }
+  ]
+}

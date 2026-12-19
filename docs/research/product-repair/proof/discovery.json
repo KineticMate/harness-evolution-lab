@@ -1,0 +1,12 @@
+{
+  "calls": {
+    "p2": 4248,
+    "p3": 2832,
+    "p4": 531
+  },
+  "dev": "69e6debe8df776cbbf00c47d6e051ce72f68bb0391076b9e3fc92d587279a1b4",
+  "parent": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+  "result": "ACCEPT_FOR_OFFLINE_COMPARISON",
+  "tasks": 177,
+  "usd": 0
+}

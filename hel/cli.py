@@ -13,7 +13,7 @@ from typing import Any, Literal, cast
 from uuid import uuid4
 
 from hel.control import release as release_service
-from hel.control.policy import load_gate
+from hel.control.policy import OBJECTIVES, load_gate
 from hel.control.spend import SpendLimitReached, ledger_scope
 from hel.core.adapter import get_adapter
 from hel.core.harness import HarnessError, load_harness, resolve_harness
@@ -33,6 +33,7 @@ from hel.evaluation.runner import (
 )
 from hel.evaluation.scorers import score_run
 from hel.evolution import registry
+from hel.evolution.objectives import describe_gain
 from hel.evolution.proposer import Proposer
 from hel.evolution.recipes import list_recipes, resolve_recipe
 from hel.evolution.round import evolve
@@ -316,9 +317,11 @@ def cmd_eval_noise(args: argparse.Namespace) -> int:
 def cmd_eval_compare(args: argparse.Namespace) -> int:
     baseline, candidate = resolve_harness(args.baseline), resolve_harness(args.candidate)
     dataset = load_dataset(args.dataset, args.split)
+    gate = load_gate(objective=args.objective).selection
     report = compare_paired(baseline, candidate, dataset)
     directory = report_io.save(report)
-    decision, reasons = paired_decision(report, load_gate().selection)
+    decision, reasons = paired_decision(report, gate)
+    print(f"Objective: {gate.objective}   {describe_gain(report, gate.objective)}")
     print(f"Experiment: {report.experiment_id}")
     print(f"Tasks: {report.n_tasks} in {report.n_families} families")
     print(f"Baseline success: {report.success_baseline:.3f}")
@@ -409,7 +412,19 @@ def cmd_evolve(args: argparse.Namespace) -> int:
     proposer_name = args.proposer or "heuristic"
     if min(keep, args.candidates, args.rounds, args.patience) < 1:
         raise SystemExit("keep, candidates, rounds and patience must be positive")
-    if strategy == "staged" and not get_adapter(harness.manifest.adapter).deterministic:
+    gate = load_gate(objective=args.objective)
+    if proposer_name == "evidence-ranked" and gate.selection.objective != "quality":
+        raise SystemExit("--proposer evidence-ranked supports quality only")
+    if args.probe_dev and (
+        args.recipe
+        or proposer_name not in ("heuristic", "evidence-ranked")
+        or not get_adapter(harness.manifest.adapter).deterministic
+    ):
+        raise SystemExit("--probe-dev requires a deterministic adapter and an offline proposer")
+    if (
+        strategy in ("staged", "hybrid", "adaptive")
+        and not get_adapter(harness.manifest.adapter).deterministic
+    ):
         raise SystemExit("Staged screening requires a deterministic adapter")
     if args.budget_usd is not None and (not math.isfinite(args.budget_usd) or args.budget_usd <= 0):
         raise SystemExit("--budget-usd must be finite and positive")
@@ -428,21 +443,41 @@ def cmd_evolve(args: argparse.Namespace) -> int:
             proposer = _proposer(harness.manifest.adapter, proposer_name)
             recipe = None
             screening = Screening(
-                cast(Literal["full", "predicted", "random", "staged"], strategy), keep, seed
+                cast(
+                    Literal["full", "predicted", "random", "staged", "hybrid", "adaptive"], strategy
+                ),
+                keep,
+                seed,
             )
     except ValueError as exc:
         raise SystemExit(str(exc)) from exc
+    if (
+        screening.strategy in ("staged", "predicted", "adaptive")
+        and gate.selection.objective != "quality"
+    ):
+        raise SystemExit("Use --strategy full, random or hybrid for non-quality objectives")
+    if args.tie_pairs < 0 or (args.tie_pairs and screening.strategy != "adaptive"):
+        raise SystemExit("--tie-pairs requires --strategy adaptive and a nonnegative count")
+    if args.min_progress_pp is not None and (
+        gate.selection.objective != "quality" or not 0 < args.min_progress_pp <= 100
+    ):
+        raise SystemExit("--min-progress-pp requires quality and a value in (0, 100]")
+    print(f"Objective: {gate.selection.objective}")
     outcome = evolve(
         harness,
         load_dataset(args.dataset, "dev"),
         load_dataset(args.dataset, "selection"),
         proposer,
-        load_gate(),
+        gate,
+        compose=args.compose,
+        probe_dev=args.probe_dev,
         max_rounds=args.rounds,
         count=args.candidates,
         screening=screening,
         budget_usd=args.budget_usd,
         patience=args.patience,
+        tie_pairs=args.tie_pairs,
+        min_progress_pp=args.min_progress_pp,
         resume=args.resume,
         recipe=recipe,
     )
@@ -452,13 +487,23 @@ def cmd_evolve(args: argparse.Namespace) -> int:
         for v in d.verdicts:
             sel = "-" if v.selection_delta_pp is None else f"{v.selection_delta_pp:+.1f} pp"
             mark = (
-                "screened out"
+                "DEV probe"
+                if v.stage == "dev_probe"
+                else "screened out"
                 if v.stage == "screened_out"
                 else "eligible"
                 if v.eligible
                 else f"rejected at {v.stage}"
             )
-            print(f"  {v.proposal_id}  SELECTION {sel:>9}  {mark}")
+            if args.probe_dev:
+                dev_report = result.dev_reports.get(v.proposal_id)
+                gain = describe_gain(dev_report, d.objective) if dev_report else ""
+                print(f"  {v.proposal_id}  DEV  {mark} {gain}".rstrip())
+                continue
+            paired = result.selection_reports.get(v.proposal_id)
+            gain = describe_gain(paired, d.objective) if paired and d.objective != "quality" else ""
+            print(f"  {v.proposal_id}  SELECTION {sel:>9}  {mark} {gain}".rstrip())
+        print(f"  {d.rationale}")
         print(f"  report: {result.directory / 'report.md'}")
     print(f"Final harness: sha256:{outcome.final.short_sha}")
     if args.resume:
@@ -797,6 +842,7 @@ def build_parser() -> argparse.ArgumentParser:
     cov.add_argument("--split", default="dev", choices=["dev", "selection"])
     cov.add_argument("--out", default=None, help="write the report as JSON")
     compare = add(evaluation, "compare", cmd_eval_compare, "paired baseline vs candidate")
+    compare.add_argument("--objective", choices=OBJECTIVES)
     compare.add_argument("--baseline", default=DEFAULT_HARNESS)
     compare.add_argument("--candidate", required=True)
     compare.add_argument("--dataset", default=DEFAULT_DATASET)
@@ -821,14 +867,47 @@ def build_parser() -> argparse.ArgumentParser:
         command.add_argument("--budget-usd", type=float, help="cap on API-equivalent usage")
 
     evo = add(sub, "evolve", cmd_evolve, "diagnose, propose, test and select")
+    evo.add_argument(
+        "--objective",
+        choices=OBJECTIVES,
+        help="goal fixed before DEV (default from release_gate.yaml)",
+    )
+    evo.add_argument(
+        "--compose",
+        action="store_true",
+        help="try bounded pairs of disjoint edits using DEV history",
+    )
+    evo.add_argument(
+        "--probe-dev",
+        action="store_true",
+        help="one offline pass to test reachable gains, without SELECTION",
+    )
     evo.add_argument("--harness", default=DEFAULT_HARNESS)
     evo.add_argument("--dataset", default=DEFAULT_DATASET)
     evo.add_argument("--rounds", type=int, default=4)
     evo.add_argument("--candidates", type=int, default=5)
-    evo.add_argument("--strategy", choices=["full", "predicted", "random", "staged"], default=None)
+    evo.add_argument(
+        "--strategy",
+        choices=["full", "predicted", "random", "staged", "hybrid", "adaptive"],
+        default=None,
+    )
+    evo.add_argument(
+        "--tie-pairs",
+        type=int,
+        default=0,
+        help="extra DEV candidate-task pairs per round for adaptive cutoff ties",
+    )
+    evo.add_argument(
+        "--min-progress-pp",
+        type=float,
+        default=None,
+        help="stop if net DEV quality gain over the patience window is below this many pp",
+    )
     evo.add_argument("--keep", type=int, default=None, help="finalists for non-full screening")
     evo.add_argument("--seed", type=int, default=None, help="screening seed")
-    evo.add_argument("--proposer", default=None)
+    evo.add_argument(
+        "--proposer", default=None, help="e.g. heuristic or evidence-ranked (search quality)"
+    )
     evo.add_argument("--recipe", default=None, help="trusted recipe, see `hel recipes`")
     evo.add_argument("--patience", type=int, default=2, help="rounds without a winner")
     evo.add_argument(

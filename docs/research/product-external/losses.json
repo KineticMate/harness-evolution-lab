@@ -1,0 +1,175 @@
+{
+  "calls": 10,
+  "cases": [
+    {
+      "pair": [
+        {
+          "added": [],
+          "excluded": [],
+          "refinement": [],
+          "sha": "07d47179808f18a5aa6706effda79f36467e13e3193a896e74cab30bc6ffb3c5",
+          "top": [
+            "12893",
+            "15091",
+            "29767",
+            "12899",
+            "27068"
+          ]
+        },
+        {
+          "added": [],
+          "excluded": [
+            "slip"
+          ],
+          "refinement": [],
+          "sha": "56297c0cb74d0e9197395932aaf1e7e3346b0eef2d90c3c49b683b4cfbf81992",
+          "top": [
+            "33836",
+            "31288",
+            "33776",
+            "20355",
+            "30701"
+          ]
+        }
+      ],
+      "task": "q33",
+      "unchanged_pool": false
+    },
+    {
+      "pair": [
+        {
+          "added": [],
+          "excluded": [],
+          "refinement": [],
+          "sha": "07d47179808f18a5aa6706effda79f36467e13e3193a896e74cab30bc6ffb3c5",
+          "top": [
+            "7369",
+            "32927",
+            "40211",
+            "2795",
+            "2290"
+          ]
+        },
+        {
+          "added": [],
+          "excluded": [
+            "resin"
+          ],
+          "refinement": [],
+          "sha": "56297c0cb74d0e9197395932aaf1e7e3346b0eef2d90c3c49b683b4cfbf81992",
+          "top": [
+            "42317",
+            "37852",
+            "19553"
+          ]
+        }
+      ],
+      "task": "q268",
+      "unchanged_pool": false
+    },
+    {
+      "pair": [
+        {
+          "added": [],
+          "excluded": [],
+          "refinement": [],
+          "sha": "56297c0cb74d0e9197395932aaf1e7e3346b0eef2d90c3c49b683b4cfbf81992",
+          "top": [
+            "32385",
+            "31992",
+            "31993",
+            "19332",
+            "15912"
+          ]
+        },
+        {
+          "added": [],
+          "excluded": [
+            "rod"
+          ],
+          "refinement": [
+            {
+              "removed": 4
+            }
+          ],
+          "sha": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+          "top": [
+            "15912"
+          ]
+        }
+      ],
+      "task": "q41",
+      "unchanged_pool": true
+    },
+    {
+      "pair": [
+        {
+          "added": [],
+          "excluded": [],
+          "refinement": [],
+          "sha": "56297c0cb74d0e9197395932aaf1e7e3346b0eef2d90c3c49b683b4cfbf81992",
+          "top": [
+            "11083",
+            "11085",
+            "11084",
+            "24069",
+            "24068"
+          ]
+        },
+        {
+          "added": [],
+          "excluded": [
+            "loveseat"
+          ],
+          "refinement": [
+            {
+              "removed": 3
+            }
+          ],
+          "sha": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+          "top": [
+            "24069",
+            "24068"
+          ]
+        }
+      ],
+      "task": "q244",
+      "unchanged_pool": true
+    },
+    {
+      "pair": [
+        {
+          "added": [],
+          "excluded": [],
+          "refinement": [],
+          "sha": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+          "top": [
+            "18125",
+            "29544",
+            "39102",
+            "21667",
+            "42381"
+          ]
+        },
+        {
+          "added": [
+            "pen",
+            "pencil"
+          ],
+          "excluded": [],
+          "refinement": [],
+          "sha": "56aff95b63cdfb0f21bb02571f4c65f56c471bdf40937d8642d21b4e5cdf956a",
+          "top": [
+            "35513",
+            "3089",
+            "17913",
+            "29021",
+            "23828"
+          ]
+        }
+      ],
+      "task": "q391",
+      "unchanged_pool": false
+    }
+  ]
+}

@@ -1,0 +1,307 @@
+{
+  "calls": 480,
+  "controls": {
+    "base": {
+      "all_broad_ids": 16,
+      "broad": 20,
+      "covered_groups": 92,
+      "exclusion": 3,
+      "forbidden_queries": 17,
+      "full_multi": 13,
+      "multi": 19
+    },
+    "combined": {
+      "all_broad_ids": 16,
+      "broad": 20,
+      "covered_groups": 92,
+      "exclusion": 17,
+      "forbidden_queries": 3,
+      "full_multi": 12,
+      "multi": 20
+    },
+    "context": {
+      "all_broad_ids": 16,
+      "broad": 20,
+      "covered_groups": 90,
+      "exclusion": 17,
+      "forbidden_queries": 3,
+      "full_multi": 12,
+      "multi": 18
+    },
+    "guarded": {
+      "all_broad_ids": 16,
+      "broad": 20,
+      "covered_groups": 92,
+      "exclusion": 18,
+      "forbidden_queries": 2,
+      "full_multi": 13,
+      "multi": 19
+    },
+    "p6": {
+      "all_broad_ids": 16,
+      "broad": 20,
+      "covered_groups": 90,
+      "exclusion": 18,
+      "forbidden_queries": 2,
+      "full_multi": 12,
+      "multi": 18
+    },
+    "plain": {
+      "all_broad_ids": 16,
+      "broad": 20,
+      "covered_groups": 90,
+      "exclusion": 17,
+      "forbidden_queries": 3,
+      "full_multi": 12,
+      "multi": 18
+    },
+    "rank": {
+      "all_broad_ids": 16,
+      "broad": 20,
+      "covered_groups": 92,
+      "exclusion": 17,
+      "forbidden_queries": 3,
+      "full_multi": 12,
+      "multi": 20
+    },
+    "ties": {
+      "all_broad_ids": 16,
+      "broad": 20,
+      "covered_groups": 92,
+      "exclusion": 17,
+      "forbidden_queries": 3,
+      "full_multi": 13,
+      "multi": 19
+    }
+  },
+  "observations": {
+    "family_pool.exclusion.brown_wide_pvc_tape.2": {
+      "combined": {
+        "added": [],
+        "forbidden": [
+          "p030"
+        ],
+        "groups": 1,
+        "pass_grade": 0,
+        "top": [
+          "p025",
+          "p026",
+          "p029",
+          "p030",
+          "p033"
+        ]
+      },
+      "context": {
+        "added": [],
+        "forbidden": [
+          "p030"
+        ],
+        "groups": 1,
+        "pass_grade": 0,
+        "top": [
+          "p025",
+          "p026",
+          "p029",
+          "p030",
+          "p033"
+        ]
+      },
+      "ties": {
+        "added": [],
+        "forbidden": [
+          "p030"
+        ],
+        "groups": 1,
+        "pass_grade": 0,
+        "top": [
+          "p025",
+          "p026",
+          "p029",
+          "p030",
+          "p033"
+        ]
+      }
+    },
+    "family_pool.exclusion.compact_poly_mailer.2": {
+      "combined": {
+        "added": [],
+        "forbidden": [
+          "p018"
+        ],
+        "groups": 1,
+        "pass_grade": 0,
+        "top": [
+          "p017",
+          "p018",
+          "p019",
+          "p104"
+        ]
+      },
+      "context": {
+        "added": [],
+        "forbidden": [
+          "p018"
+        ],
+        "groups": 1,
+        "pass_grade": 0,
+        "top": [
+          "p017",
+          "p018",
+          "p019",
+          "p104"
+        ]
+      },
+      "ties": {
+        "added": [],
+        "forbidden": [
+          "p018"
+        ],
+        "groups": 1,
+        "pass_grade": 0,
+        "top": [
+          "p017",
+          "p018",
+          "p019",
+          "p104"
+        ]
+      }
+    },
+    "family_pool.exclusion.mid_single_carton.1": {
+      "combined": {
+        "added": [],
+        "forbidden": [
+          "p004"
+        ],
+        "groups": 1,
+        "pass_grade": 0,
+        "top": [
+          "p003",
+          "p004",
+          "p001",
+          "p005",
+          "p007"
+        ]
+      },
+      "context": {
+        "added": [],
+        "forbidden": [
+          "p004"
+        ],
+        "groups": 1,
+        "pass_grade": 0,
+        "top": [
+          "p003",
+          "p004",
+          "p001",
+          "p005",
+          "p007"
+        ]
+      },
+      "ties": {
+        "added": [],
+        "forbidden": [
+          "p004"
+        ],
+        "groups": 1,
+        "pass_grade": 0,
+        "top": [
+          "p003",
+          "p004",
+          "p001",
+          "p005",
+          "p007"
+        ]
+      }
+    },
+    "family_pool.multi.book_posting.1": {
+      "combined": {
+        "added": [
+          "poly",
+          "mailer",
+          "bag"
+        ],
+        "forbidden": [],
+        "groups": 2,
+        "pass_grade": 1,
+        "top": [
+          "p014",
+          "p017",
+          "p018",
+          "p051",
+          "p013"
+        ]
+      },
+      "context": {
+        "added": [
+          "poly",
+          "mailer",
+          "bag"
+        ],
+        "forbidden": [],
+        "groups": 1,
+        "pass_grade": 0,
+        "top": [
+          "p014",
+          "p017",
+          "p018",
+          "p019",
+          "p013"
+        ]
+      },
+      "ties": {
+        "added": [],
+        "forbidden": [],
+        "groups": 3,
+        "pass_grade": 1,
+        "top": [
+          "p014",
+          "p051",
+          "p052",
+          "p056",
+          "p059"
+        ]
+      }
+    },
+    "family_pool.multi.poster_protection.1": {
+      "combined": {
+        "added": [],
+        "forbidden": [],
+        "groups": 2,
+        "pass_grade": 1,
+        "top": [
+          "p040",
+          "p002",
+          "p004",
+          "p006",
+          "p060"
+        ]
+      },
+      "context": {
+        "added": [],
+        "forbidden": [],
+        "groups": 1,
+        "pass_grade": 0,
+        "top": [
+          "p040",
+          "p002",
+          "p004",
+          "p006",
+          "p008"
+        ]
+      },
+      "ties": {
+        "added": [],
+        "forbidden": [],
+        "groups": 1,
+        "pass_grade": 0,
+        "top": [
+          "p040",
+          "p002",
+          "p004",
+          "p006",
+          "p008"
+        ]
+      }
+    }
+  }
+}

@@ -294,7 +294,11 @@ def evaluate(
                 with sample_scope(run.run_id, repeat):
                     ledger.event(f"run:{run.run_id}", "retry")
             run = attempt()  # one retry: provider errors must not be scored as failures
-        return ScoredRun(task=task, run=run, score=score_run(task, run))
+        monitor = getattr(adapter, "unsafe_writes", None)
+        signals = None
+        if monitor is not None and task.world is not None and run.world is not None:
+            signals = monitor(task.to_input(), task.world.state, run.world.events)
+        return ScoredRun(task=task, run=run, score=score_run(task, run), unsafe_writes=signals)
 
     if workers <= 1:
         return [one(task) for task in tasks]

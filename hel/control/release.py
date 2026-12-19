@@ -15,15 +15,16 @@ from typing import Any
 
 from pydantic import BaseModel
 
-from hel.control.policy import GatePolicy
+from hel.control.policy import GatePolicy, Objective, SelectionGate
 from hel.core.harness import Harness, load_harness, snapshot_harness
 from hel.core.types import PairedReport, Proposal, SelectionDecision
 from hel.core.util import artifact_root, read_json, short_id, write_json
 from hel.evaluation import report as report_io
 from hel.evaluation.datasets import TRUSTED_ENV
 from hel.evolution import registry
+from hel.evolution.objectives import describe_gain
 from hel.evolution.patcher import unified_diff
-from hel.evolution.selection import constraint_violations
+from hel.evolution.selection import constraint_violations, evidence_gaps
 
 
 class ReleaseError(RuntimeError):
@@ -35,6 +36,7 @@ class ReleaseRecord(BaseModel):
     dataset_id: str
     baseline_sha: str
     candidate_sha: str
+    objectives: tuple[Objective, ...] = ("quality",)
     holdout: PairedReport
     passed: bool
     reasons: list[str]
@@ -108,10 +110,30 @@ def lineage(baseline_sha: str, candidate_sha: str) -> list[dict[str, Any]]:
     return chain
 
 
+def _release_goals(
+    candidate_sha: str, dataset_id: str, policy: SelectionGate
+) -> list[SelectionGate]:
+    """A fresh CLI process must not silently revert an economic win to quality only."""
+    objectives = {
+        event["objective"]
+        for event in registry.history(candidate_sha)
+        if event["status"] == "SELECTED"
+        and event.get("dataset_id") == dataset_id
+        and "objective" in event
+    }
+    if policy.objective != "quality" or not objectives:
+        objectives.add(policy.objective)
+    return [
+        SelectionGate.model_validate({**policy.model_dump(), "objective": goal})
+        for goal in sorted(objectives)
+    ]
+
+
 def request_release(
     baseline: Harness, candidate: Harness, dataset_id: str, gate: GatePolicy
 ) -> ReleaseRecord:
     """Run the sealed check in a separate trusted process and record the outcome."""
+    goals = _release_goals(candidate.sha, dataset_id, gate.selection)
     baseline_dir, candidate_dir = snapshot_harness(baseline), snapshot_harness(candidate)
     env = {**os.environ, TRUSTED_ENV: "1"}
     proc = subprocess.run(
@@ -136,7 +158,12 @@ def request_release(
     payload = json.loads(proc.stdout)
     report = PairedReport.model_validate(payload["report"])
 
-    reasons = constraint_violations(report, gate.selection)
+    reasons: list[str] = []
+    for goal in goals:
+        reasons.extend(constraint_violations(report, goal))
+        if goal.objective != "quality":
+            reasons.extend(evidence_gaps(report, goal))
+    reasons = list(dict.fromkeys(reasons))
     if report.delta_pp < gate.release.min_holdout_delta_pp:
         reasons.append(
             f"holdout delta {report.delta_pp:+.2f} pp is below "
@@ -147,6 +174,7 @@ def request_release(
         dataset_id=dataset_id,
         baseline_sha=baseline.sha,
         candidate_sha=candidate.sha,
+        objectives=tuple(goal.objective for goal in goals),
         holdout=report,
         passed=not reasons,
         reasons=reasons,
@@ -209,6 +237,7 @@ def pr_body(record: ReleaseRecord, baseline: Harness, candidate: Harness, diff: 
         lines += ["_No selection round is recorded for this change (manual edit)._", ""]
     lines += [
         "### Sealed holdout (aggregates only)",
+        *[f"- {goal} — {describe_gain(h, goal)}" for goal in record.objectives],
         "",
         f"{h.n_tasks} tasks in {h.n_families} families, {h.n_runs_per_task} run per task.",
         "",

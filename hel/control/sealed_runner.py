@@ -17,6 +17,7 @@ from pathlib import Path
 from hel.control.policy import load_gate
 from hel.core.util import canonical_json, read_jsonl
 from hel.evaluation.datasets import TRUSTED_ENV, sealed_dir
+from hel.evaluation.report import aggregate_only
 
 EXHAUSTED = 3
 
@@ -67,12 +68,7 @@ def main(argv: list[str] | None = None) -> int:
         ledger.append(pair)
 
     report = compare_paired(baseline, candidate, dataset)
-    aggregate = report.model_copy(
-        update={
-            "per_task": [],
-            "critical_regressions": ["<redacted>"] * len(report.critical_regressions),
-        }
-    )
+    aggregate = aggregate_only(report)
     print(
         json.dumps(
             {

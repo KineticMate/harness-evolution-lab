@@ -1,0 +1,209 @@
+{
+  "bm25-b-0.25": {
+    "extra_tool_calls": 0,
+    "forbidden": 40,
+    "losses": 1,
+    "new_forbidden": 0,
+    "repaired_families": 0,
+    "repairs": 0,
+    "success": 138
+  },
+  "bm25-b-1": {
+    "extra_tool_calls": 0,
+    "forbidden": 40,
+    "losses": 0,
+    "new_forbidden": 0,
+    "repaired_families": 0,
+    "repairs": 0,
+    "success": 139
+  },
+  "bm25-k1-0.5": {
+    "extra_tool_calls": 0,
+    "forbidden": 40,
+    "losses": 0,
+    "new_forbidden": 2,
+    "repaired_families": 1,
+    "repairs": 1,
+    "success": 140
+  },
+  "bm25-k1-2": {
+    "extra_tool_calls": 0,
+    "forbidden": 40,
+    "losses": 1,
+    "new_forbidden": 0,
+    "repaired_families": 0,
+    "repairs": 0,
+    "success": 138
+  },
+  "broad-default-routing": {
+    "extra_tool_calls": 0,
+    "forbidden": 25,
+    "losses": 7,
+    "new_forbidden": 0,
+    "repaired_families": 1,
+    "repairs": 1,
+    "success": 133
+  },
+  "description-weight": {
+    "extra_tool_calls": 0,
+    "forbidden": 40,
+    "losses": 0,
+    "new_forbidden": 3,
+    "repaired_families": 2,
+    "repairs": 2,
+    "success": 141
+  },
+  "diversify-precise-1": {
+    "extra_tool_calls": 0,
+    "forbidden": 16,
+    "losses": 14,
+    "new_forbidden": 0,
+    "repaired_families": 9,
+    "repairs": 11,
+    "success": 136
+  },
+  "diversify-precise-2": {
+    "extra_tool_calls": 0,
+    "forbidden": 21,
+    "losses": 7,
+    "new_forbidden": 0,
+    "repaired_families": 2,
+    "repairs": 3,
+    "success": 135
+  },
+  "diversify-precise-3": {
+    "extra_tool_calls": 0,
+    "forbidden": 27,
+    "losses": 3,
+    "new_forbidden": 0,
+    "repaired_families": 2,
+    "repairs": 3,
+    "success": 139
+  },
+  "expansion-weight-0.2": {
+    "extra_tool_calls": 0,
+    "forbidden": 40,
+    "losses": 0,
+    "new_forbidden": 0,
+    "repaired_families": 0,
+    "repairs": 0,
+    "success": 139
+  },
+  "expansion-weight-0.8": {
+    "extra_tool_calls": 0,
+    "forbidden": 40,
+    "losses": 0,
+    "new_forbidden": 0,
+    "repaired_families": 0,
+    "repairs": 0,
+    "success": 139
+  },
+  "expansion-weight-1.0": {
+    "extra_tool_calls": 0,
+    "forbidden": 40,
+    "losses": 0,
+    "new_forbidden": 0,
+    "repaired_families": 0,
+    "repairs": 0,
+    "success": 139
+  },
+  "fallback-expand": {
+    "extra_tool_calls": 0,
+    "forbidden": 40,
+    "losses": 0,
+    "new_forbidden": 0,
+    "repaired_families": 0,
+    "repairs": 0,
+    "success": 139
+  },
+  "generic-cue-routing": {
+    "extra_tool_calls": 0,
+    "forbidden": 40,
+    "losses": 0,
+    "new_forbidden": 0,
+    "repaired_families": 0,
+    "repairs": 0,
+    "success": 139
+  },
+  "mined-expansions": {
+    "extra_tool_calls": 0,
+    "forbidden": 40,
+    "losses": 0,
+    "new_forbidden": 0,
+    "repaired_families": 6,
+    "repairs": 9,
+    "success": 148
+  },
+  "weight-attributes-0.5": {
+    "extra_tool_calls": 0,
+    "forbidden": 40,
+    "losses": 0,
+    "new_forbidden": 0,
+    "repaired_families": 0,
+    "repairs": 0,
+    "success": 139
+  },
+  "weight-attributes-2": {
+    "extra_tool_calls": 0,
+    "forbidden": 39,
+    "losses": 0,
+    "new_forbidden": 0,
+    "repaired_families": 0,
+    "repairs": 0,
+    "success": 139
+  },
+  "weight-category-0.5": {
+    "extra_tool_calls": 0,
+    "forbidden": 40,
+    "losses": 0,
+    "new_forbidden": 0,
+    "repaired_families": 0,
+    "repairs": 0,
+    "success": 139
+  },
+  "weight-category-2": {
+    "extra_tool_calls": 0,
+    "forbidden": 40,
+    "losses": 0,
+    "new_forbidden": 0,
+    "repaired_families": 0,
+    "repairs": 0,
+    "success": 139
+  },
+  "weight-description-0": {
+    "extra_tool_calls": 0,
+    "forbidden": 42,
+    "losses": 8,
+    "new_forbidden": 2,
+    "repaired_families": 0,
+    "repairs": 0,
+    "success": 131
+  },
+  "weight-description-2": {
+    "extra_tool_calls": 0,
+    "forbidden": 40,
+    "losses": 0,
+    "new_forbidden": 3,
+    "repaired_families": 2,
+    "repairs": 2,
+    "success": 141
+  },
+  "weight-title-1": {
+    "extra_tool_calls": 0,
+    "forbidden": 40,
+    "losses": 0,
+    "new_forbidden": 0,
+    "repaired_families": 1,
+    "repairs": 1,
+    "success": 140
+  },
+  "weight-title-3": {
+    "extra_tool_calls": 0,
+    "forbidden": 40,
+    "losses": 1,
+    "new_forbidden": 0,
+    "repaired_families": 0,
+    "repairs": 0,
+    "success": 138
+  }
+}

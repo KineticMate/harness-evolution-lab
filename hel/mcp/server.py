@@ -21,6 +21,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 from mcp_types import ToolAnnotations
 from pydantic import Field
 
+from hel.control.policy import Objective
 from hel.core.harness import HarnessError
 from hel.core.lab import LAB_DIRS, is_lab, seed_lab
 from hel.core.util import repo_root
@@ -170,11 +171,12 @@ def build_server() -> MCPServer:
         dataset: DATASET,
         split: SPLIT = "selection",
         max_usd: MAX_USD = None,
+        objective: Objective | None = None,
     ) -> dict[str, Any]:
         """Paired comparison of two harnesses on identical tasks: success delta with a
         family-clustered 95% CI, cost and latency multipliers, regressions and the
         selection gate's decision. It never runs the sealed holdout."""
-        return service.compare(baseline, candidate, dataset, split, max_usd)
+        return service.compare(baseline, candidate, dataset, split, max_usd, objective)
 
     @server.tool(annotations=RUNS)
     @_tool_errors
@@ -184,11 +186,12 @@ def build_server() -> MCPServer:
         rounds: Annotated[int, Field(ge=1, le=4)] = 2,
         candidates: Annotated[int, Field(ge=1, le=8)] = 5,
         patience: Annotated[int, Field(ge=1, le=4)] = 2,
+        objective: Objective | None = None,
     ) -> dict[str, Any]:
         """Diagnose, propose, test and select harness changes for a deterministic adapter
         with its heuristic proposer. The result names a candidate SHA or NO_CHANGE; the
         harness directory is never modified, and release stays a human step."""
-        return service.evolve(harness, dataset, rounds, candidates, patience)
+        return service.evolve(harness, dataset, rounds, candidates, patience, objective)
 
     @server.tool(annotations=READ_ONLY)
     @_tool_errors

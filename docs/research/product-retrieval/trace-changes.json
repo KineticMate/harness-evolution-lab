@@ -1,0 +1,522 @@
+{
+  "calls": 6,
+  "observations": [
+    {
+      "coverage": {
+        "lost_groups": [
+          0
+        ],
+        "lost_relevant": [
+          "p019"
+        ],
+        "new_empty": false
+      },
+      "delta": 0,
+      "task_id": "retrieval_pool.exclusion.poly_mailer_xl.2",
+      "traces": {
+        "base": {
+          "spans": [
+            {
+              "inputs": {
+                "tokens": [
+                  "find",
+                  "extra",
+                  "large",
+                  "polyethylene",
+                  "courier",
+                  "bag",
+                  "omit",
+                  "next",
+                  "smallest",
+                  "grey",
+                  "mailer"
+                ]
+              },
+              "operation": "query.rewrite",
+              "outputs": {
+                "added": [],
+                "terms": [
+                  [
+                    "find",
+                    1.0
+                  ],
+                  [
+                    "extra",
+                    1.0
+                  ],
+                  [
+                    "large",
+                    1.0
+                  ],
+                  [
+                    "polyethylene",
+                    1.0
+                  ],
+                  [
+                    "courier",
+                    1.0
+                  ],
+                  [
+                    "bag",
+                    1.0
+                  ],
+                  [
+                    "omit",
+                    1.0
+                  ],
+                  [
+                    "next",
+                    1.0
+                  ],
+                  [
+                    "smallest",
+                    1.0
+                  ],
+                  [
+                    "grey",
+                    1.0
+                  ],
+                  [
+                    "mailer",
+                    1.0
+                  ]
+                ]
+              }
+            }
+          ],
+          "top": [
+            "p017",
+            "p018",
+            "p019",
+            "p038",
+            "p023"
+          ]
+        },
+        "guarded": {
+          "spans": [
+            {
+              "inputs": {
+                "tokens": [
+                  "find",
+                  "extra",
+                  "large",
+                  "polyethylene",
+                  "courier",
+                  "bag",
+                  "omit",
+                  "next",
+                  "smallest",
+                  "grey",
+                  "mailer"
+                ]
+              },
+              "operation": "query.rewrite",
+              "outputs": {
+                "added": [],
+                "terms": [
+                  [
+                    "find",
+                    1.0
+                  ],
+                  [
+                    "extra",
+                    1.0
+                  ],
+                  [
+                    "large",
+                    1.0
+                  ],
+                  [
+                    "polyethylene",
+                    1.0
+                  ],
+                  [
+                    "courier",
+                    1.0
+                  ],
+                  [
+                    "bag",
+                    1.0
+                  ],
+                  [
+                    "omit",
+                    1.0
+                  ],
+                  [
+                    "next",
+                    1.0
+                  ],
+                  [
+                    "smallest",
+                    1.0
+                  ],
+                  [
+                    "grey",
+                    1.0
+                  ],
+                  [
+                    "mailer",
+                    1.0
+                  ]
+                ]
+              }
+            },
+            {
+              "inputs": {
+                "excluded": [
+                  "grey",
+                  "mailer",
+                  "next",
+                  "smallest"
+                ]
+              },
+              "operation": "constraint.refine",
+              "outputs": {
+                "removed": 3
+              }
+            }
+          ],
+          "top": [
+            "p017",
+            "p038"
+          ]
+        }
+      }
+    },
+    {
+      "coverage": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "delta": 1,
+      "task_id": "retrieval_pool.broad.paper_correction.1",
+      "traces": {
+        "guarded": {
+          "spans": [
+            {
+              "inputs": {
+                "tokens": [
+                  "find",
+                  "writ",
+                  "tool",
+                  "sketch",
+                  "note",
+                  "erase",
+                  "revise"
+                ]
+              },
+              "operation": "query.rewrite",
+              "outputs": {
+                "added": [],
+                "terms": [
+                  [
+                    "find",
+                    1.0
+                  ],
+                  [
+                    "writ",
+                    1.0
+                  ],
+                  [
+                    "tool",
+                    1.0
+                  ],
+                  [
+                    "sketch",
+                    1.0
+                  ],
+                  [
+                    "note",
+                    1.0
+                  ],
+                  [
+                    "erase",
+                    1.0
+                  ],
+                  [
+                    "revise",
+                    1.0
+                  ]
+                ]
+              }
+            }
+          ],
+          "top": [
+            "p095",
+            "p089",
+            "p091",
+            "p094",
+            "p090"
+          ]
+        },
+        "joint": {
+          "spans": [
+            {
+              "inputs": {
+                "tokens": [
+                  "find",
+                  "writ",
+                  "tool",
+                  "sketch",
+                  "note",
+                  "erase",
+                  "revise"
+                ]
+              },
+              "operation": "query.rewrite",
+              "outputs": {
+                "added": [
+                  "pen",
+                  "pencil"
+                ],
+                "terms": [
+                  [
+                    "find",
+                    1.0
+                  ],
+                  [
+                    "writ",
+                    1.0
+                  ],
+                  [
+                    "tool",
+                    1.0
+                  ],
+                  [
+                    "sketch",
+                    1.0
+                  ],
+                  [
+                    "note",
+                    1.0
+                  ],
+                  [
+                    "erase",
+                    1.0
+                  ],
+                  [
+                    "revise",
+                    1.0
+                  ],
+                  [
+                    "pen",
+                    1.0
+                  ],
+                  [
+                    "pencil",
+                    1.0
+                  ]
+                ]
+              }
+            }
+          ],
+          "top": [
+            "p095",
+            "p077",
+            "p078",
+            "p068",
+            "p069"
+          ]
+        }
+      }
+    },
+    {
+      "coverage": {
+        "lost_groups": [
+          2
+        ],
+        "lost_relevant": [
+          "p056"
+        ],
+        "new_empty": false
+      },
+      "delta": -1,
+      "task_id": "retrieval_pool.multi.poster_mail.2",
+      "traces": {
+        "guarded": {
+          "spans": [
+            {
+              "inputs": {
+                "tokens": [
+                  "mail",
+                  "artwork",
+                  "board",
+                  "back",
+                  "a3",
+                  "envelope",
+                  "page",
+                  "format",
+                  "address",
+                  "sticker",
+                  "orientation",
+                  "warning"
+                ]
+              },
+              "operation": "query.rewrite",
+              "outputs": {
+                "added": [],
+                "terms": [
+                  [
+                    "mail",
+                    1.0
+                  ],
+                  [
+                    "artwork",
+                    1.0
+                  ],
+                  [
+                    "board",
+                    1.0
+                  ],
+                  [
+                    "back",
+                    1.0
+                  ],
+                  [
+                    "a3",
+                    1.0
+                  ],
+                  [
+                    "envelope",
+                    1.0
+                  ],
+                  [
+                    "page",
+                    1.0
+                  ],
+                  [
+                    "format",
+                    1.0
+                  ],
+                  [
+                    "address",
+                    1.0
+                  ],
+                  [
+                    "sticker",
+                    1.0
+                  ],
+                  [
+                    "orientation",
+                    1.0
+                  ],
+                  [
+                    "warning",
+                    1.0
+                  ]
+                ]
+              }
+            }
+          ],
+          "top": [
+            "p022",
+            "p056",
+            "p020",
+            "p021",
+            "p062"
+          ]
+        },
+        "joint": {
+          "spans": [
+            {
+              "inputs": {
+                "tokens": [
+                  "mail",
+                  "artwork",
+                  "board",
+                  "back",
+                  "a3",
+                  "envelope",
+                  "page",
+                  "format",
+                  "address",
+                  "sticker",
+                  "orientation",
+                  "warning"
+                ]
+              },
+              "operation": "query.rewrite",
+              "outputs": {
+                "added": [
+                  "poly",
+                  "mailer",
+                  "bag"
+                ],
+                "terms": [
+                  [
+                    "mail",
+                    1.0
+                  ],
+                  [
+                    "artwork",
+                    1.0
+                  ],
+                  [
+                    "board",
+                    1.0
+                  ],
+                  [
+                    "back",
+                    1.0
+                  ],
+                  [
+                    "a3",
+                    1.0
+                  ],
+                  [
+                    "envelope",
+                    1.0
+                  ],
+                  [
+                    "page",
+                    1.0
+                  ],
+                  [
+                    "format",
+                    1.0
+                  ],
+                  [
+                    "address",
+                    1.0
+                  ],
+                  [
+                    "sticker",
+                    1.0
+                  ],
+                  [
+                    "orientation",
+                    1.0
+                  ],
+                  [
+                    "warning",
+                    1.0
+                  ],
+                  [
+                    "poly",
+                    1.0
+                  ],
+                  [
+                    "mailer",
+                    1.0
+                  ],
+                  [
+                    "bag",
+                    1.0
+                  ]
+                ]
+              }
+            }
+          ],
+          "top": [
+            "p022",
+            "p017",
+            "p018",
+            "p019",
+            "p020"
+          ]
+        }
+      }
+    }
+  ]
+}

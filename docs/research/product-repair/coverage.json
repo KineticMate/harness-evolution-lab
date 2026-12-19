@@ -1,0 +1,111 @@
+{
+  "dev": {
+    "categories": {
+      "broad_intent": {
+        "candidate_all_groups": 10,
+        "candidate_forbidden_cases": 0,
+        "candidate_pass": 11,
+        "parent_all_groups": 10,
+        "parent_forbidden_cases": 0,
+        "parent_pass": 11,
+        "tasks": 21
+      },
+      "exact_product": {
+        "candidate_all_groups": 49,
+        "candidate_forbidden_cases": 0,
+        "candidate_pass": 49,
+        "parent_all_groups": 49,
+        "parent_forbidden_cases": 0,
+        "parent_pass": 49,
+        "tasks": 49
+      },
+      "multi_variant": {
+        "candidate_all_groups": 30,
+        "candidate_forbidden_cases": 0,
+        "candidate_pass": 37,
+        "parent_all_groups": 30,
+        "parent_forbidden_cases": 0,
+        "parent_pass": 37,
+        "tasks": 37
+      },
+      "negative_constraint": {
+        "candidate_all_groups": 40,
+        "candidate_forbidden_cases": 2,
+        "candidate_pass": 38,
+        "parent_all_groups": 43,
+        "parent_forbidden_cases": 16,
+        "parent_pass": 27,
+        "tasks": 43
+      },
+      "vocabulary": {
+        "candidate_all_groups": 15,
+        "candidate_forbidden_cases": 0,
+        "candidate_pass": 15,
+        "parent_all_groups": 15,
+        "parent_forbidden_cases": 0,
+        "parent_pass": 15,
+        "tasks": 27
+      }
+    },
+    "changed_lists": 14,
+    "coverage_hold": true,
+    "lost_relevance": [
+      "psv1.contrast.barcode_not_shipping.1",
+      "psv1.contrast.machine_not_hand.1",
+      "psv1.contrast.rigid_not_padded.1"
+    ],
+    "new_empty": [
+      "psv1.contrast.machine_not_hand.1",
+      "psv1.contrast.rigid_not_padded.1"
+    ],
+    "parent_truncated_to_candidate_lengths": 147,
+    "tasks": 177,
+    "win_families": 8
+  },
+  "p5": {
+    "categories": {
+      "multi_item": {
+        "candidate_all_groups": 10,
+        "candidate_forbidden_cases": 0,
+        "candidate_pass": 12,
+        "parent_all_groups": 10,
+        "parent_forbidden_cases": 0,
+        "parent_pass": 12,
+        "tasks": 12
+      },
+      "specific_exclusion": {
+        "candidate_all_groups": 31,
+        "candidate_forbidden_cases": 16,
+        "candidate_pass": 15,
+        "parent_all_groups": 35,
+        "parent_forbidden_cases": 31,
+        "parent_pass": 4,
+        "tasks": 36
+      },
+      "specific_product": {
+        "candidate_all_groups": 12,
+        "candidate_forbidden_cases": 0,
+        "candidate_pass": 12,
+        "parent_all_groups": 12,
+        "parent_forbidden_cases": 0,
+        "parent_pass": 12,
+        "tasks": 12
+      }
+    },
+    "changed_lists": 17,
+    "coverage_hold": true,
+    "lost_relevance": [
+      "product_repair.exclusion.fragile_poly_tape.1",
+      "product_repair.exclusion.honeycomb_wrap.1",
+      "product_repair.exclusion.machine_wrap.1",
+      "product_repair.exclusion.poly_mailer_large.1"
+    ],
+    "new_empty": [
+      "product_repair.exclusion.honeycomb_wrap.1",
+      "product_repair.exclusion.machine_wrap.1"
+    ],
+    "parent_truncated_to_candidate_lengths": 29,
+    "tasks": 60,
+    "win_families": 10
+  }
+}

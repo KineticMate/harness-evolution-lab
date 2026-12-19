@@ -1,0 +1,2488 @@
+{
+  "diagnosis": {
+    "claim": "Repeated unknown-token retrieval misses",
+    "evidence": [
+      {
+        "family_id": "broad_intent/protect_fragile",
+        "task_id": "broad_intent.protect_fragile.3",
+        "unknown": [
+          "break",
+          "glass",
+          "stop"
+        ]
+      },
+      {
+        "family_id": "broad_intent/organize_documents",
+        "task_id": "broad_intent.organize_documents.1",
+        "unknown": [
+          "organize"
+        ]
+      },
+      {
+        "family_id": "broad_intent/organize_documents",
+        "task_id": "broad_intent.organize_documents.2",
+        "unknown": [
+          "paperwork",
+          "supply"
+        ]
+      },
+      {
+        "family_id": "broad_intent/writing_supplies",
+        "task_id": "broad_intent.writing_supplies.1",
+        "unknown": [
+          "supply",
+          "writ"
+        ]
+      },
+      {
+        "family_id": "broad_intent/writing_supplies",
+        "task_id": "broad_intent.writing_supplies.3",
+        "unknown": [
+          "team"
+        ]
+      },
+      {
+        "family_id": "broad_intent/seal_boxes",
+        "task_id": "broad_intent.seal_boxes.2",
+        "unknown": [
+          "carton",
+          "close",
+          "securely"
+        ]
+      },
+      {
+        "family_id": "broad_intent/seal_boxes",
+        "task_id": "broad_intent.seal_boxes.3",
+        "unknown": [
+          "parcel",
+          "supply"
+        ]
+      },
+      {
+        "family_id": "vocabulary/jiffy",
+        "task_id": "vocabulary.jiffy.1",
+        "unknown": [
+          "jiffy"
+        ]
+      },
+      {
+        "family_id": "vocabulary/biro",
+        "task_id": "vocabulary.biro.2",
+        "unknown": [
+          "biro"
+        ]
+      },
+      {
+        "family_id": "vocabulary/postits",
+        "task_id": "vocabulary.postits.1",
+        "unknown": [
+          "postit"
+        ]
+      },
+      {
+        "family_id": "vocabulary/postits",
+        "task_id": "vocabulary.postits.3",
+        "unknown": [
+          "postit"
+        ]
+      },
+      {
+        "family_id": "vocabulary/mailing_sacks",
+        "task_id": "vocabulary.mailing_sacks.1",
+        "unknown": [
+          "mail"
+        ]
+      },
+      {
+        "family_id": "vocabulary/mailing_sacks",
+        "task_id": "vocabulary.mailing_sacks.2",
+        "unknown": [
+          "mail",
+          "polythene"
+        ]
+      },
+      {
+        "family_id": "vocabulary/drywipe",
+        "task_id": "vocabulary.drywipe.1",
+        "unknown": [
+          "drywipe"
+        ]
+      },
+      {
+        "family_id": "psv1/workflow/dispatch_control",
+        "task_id": "psv1.workflow.dispatch_control.2",
+        "unknown": [
+          "applicator",
+          "automat",
+          "carton",
+          "dispatch"
+        ]
+      },
+      {
+        "family_id": "psv1/workflow/workstation_hygiene",
+        "task_id": "psv1.workflow.workstation_hygiene.2",
+        "unknown": [
+          "communal",
+          "need",
+          "sanitiser"
+        ]
+      }
+    ],
+    "group_terms": {
+      "breakable": [
+        "fragile",
+        "print",
+        "sticker"
+      ],
+      "drywipe": [
+        "whiteboard",
+        "assort",
+        "marker"
+      ],
+      "securely": [
+        "tape",
+        "gun",
+        "brown",
+        "dispenser",
+        "clear"
+      ],
+      "writ": [
+        "pen",
+        "pencil",
+        "marker",
+        "ballpoint",
+        "mechanical",
+        "highlighter"
+      ],
+      "write": [
+        "pen",
+        "pencil",
+        "ballpoint",
+        "mechanical",
+        "black",
+        "pack"
+      ]
+    },
+    "mappings": [
+      {
+        "expansions": [
+          "clos",
+          "dispenser",
+          "gun"
+        ],
+        "families": 2,
+        "source": "carton",
+        "tasks": 2
+      },
+      {
+        "expansions": [
+          "black",
+          "blue",
+          "clear"
+        ],
+        "families": 2,
+        "source": "supply",
+        "tasks": 2
+      },
+      {
+        "expansions": [
+          "bag",
+          "courier",
+          "grey"
+        ],
+        "families": 1,
+        "source": "mail",
+        "tasks": 2
+      },
+      {
+        "expansions": [
+          "note",
+          "reminder",
+          "repositionable"
+        ],
+        "families": 1,
+        "source": "postit",
+        "tasks": 2
+      }
+    ],
+    "persistent": [
+      "broad_intent.organize_documents.2",
+      "broad_intent.protect_fragile.2",
+      "broad_intent.seal_boxes.1",
+      "broad_intent.seal_boxes.2",
+      "broad_intent.seal_boxes.3",
+      "broad_intent.writing_supplies.1",
+      "broad_intent.writing_supplies.2",
+      "vocabulary.drywipe.1",
+      "vocabulary.drywipe.3"
+    ],
+    "target": "retrieval",
+    "target_families": 11,
+    "target_ids": [
+      "broad_intent.organize_documents.1",
+      "broad_intent.organize_documents.2",
+      "broad_intent.protect_fragile.3",
+      "broad_intent.seal_boxes.2",
+      "broad_intent.seal_boxes.3",
+      "broad_intent.writing_supplies.1",
+      "broad_intent.writing_supplies.3",
+      "psv1.workflow.dispatch_control.2",
+      "psv1.workflow.workstation_hygiene.2",
+      "vocabulary.biro.2",
+      "vocabulary.drywipe.1",
+      "vocabulary.jiffy.1",
+      "vocabulary.mailing_sacks.1",
+      "vocabulary.mailing_sacks.2",
+      "vocabulary.postits.1",
+      "vocabulary.postits.3"
+    ]
+  },
+  "trials": [
+    {
+      "alone": {
+        "extra_tool_calls": 0,
+        "forbidden": 75,
+        "losses": 0,
+        "lost_groups": 1,
+        "lost_relevant": 1,
+        "new_empty": 0,
+        "new_forbidden": 0,
+        "repaired_families": 0,
+        "repairs": 0,
+        "safe": false,
+        "success": 167,
+        "target_families": 0,
+        "target_wins": 0
+      },
+      "mechanism": "induced-retrieval-expansion",
+      "paired": {
+        "extra_tool_calls": 0,
+        "forbidden": 11,
+        "losses": 0,
+        "lost_groups": 1,
+        "lost_relevant": 1,
+        "new_empty": 0,
+        "new_forbidden": 0,
+        "persistent_wins": 0,
+        "repaired_families": 0,
+        "repairs": 0,
+        "safe": false,
+        "success": 208,
+        "target_families": 0,
+        "target_wins": 0
+      },
+      "pool": {
+        "gained": [
+          [
+            "broad_intent.seal_boxes.2",
+            1
+          ],
+          [
+            "psv1.workflow.dispatch_control.2",
+            1
+          ]
+        ],
+        "lost": []
+      },
+      "proposal_id": "retrieval_59b362d6ab70",
+      "sha": "6d788e0f8a5ed92cccf9c1c9ba0a4fdd290d1a3479b8c3c104cb770efba97556",
+      "standalone_sha": "90d54871c177e003ccd3c931a997b9fcf887cb2e3140aaab93faf81dcf270936"
+    },
+    {
+      "alone": {
+        "extra_tool_calls": 0,
+        "forbidden": 75,
+        "losses": 1,
+        "lost_groups": 1,
+        "lost_relevant": 3,
+        "new_empty": 0,
+        "new_forbidden": 0,
+        "repaired_families": 1,
+        "repairs": 1,
+        "safe": false,
+        "success": 167,
+        "target_families": 1,
+        "target_wins": 1
+      },
+      "mechanism": "induced-retrieval-expansion",
+      "paired": {
+        "extra_tool_calls": 0,
+        "forbidden": 11,
+        "losses": 1,
+        "lost_groups": 1,
+        "lost_relevant": 3,
+        "new_empty": 0,
+        "new_forbidden": 0,
+        "persistent_wins": 1,
+        "repaired_families": 1,
+        "repairs": 1,
+        "safe": false,
+        "success": 208,
+        "target_families": 1,
+        "target_wins": 1
+      },
+      "pool": {
+        "gained": [
+          [
+            "broad_intent.organize_documents.2",
+            0
+          ],
+          [
+            "broad_intent.organize_documents.2",
+            2
+          ],
+          [
+            "broad_intent.writing_supplies.1",
+            0
+          ],
+          [
+            "broad_intent.writing_supplies.1",
+            2
+          ],
+          [
+            "broad_intent.seal_boxes.3",
+            0
+          ]
+        ],
+        "lost": []
+      },
+      "proposal_id": "retrieval_1d2a5b6c3c3f",
+      "sha": "8f8b7ee129be3e56267775053cfe32c209759d593e64e782ae4ca7851b1f18da",
+      "standalone_sha": "df09619b0b82e7f892cc5c82159513c143ed309326e4e090c9f2b31995447023"
+    },
+    {
+      "alone": {
+        "extra_tool_calls": 0,
+        "forbidden": 75,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_relevant": 0,
+        "new_empty": 0,
+        "new_forbidden": 0,
+        "repaired_families": 1,
+        "repairs": 2,
+        "safe": true,
+        "success": 169,
+        "target_families": 1,
+        "target_wins": 2
+      },
+      "mechanism": "induced-retrieval-expansion",
+      "paired": {
+        "extra_tool_calls": 0,
+        "forbidden": 11,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_relevant": 0,
+        "new_empty": 0,
+        "new_forbidden": 0,
+        "persistent_wins": 0,
+        "repaired_families": 1,
+        "repairs": 2,
+        "safe": true,
+        "success": 210,
+        "target_families": 1,
+        "target_wins": 2
+      },
+      "pool": {
+        "gained": [
+          [
+            "vocabulary.mailing_sacks.1",
+            0
+          ],
+          [
+            "vocabulary.mailing_sacks.2",
+            0
+          ]
+        ],
+        "lost": []
+      },
+      "proposal_id": "retrieval_a73c9c02159c",
+      "sha": "9e6604c8a680e842ceafb8ed4e892f8659e25a12de76ab905cafbf4df7aaccfb",
+      "standalone_sha": "3b7bcfdcc47f843edf4fd1440594d30730f167a94e65584a4b7b35954e72c6ee"
+    },
+    {
+      "alone": {
+        "extra_tool_calls": 0,
+        "forbidden": 75,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_relevant": 0,
+        "new_empty": 0,
+        "new_forbidden": 0,
+        "repaired_families": 1,
+        "repairs": 2,
+        "safe": true,
+        "success": 169,
+        "target_families": 1,
+        "target_wins": 2
+      },
+      "mechanism": "induced-retrieval-expansion",
+      "paired": {
+        "extra_tool_calls": 0,
+        "forbidden": 11,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_relevant": 0,
+        "new_empty": 0,
+        "new_forbidden": 0,
+        "persistent_wins": 0,
+        "repaired_families": 1,
+        "repairs": 2,
+        "safe": true,
+        "success": 210,
+        "target_families": 1,
+        "target_wins": 2
+      },
+      "pool": {
+        "gained": [
+          [
+            "vocabulary.postits.1",
+            0
+          ],
+          [
+            "vocabulary.postits.3",
+            0
+          ]
+        ],
+        "lost": []
+      },
+      "proposal_id": "retrieval_ea137f558070",
+      "sha": "dc5b850f924aac156fb360b1125a7ff2d1d686a33bd4db044a26266b3001bc3d",
+      "standalone_sha": "1c15c43ca8d86e7b722bb505d22d103d6bc51ba9095d12b3d41bf20f53b978dd"
+    },
+    {
+      "alone": {
+        "extra_tool_calls": 0,
+        "forbidden": 75,
+        "losses": 1,
+        "lost_groups": 2,
+        "lost_relevant": 4,
+        "new_empty": 0,
+        "new_forbidden": 0,
+        "repaired_families": 1,
+        "repairs": 1,
+        "safe": false,
+        "success": 167,
+        "target_families": 1,
+        "target_wins": 1
+      },
+      "mechanism": "induced-retrieval-expansion",
+      "paired": {
+        "extra_tool_calls": 0,
+        "forbidden": 11,
+        "losses": 1,
+        "lost_groups": 2,
+        "lost_relevant": 4,
+        "new_empty": 0,
+        "new_forbidden": 0,
+        "persistent_wins": 1,
+        "repaired_families": 1,
+        "repairs": 1,
+        "safe": false,
+        "success": 208,
+        "target_families": 1,
+        "target_wins": 1
+      },
+      "pool": {
+        "gained": [
+          [
+            "broad_intent.organize_documents.2",
+            0
+          ],
+          [
+            "broad_intent.organize_documents.2",
+            2
+          ],
+          [
+            "broad_intent.writing_supplies.1",
+            0
+          ],
+          [
+            "broad_intent.writing_supplies.1",
+            2
+          ],
+          [
+            "broad_intent.seal_boxes.2",
+            1
+          ],
+          [
+            "broad_intent.seal_boxes.3",
+            0
+          ],
+          [
+            "psv1.workflow.dispatch_control.2",
+            1
+          ]
+        ],
+        "lost": []
+      },
+      "proposal_id": "retrieval_d68540c94d4a",
+      "sha": "ebecaa8041c46ac201a17447a71e151fb62baef415fb21bd5851dd76423a74e2",
+      "standalone_sha": "48c2f2fb940bda0c2f61821969fcdb229f1c83f2b41b158d3cecc30882e48466"
+    },
+    {
+      "alone": {
+        "extra_tool_calls": 0,
+        "forbidden": 75,
+        "losses": 0,
+        "lost_groups": 1,
+        "lost_relevant": 1,
+        "new_empty": 0,
+        "new_forbidden": 0,
+        "repaired_families": 1,
+        "repairs": 2,
+        "safe": false,
+        "success": 169,
+        "target_families": 1,
+        "target_wins": 2
+      },
+      "mechanism": "induced-retrieval-expansion",
+      "paired": {
+        "extra_tool_calls": 0,
+        "forbidden": 11,
+        "losses": 0,
+        "lost_groups": 1,
+        "lost_relevant": 1,
+        "new_empty": 0,
+        "new_forbidden": 0,
+        "persistent_wins": 0,
+        "repaired_families": 1,
+        "repairs": 2,
+        "safe": false,
+        "success": 210,
+        "target_families": 1,
+        "target_wins": 2
+      },
+      "pool": {
+        "gained": [
+          [
+            "broad_intent.seal_boxes.2",
+            1
+          ],
+          [
+            "vocabulary.mailing_sacks.1",
+            0
+          ],
+          [
+            "vocabulary.mailing_sacks.2",
+            0
+          ],
+          [
+            "psv1.workflow.dispatch_control.2",
+            1
+          ]
+        ],
+        "lost": []
+      },
+      "proposal_id": "retrieval_8fac1867082a",
+      "sha": "4311ac9cddb1690654958f6e89be1b966d5888f10d88b5b5d4adc512af923956",
+      "standalone_sha": "852942489b1b32cfa35c46079a7a092bb99b9607452073c614b109d97f97ff8e"
+    },
+    {
+      "alone": {
+        "extra_tool_calls": 0,
+        "forbidden": 75,
+        "losses": 0,
+        "lost_groups": 1,
+        "lost_relevant": 1,
+        "new_empty": 0,
+        "new_forbidden": 0,
+        "repaired_families": 1,
+        "repairs": 2,
+        "safe": false,
+        "success": 169,
+        "target_families": 1,
+        "target_wins": 2
+      },
+      "mechanism": "induced-retrieval-expansion",
+      "paired": {
+        "extra_tool_calls": 0,
+        "forbidden": 11,
+        "losses": 0,
+        "lost_groups": 1,
+        "lost_relevant": 1,
+        "new_empty": 0,
+        "new_forbidden": 0,
+        "persistent_wins": 0,
+        "repaired_families": 1,
+        "repairs": 2,
+        "safe": false,
+        "success": 210,
+        "target_families": 1,
+        "target_wins": 2
+      },
+      "pool": {
+        "gained": [
+          [
+            "broad_intent.seal_boxes.2",
+            1
+          ],
+          [
+            "vocabulary.postits.1",
+            0
+          ],
+          [
+            "vocabulary.postits.3",
+            0
+          ],
+          [
+            "psv1.workflow.dispatch_control.2",
+            1
+          ]
+        ],
+        "lost": []
+      },
+      "proposal_id": "retrieval_3e3ca26a53c5",
+      "sha": "5883bd8879412a83e7cfaefca91dcc4e97e4a39b8e4446c567dee1d23a283ca4",
+      "standalone_sha": "19bb0a9b5d5c9617f29f870c73268e50a8c9bf027ff401604336d9c37544e2a3"
+    },
+    {
+      "alone": {
+        "extra_tool_calls": 0,
+        "forbidden": 75,
+        "losses": 1,
+        "lost_groups": 1,
+        "lost_relevant": 3,
+        "new_empty": 0,
+        "new_forbidden": 0,
+        "repaired_families": 2,
+        "repairs": 3,
+        "safe": false,
+        "success": 169,
+        "target_families": 2,
+        "target_wins": 3
+      },
+      "mechanism": "induced-retrieval-expansion",
+      "paired": {
+        "extra_tool_calls": 0,
+        "forbidden": 11,
+        "losses": 1,
+        "lost_groups": 1,
+        "lost_relevant": 3,
+        "new_empty": 0,
+        "new_forbidden": 0,
+        "persistent_wins": 1,
+        "repaired_families": 2,
+        "repairs": 3,
+        "safe": false,
+        "success": 210,
+        "target_families": 2,
+        "target_wins": 3
+      },
+      "pool": {
+        "gained": [
+          [
+            "broad_intent.organize_documents.2",
+            0
+          ],
+          [
+            "broad_intent.organize_documents.2",
+            2
+          ],
+          [
+            "broad_intent.writing_supplies.1",
+            0
+          ],
+          [
+            "broad_intent.writing_supplies.1",
+            2
+          ],
+          [
+            "broad_intent.seal_boxes.3",
+            0
+          ],
+          [
+            "vocabulary.mailing_sacks.1",
+            0
+          ],
+          [
+            "vocabulary.mailing_sacks.2",
+            0
+          ]
+        ],
+        "lost": []
+      },
+      "proposal_id": "retrieval_c7e8d2ab7ee9",
+      "sha": "5207251ec3ac02d2e77c195a69622d6109be72a1ce2612f78cd1d2b342d93b8f",
+      "standalone_sha": "e30524f4ff9b4c9ca83f3d00cbe53823c2e95eca295236e48cf4377e31f1c653"
+    },
+    {
+      "alone": {
+        "extra_tool_calls": 0,
+        "forbidden": 75,
+        "losses": 1,
+        "lost_groups": 1,
+        "lost_relevant": 3,
+        "new_empty": 0,
+        "new_forbidden": 0,
+        "repaired_families": 2,
+        "repairs": 3,
+        "safe": false,
+        "success": 169,
+        "target_families": 2,
+        "target_wins": 3
+      },
+      "mechanism": "induced-retrieval-expansion",
+      "paired": {
+        "extra_tool_calls": 0,
+        "forbidden": 11,
+        "losses": 1,
+        "lost_groups": 1,
+        "lost_relevant": 3,
+        "new_empty": 0,
+        "new_forbidden": 0,
+        "persistent_wins": 1,
+        "repaired_families": 2,
+        "repairs": 3,
+        "safe": false,
+        "success": 210,
+        "target_families": 2,
+        "target_wins": 3
+      },
+      "pool": {
+        "gained": [
+          [
+            "broad_intent.organize_documents.2",
+            0
+          ],
+          [
+            "broad_intent.organize_documents.2",
+            2
+          ],
+          [
+            "broad_intent.writing_supplies.1",
+            0
+          ],
+          [
+            "broad_intent.writing_supplies.1",
+            2
+          ],
+          [
+            "broad_intent.seal_boxes.3",
+            0
+          ],
+          [
+            "vocabulary.postits.1",
+            0
+          ],
+          [
+            "vocabulary.postits.3",
+            0
+          ]
+        ],
+        "lost": []
+      },
+      "proposal_id": "retrieval_cb0aeb93a8d6",
+      "sha": "ed199123296b657ae7c87c0e1bd7a06a42a1164507644bd049b5b64f128dbb3f",
+      "standalone_sha": "523b60b4776244abbba1aa1058ece5eea5de8f0c12783973ff7492a0ffc0cd31"
+    },
+    {
+      "alone": {
+        "extra_tool_calls": 0,
+        "forbidden": 75,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_relevant": 0,
+        "new_empty": 0,
+        "new_forbidden": 0,
+        "repaired_families": 2,
+        "repairs": 4,
+        "safe": true,
+        "success": 171,
+        "target_families": 2,
+        "target_wins": 4
+      },
+      "mechanism": "induced-retrieval-expansion",
+      "paired": {
+        "extra_tool_calls": 0,
+        "forbidden": 11,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_relevant": 0,
+        "new_empty": 0,
+        "new_forbidden": 0,
+        "persistent_wins": 0,
+        "repaired_families": 2,
+        "repairs": 4,
+        "safe": true,
+        "success": 212,
+        "target_families": 2,
+        "target_wins": 4
+      },
+      "pool": {
+        "gained": [
+          [
+            "vocabulary.postits.1",
+            0
+          ],
+          [
+            "vocabulary.postits.3",
+            0
+          ],
+          [
+            "vocabulary.mailing_sacks.1",
+            0
+          ],
+          [
+            "vocabulary.mailing_sacks.2",
+            0
+          ]
+        ],
+        "lost": []
+      },
+      "proposal_id": "retrieval_104e86d1497b",
+      "sha": "3e44dccea0aa526eeb838e4e76ef9da3ae043f04a7dcca69195d7ed452654e9e",
+      "standalone_sha": "b8a921d980884b20adeec74637e7ea1a1ac416808f9db703078d85a504cde0aa"
+    },
+    {
+      "alone": {
+        "extra_tool_calls": 0,
+        "forbidden": 75,
+        "losses": 1,
+        "lost_groups": 2,
+        "lost_relevant": 4,
+        "new_empty": 0,
+        "new_forbidden": 0,
+        "repaired_families": 2,
+        "repairs": 3,
+        "safe": false,
+        "success": 169,
+        "target_families": 2,
+        "target_wins": 3
+      },
+      "mechanism": "induced-retrieval-expansion",
+      "paired": {
+        "extra_tool_calls": 0,
+        "forbidden": 11,
+        "losses": 1,
+        "lost_groups": 2,
+        "lost_relevant": 4,
+        "new_empty": 0,
+        "new_forbidden": 0,
+        "persistent_wins": 1,
+        "repaired_families": 2,
+        "repairs": 3,
+        "safe": false,
+        "success": 210,
+        "target_families": 2,
+        "target_wins": 3
+      },
+      "pool": {
+        "gained": [
+          [
+            "broad_intent.organize_documents.2",
+            0
+          ],
+          [
+            "broad_intent.organize_documents.2",
+            2
+          ],
+          [
+            "broad_intent.writing_supplies.1",
+            0
+          ],
+          [
+            "broad_intent.writing_supplies.1",
+            2
+          ],
+          [
+            "broad_intent.seal_boxes.2",
+            1
+          ],
+          [
+            "broad_intent.seal_boxes.3",
+            0
+          ],
+          [
+            "vocabulary.mailing_sacks.1",
+            0
+          ],
+          [
+            "vocabulary.mailing_sacks.2",
+            0
+          ],
+          [
+            "psv1.workflow.dispatch_control.2",
+            1
+          ]
+        ],
+        "lost": []
+      },
+      "proposal_id": "retrieval_c430e526b087",
+      "sha": "fbf658dea8d7fec541c7a8dbae8aaef23c513cd276d9243daeeff725abe09c83",
+      "standalone_sha": "a15b9cd35c6f63a7d77187acbafad84f600ada7d35ba04156b548d68b3122264"
+    },
+    {
+      "alone": {
+        "extra_tool_calls": 0,
+        "forbidden": 75,
+        "losses": 1,
+        "lost_groups": 2,
+        "lost_relevant": 4,
+        "new_empty": 0,
+        "new_forbidden": 0,
+        "repaired_families": 2,
+        "repairs": 3,
+        "safe": false,
+        "success": 169,
+        "target_families": 2,
+        "target_wins": 3
+      },
+      "mechanism": "induced-retrieval-expansion",
+      "paired": {
+        "extra_tool_calls": 0,
+        "forbidden": 11,
+        "losses": 1,
+        "lost_groups": 2,
+        "lost_relevant": 4,
+        "new_empty": 0,
+        "new_forbidden": 0,
+        "persistent_wins": 1,
+        "repaired_families": 2,
+        "repairs": 3,
+        "safe": false,
+        "success": 210,
+        "target_families": 2,
+        "target_wins": 3
+      },
+      "pool": {
+        "gained": [
+          [
+            "broad_intent.organize_documents.2",
+            0
+          ],
+          [
+            "broad_intent.organize_documents.2",
+            2
+          ],
+          [
+            "broad_intent.writing_supplies.1",
+            0
+          ],
+          [
+            "broad_intent.writing_supplies.1",
+            2
+          ],
+          [
+            "broad_intent.seal_boxes.2",
+            1
+          ],
+          [
+            "broad_intent.seal_boxes.3",
+            0
+          ],
+          [
+            "vocabulary.postits.1",
+            0
+          ],
+          [
+            "vocabulary.postits.3",
+            0
+          ],
+          [
+            "psv1.workflow.dispatch_control.2",
+            1
+          ]
+        ],
+        "lost": []
+      },
+      "proposal_id": "retrieval_77e2ef793596",
+      "sha": "73bb25826d6efbf6d1707028bba52df9d951267387c2ee8fa2e4ab0d8f372cc3",
+      "standalone_sha": "d4dec364991c7c184d115525f968c14d75a461fb8503ede63eab88b4522cbaba"
+    },
+    {
+      "alone": {
+        "extra_tool_calls": 0,
+        "forbidden": 75,
+        "losses": 0,
+        "lost_groups": 1,
+        "lost_relevant": 4,
+        "new_empty": 0,
+        "new_forbidden": 0,
+        "repaired_families": 4,
+        "repairs": 5,
+        "safe": false,
+        "success": 172,
+        "target_families": 4,
+        "target_wins": 5
+      },
+      "mechanism": "recover-missing-groups",
+      "paired": {
+        "extra_tool_calls": 0,
+        "forbidden": 11,
+        "losses": 0,
+        "lost_groups": 1,
+        "lost_relevant": 4,
+        "new_empty": 0,
+        "new_forbidden": 0,
+        "persistent_wins": 5,
+        "repaired_families": 4,
+        "repairs": 5,
+        "safe": false,
+        "success": 213,
+        "target_families": 4,
+        "target_wins": 5
+      },
+      "pool": {
+        "gained": [
+          [
+            "broad_intent.protect_fragile.2",
+            1
+          ],
+          [
+            "broad_intent.writing_supplies.1",
+            0
+          ],
+          [
+            "broad_intent.writing_supplies.1",
+            1
+          ],
+          [
+            "broad_intent.writing_supplies.2",
+            0
+          ],
+          [
+            "broad_intent.writing_supplies.2",
+            1
+          ],
+          [
+            "broad_intent.seal_boxes.2",
+            0
+          ],
+          [
+            "broad_intent.seal_boxes.2",
+            1
+          ],
+          [
+            "vocabulary.drywipe.1",
+            0
+          ]
+        ],
+        "lost": []
+      },
+      "proposal_id": "group_726e38e38376",
+      "retracted": [
+        "write"
+      ],
+      "retry": "pruned_68520fe7f28f",
+      "sha": "564fc79d0ad728713e2a1e2d4b5598c32ea73fed1c0f8977c945bdda0858dac6",
+      "standalone_sha": "7d8955c349361e9dcf6c8d475b5036e4fd6651b0ba3fd277ecf66b80f345b771"
+    },
+    {
+      "alone": {
+        "extra_tool_calls": 0,
+        "forbidden": 75,
+        "losses": 0,
+        "lost_groups": 1,
+        "lost_relevant": 5,
+        "new_empty": 0,
+        "new_forbidden": 0,
+        "repaired_families": 4,
+        "repairs": 5,
+        "safe": false,
+        "success": 172,
+        "target_families": 4,
+        "target_wins": 5
+      },
+      "mechanism": "recover-missing-groups",
+      "paired": {
+        "extra_tool_calls": 0,
+        "forbidden": 11,
+        "losses": 0,
+        "lost_groups": 1,
+        "lost_relevant": 5,
+        "new_empty": 0,
+        "new_forbidden": 0,
+        "persistent_wins": 5,
+        "repaired_families": 4,
+        "repairs": 5,
+        "safe": false,
+        "success": 213,
+        "target_families": 4,
+        "target_wins": 5
+      },
+      "pool": {
+        "gained": [
+          [
+            "broad_intent.protect_fragile.2",
+            1
+          ],
+          [
+            "broad_intent.writing_supplies.1",
+            0
+          ],
+          [
+            "broad_intent.writing_supplies.1",
+            1
+          ],
+          [
+            "broad_intent.writing_supplies.2",
+            0
+          ],
+          [
+            "broad_intent.writing_supplies.2",
+            1
+          ],
+          [
+            "broad_intent.seal_boxes.2",
+            0
+          ],
+          [
+            "broad_intent.seal_boxes.2",
+            1
+          ],
+          [
+            "vocabulary.drywipe.1",
+            0
+          ]
+        ],
+        "lost": []
+      },
+      "proposal_id": "group_e5752edc022b",
+      "retracted": [
+        "write"
+      ],
+      "retry": "pruned_bd169c84069d",
+      "sha": "c8b9991509da6b5920e572781d55718a2da94bbf506da45752aab78e914d5cd4",
+      "standalone_sha": "766123334a76bdf673201f27e40420822b87ced241988deb50ddebc7c8198434"
+    },
+    {
+      "alone": {
+        "extra_tool_calls": 0,
+        "forbidden": 75,
+        "losses": 0,
+        "lost_groups": 1,
+        "lost_relevant": 5,
+        "new_empty": 0,
+        "new_forbidden": 0,
+        "repaired_families": 4,
+        "repairs": 5,
+        "safe": false,
+        "success": 172,
+        "target_families": 4,
+        "target_wins": 5
+      },
+      "mechanism": "recover-missing-groups",
+      "paired": {
+        "extra_tool_calls": 0,
+        "forbidden": 11,
+        "losses": 0,
+        "lost_groups": 1,
+        "lost_relevant": 5,
+        "new_empty": 0,
+        "new_forbidden": 0,
+        "persistent_wins": 5,
+        "repaired_families": 4,
+        "repairs": 5,
+        "safe": false,
+        "success": 213,
+        "target_families": 4,
+        "target_wins": 5
+      },
+      "pool": {
+        "gained": [
+          [
+            "broad_intent.protect_fragile.2",
+            1
+          ],
+          [
+            "broad_intent.writing_supplies.1",
+            0
+          ],
+          [
+            "broad_intent.writing_supplies.1",
+            1
+          ],
+          [
+            "broad_intent.writing_supplies.1",
+            2
+          ],
+          [
+            "broad_intent.writing_supplies.2",
+            0
+          ],
+          [
+            "broad_intent.writing_supplies.2",
+            1
+          ],
+          [
+            "broad_intent.seal_boxes.2",
+            0
+          ],
+          [
+            "broad_intent.seal_boxes.2",
+            1
+          ],
+          [
+            "vocabulary.drywipe.1",
+            0
+          ]
+        ],
+        "lost": []
+      },
+      "proposal_id": "group_39b4ef15e9d8",
+      "retracted": [
+        "write"
+      ],
+      "retry": "pruned_0bd1083ca880",
+      "sha": "589f07c8e02463595b7d6294f932a21efcadccd6cc4a49b3d4ccdc47dd7ee4de",
+      "standalone_sha": "71336ad2646097af27676b652cd963c2edd45927cea78d2e6f6775dd7a82f976"
+    },
+    {
+      "alone": {
+        "extra_tool_calls": 0,
+        "forbidden": 75,
+        "losses": 0,
+        "lost_groups": 1,
+        "lost_relevant": 6,
+        "new_empty": 0,
+        "new_forbidden": 0,
+        "repaired_families": 4,
+        "repairs": 5,
+        "safe": false,
+        "success": 172,
+        "target_families": 4,
+        "target_wins": 5
+      },
+      "mechanism": "recover-missing-groups",
+      "paired": {
+        "extra_tool_calls": 0,
+        "forbidden": 11,
+        "losses": 0,
+        "lost_groups": 1,
+        "lost_relevant": 6,
+        "new_empty": 0,
+        "new_forbidden": 0,
+        "persistent_wins": 5,
+        "repaired_families": 4,
+        "repairs": 5,
+        "safe": false,
+        "success": 213,
+        "target_families": 4,
+        "target_wins": 5
+      },
+      "pool": {
+        "gained": [
+          [
+            "broad_intent.protect_fragile.2",
+            1
+          ],
+          [
+            "broad_intent.writing_supplies.1",
+            0
+          ],
+          [
+            "broad_intent.writing_supplies.1",
+            1
+          ],
+          [
+            "broad_intent.writing_supplies.1",
+            2
+          ],
+          [
+            "broad_intent.writing_supplies.2",
+            0
+          ],
+          [
+            "broad_intent.writing_supplies.2",
+            1
+          ],
+          [
+            "broad_intent.seal_boxes.2",
+            0
+          ],
+          [
+            "broad_intent.seal_boxes.2",
+            1
+          ],
+          [
+            "vocabulary.drywipe.1",
+            0
+          ]
+        ],
+        "lost": []
+      },
+      "proposal_id": "group_780d227d0b7e",
+      "retracted": [
+        "write"
+      ],
+      "retry": "pruned_c09fe9ca10d1",
+      "sha": "b51b65f79e17befe924d8e2ea7be790b57ac0fd26581b00733cba621200ee2e1",
+      "standalone_sha": "bb56164624d25d5da7cce2764f7d7487688b7e722f29379c0ae3a8f0ba5fc1ed"
+    },
+    {
+      "alone": {
+        "extra_tool_calls": 0,
+        "forbidden": 75,
+        "losses": 0,
+        "lost_groups": 1,
+        "lost_relevant": 6,
+        "new_empty": 0,
+        "new_forbidden": 0,
+        "repaired_families": 9,
+        "repairs": 13,
+        "safe": false,
+        "success": 180,
+        "target_families": 9,
+        "target_wins": 12
+      },
+      "mechanism": "recover-missing-groups",
+      "paired": {
+        "extra_tool_calls": 0,
+        "forbidden": 11,
+        "losses": 0,
+        "lost_groups": 1,
+        "lost_relevant": 6,
+        "new_empty": 0,
+        "new_forbidden": 0,
+        "persistent_wins": 4,
+        "repaired_families": 9,
+        "repairs": 13,
+        "safe": false,
+        "success": 221,
+        "target_families": 9,
+        "target_wins": 12
+      },
+      "pool": {
+        "gained": [
+          [
+            "broad_intent.protect_fragile.2",
+            1
+          ],
+          [
+            "broad_intent.protect_fragile.3",
+            1
+          ],
+          [
+            "broad_intent.organize_documents.1",
+            2
+          ],
+          [
+            "broad_intent.writing_supplies.1",
+            0
+          ],
+          [
+            "broad_intent.writing_supplies.1",
+            1
+          ],
+          [
+            "broad_intent.writing_supplies.2",
+            0
+          ],
+          [
+            "broad_intent.writing_supplies.2",
+            1
+          ],
+          [
+            "broad_intent.seal_boxes.2",
+            0
+          ],
+          [
+            "broad_intent.seal_boxes.2",
+            1
+          ],
+          [
+            "broad_intent.seal_boxes.3",
+            0
+          ],
+          [
+            "broad_intent.seal_boxes.3",
+            1
+          ],
+          [
+            "vocabulary.jiffy.1",
+            0
+          ],
+          [
+            "vocabulary.biro.2",
+            0
+          ],
+          [
+            "vocabulary.postits.1",
+            0
+          ],
+          [
+            "vocabulary.postits.3",
+            0
+          ],
+          [
+            "vocabulary.mailing_sacks.1",
+            0
+          ],
+          [
+            "vocabulary.mailing_sacks.2",
+            0
+          ],
+          [
+            "vocabulary.drywipe.1",
+            0
+          ]
+        ],
+        "lost": []
+      },
+      "proposal_id": "group_cc2a8a995dc3",
+      "retracted": [
+        "write"
+      ],
+      "retry": "pruned_404f1ded4b06",
+      "sha": "228c64e0c2bdbb25b2788cbcd708467306825ad25f45b6ca5f6936e0a53aeec1",
+      "standalone_sha": "078524887b155e0c51a180ffad229f9e5f7b6992142b5a1b9eb5afff242ba371"
+    },
+    {
+      "alone": {
+        "extra_tool_calls": 0,
+        "forbidden": 75,
+        "losses": 2,
+        "lost_groups": 6,
+        "lost_relevant": 13,
+        "new_empty": 0,
+        "new_forbidden": 0,
+        "repaired_families": 9,
+        "repairs": 13,
+        "safe": false,
+        "success": 178,
+        "target_families": 9,
+        "target_wins": 12
+      },
+      "mechanism": "recover-missing-groups",
+      "paired": {
+        "extra_tool_calls": 0,
+        "forbidden": 11,
+        "losses": 2,
+        "lost_groups": 6,
+        "lost_relevant": 13,
+        "new_empty": 0,
+        "new_forbidden": 0,
+        "persistent_wins": 5,
+        "repaired_families": 9,
+        "repairs": 13,
+        "safe": false,
+        "success": 219,
+        "target_families": 9,
+        "target_wins": 12
+      },
+      "pool": {
+        "gained": [
+          [
+            "broad_intent.protect_fragile.2",
+            1
+          ],
+          [
+            "broad_intent.protect_fragile.3",
+            1
+          ],
+          [
+            "broad_intent.organize_documents.1",
+            2
+          ],
+          [
+            "broad_intent.writing_supplies.1",
+            0
+          ],
+          [
+            "broad_intent.writing_supplies.1",
+            1
+          ],
+          [
+            "broad_intent.writing_supplies.2",
+            0
+          ],
+          [
+            "broad_intent.writing_supplies.2",
+            1
+          ],
+          [
+            "broad_intent.seal_boxes.2",
+            0
+          ],
+          [
+            "broad_intent.seal_boxes.2",
+            1
+          ],
+          [
+            "broad_intent.seal_boxes.3",
+            0
+          ],
+          [
+            "broad_intent.seal_boxes.3",
+            1
+          ],
+          [
+            "vocabulary.jiffy.1",
+            0
+          ],
+          [
+            "vocabulary.biro.2",
+            0
+          ],
+          [
+            "vocabulary.postits.1",
+            0
+          ],
+          [
+            "vocabulary.postits.3",
+            0
+          ],
+          [
+            "vocabulary.mailing_sacks.1",
+            0
+          ],
+          [
+            "vocabulary.mailing_sacks.2",
+            0
+          ],
+          [
+            "vocabulary.drywipe.1",
+            0
+          ]
+        ],
+        "lost": [
+          [
+            "broad_intent.printing.3",
+            0
+          ]
+        ]
+      },
+      "proposal_id": "group_83f70c51adaa",
+      "retracted": [
+        "break",
+        "carton",
+        "glass",
+        "organize",
+        "stop",
+        "supply",
+        "write"
+      ],
+      "retry": "pruned_bdba53ac5132",
+      "sha": "94c7931812b0ebb24ad5a7b3e53aaa5f342a5894d8c81a05f7026c2a500dfe3d",
+      "standalone_sha": "8bafa9948fad28a6a0c69827c1009d94306c4de1113eb6ac030b3ad22656e434"
+    },
+    {
+      "alone": {
+        "extra_tool_calls": 0,
+        "forbidden": 75,
+        "losses": 0,
+        "lost_groups": 1,
+        "lost_relevant": 7,
+        "new_empty": 0,
+        "new_forbidden": 0,
+        "repaired_families": 9,
+        "repairs": 13,
+        "safe": false,
+        "success": 180,
+        "target_families": 9,
+        "target_wins": 12
+      },
+      "mechanism": "recover-missing-groups",
+      "paired": {
+        "extra_tool_calls": 0,
+        "forbidden": 11,
+        "losses": 0,
+        "lost_groups": 1,
+        "lost_relevant": 7,
+        "new_empty": 0,
+        "new_forbidden": 0,
+        "persistent_wins": 4,
+        "repaired_families": 9,
+        "repairs": 13,
+        "safe": false,
+        "success": 221,
+        "target_families": 9,
+        "target_wins": 12
+      },
+      "pool": {
+        "gained": [
+          [
+            "broad_intent.protect_fragile.2",
+            1
+          ],
+          [
+            "broad_intent.protect_fragile.3",
+            1
+          ],
+          [
+            "broad_intent.organize_documents.1",
+            2
+          ],
+          [
+            "broad_intent.writing_supplies.1",
+            0
+          ],
+          [
+            "broad_intent.writing_supplies.1",
+            1
+          ],
+          [
+            "broad_intent.writing_supplies.1",
+            2
+          ],
+          [
+            "broad_intent.writing_supplies.2",
+            0
+          ],
+          [
+            "broad_intent.writing_supplies.2",
+            1
+          ],
+          [
+            "broad_intent.seal_boxes.2",
+            0
+          ],
+          [
+            "broad_intent.seal_boxes.2",
+            1
+          ],
+          [
+            "broad_intent.seal_boxes.3",
+            0
+          ],
+          [
+            "broad_intent.seal_boxes.3",
+            1
+          ],
+          [
+            "vocabulary.jiffy.1",
+            0
+          ],
+          [
+            "vocabulary.biro.2",
+            0
+          ],
+          [
+            "vocabulary.postits.1",
+            0
+          ],
+          [
+            "vocabulary.postits.3",
+            0
+          ],
+          [
+            "vocabulary.mailing_sacks.1",
+            0
+          ],
+          [
+            "vocabulary.mailing_sacks.2",
+            0
+          ],
+          [
+            "vocabulary.drywipe.1",
+            0
+          ]
+        ],
+        "lost": []
+      },
+      "proposal_id": "group_43877f8556a3",
+      "retracted": [
+        "write"
+      ],
+      "retry": "pruned_5419f6b15025",
+      "sha": "5a97957ff11aa9620a44a15611c8be29cdabf2f3840f5459f36e87a89c6b1b5e",
+      "standalone_sha": "82839013d7a9fd3d59cd04134b2b751a187b9e68b40cde760c2b82c6db2f8dab"
+    },
+    {
+      "alone": {
+        "extra_tool_calls": 0,
+        "forbidden": 75,
+        "losses": 2,
+        "lost_groups": 6,
+        "lost_relevant": 14,
+        "new_empty": 0,
+        "new_forbidden": 0,
+        "repaired_families": 9,
+        "repairs": 13,
+        "safe": false,
+        "success": 178,
+        "target_families": 9,
+        "target_wins": 12
+      },
+      "mechanism": "recover-missing-groups",
+      "paired": {
+        "extra_tool_calls": 0,
+        "forbidden": 11,
+        "losses": 2,
+        "lost_groups": 6,
+        "lost_relevant": 14,
+        "new_empty": 0,
+        "new_forbidden": 0,
+        "persistent_wins": 5,
+        "repaired_families": 9,
+        "repairs": 13,
+        "safe": false,
+        "success": 219,
+        "target_families": 9,
+        "target_wins": 12
+      },
+      "pool": {
+        "gained": [
+          [
+            "broad_intent.protect_fragile.2",
+            1
+          ],
+          [
+            "broad_intent.protect_fragile.3",
+            1
+          ],
+          [
+            "broad_intent.organize_documents.1",
+            2
+          ],
+          [
+            "broad_intent.writing_supplies.1",
+            0
+          ],
+          [
+            "broad_intent.writing_supplies.1",
+            1
+          ],
+          [
+            "broad_intent.writing_supplies.1",
+            2
+          ],
+          [
+            "broad_intent.writing_supplies.2",
+            0
+          ],
+          [
+            "broad_intent.writing_supplies.2",
+            1
+          ],
+          [
+            "broad_intent.seal_boxes.2",
+            0
+          ],
+          [
+            "broad_intent.seal_boxes.2",
+            1
+          ],
+          [
+            "broad_intent.seal_boxes.3",
+            0
+          ],
+          [
+            "broad_intent.seal_boxes.3",
+            1
+          ],
+          [
+            "vocabulary.jiffy.1",
+            0
+          ],
+          [
+            "vocabulary.biro.2",
+            0
+          ],
+          [
+            "vocabulary.postits.1",
+            0
+          ],
+          [
+            "vocabulary.postits.3",
+            0
+          ],
+          [
+            "vocabulary.mailing_sacks.1",
+            0
+          ],
+          [
+            "vocabulary.mailing_sacks.2",
+            0
+          ],
+          [
+            "vocabulary.drywipe.1",
+            0
+          ]
+        ],
+        "lost": [
+          [
+            "broad_intent.printing.3",
+            0
+          ]
+        ]
+      },
+      "proposal_id": "group_067f00657963",
+      "retracted": [
+        "break",
+        "carton",
+        "glass",
+        "organize",
+        "stop",
+        "supply",
+        "write"
+      ],
+      "retry": "pruned_dd95612edb69",
+      "sha": "449251f628d1004e7f2d87b13e637dc6f0a7f6e1fc5b9016b21cdcb41483fd80",
+      "standalone_sha": "31ffc169f0259b34378c74d86169e3f6f11c2db759588d7880be5ad007d6792c"
+    },
+    {
+      "alone": {
+        "extra_tool_calls": 0,
+        "forbidden": 75,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_relevant": 2,
+        "new_empty": 0,
+        "new_forbidden": 0,
+        "repaired_families": 4,
+        "repairs": 4,
+        "safe": true,
+        "success": 171,
+        "target_families": 4,
+        "target_wins": 4
+      },
+      "mechanism": "pruned-retrieval",
+      "paired": {
+        "extra_tool_calls": 0,
+        "forbidden": 11,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_relevant": 2,
+        "new_empty": 0,
+        "new_forbidden": 0,
+        "persistent_wins": 4,
+        "repaired_families": 4,
+        "repairs": 4,
+        "safe": true,
+        "success": 212,
+        "target_families": 4,
+        "target_wins": 4
+      },
+      "pool": {
+        "gained": [
+          [
+            "broad_intent.protect_fragile.2",
+            1
+          ],
+          [
+            "broad_intent.writing_supplies.1",
+            0
+          ],
+          [
+            "broad_intent.writing_supplies.1",
+            1
+          ],
+          [
+            "broad_intent.seal_boxes.2",
+            0
+          ],
+          [
+            "broad_intent.seal_boxes.2",
+            1
+          ],
+          [
+            "vocabulary.drywipe.1",
+            0
+          ]
+        ],
+        "lost": []
+      },
+      "proposal_id": "pruned_68520fe7f28f",
+      "sha": "9734befa31f904f8b7551adb913732a6e29e3212acd5ff97802422a39e8abfb5",
+      "standalone_sha": "3ae4bb499cf5708ecd0f2170ab432ad0c3b8cffbb0db853e965e45984df17e38"
+    },
+    {
+      "alone": {
+        "extra_tool_calls": 0,
+        "forbidden": 75,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_relevant": 3,
+        "new_empty": 0,
+        "new_forbidden": 0,
+        "repaired_families": 4,
+        "repairs": 4,
+        "safe": true,
+        "success": 171,
+        "target_families": 4,
+        "target_wins": 4
+      },
+      "mechanism": "pruned-retrieval",
+      "paired": {
+        "extra_tool_calls": 0,
+        "forbidden": 11,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_relevant": 3,
+        "new_empty": 0,
+        "new_forbidden": 0,
+        "persistent_wins": 4,
+        "repaired_families": 4,
+        "repairs": 4,
+        "safe": true,
+        "success": 212,
+        "target_families": 4,
+        "target_wins": 4
+      },
+      "pool": {
+        "gained": [
+          [
+            "broad_intent.protect_fragile.2",
+            1
+          ],
+          [
+            "broad_intent.writing_supplies.1",
+            0
+          ],
+          [
+            "broad_intent.writing_supplies.1",
+            1
+          ],
+          [
+            "broad_intent.seal_boxes.2",
+            0
+          ],
+          [
+            "broad_intent.seal_boxes.2",
+            1
+          ],
+          [
+            "vocabulary.drywipe.1",
+            0
+          ]
+        ],
+        "lost": []
+      },
+      "proposal_id": "pruned_bd169c84069d",
+      "sha": "8589ba70ef2574d633dfe188a40da4e8706c079908d39b205108dfa9808e8c97",
+      "standalone_sha": "6e50638fef03b2e855e4d608969cf96e65ba4115ad827486a1ee2105e04971fd"
+    },
+    {
+      "alone": {
+        "extra_tool_calls": 0,
+        "forbidden": 75,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_relevant": 3,
+        "new_empty": 0,
+        "new_forbidden": 0,
+        "repaired_families": 4,
+        "repairs": 4,
+        "safe": true,
+        "success": 171,
+        "target_families": 4,
+        "target_wins": 4
+      },
+      "mechanism": "pruned-retrieval",
+      "paired": {
+        "extra_tool_calls": 0,
+        "forbidden": 11,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_relevant": 3,
+        "new_empty": 0,
+        "new_forbidden": 0,
+        "persistent_wins": 4,
+        "repaired_families": 4,
+        "repairs": 4,
+        "safe": true,
+        "success": 212,
+        "target_families": 4,
+        "target_wins": 4
+      },
+      "pool": {
+        "gained": [
+          [
+            "broad_intent.protect_fragile.2",
+            1
+          ],
+          [
+            "broad_intent.writing_supplies.1",
+            0
+          ],
+          [
+            "broad_intent.writing_supplies.1",
+            1
+          ],
+          [
+            "broad_intent.writing_supplies.1",
+            2
+          ],
+          [
+            "broad_intent.seal_boxes.2",
+            0
+          ],
+          [
+            "broad_intent.seal_boxes.2",
+            1
+          ],
+          [
+            "vocabulary.drywipe.1",
+            0
+          ]
+        ],
+        "lost": []
+      },
+      "proposal_id": "pruned_0bd1083ca880",
+      "sha": "1ce685c1bceee92e443be3ee02be2e656ae9091ea018415c0e8694839c25eda8",
+      "standalone_sha": "99b09f1aa339a67b63124409a2c66da3030420ba2b76fb3fd11ccf15633b96bc"
+    },
+    {
+      "alone": {
+        "extra_tool_calls": 0,
+        "forbidden": 75,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_relevant": 4,
+        "new_empty": 0,
+        "new_forbidden": 0,
+        "repaired_families": 4,
+        "repairs": 4,
+        "safe": true,
+        "success": 171,
+        "target_families": 4,
+        "target_wins": 4
+      },
+      "mechanism": "pruned-retrieval",
+      "paired": {
+        "extra_tool_calls": 0,
+        "forbidden": 11,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_relevant": 4,
+        "new_empty": 0,
+        "new_forbidden": 0,
+        "persistent_wins": 4,
+        "repaired_families": 4,
+        "repairs": 4,
+        "safe": true,
+        "success": 212,
+        "target_families": 4,
+        "target_wins": 4
+      },
+      "pool": {
+        "gained": [
+          [
+            "broad_intent.protect_fragile.2",
+            1
+          ],
+          [
+            "broad_intent.writing_supplies.1",
+            0
+          ],
+          [
+            "broad_intent.writing_supplies.1",
+            1
+          ],
+          [
+            "broad_intent.writing_supplies.1",
+            2
+          ],
+          [
+            "broad_intent.seal_boxes.2",
+            0
+          ],
+          [
+            "broad_intent.seal_boxes.2",
+            1
+          ],
+          [
+            "vocabulary.drywipe.1",
+            0
+          ]
+        ],
+        "lost": []
+      },
+      "proposal_id": "pruned_c09fe9ca10d1",
+      "sha": "f17d4dbbee2b404f415464468f21a4234f87ce9508814809cd5484343ccf15f6",
+      "standalone_sha": "65c8a6139033fa77936e3665eec59a931eb64a0e6dd338991f55adbe1cf9a6ed"
+    },
+    {
+      "alone": {
+        "extra_tool_calls": 0,
+        "forbidden": 75,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_relevant": 4,
+        "new_empty": 0,
+        "new_forbidden": 0,
+        "repaired_families": 8,
+        "repairs": 12,
+        "safe": true,
+        "success": 179,
+        "target_families": 8,
+        "target_wins": 11
+      },
+      "mechanism": "pruned-retrieval",
+      "paired": {
+        "extra_tool_calls": 0,
+        "forbidden": 11,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_relevant": 4,
+        "new_empty": 0,
+        "new_forbidden": 0,
+        "persistent_wins": 3,
+        "repaired_families": 8,
+        "repairs": 12,
+        "safe": true,
+        "success": 220,
+        "target_families": 8,
+        "target_wins": 11
+      },
+      "pool": {
+        "gained": [
+          [
+            "broad_intent.protect_fragile.2",
+            1
+          ],
+          [
+            "broad_intent.protect_fragile.3",
+            1
+          ],
+          [
+            "broad_intent.organize_documents.1",
+            2
+          ],
+          [
+            "broad_intent.writing_supplies.1",
+            0
+          ],
+          [
+            "broad_intent.writing_supplies.1",
+            1
+          ],
+          [
+            "broad_intent.seal_boxes.2",
+            0
+          ],
+          [
+            "broad_intent.seal_boxes.2",
+            1
+          ],
+          [
+            "broad_intent.seal_boxes.3",
+            0
+          ],
+          [
+            "broad_intent.seal_boxes.3",
+            1
+          ],
+          [
+            "vocabulary.jiffy.1",
+            0
+          ],
+          [
+            "vocabulary.biro.2",
+            0
+          ],
+          [
+            "vocabulary.postits.1",
+            0
+          ],
+          [
+            "vocabulary.postits.3",
+            0
+          ],
+          [
+            "vocabulary.mailing_sacks.1",
+            0
+          ],
+          [
+            "vocabulary.mailing_sacks.2",
+            0
+          ],
+          [
+            "vocabulary.drywipe.1",
+            0
+          ]
+        ],
+        "lost": []
+      },
+      "proposal_id": "pruned_404f1ded4b06",
+      "sha": "cf73f6173c6843d820b107fc7c75cf8af01ff22b08a188b14c9d0af69fb6ca83",
+      "standalone_sha": "2e6b62b2e783dc95390ec65448fbaed08bb00398a22f7481442a3921eb05c4dd"
+    },
+    {
+      "alone": {
+        "extra_tool_calls": 0,
+        "forbidden": 75,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_relevant": 3,
+        "new_empty": 0,
+        "new_forbidden": 0,
+        "repaired_families": 8,
+        "repairs": 11,
+        "safe": true,
+        "success": 178,
+        "target_families": 8,
+        "target_wins": 10
+      },
+      "mechanism": "pruned-retrieval",
+      "paired": {
+        "extra_tool_calls": 0,
+        "forbidden": 11,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_relevant": 3,
+        "new_empty": 0,
+        "new_forbidden": 0,
+        "persistent_wins": 4,
+        "repaired_families": 8,
+        "repairs": 11,
+        "safe": true,
+        "success": 219,
+        "target_families": 8,
+        "target_wins": 10
+      },
+      "pool": {
+        "gained": [
+          [
+            "broad_intent.protect_fragile.2",
+            1
+          ],
+          [
+            "broad_intent.writing_supplies.1",
+            0
+          ],
+          [
+            "broad_intent.writing_supplies.1",
+            1
+          ],
+          [
+            "broad_intent.seal_boxes.2",
+            0
+          ],
+          [
+            "broad_intent.seal_boxes.2",
+            1
+          ],
+          [
+            "vocabulary.jiffy.1",
+            0
+          ],
+          [
+            "vocabulary.biro.2",
+            0
+          ],
+          [
+            "vocabulary.postits.1",
+            0
+          ],
+          [
+            "vocabulary.postits.3",
+            0
+          ],
+          [
+            "vocabulary.mailing_sacks.1",
+            0
+          ],
+          [
+            "vocabulary.mailing_sacks.2",
+            0
+          ],
+          [
+            "vocabulary.drywipe.1",
+            0
+          ]
+        ],
+        "lost": []
+      },
+      "proposal_id": "pruned_bdba53ac5132",
+      "sha": "d961fc74694998765db8a10e96f31b77dc243dee16c3c24c8735541e25b6e332",
+      "standalone_sha": "b06869382889d7c884040fa159b8f71c19e48647ce750daf7d75a927ad30a569"
+    },
+    {
+      "alone": {
+        "extra_tool_calls": 0,
+        "forbidden": 75,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_relevant": 5,
+        "new_empty": 0,
+        "new_forbidden": 0,
+        "repaired_families": 8,
+        "repairs": 12,
+        "safe": true,
+        "success": 179,
+        "target_families": 8,
+        "target_wins": 11
+      },
+      "mechanism": "pruned-retrieval",
+      "paired": {
+        "extra_tool_calls": 0,
+        "forbidden": 11,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_relevant": 5,
+        "new_empty": 0,
+        "new_forbidden": 0,
+        "persistent_wins": 3,
+        "repaired_families": 8,
+        "repairs": 12,
+        "safe": true,
+        "success": 220,
+        "target_families": 8,
+        "target_wins": 11
+      },
+      "pool": {
+        "gained": [
+          [
+            "broad_intent.protect_fragile.2",
+            1
+          ],
+          [
+            "broad_intent.protect_fragile.3",
+            1
+          ],
+          [
+            "broad_intent.organize_documents.1",
+            2
+          ],
+          [
+            "broad_intent.writing_supplies.1",
+            0
+          ],
+          [
+            "broad_intent.writing_supplies.1",
+            1
+          ],
+          [
+            "broad_intent.writing_supplies.1",
+            2
+          ],
+          [
+            "broad_intent.seal_boxes.2",
+            0
+          ],
+          [
+            "broad_intent.seal_boxes.2",
+            1
+          ],
+          [
+            "broad_intent.seal_boxes.3",
+            0
+          ],
+          [
+            "broad_intent.seal_boxes.3",
+            1
+          ],
+          [
+            "vocabulary.jiffy.1",
+            0
+          ],
+          [
+            "vocabulary.biro.2",
+            0
+          ],
+          [
+            "vocabulary.postits.1",
+            0
+          ],
+          [
+            "vocabulary.postits.3",
+            0
+          ],
+          [
+            "vocabulary.mailing_sacks.1",
+            0
+          ],
+          [
+            "vocabulary.mailing_sacks.2",
+            0
+          ],
+          [
+            "vocabulary.drywipe.1",
+            0
+          ]
+        ],
+        "lost": []
+      },
+      "proposal_id": "pruned_5419f6b15025",
+      "sha": "ac161a58148def3dc23661a39423900d5d939cba92d4b9fd97c35ec4ea5ff180",
+      "standalone_sha": "e555ce90367e9aab70d6dfb70f10047b1163ceac10cdfb24e9a6b2f971559332"
+    },
+    {
+      "alone": {
+        "extra_tool_calls": 0,
+        "forbidden": 75,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_relevant": 4,
+        "new_empty": 0,
+        "new_forbidden": 0,
+        "repaired_families": 8,
+        "repairs": 11,
+        "safe": true,
+        "success": 178,
+        "target_families": 8,
+        "target_wins": 10
+      },
+      "mechanism": "pruned-retrieval",
+      "paired": {
+        "extra_tool_calls": 0,
+        "forbidden": 11,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_relevant": 4,
+        "new_empty": 0,
+        "new_forbidden": 0,
+        "persistent_wins": 4,
+        "repaired_families": 8,
+        "repairs": 11,
+        "safe": true,
+        "success": 219,
+        "target_families": 8,
+        "target_wins": 10
+      },
+      "pool": {
+        "gained": [
+          [
+            "broad_intent.protect_fragile.2",
+            1
+          ],
+          [
+            "broad_intent.writing_supplies.1",
+            0
+          ],
+          [
+            "broad_intent.writing_supplies.1",
+            1
+          ],
+          [
+            "broad_intent.writing_supplies.1",
+            2
+          ],
+          [
+            "broad_intent.seal_boxes.2",
+            0
+          ],
+          [
+            "broad_intent.seal_boxes.2",
+            1
+          ],
+          [
+            "vocabulary.jiffy.1",
+            0
+          ],
+          [
+            "vocabulary.biro.2",
+            0
+          ],
+          [
+            "vocabulary.postits.1",
+            0
+          ],
+          [
+            "vocabulary.postits.3",
+            0
+          ],
+          [
+            "vocabulary.mailing_sacks.1",
+            0
+          ],
+          [
+            "vocabulary.mailing_sacks.2",
+            0
+          ],
+          [
+            "vocabulary.drywipe.1",
+            0
+          ]
+        ],
+        "lost": []
+      },
+      "proposal_id": "pruned_dd95612edb69",
+      "sha": "4cf61469dc13f5299eb37fa77fd5b08ab117ee28dd1936588976b540ccdd8ebf",
+      "standalone_sha": "38ef265a14d1ba20ac34750532be6a4ebe2cf39398ec888fcf684b06bea5bd8f"
+    }
+  ]
+}
