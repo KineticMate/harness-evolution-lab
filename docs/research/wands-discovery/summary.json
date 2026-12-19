@@ -1,0 +1,1096 @@
+{
+  "accepted": 0,
+  "actions_at_g0": 52,
+  "budgets": {
+    "ablation": {
+      "controller": 570,
+      "controller_calls": 570,
+      "probe_calls": 4041.6,
+      "probe_requests": 4041.6
+    },
+    "adaptive": {
+      "controller": 412,
+      "controller_calls": 790.2,
+      "probe_calls": 8734.2,
+      "probe_requests": 4896
+    },
+    "current": {
+      "controller": 570,
+      "controller_calls": 1106.4,
+      "probe_calls": 9291.6,
+      "probe_requests": 5174.4
+    },
+    "fixed": {
+      "controller": 180,
+      "controller_calls": 180,
+      "probe_calls": 0,
+      "probe_requests": 0
+    },
+    "gear": {
+      "controller": 610.2,
+      "controller_calls": 1193,
+      "probe_calls": 15206,
+      "probe_requests": 7900.8
+    }
+  },
+  "checkpoints": 150,
+  "curves": {
+    "ablation": [
+      {
+        "actions": {
+          "start": 5
+        },
+        "approved_480": 308,
+        "approved_complete": 3,
+        "approved_singles": 148,
+        "charge": 60,
+        "cut": 23,
+        "dev": 24,
+        "final-a": 2,
+        "final-b": 1,
+        "final-c": 0,
+        "g": 0,
+        "list_calls": 60,
+        "list_lines": 76,
+        "lists_0": 6,
+        "lists_1": 35,
+        "lists_2": 16,
+        "lists_3": 3,
+        "losses": 0,
+        "lost_groups": 0,
+        "missing": 81,
+        "multi": 0,
+        "original": 3,
+        "singles480": 310,
+        "singles_at5": 148,
+        "wins": 0
+      },
+      {
+        "actions": {
+          "broad-default-routing": 1,
+          "intent-ranking": 3,
+          "retain": 1
+        },
+        "approved_480": 308,
+        "approved_complete": 3,
+        "approved_singles": 148,
+        "charge": 102,
+        "cut": 19,
+        "dev": 25.6,
+        "final-a": 2,
+        "final-b": 1,
+        "final-c": 0.8,
+        "g": 1,
+        "list_calls": 60,
+        "list_lines": 80,
+        "lists_0": 5.8,
+        "lists_1": 32.2,
+        "lists_2": 18.2,
+        "lists_3": 3.8,
+        "losses": 0,
+        "lost_groups": 0.6,
+        "missing": 81,
+        "multi": 0,
+        "original": 4.4,
+        "singles480": 310.2,
+        "singles_at5": 148,
+        "wins": 0.8
+      },
+      {
+        "actions": {
+          "diversify-precise-1": 1,
+          "intent-ranking": 1,
+          "weight-title-3": 3
+        },
+        "approved_480": 308,
+        "approved_complete": 3,
+        "approved_singles": 148,
+        "charge": 102,
+        "cut": 18.8,
+        "dev": 27.2,
+        "final-a": 1.6,
+        "final-b": 1,
+        "final-c": 1,
+        "g": 2,
+        "list_calls": 60,
+        "list_lines": 80.8,
+        "lists_0": 5,
+        "lists_1": 32.8,
+        "lists_2": 18.6,
+        "lists_3": 3.6,
+        "losses": 0.6,
+        "lost_groups": 2.6,
+        "missing": 80.4,
+        "multi": 0,
+        "original": 3.6,
+        "singles480": 312.6,
+        "singles_at5": 149.6,
+        "wins": 1.2
+      },
+      {
+        "actions": {
+          "intent-ranking": 1,
+          "retain": 3,
+          "weight-title-3": 1
+        },
+        "approved_480": 308,
+        "approved_complete": 3,
+        "approved_singles": 148,
+        "charge": 102,
+        "cut": 18.8,
+        "dev": 27.6,
+        "final-a": 1.8,
+        "final-b": 1,
+        "final-c": 1,
+        "g": 3,
+        "list_calls": 60,
+        "list_lines": 81,
+        "lists_0": 5,
+        "lists_1": 32.8,
+        "lists_2": 18.4,
+        "lists_3": 3.8,
+        "losses": 0.6,
+        "lost_groups": 2.8,
+        "missing": 80.2,
+        "multi": 0,
+        "original": 3.6,
+        "singles480": 313,
+        "singles_at5": 149.8,
+        "wins": 1.4
+      },
+      {
+        "actions": {
+          "bm25-k1-2": 1,
+          "diversify-precise-2": 1,
+          "retain": 3
+        },
+        "approved_480": 308,
+        "approved_complete": 3,
+        "approved_singles": 148,
+        "charge": 102,
+        "cut": 17.6,
+        "dev": 28,
+        "final-a": 1.8,
+        "final-b": 1,
+        "final-c": 1,
+        "g": 4,
+        "list_calls": 60,
+        "list_lines": 81.2,
+        "lists_0": 5,
+        "lists_1": 32.6,
+        "lists_2": 18.6,
+        "lists_3": 3.8,
+        "losses": 0.6,
+        "lost_groups": 2.6,
+        "missing": 81.2,
+        "multi": 0,
+        "original": 3.6,
+        "singles480": 312,
+        "singles_at5": 149.2,
+        "wins": 1.4
+      },
+      {
+        "actions": {
+          "bm25-k1-2": 1,
+          "retain": 4
+        },
+        "approved_480": 308,
+        "approved_complete": 3,
+        "approved_singles": 148,
+        "charge": 102,
+        "cut": 17.4,
+        "dev": 28.2,
+        "final-a": 1.4,
+        "final-b": 1,
+        "final-c": 1,
+        "g": 5,
+        "list_calls": 60,
+        "list_lines": 80.4,
+        "lists_0": 5,
+        "lists_1": 33,
+        "lists_2": 18.6,
+        "lists_3": 3.4,
+        "losses": 0.8,
+        "lost_groups": 3,
+        "missing": 82.2,
+        "multi": 0,
+        "original": 3.4,
+        "singles480": 311.4,
+        "singles_at5": 149,
+        "wins": 1.2
+      }
+    ],
+    "adaptive": [
+      {
+        "actions": {
+          "start": 5
+        },
+        "approved_480": 308,
+        "approved_complete": 3,
+        "approved_singles": 148,
+        "charge": 60,
+        "cut": 23,
+        "dev": 24,
+        "final-a": 2,
+        "final-b": 1,
+        "final-c": 0,
+        "g": 0,
+        "list_calls": 60,
+        "list_lines": 76,
+        "lists_0": 6,
+        "lists_1": 35,
+        "lists_2": 16,
+        "lists_3": 3,
+        "losses": 0,
+        "lost_groups": 0,
+        "missing": 81,
+        "multi": 0,
+        "original": 3,
+        "singles480": 310,
+        "singles_at5": 148,
+        "wins": 0
+      },
+      {
+        "actions": {
+          "punctuation-3-round_robin": 1,
+          "punctuation-4-round_robin": 4
+        },
+        "approved_480": 308,
+        "approved_complete": 3,
+        "approved_singles": 148,
+        "charge": 104.4,
+        "cut": 31.8,
+        "dev": 38,
+        "final-a": 12,
+        "final-b": 6,
+        "final-c": 0,
+        "g": 1,
+        "list_calls": 140.8,
+        "list_lines": 111,
+        "lists_0": 4,
+        "lists_1": 19,
+        "lists_2": 19,
+        "lists_3": 18,
+        "losses": 0,
+        "lost_groups": 3,
+        "missing": 37.2,
+        "multi": 40,
+        "original": 23,
+        "singles480": 309,
+        "singles_at5": 147,
+        "wins": 15
+      },
+      {
+        "actions": {
+          "broad-default-routing": 2,
+          "diversify-precise-1": 2,
+          "retain": 1
+        },
+        "approved_480": 308,
+        "approved_complete": 3,
+        "approved_singles": 148,
+        "charge": 94,
+        "cut": 29.4,
+        "dev": 39.2,
+        "final-a": 12.4,
+        "final-b": 5.2,
+        "final-c": 0.8,
+        "g": 2,
+        "list_calls": 140.8,
+        "list_lines": 113.4,
+        "lists_0": 3.2,
+        "lists_1": 18.6,
+        "lists_2": 19.8,
+        "lists_3": 18.4,
+        "losses": 0,
+        "lost_groups": 3.4,
+        "missing": 37.2,
+        "multi": 40,
+        "original": 23,
+        "singles480": 308.2,
+        "singles_at5": 146.6,
+        "wins": 15.4
+      },
+      {
+        "actions": {
+          "retain": 5
+        },
+        "approved_480": 308,
+        "approved_complete": 3,
+        "approved_singles": 148,
+        "charge": 79.8,
+        "cut": 29.4,
+        "dev": 39.2,
+        "final-a": 12.4,
+        "final-b": 5.2,
+        "final-c": 0.8,
+        "g": 3,
+        "list_calls": 140.8,
+        "list_lines": 113.4,
+        "lists_0": 3.2,
+        "lists_1": 18.6,
+        "lists_2": 19.8,
+        "lists_3": 18.4,
+        "losses": 0,
+        "lost_groups": 3.4,
+        "missing": 37.2,
+        "multi": 40,
+        "original": 23,
+        "singles480": 308.2,
+        "singles_at5": 146.6,
+        "wins": 15.4
+      },
+      {
+        "actions": {
+          "carry": 1,
+          "retain": 4
+        },
+        "approved_480": 308,
+        "approved_complete": 3,
+        "approved_singles": 148,
+        "charge": 73.8,
+        "cut": 29.4,
+        "dev": 39.2,
+        "final-a": 12.4,
+        "final-b": 5.2,
+        "final-c": 0.8,
+        "g": 4,
+        "list_calls": 140.8,
+        "list_lines": 113.4,
+        "lists_0": 3.2,
+        "lists_1": 18.6,
+        "lists_2": 19.8,
+        "lists_3": 18.4,
+        "losses": 0,
+        "lost_groups": 3.4,
+        "missing": 37.2,
+        "multi": 40,
+        "original": 23,
+        "singles480": 308.2,
+        "singles_at5": 146.6,
+        "wins": 15.4
+      },
+      {
+        "actions": {
+          "carry": 5
+        },
+        "approved_480": 308,
+        "approved_complete": 3,
+        "approved_singles": 148,
+        "charge": 0,
+        "cut": 29.4,
+        "dev": 39.2,
+        "final-a": 12.4,
+        "final-b": 5.2,
+        "final-c": 0.8,
+        "g": 5,
+        "list_calls": 140.8,
+        "list_lines": 113.4,
+        "lists_0": 3.2,
+        "lists_1": 18.6,
+        "lists_2": 19.8,
+        "lists_3": 18.4,
+        "losses": 0,
+        "lost_groups": 3.4,
+        "missing": 37.2,
+        "multi": 40,
+        "original": 23,
+        "singles480": 308.2,
+        "singles_at5": 146.6,
+        "wins": 15.4
+      }
+    ],
+    "current": [
+      {
+        "actions": {
+          "start": 5
+        },
+        "approved_480": 308,
+        "approved_complete": 3,
+        "approved_singles": 148,
+        "charge": 60,
+        "cut": 23,
+        "dev": 24,
+        "final-a": 2,
+        "final-b": 1,
+        "final-c": 0,
+        "g": 0,
+        "list_calls": 60,
+        "list_lines": 76,
+        "lists_0": 6,
+        "lists_1": 35,
+        "lists_2": 16,
+        "lists_3": 3,
+        "losses": 0,
+        "lost_groups": 0,
+        "missing": 81,
+        "multi": 0,
+        "original": 3,
+        "singles480": 310,
+        "singles_at5": 148,
+        "wins": 0
+      },
+      {
+        "actions": {
+          "punctuation-3-round_robin": 1,
+          "punctuation-4-round_robin": 4
+        },
+        "approved_480": 308,
+        "approved_complete": 3,
+        "approved_singles": 148,
+        "charge": 102,
+        "cut": 31.8,
+        "dev": 38,
+        "final-a": 12,
+        "final-b": 6,
+        "final-c": 0,
+        "g": 1,
+        "list_calls": 140.8,
+        "list_lines": 111,
+        "lists_0": 4,
+        "lists_1": 19,
+        "lists_2": 19,
+        "lists_3": 18,
+        "losses": 0,
+        "lost_groups": 3,
+        "missing": 37.2,
+        "multi": 40,
+        "original": 23,
+        "singles480": 309,
+        "singles_at5": 147,
+        "wins": 15
+      },
+      {
+        "actions": {
+          "broad-default-routing": 2,
+          "diversify-precise-1": 1,
+          "retain": 2
+        },
+        "approved_480": 308,
+        "approved_complete": 3,
+        "approved_singles": 148,
+        "charge": 102,
+        "cut": 30,
+        "dev": 38.8,
+        "final-a": 12.2,
+        "final-b": 5.6,
+        "final-c": 0.6,
+        "g": 2,
+        "list_calls": 140.8,
+        "list_lines": 112.8,
+        "lists_0": 3.4,
+        "lists_1": 18.8,
+        "lists_2": 19.4,
+        "lists_3": 18.4,
+        "losses": 0,
+        "lost_groups": 3.2,
+        "missing": 37.2,
+        "multi": 40,
+        "original": 23,
+        "singles480": 308.8,
+        "singles_at5": 146.8,
+        "wins": 15.4
+      },
+      {
+        "actions": {
+          "diversify-precise-1": 1,
+          "retain": 4
+        },
+        "approved_480": 308,
+        "approved_complete": 3,
+        "approved_singles": 148,
+        "charge": 102,
+        "cut": 29.4,
+        "dev": 39.2,
+        "final-a": 12.4,
+        "final-b": 5.2,
+        "final-c": 0.8,
+        "g": 3,
+        "list_calls": 140.8,
+        "list_lines": 113.4,
+        "lists_0": 3.2,
+        "lists_1": 18.6,
+        "lists_2": 19.8,
+        "lists_3": 18.4,
+        "losses": 0,
+        "lost_groups": 3.4,
+        "missing": 37.2,
+        "multi": 40,
+        "original": 23,
+        "singles480": 308.2,
+        "singles_at5": 146.6,
+        "wins": 15.4
+      },
+      {
+        "actions": {
+          "diversify-precise-2": 1,
+          "retain": 4
+        },
+        "approved_480": 308,
+        "approved_complete": 3,
+        "approved_singles": 148,
+        "charge": 102,
+        "cut": 28.8,
+        "dev": 39.4,
+        "final-a": 12.4,
+        "final-b": 5.2,
+        "final-c": 1,
+        "g": 4,
+        "list_calls": 140.8,
+        "list_lines": 114,
+        "lists_0": 3,
+        "lists_1": 18.6,
+        "lists_2": 19.8,
+        "lists_3": 18.6,
+        "losses": 0,
+        "lost_groups": 3.4,
+        "missing": 37.2,
+        "multi": 40,
+        "original": 23,
+        "singles480": 308.4,
+        "singles_at5": 146.6,
+        "wins": 15.6
+      },
+      {
+        "actions": {
+          "retain": 5
+        },
+        "approved_480": 308,
+        "approved_complete": 3,
+        "approved_singles": 148,
+        "charge": 102,
+        "cut": 28.8,
+        "dev": 39.4,
+        "final-a": 12.4,
+        "final-b": 5.2,
+        "final-c": 1,
+        "g": 5,
+        "list_calls": 140.8,
+        "list_lines": 114,
+        "lists_0": 3,
+        "lists_1": 18.6,
+        "lists_2": 19.8,
+        "lists_3": 18.6,
+        "losses": 0,
+        "lost_groups": 3.4,
+        "missing": 37.2,
+        "multi": 40,
+        "original": 23,
+        "singles480": 308.4,
+        "singles_at5": 146.6,
+        "wins": 15.6
+      }
+    ],
+    "fixed": [
+      {
+        "actions": {
+          "start": 5
+        },
+        "approved_480": 308,
+        "approved_complete": 3,
+        "approved_singles": 148,
+        "charge": 60,
+        "cut": 23,
+        "dev": 24,
+        "final-a": 2,
+        "final-b": 1,
+        "final-c": 0,
+        "g": 0,
+        "list_calls": 60,
+        "list_lines": 76,
+        "lists_0": 6,
+        "lists_1": 35,
+        "lists_2": 16,
+        "lists_3": 3,
+        "losses": 0,
+        "lost_groups": 0,
+        "missing": 81,
+        "multi": 0,
+        "original": 3,
+        "singles480": 310,
+        "singles_at5": 148,
+        "wins": 0
+      },
+      {
+        "actions": {
+          "constraint-filter": 5
+        },
+        "approved_480": 308,
+        "approved_complete": 3,
+        "approved_singles": 148,
+        "charge": 60,
+        "cut": 23,
+        "dev": 24,
+        "final-a": 2,
+        "final-b": 1,
+        "final-c": 0,
+        "g": 1,
+        "list_calls": 60,
+        "list_lines": 76,
+        "lists_0": 6,
+        "lists_1": 35,
+        "lists_2": 16,
+        "lists_3": 3,
+        "losses": 0,
+        "lost_groups": 0,
+        "missing": 81,
+        "multi": 0,
+        "original": 3,
+        "singles480": 308,
+        "singles_at5": 148,
+        "wins": 0
+      },
+      {
+        "actions": {
+          "mined-expansions": 5
+        },
+        "approved_480": 308,
+        "approved_complete": 3,
+        "approved_singles": 148,
+        "charge": 60,
+        "cut": 23,
+        "dev": 24,
+        "final-a": 2,
+        "final-b": 1,
+        "final-c": 0,
+        "g": 2,
+        "list_calls": 60,
+        "list_lines": 76,
+        "lists_0": 6,
+        "lists_1": 35,
+        "lists_2": 16,
+        "lists_3": 3,
+        "losses": 0,
+        "lost_groups": 0,
+        "missing": 81,
+        "multi": 0,
+        "original": 3,
+        "singles480": 308,
+        "singles_at5": 148,
+        "wins": 0
+      },
+      {
+        "actions": {
+          "carry": 5
+        },
+        "approved_480": 308,
+        "approved_complete": 3,
+        "approved_singles": 148,
+        "charge": 0,
+        "cut": 23,
+        "dev": 24,
+        "final-a": 2,
+        "final-b": 1,
+        "final-c": 0,
+        "g": 3,
+        "list_calls": 60,
+        "list_lines": 76,
+        "lists_0": 6,
+        "lists_1": 35,
+        "lists_2": 16,
+        "lists_3": 3,
+        "losses": 0,
+        "lost_groups": 0,
+        "missing": 81,
+        "multi": 0,
+        "original": 3,
+        "singles480": 308,
+        "singles_at5": 148,
+        "wins": 0
+      },
+      {
+        "actions": {
+          "carry": 5
+        },
+        "approved_480": 308,
+        "approved_complete": 3,
+        "approved_singles": 148,
+        "charge": 0,
+        "cut": 23,
+        "dev": 24,
+        "final-a": 2,
+        "final-b": 1,
+        "final-c": 0,
+        "g": 4,
+        "list_calls": 60,
+        "list_lines": 76,
+        "lists_0": 6,
+        "lists_1": 35,
+        "lists_2": 16,
+        "lists_3": 3,
+        "losses": 0,
+        "lost_groups": 0,
+        "missing": 81,
+        "multi": 0,
+        "original": 3,
+        "singles480": 308,
+        "singles_at5": 148,
+        "wins": 0
+      },
+      {
+        "actions": {
+          "carry": 5
+        },
+        "approved_480": 308,
+        "approved_complete": 3,
+        "approved_singles": 148,
+        "charge": 0,
+        "cut": 23,
+        "dev": 24,
+        "final-a": 2,
+        "final-b": 1,
+        "final-c": 0,
+        "g": 5,
+        "list_calls": 60,
+        "list_lines": 76,
+        "lists_0": 6,
+        "lists_1": 35,
+        "lists_2": 16,
+        "lists_3": 3,
+        "losses": 0,
+        "lost_groups": 0,
+        "missing": 81,
+        "multi": 0,
+        "original": 3,
+        "singles480": 308,
+        "singles_at5": 148,
+        "wins": 0
+      }
+    ],
+    "gear": [
+      {
+        "actions": {
+          "start": 5
+        },
+        "approved_480": 308,
+        "approved_complete": 3,
+        "approved_singles": 148,
+        "charge": 60,
+        "cut": 23,
+        "dev": 24,
+        "final-a": 2,
+        "final-b": 1,
+        "final-c": 0,
+        "g": 0,
+        "list_calls": 60,
+        "list_lines": 76,
+        "lists_0": 6,
+        "lists_1": 35,
+        "lists_2": 16,
+        "lists_3": 3,
+        "losses": 0,
+        "lost_groups": 0,
+        "missing": 81,
+        "multi": 0,
+        "original": 3,
+        "singles480": 310,
+        "singles_at5": 148,
+        "wins": 0
+      },
+      {
+        "actions": {
+          "punctuation-3-round_robin": 1,
+          "punctuation-4-round_robin": 4
+        },
+        "approved_480": 308,
+        "approved_complete": 3,
+        "approved_singles": 148,
+        "charge": 92,
+        "cut": 31.8,
+        "dev": 38,
+        "final-a": 12,
+        "final-b": 6,
+        "final-c": 0,
+        "g": 1,
+        "list_calls": 140.8,
+        "list_lines": 111,
+        "lists_0": 4,
+        "lists_1": 19,
+        "lists_2": 19,
+        "lists_3": 18,
+        "losses": 0,
+        "lost_groups": 3,
+        "missing": 37.2,
+        "multi": 40,
+        "original": 23,
+        "singles480": 309,
+        "singles_at5": 147,
+        "wins": 15
+      },
+      {
+        "actions": {
+          "broad-default-routing": 1,
+          "diversify-precise-1": 1,
+          "retain": 3
+        },
+        "approved_480": 308,
+        "approved_complete": 3,
+        "approved_singles": 148,
+        "charge": 133,
+        "cut": 31.8,
+        "dev": 38.6,
+        "final-a": 11.8,
+        "final-b": 5.6,
+        "final-c": 1,
+        "g": 2,
+        "list_calls": 151.2,
+        "list_lines": 115.4,
+        "lists_0": 2.8,
+        "lists_1": 17.4,
+        "lists_2": 21.4,
+        "lists_3": 18.4,
+        "losses": 0,
+        "lost_groups": 3.8,
+        "missing": 32.8,
+        "multi": 48,
+        "original": 22.6,
+        "singles480": 308.6,
+        "singles_at5": 146.8,
+        "wins": 15.4
+      },
+      {
+        "actions": {
+          "broad-default-routing": 1,
+          "retain": 4
+        },
+        "approved_480": 308,
+        "approved_complete": 3,
+        "approved_singles": 148,
+        "charge": 110.6,
+        "cut": 31.8,
+        "dev": 38.8,
+        "final-a": 11.6,
+        "final-b": 5.6,
+        "final-c": 1.4,
+        "g": 3,
+        "list_calls": 156.4,
+        "list_lines": 117.6,
+        "lists_0": 2.2,
+        "lists_1": 16.6,
+        "lists_2": 22.6,
+        "lists_3": 18.6,
+        "losses": 0,
+        "lost_groups": 4.2,
+        "missing": 30.6,
+        "multi": 52,
+        "original": 22.4,
+        "singles480": 308.8,
+        "singles_at5": 146.8,
+        "wins": 15.6
+      },
+      {
+        "actions": {
+          "retain": 5
+        },
+        "approved_480": 308,
+        "approved_complete": 3,
+        "approved_singles": 148,
+        "charge": 103.2,
+        "cut": 31.8,
+        "dev": 38.8,
+        "final-a": 11.6,
+        "final-b": 5.6,
+        "final-c": 1.4,
+        "g": 4,
+        "list_calls": 156.4,
+        "list_lines": 117.6,
+        "lists_0": 2.2,
+        "lists_1": 16.6,
+        "lists_2": 22.6,
+        "lists_3": 18.6,
+        "losses": 0,
+        "lost_groups": 4.2,
+        "missing": 30.6,
+        "multi": 52,
+        "original": 22.4,
+        "singles480": 308.8,
+        "singles_at5": 146.8,
+        "wins": 15.6
+      },
+      {
+        "actions": {
+          "retain": 5
+        },
+        "approved_480": 308,
+        "approved_complete": 3,
+        "approved_singles": 148,
+        "charge": 111.4,
+        "cut": 31.8,
+        "dev": 38.8,
+        "final-a": 11.6,
+        "final-b": 5.6,
+        "final-c": 1.4,
+        "g": 5,
+        "list_calls": 156.4,
+        "list_lines": 117.6,
+        "lists_0": 2.2,
+        "lists_1": 16.6,
+        "lists_2": 22.6,
+        "lists_3": 18.6,
+        "losses": 0,
+        "lost_groups": 4.2,
+        "missing": 30.6,
+        "multi": 52,
+        "original": 22.4,
+        "singles480": 308.8,
+        "singles_at5": 146.8,
+        "wins": 15.6
+      }
+    ]
+  },
+  "diagnosis": {
+    "below_cutoff": 12,
+    "covered": 51,
+    "families_losing_rank": 11,
+    "families_missing_candidates": 20,
+    "missing": 33
+  },
+  "intervals": {
+    "paired_bootstrap_g5_current_vs_ablation": {
+      "approved": {
+        "ci95_pp": [
+          0.0,
+          0.0
+        ],
+        "families": 60,
+        "mean_delta_pp": 0.0
+      },
+      "sha": {
+        "ci95_pp": [
+          15.333333,
+          36.333333
+        ],
+        "families": 60,
+        "mean_delta_pp": 25.333333
+      }
+    },
+    "paired_bootstrap_g5_vs_fixed": {
+      "approved": {
+        "ablation": {
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "families": 60,
+          "mean_delta_pp": 0.0
+        },
+        "adaptive": {
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "families": 60,
+          "mean_delta_pp": 0.0
+        },
+        "current": {
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "families": 60,
+          "mean_delta_pp": 0.0
+        },
+        "gear": {
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "families": 60,
+          "mean_delta_pp": 0.0
+        }
+      },
+      "sha": {
+        "ablation": {
+          "ci95_pp": [
+            -3.666667,
+            5.333333
+          ],
+          "families": 60,
+          "mean_delta_pp": 0.666667
+        },
+        "adaptive": {
+          "ci95_pp": [
+            15.333333,
+            36.666667
+          ],
+          "families": 60,
+          "mean_delta_pp": 25.666667
+        },
+        "current": {
+          "ci95_pp": [
+            15.666667,
+            37.333333
+          ],
+          "families": 60,
+          "mean_delta_pp": 26.0
+        },
+        "gear": {
+          "ci95_pp": [
+            16.0,
+            36.666667
+          ],
+          "families": 60,
+          "mean_delta_pp": 26.0
+        }
+      }
+    }
+  },
+  "lock": {
+    "gate.json": "7704f4495c87f92e94530dbb8de24bb5cdf1038d7d32c2376bd3275c13247a1b",
+    "locked.json": "16e92d99151b6e92e15914c35343c0171f48306638cb95fe600249ac90ada5b2",
+    "policies.json": "3c6ea69cf2e893e9e72298b6e40940b78181c585bfb6fe63a4108a29847a8625",
+    "probes.json": "941a4ccf9f691f700f71443da99db9847dca602ac57f2f900f0dd49e72218139",
+    "protocol.json": "c5d89035263d010ffe9b6564c50e9d23521668d841bf6c2a8d10ab248e8ee262",
+    "raw.json": "307f3bfff969404e6c70292574446a327eb23a3aa141714410801342c9a734c4",
+    "receipts.json": "453f33ad1eaa9089887c03f0e9f2adddeea8f1f4a0a18b37dbe8e935eaef9bd7"
+  },
+  "policies": 22,
+  "post_hoc": {
+    "hybrid_g5_vs_g1": {
+      "ci95_pp": [
+        -2.666667,
+        5.666667
+      ],
+      "families": 60,
+      "mean_delta_pp": 1.0
+    },
+    "hybrid_g5_vs_gear_g5": {
+      "ci95_pp": [
+        -3.333333,
+        3.333333
+      ],
+      "families": 60,
+      "mean_delta_pp": 0.0
+    }
+  },
+  "reasons": {
+    "insufficient_family_support": 24,
+    "lost_group": 38,
+    "regression": 7
+  },
+  "reviewed": 51,
+  "run": {
+    "pin": "d13462faafb4ab46a97915035debe0670c4e4f27ef0cb2a2c3fd6bc5e9ed6cc1",
+    "provider_calls": 0,
+    "rankings_sha256": "c3a95d8210344d3e1805605b725d5b830445296f091aa007f7d0db934356c17c",
+    "through_review": {
+      "index_scans": 7605,
+      "physical_runs": 41697,
+      "tool_calls": 72437
+    },
+    "total": {
+      "index_scans": 9310,
+      "physical_runs": 53457,
+      "tool_calls": 85923
+    },
+    "training": {
+      "index_scans": 7503,
+      "physical_runs": 41037,
+      "tool_calls": 71581
+    }
+  },
+  "verified_archive_rows": {
+    "all": 960,
+    "original": 120
+  }
+}
