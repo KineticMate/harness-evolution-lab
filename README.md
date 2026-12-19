@@ -16,7 +16,7 @@ Then we tried to prove ourselves wrong. In a [separate 30-task Orders v2 pilot](
 
 [![Orders results. Claude Haiku 5.5 on a simulated order service. Orders v1 sealed holdout rises from 71.1% to 100%. Orders v2 rises from 74.5% to 99.7%. A policy-only pilot reaches 96.7%.](assets/readme/orders.svg)](assets/readme/orders.svg)
 
-[Orders](#orders-on-live-models) · [What helped?](#what-actually-helped) · [Runtime](#runtime-plan-act-verify) · [Quickstart](#quickstart) · [Where HEL loses](#where-hel-loses) · [Architecture](#architecture) · [Offline demo](#offline-helpdesk-demo) · [SDK](#python-sdk) · [MCP](#mcp) · [Limits](#limitations-and-reproducibility)
+[Orders](#orders-on-live-models) · [What helped?](#what-actually-helped) · [WANDS](#when-should-a-search-agent-split-a-request) · [Runtime](#runtime-plan-act-verify) · [Quickstart](#quickstart) · [Where HEL loses](#where-hel-loses) · [Architecture](#architecture) · [Offline demo](#offline-helpdesk-demo) · [SDK](#python-sdk) · [MCP](#mcp) · [Limits](#limitations-and-reproducibility)
 
 **For agents** · [Start here](llms.txt) · [Results and limits (JSON)](evidence.json) · [Verify locally](AGENTS.md)
 
@@ -83,6 +83,29 @@ The comparison used 20 search families with three repeats and 18 orders families
 [Aggregate report](docs/research/p10-archive.md)
 
 </details>
+
+## When should a search agent split a request?
+
+A shopper asks for three things. One search can fill all five slots with variations of the same product. HEL can split the request, search for each item and [merge the results](hel/adapters/search/protected_merge.py). We measured how often the top five covered all three items.
+
+We combined historical [Wayfair WANDS](https://github.com/wayfair/WANDS) queries into 60 synthetic lists and rewrote each list. The agent searched 42,994 products offline. A list counted as complete only if the top five included an **Exact** match for each of its three items.
+
+| Complete lists out of 60 · mean of five seeds | G0 | G1 | G2 | G3 | G4 | G5 |
+|:--|--:|--:|--:|--:|--:|--:|
+| Fixed | 1 | 1 | 1 | 1 | 1 | 1 |
+| HEL Hybrid | 1 | 15.2 | 15.2 | 14.8 | 14.8 | 14.8 |
+| HEL Adaptive | 1 | 12.2 | 15.8 | 15.4 | 15.4 | 15.4 |
+| GEAR GEPA | 1 | 16 | 16.4 | 16.2 | 16.2 | 16.2 |
+
+The table tracks candidates before release checks. Stopped runs keep their last score. GEAR and HEL shared a proposal engine. The best of six hand-set strategies scored **17/60** by taking turns across the split results.
+
+**Did the new splitters help?** Hybrid chose the [new parser](hel/adapters/search/intent_segments.py) in all five runs. It completed 14.8 lists versus 3.4 for the previous Hybrid on the same wording. We also changed the training examples, merge options and search budget.
+
+With those changes and the old splitters, Hybrid completed 13.8 lists. The difference was one list on average, **+1.7 pp** (paired 95% CI −3.0 to +6.7). The interval includes zero.
+
+**Why keep the original policy?** Every first-generation Hybrid winner lost a previously covered item on ten development requests. The [release check](hel/evolution/family_gate.py) rejected all 22 distinct candidates across [58 reviews](docs/research/wands-intents/reviews.csv). The installed policy stayed at 1/60.
+
+[Study and controls](docs/research/wands-intents/README.md) · [150 checkpoints](docs/research/wands-intents/results.csv) · [Paired counts](docs/research/wands-intents/paired.csv) · [Verify locally](docs/research/wands-intents/README.md#verify-the-published-results)
 
 ## Runtime: plan, act, verify
 
@@ -159,7 +182,7 @@ hel runtime audit-evolution docs/research/p23/evolution
 
 ## Where HEL loses
 
-**GEAR's GEPA adapter used 43% fewer DEV executions than full HEL** and ended at the same 88% product-search score. The four strategies started from the same harness and ran for five generations across five seeds.
+On a separate 50-question search fixture, **GEAR's GEPA adapter used 43% fewer DEV executions than full HEL** and ended at the same 88% score. The four strategies started from the same harness and ran for five generations across five seeds.
 
 [![Offline product search across G0 to G5. HEL and Hybrid overlap throughout. GEAR GEPA catches up in G4. Random Search finishes at 82.8%.](assets/readme/strategies.svg)](assets/readme/strategies.svg)
 
@@ -176,7 +199,7 @@ GEAR reached 44/50 one generation after HEL. The strategies ran offline on the s
 
 ## How the loop works
 
-In this checkout, [choose an optimization goal](docs/optimization-goals.md) with `--objective`. The available goals are `quality`, `cost`, `latency`, `safety` and `balanced`. Start with `hel evolve --objective cost --probe-dev` to check the bundled search harness without running selection.
+In a [development checkout](docs/optimization-goals.md), choose `quality`, `cost`, `latency`, `safety` or `balanced` as the optimization goal. Try `hel evolve --objective cost --probe-dev` to measure the bundled search harness before selection. The PyPI 0.1.1 release predates these flags.
 
 The proposer sees failures on development tasks. HEL validates each patch against the harness manifest, evaluates candidates on paired selection tasks and keeps the original harness if no candidate qualifies.
 
@@ -251,13 +274,15 @@ The [read-only dashboard](docs/guide.md#dashboard) shows a [separate offline sea
 
 - Orders uses a simulated shop. The v2 author had seen the winning prompt.
 - The BFCL samples grade proposed calls without executing tools. We did not compare against an expert-written harness.
+- WANDS uses new wording for previously studied query groups. It measures offline retrieval, with no live model calls or purchase outcomes.
 - Gains varied by model. Offline execution counts cannot predict production costs or performance on new traffic.
 
-From the repository root, these offline checks verify the published summaries and recompute BFCL statistics from task grades. The public archive omits the original API responses, so it cannot independently authenticate or regrade those calls.
+From the repository root, these offline checks verify the published summaries, recompute BFCL statistics from task grades and recalculate WANDS intervals from paired counts. The public archive omits the original API responses, so it cannot independently authenticate or regrade those calls.
 
 ```bash
 python3 scripts/evidence.py --check
 python3 docs/research/bfcl/check.py
+python3 docs/research/wands-intents/verify.py
 ```
 
 [Rebuild the illustrations](docs/research/p23/README.md#rebuild-the-readme-illustrations) · [Reproduce the dashboard](docs/readme-interfaces.md) · [Evidence index](evidence.json)

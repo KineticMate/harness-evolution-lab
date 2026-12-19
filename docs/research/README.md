@@ -8,8 +8,19 @@ The `p6` to `p25` prefixes are the build phases in which each record was written
 |:--|:--|
 | Orders v1 and v2 on live Claude models | [aggregates.json](orders/aggregates.json), [ADR-0014](../adr/0014-held-out-situations.md), [ADR-0015](../adr/0015-model-tier-study.md) |
 | Frozen tool-calling policy on BFCL v4 | [bfcl/README.md](bfcl/README.md) |
+| Multi-item search on WANDS, including the matched control | [Results](wands-intents/README.md), [paired counts](wands-intents/paired.csv), [verification](wands-intents/verify.py) |
 | HEL, Hybrid, GEAR GEPA and Random Search | [p14c/README.md](p14c/README.md) |
 | Offline helpdesk replay | [p23/README.md](p23/README.md) |
+
+## Product search experiments
+
+The search series has its own phase numbers. The [first comparison](product-search/README.md)
+tested four strategies on fresh queries. The subsequent studies cover
+[filter repair](product-repair/README.md), [retrieval](product-retrieval/README.md)
+and [query families](product-families/README.md). The [external transfer study](product-external/README.md)
+froze the policies before scoring WANDS and Diginetica. The next two studies
+allowed adaptation on WANDS and measured [discovery of split queries](wands-discovery/README.md)
+and [transfer to new wording](wands-intents/README.md).
 
 ## Evaluation method
 

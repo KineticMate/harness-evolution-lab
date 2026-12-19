@@ -11,7 +11,8 @@ Paths are relative to the root of the current revision.
 - [Orders v2](docs/adr/0014-held-out-situations.md#first-live-result) tests the same pair on new situations, with three runs per task and harness. The author had seen the winning prompt, and several categories were already near 100% at baseline.
 - [Policy-only pilot](docs/adr/0015-model-tier-study.md#third-arm-the-policy-as-written) compares the written policy with the full harness on 30 selection tasks. Each confidence interval for the difference includes zero.
 - [BFCL samples](docs/research/bfcl/README.md) grade proposed calls and arguments for two models. They do not execute tools or measure completed tasks. Read results per model.
-- [Product search](docs/research/p14c/README.md) compares HEL, Hybrid, GEAR GEPA and Random Search on known questions. It counts offline task executions.
+- [Multi-item search on WANDS](docs/research/wands-intents/README.md) scores all three Exact groups in the top five across 60 synthetic lists. Compare Hybrid with the matched control before attributing a gain to the new parser. No policy passed review. [Paired counts](docs/research/wands-intents/paired.csv) · [Verification](docs/research/wands-intents/verify.py)
+- [Earlier product search](docs/research/p14c/README.md) compares HEL, Hybrid, GEAR GEPA and Random Search on 50 known questions. It counts offline task executions separately from WANDS.
 - [Helpdesk simulation](docs/research/p23/README.md) uses a scripted planner offline. Correct decisions include abstentions. Its selected generation does not increase verified tickets and ends in `NO_CHANGE`.
 
 ## README illustrations

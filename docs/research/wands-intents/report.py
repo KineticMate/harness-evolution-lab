@@ -17,6 +17,20 @@ from scripts.intents_fixture import load_panel
 DOC = Path(__file__).resolve().parent
 
 
+def paired_results(tasks, hits, raw, refs):
+    """Export seed counts in the same family order used for paired resampling."""
+    groups = {arm: [r["sha"] for r in raw if r["arm"] == arm and r["g"] == 5] for arm in ARMS}
+    groups["prior"] = refs["prior"]
+    groups["current_g1"] = [r["sha"] for r in raw if r["arm"] == "current" and r["g"] == 1]
+    with (DOC / "paired.csv").open("w", newline="") as stream:
+        writer = csv.writer(stream, lineterminator="\n")
+        writer.writerow(["family", *groups])
+        ordered = sorted(tasks.values(), key=lambda t: t.family_id)
+        for i, task in enumerate(ordered, start=1):
+            counts = [sum(all(hits[h, task.id]) for h in group) for group in groups.values()]
+            writer.writerow([i, *counts])
+
+
 def report(out):
     run = read_json(out / "run.json")
     lock = read_json(out / "lock.json")
@@ -120,6 +134,24 @@ def report(out):
         k: {m: mean(metrics[h][m] for h in hs) for m in metrics[hs[0]]} for k, hs in refs.items()
     }
     gate = read_json(out / "gate.json")
+    with (DOC / "reviews.csv").open("w", newline="") as stream:
+        writer = csv.writer(stream, lineterminator="\n")
+        writer.writerow(
+            ["arm", "seed", "g", "sha", "net_validation", "requests_losing_group", "reasons"]
+        )
+        for r in gate:
+            review = r["review"]
+            writer.writerow(
+                [
+                    r["arm"],
+                    r["seed"],
+                    r["g"],
+                    r["sha"],
+                    sum(review["family_net"].values()),
+                    len(review["violations"].get("lost_group", [])),
+                    " ".join(review["reasons"]),
+                ]
+            )
     checks = {
         a: dict(
             reviewed=sum(r["arm"] == a for r in gate),
@@ -142,6 +174,7 @@ def report(out):
         checkpoints=len(raw),
     )
     write_json(DOC / "summary.json", summary)
+    paired_results(tasks, hits, raw, refs)
     for k, v in curves.items():
         print(k, [r["list_complete"] for r in v], v[-1]["split"], checks[k])
     return summary

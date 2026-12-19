@@ -257,5 +257,45 @@
         "sha256": "242f75f92ca345bc1f930d1b238c7af1213b8d57639eeab3e368a064a6304a6e"
       }
     }
+  },
+  "wands": {
+    "scope": "Offline search on 60 synthetic lists of three WANDS queries in new wording.",
+    "metric": "Mean lists with all three Exact groups in the top five across five seeds.",
+    "limit": "Previously studied query families. No live model or order outcomes. Raw search leaders did not pass the release checks.",
+    "protocol": "docs/research/wands-intents/method.md",
+    "check": "python3 docs/research/wands-intents/verify.py",
+    "sources": [
+      {
+        "path": "docs/research/wands-intents/results.csv",
+        "sha256": "b68f9bb905e24765e207d12eec955a523e09892135811229442e6a8ab8e00f81"
+      },
+      {
+        "path": "docs/research/wands-intents/summary.json",
+        "sha256": "f7a25e9c693a847f5a2d8aa0256abe2ab53b31afa98947be94fabe40829b56cf"
+      },
+      {
+        "path": "docs/research/wands-intents/paired.csv",
+        "sha256": "9bb13494de7fde55f5b565306f26ec680dfd05b38b3baf3f130657163c0b87a9"
+      }
+    ],
+    "raw_g5_out_of_60": {
+      "ablation": 13.8,
+      "adaptive": 15.4,
+      "current": 14.8,
+      "fixed": 1,
+      "gear": 16.2
+    },
+    "comparison": "Hybrid (current) minus Hybrid with previous splitters (ablation), G5",
+    "paired": {
+      "ci95_pp": [
+        -3.0,
+        6.666667
+      ],
+      "families": 60,
+      "mean_delta_pp": 1.666667
+    },
+    "reviews": 58,
+    "accepted": 0,
+    "provider_calls": 0
   }
 }

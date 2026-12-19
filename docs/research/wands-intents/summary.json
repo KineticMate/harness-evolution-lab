@@ -1920,7 +1920,7 @@
     "locked.json": "b53d8648c60caf917b3017022d57bf8908ab8e1e78fd7c6f16a466687304741f",
     "policies.json": "11c67764c43d6966d68d7f9f0b6cb394016db8e7b5e18a708e29d7388e3c346f",
     "probes.json": "f2098e1c4b7598d360fad06a5def48aa588b22ba9bb6326bfead35c877f433e9",
-    "protocol.json": "a4564515c6957affde5b436757b8bb792a6a47cc5a74e1e2ec15d2ac37e09cb7",
+    "protocol.json": "3d52cd926e31f33d150bbe996bc644df123a3d4aee3e7e2a5ce1a5c4ba9bb0f1",
     "raw.json": "7d7b72d1d0a041b1947c765a6c5b0c3a09ad94153fb9290905f5b4c866cf5e4b",
     "receipts.json": "6b829ac9c920c5ad8cd69910f815093e5c25484b3cbdc94187f4e808f9560f95",
     "references.json": "60c4ac9e771916928508d7515893396f9d9b52463ae6142d5d88c4212d5c62b8"
@@ -2158,7 +2158,7 @@
     }
   },
   "run": {
-    "pin": "42dff901bef71f5948f632493436cf657de8d916bcf145b58c32bf19150ff7e7",
+    "pin": "f4ba40b1f7fab2f244650d8ae992f860fcdd33530037736f76aa0bc3a0e7641f",
     "provider_calls": 0,
     "rankings_sha256": "6db2a18b309a1d9570ba95910c47b14222373c87a035fde69a1e536dc19ff549",
     "through_review": {

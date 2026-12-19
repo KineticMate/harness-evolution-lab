@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SUMMARY = ROOT / "docs/research/p23/evolution/summary.json"
 GRADES = ROOT / "docs/research/bfcl/grades.csv"
 ORDERS = ROOT / "docs/research/orders/aggregates.json"
+WANDS = ROOT / "docs/research/wands-intents"
 OUTPUT = ROOT / "evidence.json"
 
 
@@ -160,13 +161,43 @@ def orders():
     }
 
 
+def wands():
+    data = json.loads((WANDS / "summary.json").read_bytes())
+    reviews = data["reviews"].values()
+    return {
+        "scope": "Offline search on 60 synthetic lists of three WANDS queries in new wording.",
+        "metric": "Mean lists with all three Exact groups in the top five across five seeds.",
+        "limit": (
+            "Previously studied query families. No live model or order outcomes. "
+            "Raw search leaders did not pass the release checks."
+        ),
+        "protocol": "docs/research/wands-intents/method.md",
+        "check": "python3 docs/research/wands-intents/verify.py",
+        "sources": [source(WANDS / name) for name in ("results.csv", "summary.json", "paired.csv")],
+        "raw_g5_out_of_60": {
+            arm: curve[-1]["list_complete"] for arm, curve in data["curves"].items()
+        },
+        "comparison": "Hybrid (current) minus Hybrid with previous splitters (ablation), G5",
+        "paired": data["intervals"]["hybrid_g5_vs"]["ablation_g5"],
+        "reviews": sum(row["reviewed"] for row in reviews),
+        "accepted": sum(row["accepted"] for row in reviews),
+        "provider_calls": data["run"]["provider_calls"],
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--check", action="store_true", help="Fail if evidence.json is stale")
     mode.add_argument("--write", action="store_true", help="Regenerate evidence.json")
     args = parser.parse_args()
-    evidence = {"schema_version": 1, "helpdesk": helpdesk(), "bfcl": bfcl(), "orders": orders()}
+    evidence = {
+        "schema_version": 1,
+        "helpdesk": helpdesk(),
+        "bfcl": bfcl(),
+        "orders": orders(),
+        "wands": wands(),
+    }
     rendered = json.dumps(evidence, indent=2) + "\n"
     if args.check:
         if not OUTPUT.is_file() or OUTPUT.read_text(encoding="utf-8") != rendered:

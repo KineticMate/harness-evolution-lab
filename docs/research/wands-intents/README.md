@@ -1,7 +1,7 @@
 # When should a product search agent split a request?
 
-**Keep the installed policy.** On 60 reformulated WANDS lists, the previous
-Hybrid G5 completed 3.4 on average. The new Hybrid G5 completed 14.8.
+**Keep the installed policy.** On 60 reformulated [WANDS](https://github.com/wayfair/WANDS)
+lists, the previous Hybrid G5 completed 3.4 on average. The new Hybrid G5 completed 14.8.
 Keeping the previous split operators and changing the rest of the experiment
 still yielded 13.8. The incremental gain from making the new operators
 available was **1.7 percentage points** (paired 95% interval −3.0 to +6.7).
@@ -79,8 +79,9 @@ This run provides little reason to keep adding generations.
 
 ## Release and verification
 
-**No candidate passed in 58 reviews**, counting repeated policies across
-seeds and including the control. In 48 reviews a previously covered group
+**No candidate passed in [58 reviews](reviews.csv)** of 22 distinct policies,
+counting repeated policies across seeds and including the control.
+In 48 reviews a previously covered group
 was lost. Ten Fixed reviews lacked support. Nine reviews also flagged
 regressions. Each first-round Hybrid leader had a net gain of four or five on
 the 12 validation families while losing a group on ten development requests,
@@ -97,23 +98,61 @@ ranking checks and reran grading against the same locked ledger. No search
 or ranking changed. All 6,240 shared historical rows matched and 96 uncached
 replays matched their recorded rankings and retrieval pools.
 
-## Reproduce
+We repeated the comparison after adding WANDS to the public evidence
+index. The protocol hashes every Python file under `scripts/`, including
+`scripts/evidence.py`. That was the only change among the pinned inputs
+since [the original run](https://github.com/KineticMate/harness-evolution-lab/blob/a8c8b3a53c2faf28eae87beebc7e88dbeca6be0a/docs/research/wands-intents/summary.json).
+The new run reproduced the policy choices, review decisions and all 26,880
+rankings byte for byte. It used the same inputs and seeds, so the sample
+size remains 60 families.
 
-Use Python 3.11 with the HEL development dependencies on macOS and a clean
-[GEAR checkout](https://github.com/rsi-gear/gear/tree/8759626a91fbaf8955696489fff9e57427032d6a)
-at `GEAR_ROOT`. Preparation downloads the pinned public WANDS files if
-absent. The runner requires a fresh output directory.
+## Verify the published results
+
+From the repository root, run the following command using Python 3.11+
+and the standard library. The check works offline without an installation.
 
 ```sh
+python3 docs/research/wands-intents/verify.py
+```
+
+The [verification script](verify.py) reconstructs the table from
+[per-seed results](results.csv) and recalculates four paired intervals
+from [counts by family](paired.csv). Each row in the latter represents
+one of the 60 lists. A value from 0 to 5 counts the seeds that completed
+that list. Columns are G5 unless marked otherwise. `current` is Hybrid,
+`ablation` uses the previous splitters under the same conditions and
+`prior` replays the earlier Hybrid G5. The check also reconciles review
+counts. Regrading individual products requires the full run below.
+
+## Reproduce the search
+
+Use a fresh HEL checkout on macOS with Python 3.11. The search workers
+use the macOS sandbox. Preparation retrieves a pinned
+[GEAR checkout](https://github.com/rsi-gear/gear/tree/8759626a91fbaf8955696489fff9e57427032d6a)
+and [WANDS files](https://github.com/wayfair/WANDS/tree/3b74dcf4ba29ab8ff3e6a50b5b09fc627cb882b5/dataset).
+Check the upstream terms before downloading. The runner needs a fresh
+output directory. No provider credentials are needed.
+
+```sh
+python3.11 -m venv .venv
+. .venv/bin/activate
+python -m pip install -e '.[dev]'
+GEAR_ROOT="$PWD/artifacts/wands/upstream"
+git clone https://github.com/rsi-gear/gear.git "$GEAR_ROOT"
+git -C "$GEAR_ROOT" checkout --detach 8759626a91fbaf8955696489fff9e57427032d6a
 python docs/research/product-external/prepare.py
 out=artifacts/wands/intents
 python -m scripts.run_intents --gear "$GEAR_ROOT" --out "$out" \
-  --pin 42dff901bef71f5948f632493436cf657de8d916bcf145b58c32bf19150ff7e7
+  --pin f4ba40b1f7fab2f244650d8ae992f860fcdd33530037736f76aa0bc3a0e7641f
 PYTHONPATH=. python docs/research/wands-intents/report.py --out "$out"
 PYTHONPATH=. python docs/research/wands-intents/check.py --out "$out"
 PYTHONPATH=. python docs/research/wands-intents/segments.py
+python docs/research/wands-intents/verify.py
 ```
 
-For the optional historical overlap check, add `--prior /path/to/old/rankings.jsonl`
-to the replay command. The archived ledger came from the
-[P12 protocol](../wands-discovery/README.md) at commit `86e81cc`.
+The 96 uncached replays use only the new run. Comparing 6,240 historical
+rows also requires the earlier ranking ledger. The repository excludes
+raw ledgers. To regenerate that file, follow the
+[P12 protocol](../wands-discovery/README.md#reproduce-locally) in a
+separate checkout of `86e81cc`. Then add `--prior /path/to/old/rankings.jsonl`
+to the `check.py` command.
