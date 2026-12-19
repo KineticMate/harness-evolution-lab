@@ -1,0 +1,809 @@
+{
+  "actual_digest": "e6fb75bc0c78f2cc0e7dedab33f416a46b72f5434801a09741c7d85d563b66be",
+  "already_observed": 4519,
+  "checkpoints": [
+    {
+      "arm": "fixed",
+      "best": 94,
+      "g": 1,
+      "missing": 0,
+      "score": 94,
+      "seed": 11
+    },
+    {
+      "arm": "fixed",
+      "best": 103,
+      "g": 2,
+      "missing": 0,
+      "score": 103,
+      "seed": 11
+    },
+    {
+      "arm": "fixed",
+      "best": 103,
+      "g": 3,
+      "missing": 0,
+      "score": 103,
+      "seed": 11
+    },
+    {
+      "arm": "fixed",
+      "best": 103,
+      "g": 4,
+      "missing": 0,
+      "score": 103,
+      "seed": 11
+    },
+    {
+      "arm": "fixed",
+      "best": 103,
+      "g": 5,
+      "missing": 0,
+      "score": 103,
+      "seed": 11
+    },
+    {
+      "arm": "current",
+      "best": 94,
+      "g": 1,
+      "missing": 0,
+      "score": 94,
+      "seed": 11
+    },
+    {
+      "arm": "current",
+      "best": 103,
+      "g": 2,
+      "missing": 0,
+      "score": 103,
+      "seed": 11
+    },
+    {
+      "arm": "current",
+      "best": 105,
+      "g": 3,
+      "missing": 0,
+      "score": 105,
+      "seed": 11
+    },
+    {
+      "arm": "current",
+      "best": 105,
+      "g": 4,
+      "missing": 0,
+      "score": 105,
+      "seed": 11
+    },
+    {
+      "arm": "current",
+      "best": 105,
+      "g": 5,
+      "missing": 0,
+      "score": 105,
+      "seed": 11
+    },
+    {
+      "arm": "adaptive",
+      "best": 94,
+      "g": 1,
+      "missing": 0,
+      "score": 94,
+      "seed": 11
+    },
+    {
+      "arm": "adaptive",
+      "best": 103,
+      "g": 2,
+      "missing": 0,
+      "score": 103,
+      "seed": 11
+    },
+    {
+      "arm": "adaptive",
+      "best": 105,
+      "g": 3,
+      "missing": 0,
+      "score": 105,
+      "seed": 11
+    },
+    {
+      "arm": "adaptive",
+      "best": 105,
+      "g": 4,
+      "missing": 0,
+      "score": 105,
+      "seed": 11
+    },
+    {
+      "arm": "adaptive",
+      "best": 105,
+      "g": 5,
+      "missing": 0,
+      "score": 105,
+      "seed": 11
+    },
+    {
+      "arm": "gear",
+      "best": 94,
+      "g": 1,
+      "missing": 0,
+      "score": 94,
+      "seed": 11
+    },
+    {
+      "arm": "gear",
+      "best": 103,
+      "g": 2,
+      "missing": 0,
+      "score": 103,
+      "seed": 11
+    },
+    {
+      "arm": "gear",
+      "best": 105,
+      "g": 3,
+      "missing": 2,
+      "score": 103,
+      "seed": 11
+    },
+    {
+      "arm": "gear",
+      "best": 105,
+      "g": 4,
+      "missing": 0,
+      "score": 105,
+      "seed": 11
+    },
+    {
+      "arm": "gear",
+      "best": 105,
+      "g": 5,
+      "missing": 0,
+      "score": 105,
+      "seed": 11
+    },
+    {
+      "arm": "current",
+      "best": 94,
+      "g": 1,
+      "missing": 0,
+      "score": 94,
+      "seed": 29
+    },
+    {
+      "arm": "current",
+      "best": 103,
+      "g": 2,
+      "missing": 0,
+      "score": 103,
+      "seed": 29
+    },
+    {
+      "arm": "current",
+      "best": 105,
+      "g": 3,
+      "missing": 0,
+      "score": 105,
+      "seed": 29
+    },
+    {
+      "arm": "current",
+      "best": 105,
+      "g": 4,
+      "missing": 0,
+      "score": 105,
+      "seed": 29
+    },
+    {
+      "arm": "current",
+      "best": 106,
+      "g": 5,
+      "missing": 1,
+      "score": 105,
+      "seed": 29
+    },
+    {
+      "arm": "adaptive",
+      "best": 94,
+      "g": 1,
+      "missing": 0,
+      "score": 94,
+      "seed": 29
+    },
+    {
+      "arm": "adaptive",
+      "best": 103,
+      "g": 2,
+      "missing": 0,
+      "score": 103,
+      "seed": 29
+    },
+    {
+      "arm": "adaptive",
+      "best": 105,
+      "g": 3,
+      "missing": 0,
+      "score": 105,
+      "seed": 29
+    },
+    {
+      "arm": "adaptive",
+      "best": 105,
+      "g": 4,
+      "missing": 0,
+      "score": 105,
+      "seed": 29
+    },
+    {
+      "arm": "adaptive",
+      "best": 105,
+      "g": 5,
+      "missing": 0,
+      "score": 105,
+      "seed": 29
+    },
+    {
+      "arm": "gear",
+      "best": 94,
+      "g": 1,
+      "missing": 0,
+      "score": 94,
+      "seed": 29
+    },
+    {
+      "arm": "gear",
+      "best": 103,
+      "g": 2,
+      "missing": 0,
+      "score": 103,
+      "seed": 29
+    },
+    {
+      "arm": "gear",
+      "best": 105,
+      "g": 3,
+      "missing": 0,
+      "score": 105,
+      "seed": 29
+    },
+    {
+      "arm": "gear",
+      "best": 105,
+      "g": 4,
+      "missing": 0,
+      "score": 105,
+      "seed": 29
+    },
+    {
+      "arm": "gear",
+      "best": 105,
+      "g": 5,
+      "missing": 0,
+      "score": 105,
+      "seed": 29
+    },
+    {
+      "arm": "fixed",
+      "best": 94,
+      "g": 1,
+      "missing": 0,
+      "score": 94,
+      "seed": 29
+    },
+    {
+      "arm": "fixed",
+      "best": 103,
+      "g": 2,
+      "missing": 0,
+      "score": 103,
+      "seed": 29
+    },
+    {
+      "arm": "fixed",
+      "best": 103,
+      "g": 3,
+      "missing": 0,
+      "score": 103,
+      "seed": 29
+    },
+    {
+      "arm": "fixed",
+      "best": 103,
+      "g": 4,
+      "missing": 0,
+      "score": 103,
+      "seed": 29
+    },
+    {
+      "arm": "fixed",
+      "best": 103,
+      "g": 5,
+      "missing": 0,
+      "score": 103,
+      "seed": 29
+    },
+    {
+      "arm": "adaptive",
+      "best": 94,
+      "g": 1,
+      "missing": 0,
+      "score": 94,
+      "seed": 47
+    },
+    {
+      "arm": "adaptive",
+      "best": 103,
+      "g": 2,
+      "missing": 0,
+      "score": 103,
+      "seed": 47
+    },
+    {
+      "arm": "adaptive",
+      "best": 105,
+      "g": 3,
+      "missing": 0,
+      "score": 105,
+      "seed": 47
+    },
+    {
+      "arm": "adaptive",
+      "best": 105,
+      "g": 4,
+      "missing": 0,
+      "score": 105,
+      "seed": 47
+    },
+    {
+      "arm": "adaptive",
+      "best": 105,
+      "g": 5,
+      "missing": 0,
+      "score": 105,
+      "seed": 47
+    },
+    {
+      "arm": "gear",
+      "best": 94,
+      "g": 1,
+      "missing": 0,
+      "score": 94,
+      "seed": 47
+    },
+    {
+      "arm": "gear",
+      "best": 103,
+      "g": 2,
+      "missing": 0,
+      "score": 103,
+      "seed": 47
+    },
+    {
+      "arm": "gear",
+      "best": 105,
+      "g": 3,
+      "missing": 2,
+      "score": 103,
+      "seed": 47
+    },
+    {
+      "arm": "gear",
+      "best": 105,
+      "g": 4,
+      "missing": 0,
+      "score": 105,
+      "seed": 47
+    },
+    {
+      "arm": "gear",
+      "best": 105,
+      "g": 5,
+      "missing": 0,
+      "score": 105,
+      "seed": 47
+    },
+    {
+      "arm": "fixed",
+      "best": 94,
+      "g": 1,
+      "missing": 0,
+      "score": 94,
+      "seed": 47
+    },
+    {
+      "arm": "fixed",
+      "best": 103,
+      "g": 2,
+      "missing": 0,
+      "score": 103,
+      "seed": 47
+    },
+    {
+      "arm": "fixed",
+      "best": 103,
+      "g": 3,
+      "missing": 0,
+      "score": 103,
+      "seed": 47
+    },
+    {
+      "arm": "fixed",
+      "best": 103,
+      "g": 4,
+      "missing": 0,
+      "score": 103,
+      "seed": 47
+    },
+    {
+      "arm": "fixed",
+      "best": 103,
+      "g": 5,
+      "missing": 0,
+      "score": 103,
+      "seed": 47
+    },
+    {
+      "arm": "current",
+      "best": 94,
+      "g": 1,
+      "missing": 0,
+      "score": 94,
+      "seed": 47
+    },
+    {
+      "arm": "current",
+      "best": 103,
+      "g": 2,
+      "missing": 0,
+      "score": 103,
+      "seed": 47
+    },
+    {
+      "arm": "current",
+      "best": 105,
+      "g": 3,
+      "missing": 0,
+      "score": 105,
+      "seed": 47
+    },
+    {
+      "arm": "current",
+      "best": 105,
+      "g": 4,
+      "missing": 0,
+      "score": 105,
+      "seed": 47
+    },
+    {
+      "arm": "current",
+      "best": 105,
+      "g": 5,
+      "missing": 0,
+      "score": 105,
+      "seed": 47
+    },
+    {
+      "arm": "gear",
+      "best": 94,
+      "g": 1,
+      "missing": 0,
+      "score": 94,
+      "seed": 71
+    },
+    {
+      "arm": "gear",
+      "best": 103,
+      "g": 2,
+      "missing": 0,
+      "score": 103,
+      "seed": 71
+    },
+    {
+      "arm": "gear",
+      "best": 105,
+      "g": 3,
+      "missing": 2,
+      "score": 103,
+      "seed": 71
+    },
+    {
+      "arm": "gear",
+      "best": 105,
+      "g": 4,
+      "missing": 0,
+      "score": 105,
+      "seed": 71
+    },
+    {
+      "arm": "gear",
+      "best": 107,
+      "g": 5,
+      "missing": 0,
+      "score": 107,
+      "seed": 71
+    },
+    {
+      "arm": "fixed",
+      "best": 94,
+      "g": 1,
+      "missing": 0,
+      "score": 94,
+      "seed": 71
+    },
+    {
+      "arm": "fixed",
+      "best": 103,
+      "g": 2,
+      "missing": 0,
+      "score": 103,
+      "seed": 71
+    },
+    {
+      "arm": "fixed",
+      "best": 103,
+      "g": 3,
+      "missing": 0,
+      "score": 103,
+      "seed": 71
+    },
+    {
+      "arm": "fixed",
+      "best": 103,
+      "g": 4,
+      "missing": 0,
+      "score": 103,
+      "seed": 71
+    },
+    {
+      "arm": "fixed",
+      "best": 103,
+      "g": 5,
+      "missing": 0,
+      "score": 103,
+      "seed": 71
+    },
+    {
+      "arm": "current",
+      "best": 94,
+      "g": 1,
+      "missing": 0,
+      "score": 94,
+      "seed": 71
+    },
+    {
+      "arm": "current",
+      "best": 103,
+      "g": 2,
+      "missing": 0,
+      "score": 103,
+      "seed": 71
+    },
+    {
+      "arm": "current",
+      "best": 105,
+      "g": 3,
+      "missing": 2,
+      "score": 103,
+      "seed": 71
+    },
+    {
+      "arm": "current",
+      "best": 105,
+      "g": 4,
+      "missing": 2,
+      "score": 103,
+      "seed": 71
+    },
+    {
+      "arm": "current",
+      "best": 105,
+      "g": 5,
+      "missing": 2,
+      "score": 103,
+      "seed": 71
+    },
+    {
+      "arm": "adaptive",
+      "best": 94,
+      "g": 1,
+      "missing": 0,
+      "score": 94,
+      "seed": 71
+    },
+    {
+      "arm": "adaptive",
+      "best": 103,
+      "g": 2,
+      "missing": 0,
+      "score": 103,
+      "seed": 71
+    },
+    {
+      "arm": "adaptive",
+      "best": 105,
+      "g": 3,
+      "missing": 0,
+      "score": 105,
+      "seed": 71
+    },
+    {
+      "arm": "adaptive",
+      "best": 105,
+      "g": 4,
+      "missing": 0,
+      "score": 105,
+      "seed": 71
+    },
+    {
+      "arm": "adaptive",
+      "best": 105,
+      "g": 5,
+      "missing": 0,
+      "score": 105,
+      "seed": 71
+    },
+    {
+      "arm": "fixed",
+      "best": 94,
+      "g": 1,
+      "missing": 0,
+      "score": 94,
+      "seed": 97
+    },
+    {
+      "arm": "fixed",
+      "best": 103,
+      "g": 2,
+      "missing": 0,
+      "score": 103,
+      "seed": 97
+    },
+    {
+      "arm": "fixed",
+      "best": 103,
+      "g": 3,
+      "missing": 0,
+      "score": 103,
+      "seed": 97
+    },
+    {
+      "arm": "fixed",
+      "best": 103,
+      "g": 4,
+      "missing": 0,
+      "score": 103,
+      "seed": 97
+    },
+    {
+      "arm": "fixed",
+      "best": 103,
+      "g": 5,
+      "missing": 0,
+      "score": 103,
+      "seed": 97
+    },
+    {
+      "arm": "current",
+      "best": 94,
+      "g": 1,
+      "missing": 0,
+      "score": 94,
+      "seed": 97
+    },
+    {
+      "arm": "current",
+      "best": 103,
+      "g": 2,
+      "missing": 0,
+      "score": 103,
+      "seed": 97
+    },
+    {
+      "arm": "current",
+      "best": 105,
+      "g": 3,
+      "missing": 2,
+      "score": 103,
+      "seed": 97
+    },
+    {
+      "arm": "current",
+      "best": 105,
+      "g": 4,
+      "missing": 2,
+      "score": 103,
+      "seed": 97
+    },
+    {
+      "arm": "current",
+      "best": 105,
+      "g": 5,
+      "missing": 2,
+      "score": 103,
+      "seed": 97
+    },
+    {
+      "arm": "adaptive",
+      "best": 94,
+      "g": 1,
+      "missing": 0,
+      "score": 94,
+      "seed": 97
+    },
+    {
+      "arm": "adaptive",
+      "best": 103,
+      "g": 2,
+      "missing": 0,
+      "score": 103,
+      "seed": 97
+    },
+    {
+      "arm": "adaptive",
+      "best": 105,
+      "g": 3,
+      "missing": 0,
+      "score": 105,
+      "seed": 97
+    },
+    {
+      "arm": "adaptive",
+      "best": 105,
+      "g": 4,
+      "missing": 0,
+      "score": 105,
+      "seed": 97
+    },
+    {
+      "arm": "adaptive",
+      "best": 105,
+      "g": 5,
+      "missing": 0,
+      "score": 105,
+      "seed": 97
+    },
+    {
+      "arm": "gear",
+      "best": 94,
+      "g": 1,
+      "missing": 0,
+      "score": 94,
+      "seed": 97
+    },
+    {
+      "arm": "gear",
+      "best": 103,
+      "g": 2,
+      "missing": 0,
+      "score": 103,
+      "seed": 97
+    },
+    {
+      "arm": "gear",
+      "best": 103,
+      "g": 3,
+      "missing": 0,
+      "score": 103,
+      "seed": 97
+    },
+    {
+      "arm": "gear",
+      "best": 105,
+      "g": 4,
+      "missing": 0,
+      "score": 105,
+      "seed": 97
+    },
+    {
+      "arm": "gear",
+      "best": 105,
+      "g": 5,
+      "missing": 0,
+      "score": 105,
+      "seed": 97
+    }
+  ],
+  "diagnostic_calls": 2150,
+  "lock": "97ded4e72c1c0c27d6f6f0231c2a8dc47f44e5f601c7106619788056757f6f19",
+  "unique_harnesses": 57
+}
