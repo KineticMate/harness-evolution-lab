@@ -14,6 +14,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
+from hel.adapters.search.catalog_intents import infer_parts
 from hel.adapters.search.text import tokenize
 from hel.core.util import sha256_file
 from hel.replay.gateway import Tool
@@ -111,6 +112,14 @@ def fixture_sha(fixture_dir: Path) -> str:
 def make_tools(fixture_dir: Path) -> dict[str, Tool]:
     index = load_index(str(fixture_dir.resolve()))
 
+    @lru_cache(maxsize=2048)
+    def documents(term: str) -> frozenset[int]:
+        return frozenset(
+            i
+            for i in index.postings.get(term, ())
+            if term in index.field_tf[i]["title"] or term in index.field_tf[i]["category"]
+        )
+
     def catalog_search(args: dict[str, Any]) -> dict[str, Any]:
         terms = [(str(t), float(w)) for t, w in args["terms"]]
         results = index.search(
@@ -120,8 +129,14 @@ def make_tools(fixture_dir: Path) -> dict[str, Tool]:
             float(args["b"]),
             int(args["pool"]),
         )
+        extra = {}
+        if "segment_query" in args:
+            extra["segments"] = infer_parts(
+                str(args["segment_query"]), min(3, int(args["part_limit"])), documents
+            )
         return {
             "output": {
+                **extra,
                 "results": results,
                 "term_doc_freq": {t: index.doc_freq.get(t, 0) for t, _ in terms},
             },

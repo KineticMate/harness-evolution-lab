@@ -69,9 +69,17 @@ class ConstraintPolicy(_Policy):
 
 
 class ExecutionPolicy(_Policy):
-    split: Literal["clauses", "punctuation", "windows"]
+    split: Literal["clauses", "punctuation", "windows", "intent", "catalog"]
     calls: int = Field(strict=True, ge=2, le=4)
-    merge: Literal["round_robin", "score", "rrf"]
+    merge: Literal["round_robin", "score", "rrf", "protected", "adaptive"]
+
+    @property
+    def needs_original(self) -> bool:
+        return self.merge == "protected" or self.split == "catalog"
+
+    @property
+    def part_limit(self) -> int:
+        return self.calls - int(self.needs_original)
 
 
 class RetrievalPolicy(_Policy):

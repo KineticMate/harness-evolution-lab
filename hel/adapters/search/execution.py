@@ -6,6 +6,7 @@ import re
 from collections.abc import Sequence
 from typing import Any
 
+from hel.adapters.search.intent_segments import segment
 from hel.adapters.search.policies import ExecutionPolicy
 
 
@@ -25,6 +26,10 @@ def plan_queries(query: str, policy: ExecutionPolicy) -> list[str]:
     This deliberately only knows punctuation and ordinary conjunctions.  It does
     not inspect task labels, catalog fields, or learned task-specific markers.
     """
+    if policy.part_limit < 2:
+        return [query]
+    if policy.split in ("intent", "catalog"):
+        return segment(query, policy.part_limit)
     if policy.split == "clauses":
         parts = re.split(
             r"\s*(?:,\s*(?:and|or)\b|\b(?:and|or)\b|[,;/+&])\s*",
@@ -39,12 +44,12 @@ def plan_queries(query: str, policy: ExecutionPolicy) -> list[str]:
         tokens = query.split()
         if not tokens:
             return []
-        count = min(policy.calls, len(tokens))
+        count = min(policy.part_limit, len(tokens))
         return [
             " ".join(tokens[index * len(tokens) // count : (index + 1) * len(tokens) // count])
             for index in range(count)
         ]
-    return _bounded([part.strip() for part in parts if part.strip()], policy.calls)
+    return _bounded([part.strip() for part in parts if part.strip()], policy.part_limit)
 
 
 def merge_results(

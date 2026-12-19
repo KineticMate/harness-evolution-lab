@@ -41,7 +41,9 @@ def diagnosis(rows: Sequence[SearchObservation]) -> Diagnosis:
     return Diagnosis(len(missing), len(lost), absent, cut, covered)
 
 
-def execution_edits(parent: Harness, evidence: Diagnosis) -> dict[str, Proposal]:
+def execution_edits(
+    parent: Harness, evidence: Diagnosis, *, extended: bool = True
+) -> dict[str, Proposal]:
     """Open new retrieval plans only on repeated evidence of missing candidates.
 
     Once active, any one dimension may change, including the number of calls.
@@ -71,9 +73,14 @@ def execution_edits(parent: Harness, evidence: Diagnosis) -> dict[str, Proposal]
 
     if current:
         offer("single-lookup", {k: v for k, v in cfg.items() if k != "execution"})
-    for split, limit, merge in product(
-        ("clauses", "punctuation", "windows"), (2, 3, 4), ("score", "rrf", "round_robin")
-    ):
+    splits = ["clauses", "punctuation", "windows"]
+    merges = ["score", "rrf", "round_robin"]
+    if extended:
+        splits.extend(["intent", "catalog"])
+        merges.extend(["adaptive", "protected"])
+    for split, limit, merge in product(splits, (2, 3, 4), merges):
+        if (split == "catalog" or merge == "protected") and limit < 3:
+            continue
         if limit > parent.manifest.budgets.max_tool_calls:
             continue
         plan = ExecutionPolicy.model_validate(

@@ -16,6 +16,7 @@ from hel.adapters.search.execution import merge_results, plan_queries
 from hel.adapters.search.index import fixture_sha, make_tools
 from hel.adapters.search.intent_rank import rank_intents
 from hel.adapters.search.policies import SearchPolicies, SpanRule, load_policies
+from hel.adapters.search.protected_merge import protected_merge
 from hel.adapters.search.text import is_dimension, raw_tokens, stem, tokenize
 from hel.core.harness import Harness
 from hel.core.types import AgentOutput, Failure, ScoredRun, Span, TaskInput
@@ -110,12 +111,20 @@ def expand_terms(
 
 
 def _search(
-    gateway: ToolGateway, terms: list[tuple[str, float]], policies: SearchPolicies
+    gateway: ToolGateway,
+    terms: list[tuple[str, float]],
+    policies: SearchPolicies,
+    *,
+    planning: str | None = None,
 ) -> dict[str, Any]:
     retrieval = policies.retrieval
+    extra = {}
+    if planning and retrieval.execution:
+        extra = {"segment_query": planning, "part_limit": retrieval.execution.part_limit}
     return gateway.call(
         "catalog_search",
         {
+            **extra,
             "terms": [[t, w] for t, w in terms],
             "field_weights": dict(retrieval.field_weights),
             "k1": retrieval.k1,
@@ -201,8 +210,27 @@ class SearchAdapter:
         execution = policies.retrieval.execution
         if execution is not None:
             plan = plan_queries(task.query, execution)
+            if execution.needs_original and (len(plan) > 1 or execution.split == "catalog"):
+                infer = execution.split == "catalog" and len(plan) <= 1
+                original, top, cuts = self._single(task, policies, gateway, recorder, True, infer)
+                if infer:
+                    plan = cuts
+                if len(plan) <= 1 or len(plan) > execution.part_limit:
+                    return original
+                return self._run_execution(task, policies, gateway, recorder, plan, top)
             if len(plan) > 1:
                 return self._run_execution(task, policies, gateway, recorder, plan)
+        return self._single(task, policies, gateway, recorder)[0]
+
+    def _single(
+        self,
+        task: TaskInput,
+        policies: SearchPolicies,
+        gateway: ToolGateway,
+        recorder: TraceRecorder,
+        reserved: bool = False,
+        infer: bool = False,
+    ) -> tuple[AgentOutput, list[dict[str, Any]], list[str]]:
         with recorder.span("agent.run", input={"query": task.query}) as root:
             query = task.query
             excluded: list[str] = []
@@ -224,14 +252,20 @@ class SearchAdapter:
                     terms, added = [(t, 1.0) for t in dict.fromkeys(tokens)], []
                 span.output = {"terms": terms, "added": added}
 
-            items = _search(gateway, terms, policies)["results"] if terms else []
+            response = (
+                _search(gateway, terms, policies, planning=query if infer else None)
+                if terms
+                else {}
+            )
+            items = response.get("results", [])
+            cuts = response.get("segments", [])
 
             fallback_used = False
             fb = policies.fallback
             weak = len(items) < fb.min_results or (
                 bool(items) and items[0]["score"] < fb.min_top_score
             )
-            if fb.enabled and weak and tokens:
+            if not reserved and fb.enabled and weak and tokens:
                 with recorder.span("fallback", input={"reason": "weak_results"}) as span:
                     forced, _ = expand_terms(tokens, policies, query=query)
                     if forced != terms:
@@ -279,9 +313,9 @@ class SearchAdapter:
                     # Terms present in every result cannot distinguish alternatives.
                     denied = [t for t in denied if not all(_violates(i, [t], fields) for i in top)]
                 with recorder.span("constraint.refine", input={"excluded": denied}) as span:
-                    original = len(top)
+                    initial_size = len(top)
                     top = refine_results(top, positive, denied, fields, rule)
-                    span.output = {"removed": original - len(top)}
+                    span.output = {"removed": initial_size - len(top)}
                     excluded = sorted(set(excluded).union(denied))
             output = AgentOutput(
                 results=[i["id"] for i in top],
@@ -294,7 +328,7 @@ class SearchAdapter:
                 },
             )
             root.output = output.model_dump()
-            return output
+            return output, top, cuts
 
     def _run_execution(
         self,
@@ -303,6 +337,7 @@ class SearchAdapter:
         gateway: ToolGateway,
         recorder: TraceRecorder,
         plan: list[str],
+        original: list[dict[str, Any]] | None = None,
     ) -> AgentOutput:
         """Run each planned query through the normal retrieval stages, sans fallback."""
         execution = policies.retrieval.execution
@@ -380,12 +415,16 @@ class SearchAdapter:
                             if not all(_violates(item, [term], fields) for item in top)
                         ]
                     with recorder.span("constraint.refine", input={"excluded": denied}) as span:
-                        original = len(top)
+                        initial_size = len(top)
                         top = refine_results(top, positive, denied, fields, rule)
-                        span.output = {"removed": original - len(top)}
+                        span.output = {"removed": initial_size - len(top)}
                 result_sets.append(top)
 
-            merged = merge_results(result_sets, execution.merge, policies.retrieval.top_k)
+            if execution.merge in ("protected", "adaptive"):
+                prior = original if original and execution.merge == "protected" else []
+                merged = protected_merge(plan, result_sets, prior, policies.retrieval.top_k)
+            else:
+                merged = merge_results(result_sets, execution.merge, policies.retrieval.top_k)
             # A negation may live in a different planned fragment.  Apply the
             # original full-query exclusions once more after merging so splitting
             # never weakens an existing constraint.
@@ -408,6 +447,7 @@ class SearchAdapter:
             plan_span.output = {
                 "queries": plan,
                 "merge": execution.merge,
+                "original_top": [item["id"] for item in original or []],
                 "results": output.results,
             }
             return output

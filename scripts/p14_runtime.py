@@ -24,6 +24,9 @@ GEAR_TREE = "c2cf6a70148baae8b99fc33b4f3ded6f8c67c01f"
 MODULES = [
     "hel/adapters/search/agent",
     "hel/adapters/search/execution",
+    "hel/adapters/search/catalog_intents",
+    "hel/adapters/search/intent_segments",
+    "hel/adapters/search/protected_merge",
     "hel/adapters/search/contextual",
     "hel/adapters/search/intent_rank",
     "hel/adapters/search/diagnostics",
