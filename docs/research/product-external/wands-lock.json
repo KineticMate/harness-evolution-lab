@@ -1,0 +1,27 @@
+{
+  "base": "c2f5f093095596ac96380b04997b900f247c2a67",
+  "check_inputs": [
+    "list0",
+    "q99"
+  ],
+  "configurations": [
+    "07d47179808f18a5aa6706effda79f36467e13e3193a896e74cab30bc6ffb3c5",
+    "56297c0cb74d0e9197395932aaf1e7e3346b0eef2d90c3c49b683b4cfbf81992",
+    "56aff95b63cdfb0f21bb02571f4c65f56c471bdf40937d8642d21b4e5cdf956a",
+    "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+    "a788b146cefb8e848413947c615397b9d3da630facbd00c91559b480bf7e1e95",
+    "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+    "c3f30620395e9a5bb1f2d93bc83fc10b32b41dad94c0755be67d7fa31811d529",
+    "d3c7e2a43f240ac71081721aebc7f4bc50ee1c7e9aeb33d527666224d21d21d8",
+    "ec4b76865b7c43f2281f4b34dc15377c1c2369311d944395ecc876f862531122"
+  ],
+  "files": {
+    "artifacts/external/catalog.json": "5b0731cecc0de988d959fcdce60f47d81bbb0885423c181441433a3f8175897e",
+    "artifacts/external/frozen.json": "a7b3e316da865045b8c022c94019d9b72c5365842c8992e022fc8c5d8b9fd8f3",
+    "artifacts/external/inputs.json": "1d4ac9d36267b4e7065efa8c3a7a01054474852d60016513a4ee340598befd00",
+    "artifacts/external/method.md": "33e3af87783ee3d0391bf59043034205c34c18bff5a5a54f4c38d1d7b0a03890",
+    "docs/research/product-external/execute.py": "fb382a35a7588c9d61e3af6f79868187e101408377547ef9f77d4ac2c019eee0",
+    "docs/research/product-families/gate.json": "e996993abaccfcb80e179a1338811b6f18ccc0c67ef6ef2518af52fcb9c0d712",
+    "docs/research/product-families/locked.json": "846c0edbbd2ed51810999c622b37d59093e374392d8dd4b3b52e1ad0f101a421"
+  }
+}
