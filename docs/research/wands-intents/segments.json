@@ -1,0 +1,54 @@
+{
+  "intent_3": {
+    "all": {
+      "lists": 60,
+      "multiple": 49,
+      "ordered_intact": 31,
+      "three_parts": 40
+    },
+    "hard": {
+      "lists": 20,
+      "multiple": 10,
+      "ordered_intact": 0,
+      "three_parts": 1
+    },
+    "plain": {
+      "lists": 20,
+      "multiple": 20,
+      "ordered_intact": 18,
+      "three_parts": 20
+    },
+    "sentences": {
+      "lists": 20,
+      "multiple": 19,
+      "ordered_intact": 13,
+      "three_parts": 19
+    }
+  },
+  "intent_4": {
+    "all": {
+      "lists": 60,
+      "multiple": 49,
+      "ordered_intact": 29,
+      "three_parts": 30
+    },
+    "hard": {
+      "lists": 20,
+      "multiple": 10,
+      "ordered_intact": 0,
+      "three_parts": 1
+    },
+    "plain": {
+      "lists": 20,
+      "multiple": 20,
+      "ordered_intact": 16,
+      "three_parts": 16
+    },
+    "sentences": {
+      "lists": 20,
+      "multiple": 19,
+      "ordered_intact": 13,
+      "three_parts": 13
+    }
+  }
+}

@@ -142,3 +142,13 @@ def test_audit_refuses_policy_hash_mismatch(monkeypatch, tmp_path) -> None:
     _write_artifact(tmp_path, bad_hash=True)
     with pytest.raises(intents_audit.AuditError, match="policy ledger differs|policy hash"):
         intents_audit.audit(tmp_path)
+
+
+def test_fixed_reference_can_reuse_policy_across_seed_positions(tmp_path):
+    p = tmp_path / "references.json"
+    hashes = ["a"] * len(intents_audit.SEEDS)
+    p.write_text(json.dumps({"fixed": hashes}))
+    assert intents_audit._references(p)["fixed"] == tuple(hashes)
+    p.write_text(json.dumps({"fixed": hashes[:-1]}))
+    with pytest.raises(intents_audit.AuditError, match="seed coverage"):
+        intents_audit._references(p)

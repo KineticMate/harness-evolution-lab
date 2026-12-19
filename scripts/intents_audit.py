@@ -100,7 +100,8 @@ def _references(path: Path) -> dict[str, tuple[str, str, str, str, str]]:
             len(hashes) == len(SEEDS) and all(isinstance(sha, str) and sha for sha in hashes),
             "reference seed coverage drift",
         )
-        _require(len(set(hashes)) == len(hashes), "reference repeats a seed policy")
+        # Seed positions can select identical policies. Static presets repeat by design.
+        # The ranking ledger has one row per distinct SHA, panel and request.
         references[name] = tuple(hashes)  # type: ignore[assignment]
     return references
 
