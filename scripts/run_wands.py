@@ -44,10 +44,10 @@ def protocol():
     return dict(files=files, gear=GEAR, seeds=list(SEEDS), arms=[*ARMS, "ablation"])
 
 
-def trial(out, code, arm, seed, dev, discovery):
+def trial(out, code, arm, seed, dev, discovery, *, lab_class=WandsLab):
     folder = out / arm / str(seed)
     folder.mkdir(parents=True)
-    lab = WandsLab(arm, seed, dev, folder, discovery)
+    lab = lab_class(arm, seed, dev, folder, discovery)
     hs = lab.plan(code, code.parent / f"{arm}-{seed}")
     if hs[0].sha != BASE or (arm == "fixed" and hs[-1].sha != FIXED):
         raise ValueError("control drift")
@@ -65,12 +65,7 @@ def trial(out, code, arm, seed, dev, discovery):
         seed=seed,
         controller=charged,
         charges=lab.executions,
-        probe_requests=len(lab.probed) * len(discovery.tasks),
-        probe_calls=sum(
-            len(r.pools)
-            for sha in lab.probed
-            for r in discovery.world.observe(discovery.world.policies[sha], discovery.tasks)
-        ),
+        **lab.probe_counts(),
         controller_calls=sum(b["calls"] for b in lab.blocks.values()),
         stop=lab.stop or "max_rounds",
     )

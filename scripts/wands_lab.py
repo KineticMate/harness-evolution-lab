@@ -19,6 +19,8 @@ ARCHIVE = REPO / "docs/research/product-external/frozen.json"
 
 
 class Discovery:
+    extended = False
+
     def __init__(self, world, tasks):
         self.world = world
         self.tasks = tasks
@@ -44,7 +46,7 @@ class Discovery:
                 }
             )
             if allow:
-                offers.update(execution_edits(h, evidence))
+                offers.update(execution_edits(h, evidence, extended=self.extended))
             self.receipts.setdefault(h.sha, {"diagnosis": asdict(evidence), "probes": {}})
             used = {identity(cfg)}
             menu = {}
@@ -132,6 +134,17 @@ class WandsLab(ProductLab):
             dict(parent=h.sha, g=len(self.champions), considered=sorted(profiles), selected=choice)
         )
         return choice
+
+    def probe_counts(self):
+        requests = len(self.probed) * len(self.discovery.tasks)
+        calls = sum(
+            len(r.pools)
+            for sha in self.probed
+            for r in self.discovery.world.observe(
+                self.discovery.world.policies[sha], self.discovery.tasks
+            )
+        )
+        return dict(probe_requests=requests, probe_calls=calls)
 
     def handle(self, op, args):
         if op == "slate" or (op == "options" and self.engine != "gear"):
