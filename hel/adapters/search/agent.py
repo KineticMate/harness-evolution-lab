@@ -124,6 +124,36 @@ def _violates(item: dict[str, Any], excluded: list[str], fields: list[str]) -> b
     return any(term in haystack for term in excluded)
 
 
+def refine_results(
+    items: list[dict[str, Any]], positive: str, denied: list[str], fields: list[str], rule: SpanRule
+) -> list[dict[str, Any]]:
+    """Rank evidence for the positive clause before removing negative matches.
+
+    A result can contain both the requested item and tokens from an alternative.
+    Only compare fields already returned by the tool. No query labels or IDs
+    participate in the decision, and surviving results keep their original order.
+    """
+    retained = [not _violates(item, denied, fields) for item in items]
+    if rule.protect_intent != "off" and not all(retained):
+        wanted = set(tokenize(positive))
+        scores = []
+        for item in items:
+            text = " ".join(str(item.get(f, "")) for f in fields)
+            tokens = set(tokenize(text))
+            strength = sum(2 if is_dimension(t) else 1 for t in wanted & tokens)
+            scores.append((strength, -len(tokens.intersection(denied))))
+        best = max(scores)
+        if best[0]:
+            for i, score in enumerate(scores):
+                if score == best:
+                    retained[i] = True
+                    if rule.protect_intent == "best":
+                        break
+        if not any(retained):
+            return items
+    return [item for item, keep in zip(items, retained, strict=True) if keep]
+
+
 def _diversify(items: list[dict[str, Any]], max_per_category: int) -> list[dict[str, Any]]:
     counts: dict[str, int] = {}
     head: list[dict[str, Any]] = []
@@ -223,7 +253,7 @@ class SearchAdapter:
             ):
                 parsed = apply_rule(task.query, rule)
                 if parsed:
-                    _, denied = parsed
+                    positive, denied = parsed
                     fields = list(map(str, policies.constraints.match_fields))
                     if rule.protect_shared and len(top) > 1:
                         # Terms present in every result cannot distinguish alternatives.
@@ -232,7 +262,7 @@ class SearchAdapter:
                         ]
                     with recorder.span("constraint.refine", input={"excluded": denied}) as span:
                         original = len(top)
-                        top = [item for item in top if not _violates(item, denied, fields)]
+                        top = refine_results(top, positive, denied, fields, rule)
                         span.output = {"removed": original - len(top)}
                         excluded = sorted(set(excluded).union(denied))
             output = AgentOutput(

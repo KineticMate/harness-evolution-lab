@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 from hel.core.harness import load_harness
-from hel.evolution.repair_verifier import _comparison, verify_repair
+from hel.evolution.repair_verifier import _comparison, coverage_delta, verify_repair
 
 
 def _copy_with_constraint(parent: Path, target: Path, value: str):
@@ -31,6 +31,8 @@ def test_verifier_accepts_repair_and_restores_bytes(lab, dev, tmp_path):
     assert result["accepted"]
     assert result["paired"]["repaired_task_ids"]
     assert not result["paired"]["regressed_task_ids"]
+    assert not result["paired"]["lost_group_task_ids"]
+    assert not result["paired"]["new_empty_task_ids"]
     assert result["rollback"]["files_match"] and result["rollback"]["outputs_match"]
     assert result["rollback"]["restored_sha"] == parent.sha
     assert result["calls"] == result["paired"]["parent_tool_calls"] * 3
@@ -133,3 +135,40 @@ def test_comparison_rejects_regression_and_replaced_forbidden_product():
     assert result["new_forbidden_task_ids"] == ["repairs"]
     assert result["new_forbidden_product_ids"] == ["new-forbidden"]
     assert result["tool_overuse_task_ids"] == ["regresses"]
+
+
+def test_coverage_delta_tracks_group_and_individual_product_loss(dev):
+    task = dev.tasks[0].model_copy(
+        update={"relevant_groups": [["one", "two"], ["three"]], "forbidden": []}
+    )
+    delta = coverage_delta(task, ["one", "three", "extra"], ["two", "extra"])
+    assert delta == {
+        "lost_groups": [1],
+        "lost_relevant": ["one", "three"],
+        "new_empty": False,
+    }
+    assert coverage_delta(task, ["one"], []) == {
+        "lost_groups": [0],
+        "lost_relevant": ["one"],
+        "new_empty": True,
+    }
+
+
+def test_verifier_allows_explicit_retrieval_edit(lab, dev, tmp_path):
+    parent = load_harness(lab / "harnesses" / "search-agent")
+    target = tmp_path / "candidate"
+    shutil.copytree(parent.root, target)
+    policy = target / "policies" / "retrieval.yaml"
+    policy.write_text(policy.read_text().replace("candidate_pool: 20", "candidate_pool: 21"))
+    candidate = load_harness(target)
+    result = verify_repair(
+        parent,
+        candidate,
+        dev.tasks[:3],
+        dev.fixture_dir,
+        tmp_path / "verify",
+        edit_path="policies/retrieval.yaml",
+    )
+    assert result["calls"] == 9
+    assert not any("may change only" in reason for reason in result["reasons"])
+    assert "candidate_not_evaluated" not in result["reasons"]

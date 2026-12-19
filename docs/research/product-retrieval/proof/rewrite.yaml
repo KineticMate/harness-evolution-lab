@@ -1,0 +1,14 @@
+expansions:
+  biro: [ballpoint, pen, blue]
+  close: [tape, brown, pvc]
+  jiffy: [kraft, bubble, mailer]
+  mail: [poly, mailer, bag]
+  parcel: [box]
+  postit: [sticky, note, yellow]
+  securely: [tape, gun]
+  writ: [pen, pencil]
+  pack: [box]
+  breakable: [fragile, print]
+  drywipe: [whiteboard, assort]
+expansion_weight: 1.0
+max_expansion_terms: 8

@@ -1,0 +1,6700 @@
+{
+  "07d47179808f18a5aa6706effda79f36467e13e3193a896e74cab30bc6ffb3c5": {
+    "forbidden_hits": 28,
+    "rankings": {
+      "retrieval_pool.broad.clear_desk.1": [
+        "p092",
+        "p089",
+        "p091",
+        "p094",
+        "p090"
+      ],
+      "retrieval_pool.broad.clear_desk.2": [
+        "p100",
+        "p103",
+        "p044",
+        "p068",
+        "p069"
+      ],
+      "retrieval_pool.broad.closeout_station.1": [
+        "p094",
+        "p090",
+        "p096",
+        "p089",
+        "p091"
+      ],
+      "retrieval_pool.broad.closeout_station.2": [
+        "p094",
+        "p096",
+        "p101",
+        "p090",
+        "p046"
+      ],
+      "retrieval_pool.broad.desktop_fastening.1": [
+        "p092",
+        "p096",
+        "p057",
+        "p013",
+        "p014"
+      ],
+      "retrieval_pool.broad.desktop_fastening.2": [
+        "p083",
+        "p057",
+        "p060",
+        "p092",
+        "p048"
+      ],
+      "retrieval_pool.broad.desktop_tape.1": [
+        "p095",
+        "p092",
+        "p049",
+        "p040",
+        "p037"
+      ],
+      "retrieval_pool.broad.desktop_tape.2": [
+        "p098",
+        "p097",
+        "p092",
+        "p025",
+        "p026"
+      ],
+      "retrieval_pool.broad.hand_protection.1": [
+        "p107",
+        "p110",
+        "p106",
+        "p109",
+        "p105"
+      ],
+      "retrieval_pool.broad.hand_protection.2": [
+        "p001",
+        "p003",
+        "p005",
+        "p007",
+        "p009"
+      ],
+      "retrieval_pool.broad.letter_box.1": [
+        "p083",
+        "p084",
+        "p048",
+        "p020",
+        "p021"
+      ],
+      "retrieval_pool.broad.letter_box.2": [
+        "p088"
+      ],
+      "retrieval_pool.broad.marking_tools.1": [
+        "p088",
+        "p075",
+        "p057",
+        "p001",
+        "p002"
+      ],
+      "retrieval_pool.broad.marking_tools.2": [
+        "p068",
+        "p069",
+        "p070",
+        "p071",
+        "p072"
+      ],
+      "retrieval_pool.broad.paper_correction.1": [
+        "p095",
+        "p089",
+        "p091",
+        "p094",
+        "p090"
+      ],
+      "retrieval_pool.broad.paper_correction.2": [
+        "p071",
+        "p077",
+        "p078",
+        "p068",
+        "p069"
+      ],
+      "retrieval_pool.broad.paper_mailers.1": [
+        "p020",
+        "p021",
+        "p022",
+        "p013",
+        "p014"
+      ],
+      "retrieval_pool.broad.paper_mailers.2": [
+        "p023",
+        "p024",
+        "p017",
+        "p018",
+        "p019"
+      ],
+      "retrieval_pool.broad.presentation_notes.1": [],
+      "retrieval_pool.broad.presentation_notes.2": [
+        "p074",
+        "p072",
+        "p073",
+        "p035",
+        "p036"
+      ],
+      "retrieval_pool.broad.retail_labels.1": [
+        "p059",
+        "p057",
+        "p058",
+        "p051",
+        "p052"
+      ],
+      "retrieval_pool.broad.retail_labels.2": [
+        "p059",
+        "p056",
+        "p055",
+        "p058"
+      ],
+      "retrieval_pool.broad.vinyl_gloves.1": [
+        "p105",
+        "p108",
+        "p025",
+        "p027",
+        "p029"
+      ],
+      "retrieval_pool.broad.vinyl_gloves.2": [
+        "p105",
+        "p108",
+        "p107",
+        "p110",
+        "p106"
+      ],
+      "retrieval_pool.exclusion.address_labels_eight.1": [
+        "p053",
+        "p054",
+        "p085",
+        "p086",
+        "p061"
+      ],
+      "retrieval_pool.exclusion.address_labels_eight.2": [
+        "p053",
+        "p054",
+        "p056",
+        "p055",
+        "p062"
+      ],
+      "retrieval_pool.exclusion.board_envelope_a3.1": [
+        "p022",
+        "p021",
+        "p020",
+        "p081",
+        "p083"
+      ],
+      "retrieval_pool.exclusion.board_envelope_a3.2": [
+        "p022",
+        "p021",
+        "p062",
+        "p020",
+        "p087"
+      ],
+      "retrieval_pool.exclusion.brown_poly_tape.1": [
+        "p026",
+        "p025",
+        "p028",
+        "p027",
+        "p036"
+      ],
+      "retrieval_pool.exclusion.brown_poly_tape.2": [
+        "p025",
+        "p026",
+        "p027",
+        "p035",
+        "p029"
+      ],
+      "retrieval_pool.exclusion.bubble_mailer_medium.1": [
+        "p015",
+        "p016",
+        "p013",
+        "p014",
+        "p037"
+      ],
+      "retrieval_pool.exclusion.bubble_mailer_medium.2": [
+        "p016",
+        "p013",
+        "p014",
+        "p015",
+        "p023"
+      ],
+      "retrieval_pool.exclusion.clear_wide_poly_tape.1": [
+        "p032",
+        "p031",
+        "p030",
+        "p029",
+        "p028"
+      ],
+      "retrieval_pool.exclusion.clear_wide_poly_tape.2": [
+        "p029",
+        "p030",
+        "p031",
+        "p032",
+        "p105"
+      ],
+      "retrieval_pool.exclusion.cling_film.1": [
+        "p050",
+        "p049",
+        "p046",
+        "p047",
+        "p048"
+      ],
+      "retrieval_pool.exclusion.cling_film.2": [
+        "p047",
+        "p046",
+        "p049",
+        "p080",
+        "p050"
+      ],
+      "retrieval_pool.exclusion.double_wall_large.1": [
+        "p007",
+        "p008",
+        "p001",
+        "p003",
+        "p005"
+      ],
+      "retrieval_pool.exclusion.double_wall_large.2": [
+        "p007",
+        "p008",
+        "p001",
+        "p002",
+        "p003"
+      ],
+      "retrieval_pool.exclusion.double_wall_mid.1": [
+        "p003",
+        "p004",
+        "p001",
+        "p005",
+        "p007"
+      ],
+      "retrieval_pool.exclusion.double_wall_mid.2": [
+        "p003",
+        "p004",
+        "p001",
+        "p002",
+        "p005"
+      ],
+      "retrieval_pool.exclusion.double_wall_oversize.1": [
+        "p011",
+        "p012",
+        "p001",
+        "p003",
+        "p005"
+      ],
+      "retrieval_pool.exclusion.double_wall_oversize.2": [
+        "p011",
+        "p012",
+        "p001",
+        "p003",
+        "p005"
+      ],
+      "retrieval_pool.exclusion.narrow_kraft_tape.1": [
+        "p033",
+        "p034",
+        "p025",
+        "p026",
+        "p029"
+      ],
+      "retrieval_pool.exclusion.narrow_kraft_tape.2": [
+        "p034",
+        "p033",
+        "p039",
+        "p013",
+        "p014"
+      ],
+      "retrieval_pool.exclusion.poly_mailer_xl.1": [
+        "p018",
+        "p019",
+        "p017"
+      ],
+      "retrieval_pool.exclusion.poly_mailer_xl.2": [
+        "p017",
+        "p018",
+        "p019",
+        "p038",
+        "p023"
+      ],
+      "retrieval_pool.exclusion.shredded_paper.1": [
+        "p041",
+        "p045",
+        "p042",
+        "p039",
+        "p040"
+      ],
+      "retrieval_pool.exclusion.shredded_paper.2": [
+        "p045",
+        "p044",
+        "p041",
+        "p042",
+        "p061"
+      ],
+      "retrieval_pool.multi.archive_transfer.1": [
+        "p088",
+        "p084",
+        "p083",
+        "p090",
+        "p056"
+      ],
+      "retrieval_pool.multi.archive_transfer.2": [
+        "p084",
+        "p088",
+        "p096",
+        "p082",
+        "p057"
+      ],
+      "retrieval_pool.multi.cleaning_cart.1": [
+        "p100",
+        "p103",
+        "p107",
+        "p110",
+        "p106"
+      ],
+      "retrieval_pool.multi.cleaning_cart.2": [
+        "p103",
+        "p100",
+        "p107",
+        "p110",
+        "p106"
+      ],
+      "retrieval_pool.multi.incoming_shipments.1": [
+        "p057",
+        "p096",
+        "p094",
+        "p084",
+        "p089"
+      ],
+      "retrieval_pool.multi.incoming_shipments.2": [
+        "p094",
+        "p067",
+        "p056",
+        "p055",
+        "p060"
+      ],
+      "retrieval_pool.multi.poster_mail.1": [
+        "p022",
+        "p053",
+        "p054",
+        "p020",
+        "p021"
+      ],
+      "retrieval_pool.multi.poster_mail.2": [
+        "p022",
+        "p056",
+        "p020",
+        "p021",
+        "p062"
+      ],
+      "retrieval_pool.multi.project_table.1": [
+        "p095",
+        "p074",
+        "p092",
+        "p093",
+        "p097"
+      ],
+      "retrieval_pool.multi.project_table.2": [
+        "p095",
+        "p092",
+        "p075",
+        "p099",
+        "p074"
+      ],
+      "retrieval_pool.multi.retail_counter.1": [
+        "p059",
+        "p072",
+        "p073",
+        "p095",
+        "p058"
+      ],
+      "retrieval_pool.multi.retail_counter.2": [
+        "p059",
+        "p058",
+        "p068",
+        "p069",
+        "p070"
+      ]
+    },
+    "rankings_sha256": "baaa69f8539748b6bb57e893be947d12f07dd1af97a39fcd6e3854ef68cceea0",
+    "scores": {
+      "retrieval_pool.broad.clear_desk.1": 0,
+      "retrieval_pool.broad.clear_desk.2": 1,
+      "retrieval_pool.broad.closeout_station.1": 1,
+      "retrieval_pool.broad.closeout_station.2": 1,
+      "retrieval_pool.broad.desktop_fastening.1": 1,
+      "retrieval_pool.broad.desktop_fastening.2": 0,
+      "retrieval_pool.broad.desktop_tape.1": 0,
+      "retrieval_pool.broad.desktop_tape.2": 1,
+      "retrieval_pool.broad.hand_protection.1": 1,
+      "retrieval_pool.broad.hand_protection.2": 0,
+      "retrieval_pool.broad.letter_box.1": 1,
+      "retrieval_pool.broad.letter_box.2": 1,
+      "retrieval_pool.broad.marking_tools.1": 0,
+      "retrieval_pool.broad.marking_tools.2": 1,
+      "retrieval_pool.broad.paper_correction.1": 0,
+      "retrieval_pool.broad.paper_correction.2": 1,
+      "retrieval_pool.broad.paper_mailers.1": 0,
+      "retrieval_pool.broad.paper_mailers.2": 1,
+      "retrieval_pool.broad.presentation_notes.1": 0,
+      "retrieval_pool.broad.presentation_notes.2": 0,
+      "retrieval_pool.broad.retail_labels.1": 1,
+      "retrieval_pool.broad.retail_labels.2": 1,
+      "retrieval_pool.broad.vinyl_gloves.1": 1,
+      "retrieval_pool.broad.vinyl_gloves.2": 1,
+      "retrieval_pool.exclusion.address_labels_eight.1": 0,
+      "retrieval_pool.exclusion.address_labels_eight.2": 0,
+      "retrieval_pool.exclusion.board_envelope_a3.1": 0,
+      "retrieval_pool.exclusion.board_envelope_a3.2": 0,
+      "retrieval_pool.exclusion.brown_poly_tape.1": 0,
+      "retrieval_pool.exclusion.brown_poly_tape.2": 0,
+      "retrieval_pool.exclusion.bubble_mailer_medium.1": 0,
+      "retrieval_pool.exclusion.bubble_mailer_medium.2": 0,
+      "retrieval_pool.exclusion.clear_wide_poly_tape.1": 0,
+      "retrieval_pool.exclusion.clear_wide_poly_tape.2": 0,
+      "retrieval_pool.exclusion.cling_film.1": 0,
+      "retrieval_pool.exclusion.cling_film.2": 0,
+      "retrieval_pool.exclusion.double_wall_large.1": 0,
+      "retrieval_pool.exclusion.double_wall_large.2": 0,
+      "retrieval_pool.exclusion.double_wall_mid.1": 0,
+      "retrieval_pool.exclusion.double_wall_mid.2": 0,
+      "retrieval_pool.exclusion.double_wall_oversize.1": 0,
+      "retrieval_pool.exclusion.double_wall_oversize.2": 0,
+      "retrieval_pool.exclusion.narrow_kraft_tape.1": 0,
+      "retrieval_pool.exclusion.narrow_kraft_tape.2": 0,
+      "retrieval_pool.exclusion.poly_mailer_xl.1": 0,
+      "retrieval_pool.exclusion.poly_mailer_xl.2": 0,
+      "retrieval_pool.exclusion.shredded_paper.1": 0,
+      "retrieval_pool.exclusion.shredded_paper.2": 0,
+      "retrieval_pool.multi.archive_transfer.1": 1,
+      "retrieval_pool.multi.archive_transfer.2": 1,
+      "retrieval_pool.multi.cleaning_cart.1": 1,
+      "retrieval_pool.multi.cleaning_cart.2": 1,
+      "retrieval_pool.multi.incoming_shipments.1": 1,
+      "retrieval_pool.multi.incoming_shipments.2": 0,
+      "retrieval_pool.multi.poster_mail.1": 1,
+      "retrieval_pool.multi.poster_mail.2": 1,
+      "retrieval_pool.multi.project_table.1": 1,
+      "retrieval_pool.multi.project_table.2": 1,
+      "retrieval_pool.multi.retail_counter.1": 1,
+      "retrieval_pool.multi.retail_counter.2": 1
+    },
+    "sha": "07d47179808f18a5aa6706effda79f36467e13e3193a896e74cab30bc6ffb3c5"
+  },
+  "1196610580148208f51a6c80ab1cc68324c46594cb5bc1fc977b14b9d15d719f": {
+    "forbidden_hits": 8,
+    "rankings": {
+      "retrieval_pool.broad.clear_desk.1": [
+        "p020",
+        "p021",
+        "p022",
+        "p083"
+      ],
+      "retrieval_pool.broad.clear_desk.2": [
+        "p103",
+        "p100",
+        "p044",
+        "p068",
+        "p069"
+      ],
+      "retrieval_pool.broad.closeout_station.1": [
+        "p094",
+        "p090",
+        "p096",
+        "p089",
+        "p091"
+      ],
+      "retrieval_pool.broad.closeout_station.2": [
+        "p094",
+        "p096",
+        "p101",
+        "p090",
+        "p046"
+      ],
+      "retrieval_pool.broad.desktop_fastening.1": [
+        "p092",
+        "p096",
+        "p057",
+        "p013",
+        "p014"
+      ],
+      "retrieval_pool.broad.desktop_fastening.2": [
+        "p083",
+        "p048",
+        "p060",
+        "p092",
+        "p057"
+      ],
+      "retrieval_pool.broad.desktop_tape.1": [
+        "p095",
+        "p092",
+        "p049",
+        "p040",
+        "p037"
+      ],
+      "retrieval_pool.broad.desktop_tape.2": [
+        "p098",
+        "p092",
+        "p097",
+        "p025",
+        "p026"
+      ],
+      "retrieval_pool.broad.hand_protection.1": [
+        "p107",
+        "p110",
+        "p106",
+        "p109",
+        "p105"
+      ],
+      "retrieval_pool.broad.hand_protection.2": [
+        "p001",
+        "p003",
+        "p005",
+        "p007",
+        "p009"
+      ],
+      "retrieval_pool.broad.letter_box.1": [
+        "p083",
+        "p084",
+        "p048",
+        "p020",
+        "p021"
+      ],
+      "retrieval_pool.broad.letter_box.2": [
+        "p088"
+      ],
+      "retrieval_pool.broad.marking_tools.1": [
+        "p088",
+        "p075",
+        "p057",
+        "p001",
+        "p002"
+      ],
+      "retrieval_pool.broad.marking_tools.2": [
+        "p068",
+        "p069",
+        "p070",
+        "p071",
+        "p072"
+      ],
+      "retrieval_pool.broad.paper_correction.1": [
+        "p095",
+        "p077",
+        "p078",
+        "p068",
+        "p069"
+      ],
+      "retrieval_pool.broad.paper_correction.2": [
+        "p077",
+        "p078"
+      ],
+      "retrieval_pool.broad.paper_mailers.1": [
+        "p013",
+        "p014",
+        "p015",
+        "p016",
+        "p020"
+      ],
+      "retrieval_pool.broad.paper_mailers.2": [
+        "p023",
+        "p024"
+      ],
+      "retrieval_pool.broad.presentation_notes.1": [],
+      "retrieval_pool.broad.presentation_notes.2": [
+        "p074",
+        "p072",
+        "p073",
+        "p035",
+        "p036"
+      ],
+      "retrieval_pool.broad.retail_labels.1": [
+        "p059",
+        "p057",
+        "p058",
+        "p051",
+        "p052"
+      ],
+      "retrieval_pool.broad.retail_labels.2": [
+        "p058",
+        "p056",
+        "p055",
+        "p059"
+      ],
+      "retrieval_pool.broad.vinyl_gloves.1": [
+        "p107",
+        "p110",
+        "p025",
+        "p027",
+        "p029"
+      ],
+      "retrieval_pool.broad.vinyl_gloves.2": [
+        "p105",
+        "p108",
+        "p107",
+        "p110",
+        "p106"
+      ],
+      "retrieval_pool.exclusion.address_labels_eight.1": [
+        "p054",
+        "p051",
+        "p052",
+        "p085",
+        "p086"
+      ],
+      "retrieval_pool.exclusion.address_labels_eight.2": [
+        "p054",
+        "p062",
+        "p056",
+        "p055"
+      ],
+      "retrieval_pool.exclusion.board_envelope_a3.1": [
+        "p022",
+        "p020"
+      ],
+      "retrieval_pool.exclusion.board_envelope_a3.2": [
+        "p022",
+        "p062",
+        "p020"
+      ],
+      "retrieval_pool.exclusion.brown_poly_tape.1": [
+        "p026",
+        "p028",
+        "p030"
+      ],
+      "retrieval_pool.exclusion.brown_poly_tape.2": [
+        "p026"
+      ],
+      "retrieval_pool.exclusion.bubble_mailer_medium.1": [
+        "p015",
+        "p013",
+        "p014",
+        "p037"
+      ],
+      "retrieval_pool.exclusion.bubble_mailer_medium.2": [
+        "p013",
+        "p014",
+        "p015",
+        "p023"
+      ],
+      "retrieval_pool.exclusion.clear_wide_poly_tape.1": [
+        "p032",
+        "p030",
+        "p028"
+      ],
+      "retrieval_pool.exclusion.clear_wide_poly_tape.2": [
+        "p029",
+        "p030",
+        "p031",
+        "p032"
+      ],
+      "retrieval_pool.exclusion.cling_film.1": [
+        "p050",
+        "p079"
+      ],
+      "retrieval_pool.exclusion.cling_film.2": [
+        "p047",
+        "p046",
+        "p049",
+        "p080",
+        "p050"
+      ],
+      "retrieval_pool.exclusion.double_wall_large.1": [
+        "p008"
+      ],
+      "retrieval_pool.exclusion.double_wall_large.2": [
+        "p007",
+        "p008",
+        "p090",
+        "p001",
+        "p002"
+      ],
+      "retrieval_pool.exclusion.double_wall_mid.1": [
+        "p004"
+      ],
+      "retrieval_pool.exclusion.double_wall_mid.2": [
+        "p003",
+        "p004",
+        "p001",
+        "p002",
+        "p005"
+      ],
+      "retrieval_pool.exclusion.double_wall_oversize.1": [
+        "p012"
+      ],
+      "retrieval_pool.exclusion.double_wall_oversize.2": [
+        "p011",
+        "p012",
+        "p001",
+        "p003",
+        "p005"
+      ],
+      "retrieval_pool.exclusion.narrow_kraft_tape.1": [
+        "p033",
+        "p025",
+        "p026",
+        "p029"
+      ],
+      "retrieval_pool.exclusion.narrow_kraft_tape.2": [
+        "p033",
+        "p039",
+        "p013",
+        "p014"
+      ],
+      "retrieval_pool.exclusion.poly_mailer_xl.1": [
+        "p019",
+        "p017",
+        "p023",
+        "p024"
+      ],
+      "retrieval_pool.exclusion.poly_mailer_xl.2": [
+        "p017",
+        "p038"
+      ],
+      "retrieval_pool.exclusion.shredded_paper.1": [
+        "p045",
+        "p040"
+      ],
+      "retrieval_pool.exclusion.shredded_paper.2": [
+        "p045",
+        "p041",
+        "p042",
+        "p061"
+      ],
+      "retrieval_pool.multi.archive_transfer.1": [
+        "p088",
+        "p083",
+        "p084",
+        "p090",
+        "p020"
+      ],
+      "retrieval_pool.multi.archive_transfer.2": [
+        "p084",
+        "p088",
+        "p096",
+        "p082",
+        "p083"
+      ],
+      "retrieval_pool.multi.cleaning_cart.1": [
+        "p100",
+        "p103",
+        "p107",
+        "p110",
+        "p106"
+      ],
+      "retrieval_pool.multi.cleaning_cart.2": [
+        "p103",
+        "p107",
+        "p110",
+        "p100",
+        "p106"
+      ],
+      "retrieval_pool.multi.incoming_shipments.1": [
+        "p057",
+        "p096",
+        "p094",
+        "p084",
+        "p089"
+      ],
+      "retrieval_pool.multi.incoming_shipments.2": [
+        "p094",
+        "p067",
+        "p056",
+        "p055",
+        "p088"
+      ],
+      "retrieval_pool.multi.poster_mail.1": [
+        "p022",
+        "p053",
+        "p051",
+        "p052",
+        "p020"
+      ],
+      "retrieval_pool.multi.poster_mail.2": [
+        "p022",
+        "p020",
+        "p021",
+        "p017",
+        "p018"
+      ],
+      "retrieval_pool.multi.project_table.1": [
+        "p095",
+        "p092",
+        "p074",
+        "p093",
+        "p097"
+      ],
+      "retrieval_pool.multi.project_table.2": [
+        "p095",
+        "p092",
+        "p074",
+        "p075",
+        "p099"
+      ],
+      "retrieval_pool.multi.retail_counter.1": [
+        "p059",
+        "p072",
+        "p073",
+        "p095",
+        "p056"
+      ],
+      "retrieval_pool.multi.retail_counter.2": [
+        "p059",
+        "p058",
+        "p068",
+        "p069",
+        "p070"
+      ]
+    },
+    "rankings_sha256": "700d5ed55f12e9692aaa2392be0cebade4dac37e4517b53fe104918c1997800d",
+    "scores": {
+      "retrieval_pool.broad.clear_desk.1": 0,
+      "retrieval_pool.broad.clear_desk.2": 1,
+      "retrieval_pool.broad.closeout_station.1": 1,
+      "retrieval_pool.broad.closeout_station.2": 1,
+      "retrieval_pool.broad.desktop_fastening.1": 1,
+      "retrieval_pool.broad.desktop_fastening.2": 0,
+      "retrieval_pool.broad.desktop_tape.1": 0,
+      "retrieval_pool.broad.desktop_tape.2": 1,
+      "retrieval_pool.broad.hand_protection.1": 1,
+      "retrieval_pool.broad.hand_protection.2": 0,
+      "retrieval_pool.broad.letter_box.1": 1,
+      "retrieval_pool.broad.letter_box.2": 1,
+      "retrieval_pool.broad.marking_tools.1": 0,
+      "retrieval_pool.broad.marking_tools.2": 1,
+      "retrieval_pool.broad.paper_correction.1": 1,
+      "retrieval_pool.broad.paper_correction.2": 1,
+      "retrieval_pool.broad.paper_mailers.1": 0,
+      "retrieval_pool.broad.paper_mailers.2": 1,
+      "retrieval_pool.broad.presentation_notes.1": 0,
+      "retrieval_pool.broad.presentation_notes.2": 0,
+      "retrieval_pool.broad.retail_labels.1": 1,
+      "retrieval_pool.broad.retail_labels.2": 1,
+      "retrieval_pool.broad.vinyl_gloves.1": 0,
+      "retrieval_pool.broad.vinyl_gloves.2": 1,
+      "retrieval_pool.exclusion.address_labels_eight.1": 1,
+      "retrieval_pool.exclusion.address_labels_eight.2": 1,
+      "retrieval_pool.exclusion.board_envelope_a3.1": 1,
+      "retrieval_pool.exclusion.board_envelope_a3.2": 1,
+      "retrieval_pool.exclusion.brown_poly_tape.1": 1,
+      "retrieval_pool.exclusion.brown_poly_tape.2": 1,
+      "retrieval_pool.exclusion.bubble_mailer_medium.1": 1,
+      "retrieval_pool.exclusion.bubble_mailer_medium.2": 1,
+      "retrieval_pool.exclusion.clear_wide_poly_tape.1": 1,
+      "retrieval_pool.exclusion.clear_wide_poly_tape.2": 0,
+      "retrieval_pool.exclusion.cling_film.1": 1,
+      "retrieval_pool.exclusion.cling_film.2": 0,
+      "retrieval_pool.exclusion.double_wall_large.1": 1,
+      "retrieval_pool.exclusion.double_wall_large.2": 0,
+      "retrieval_pool.exclusion.double_wall_mid.1": 1,
+      "retrieval_pool.exclusion.double_wall_mid.2": 0,
+      "retrieval_pool.exclusion.double_wall_oversize.1": 1,
+      "retrieval_pool.exclusion.double_wall_oversize.2": 0,
+      "retrieval_pool.exclusion.narrow_kraft_tape.1": 1,
+      "retrieval_pool.exclusion.narrow_kraft_tape.2": 1,
+      "retrieval_pool.exclusion.poly_mailer_xl.1": 1,
+      "retrieval_pool.exclusion.poly_mailer_xl.2": 0,
+      "retrieval_pool.exclusion.shredded_paper.1": 1,
+      "retrieval_pool.exclusion.shredded_paper.2": 0,
+      "retrieval_pool.multi.archive_transfer.1": 1,
+      "retrieval_pool.multi.archive_transfer.2": 1,
+      "retrieval_pool.multi.cleaning_cart.1": 1,
+      "retrieval_pool.multi.cleaning_cart.2": 1,
+      "retrieval_pool.multi.incoming_shipments.1": 1,
+      "retrieval_pool.multi.incoming_shipments.2": 0,
+      "retrieval_pool.multi.poster_mail.1": 1,
+      "retrieval_pool.multi.poster_mail.2": 0,
+      "retrieval_pool.multi.project_table.1": 1,
+      "retrieval_pool.multi.project_table.2": 1,
+      "retrieval_pool.multi.retail_counter.1": 1,
+      "retrieval_pool.multi.retail_counter.2": 1
+    },
+    "sha": "1196610580148208f51a6c80ab1cc68324c46594cb5bc1fc977b14b9d15d719f"
+  },
+  "18723742ba53f5288b564fd4086a439954053b7c99b2d15c6414cb1c53fdf465": {
+    "forbidden_hits": 8,
+    "rankings": {
+      "retrieval_pool.broad.clear_desk.1": [
+        "p068",
+        "p069",
+        "p070",
+        "p071",
+        "p020"
+      ],
+      "retrieval_pool.broad.clear_desk.2": [
+        "p103",
+        "p100",
+        "p044",
+        "p068",
+        "p069"
+      ],
+      "retrieval_pool.broad.closeout_station.1": [
+        "p025",
+        "p029",
+        "p094",
+        "p026",
+        "p030"
+      ],
+      "retrieval_pool.broad.closeout_station.2": [
+        "p094",
+        "p096",
+        "p101",
+        "p090",
+        "p046"
+      ],
+      "retrieval_pool.broad.desktop_fastening.1": [
+        "p068",
+        "p069",
+        "p070",
+        "p092",
+        "p071"
+      ],
+      "retrieval_pool.broad.desktop_fastening.2": [
+        "p083",
+        "p048",
+        "p060",
+        "p092",
+        "p057"
+      ],
+      "retrieval_pool.broad.desktop_tape.1": [
+        "p095",
+        "p092",
+        "p049",
+        "p040",
+        "p037"
+      ],
+      "retrieval_pool.broad.desktop_tape.2": [
+        "p098",
+        "p092",
+        "p097",
+        "p025",
+        "p026"
+      ],
+      "retrieval_pool.broad.hand_protection.1": [
+        "p107",
+        "p110",
+        "p106",
+        "p109",
+        "p105"
+      ],
+      "retrieval_pool.broad.hand_protection.2": [
+        "p001",
+        "p003",
+        "p005",
+        "p007",
+        "p009"
+      ],
+      "retrieval_pool.broad.letter_box.1": [
+        "p083",
+        "p084",
+        "p048",
+        "p020",
+        "p021"
+      ],
+      "retrieval_pool.broad.letter_box.2": [
+        "p088"
+      ],
+      "retrieval_pool.broad.marking_tools.1": [
+        "p088",
+        "p075",
+        "p057",
+        "p001",
+        "p002"
+      ],
+      "retrieval_pool.broad.marking_tools.2": [
+        "p068",
+        "p069",
+        "p070",
+        "p071",
+        "p072"
+      ],
+      "retrieval_pool.broad.paper_correction.1": [
+        "p095",
+        "p077",
+        "p078",
+        "p068",
+        "p069"
+      ],
+      "retrieval_pool.broad.paper_correction.2": [
+        "p077",
+        "p078"
+      ],
+      "retrieval_pool.broad.paper_mailers.1": [
+        "p013",
+        "p014",
+        "p015",
+        "p016",
+        "p020"
+      ],
+      "retrieval_pool.broad.paper_mailers.2": [
+        "p023",
+        "p024"
+      ],
+      "retrieval_pool.broad.presentation_notes.1": [],
+      "retrieval_pool.broad.presentation_notes.2": [
+        "p074",
+        "p072",
+        "p073",
+        "p035",
+        "p036"
+      ],
+      "retrieval_pool.broad.retail_labels.1": [
+        "p059",
+        "p057",
+        "p058",
+        "p051",
+        "p052"
+      ],
+      "retrieval_pool.broad.retail_labels.2": [
+        "p058",
+        "p056",
+        "p055",
+        "p059"
+      ],
+      "retrieval_pool.broad.vinyl_gloves.1": [
+        "p107",
+        "p110",
+        "p025",
+        "p027",
+        "p029"
+      ],
+      "retrieval_pool.broad.vinyl_gloves.2": [
+        "p105",
+        "p108",
+        "p107",
+        "p110",
+        "p106"
+      ],
+      "retrieval_pool.exclusion.address_labels_eight.1": [
+        "p054",
+        "p051",
+        "p052",
+        "p085",
+        "p086"
+      ],
+      "retrieval_pool.exclusion.address_labels_eight.2": [
+        "p054",
+        "p062",
+        "p056",
+        "p055"
+      ],
+      "retrieval_pool.exclusion.board_envelope_a3.1": [
+        "p022",
+        "p020"
+      ],
+      "retrieval_pool.exclusion.board_envelope_a3.2": [
+        "p022",
+        "p062",
+        "p020"
+      ],
+      "retrieval_pool.exclusion.brown_poly_tape.1": [
+        "p026",
+        "p028",
+        "p030"
+      ],
+      "retrieval_pool.exclusion.brown_poly_tape.2": [
+        "p026"
+      ],
+      "retrieval_pool.exclusion.bubble_mailer_medium.1": [
+        "p015",
+        "p013",
+        "p014",
+        "p037"
+      ],
+      "retrieval_pool.exclusion.bubble_mailer_medium.2": [
+        "p013",
+        "p014",
+        "p015",
+        "p023"
+      ],
+      "retrieval_pool.exclusion.clear_wide_poly_tape.1": [
+        "p032",
+        "p030",
+        "p028"
+      ],
+      "retrieval_pool.exclusion.clear_wide_poly_tape.2": [
+        "p029",
+        "p030",
+        "p031",
+        "p032"
+      ],
+      "retrieval_pool.exclusion.cling_film.1": [
+        "p050",
+        "p079"
+      ],
+      "retrieval_pool.exclusion.cling_film.2": [
+        "p047",
+        "p046",
+        "p049",
+        "p080",
+        "p050"
+      ],
+      "retrieval_pool.exclusion.double_wall_large.1": [
+        "p008",
+        "p025",
+        "p029"
+      ],
+      "retrieval_pool.exclusion.double_wall_large.2": [
+        "p007",
+        "p008",
+        "p090",
+        "p001",
+        "p002"
+      ],
+      "retrieval_pool.exclusion.double_wall_mid.1": [
+        "p004",
+        "p025",
+        "p029"
+      ],
+      "retrieval_pool.exclusion.double_wall_mid.2": [
+        "p003",
+        "p004",
+        "p001",
+        "p002",
+        "p005"
+      ],
+      "retrieval_pool.exclusion.double_wall_oversize.1": [
+        "p012"
+      ],
+      "retrieval_pool.exclusion.double_wall_oversize.2": [
+        "p011",
+        "p025",
+        "p029",
+        "p012",
+        "p001"
+      ],
+      "retrieval_pool.exclusion.narrow_kraft_tape.1": [
+        "p033",
+        "p025",
+        "p026",
+        "p029"
+      ],
+      "retrieval_pool.exclusion.narrow_kraft_tape.2": [
+        "p033",
+        "p039",
+        "p013",
+        "p014"
+      ],
+      "retrieval_pool.exclusion.poly_mailer_xl.1": [
+        "p019",
+        "p017",
+        "p023",
+        "p024"
+      ],
+      "retrieval_pool.exclusion.poly_mailer_xl.2": [
+        "p017",
+        "p038"
+      ],
+      "retrieval_pool.exclusion.shredded_paper.1": [
+        "p045",
+        "p040"
+      ],
+      "retrieval_pool.exclusion.shredded_paper.2": [
+        "p045",
+        "p041",
+        "p042",
+        "p061"
+      ],
+      "retrieval_pool.multi.archive_transfer.1": [
+        "p088",
+        "p083",
+        "p084",
+        "p090",
+        "p020"
+      ],
+      "retrieval_pool.multi.archive_transfer.2": [
+        "p084",
+        "p025",
+        "p029",
+        "p088",
+        "p096"
+      ],
+      "retrieval_pool.multi.cleaning_cart.1": [
+        "p100",
+        "p103",
+        "p107",
+        "p110",
+        "p106"
+      ],
+      "retrieval_pool.multi.cleaning_cart.2": [
+        "p103",
+        "p107",
+        "p110",
+        "p100",
+        "p106"
+      ],
+      "retrieval_pool.multi.incoming_shipments.1": [
+        "p057",
+        "p096",
+        "p094",
+        "p025",
+        "p029"
+      ],
+      "retrieval_pool.multi.incoming_shipments.2": [
+        "p094",
+        "p067",
+        "p056",
+        "p055",
+        "p088"
+      ],
+      "retrieval_pool.multi.poster_mail.1": [
+        "p022",
+        "p053",
+        "p051",
+        "p052",
+        "p020"
+      ],
+      "retrieval_pool.multi.poster_mail.2": [
+        "p022",
+        "p020",
+        "p021",
+        "p017",
+        "p018"
+      ],
+      "retrieval_pool.multi.project_table.1": [
+        "p095",
+        "p092",
+        "p074",
+        "p093",
+        "p097"
+      ],
+      "retrieval_pool.multi.project_table.2": [
+        "p095",
+        "p092",
+        "p074",
+        "p075",
+        "p099"
+      ],
+      "retrieval_pool.multi.retail_counter.1": [
+        "p059",
+        "p072",
+        "p073",
+        "p025",
+        "p029"
+      ],
+      "retrieval_pool.multi.retail_counter.2": [
+        "p059",
+        "p058",
+        "p068",
+        "p069",
+        "p070"
+      ]
+    },
+    "rankings_sha256": "c1313ff519a0a610295467a66e2d9be2fd19910f634e5b9e4997f04ead84089b",
+    "scores": {
+      "retrieval_pool.broad.clear_desk.1": 0,
+      "retrieval_pool.broad.clear_desk.2": 1,
+      "retrieval_pool.broad.closeout_station.1": 1,
+      "retrieval_pool.broad.closeout_station.2": 1,
+      "retrieval_pool.broad.desktop_fastening.1": 0,
+      "retrieval_pool.broad.desktop_fastening.2": 0,
+      "retrieval_pool.broad.desktop_tape.1": 0,
+      "retrieval_pool.broad.desktop_tape.2": 1,
+      "retrieval_pool.broad.hand_protection.1": 1,
+      "retrieval_pool.broad.hand_protection.2": 0,
+      "retrieval_pool.broad.letter_box.1": 1,
+      "retrieval_pool.broad.letter_box.2": 1,
+      "retrieval_pool.broad.marking_tools.1": 0,
+      "retrieval_pool.broad.marking_tools.2": 1,
+      "retrieval_pool.broad.paper_correction.1": 1,
+      "retrieval_pool.broad.paper_correction.2": 1,
+      "retrieval_pool.broad.paper_mailers.1": 0,
+      "retrieval_pool.broad.paper_mailers.2": 1,
+      "retrieval_pool.broad.presentation_notes.1": 0,
+      "retrieval_pool.broad.presentation_notes.2": 0,
+      "retrieval_pool.broad.retail_labels.1": 1,
+      "retrieval_pool.broad.retail_labels.2": 1,
+      "retrieval_pool.broad.vinyl_gloves.1": 0,
+      "retrieval_pool.broad.vinyl_gloves.2": 1,
+      "retrieval_pool.exclusion.address_labels_eight.1": 1,
+      "retrieval_pool.exclusion.address_labels_eight.2": 1,
+      "retrieval_pool.exclusion.board_envelope_a3.1": 1,
+      "retrieval_pool.exclusion.board_envelope_a3.2": 1,
+      "retrieval_pool.exclusion.brown_poly_tape.1": 1,
+      "retrieval_pool.exclusion.brown_poly_tape.2": 1,
+      "retrieval_pool.exclusion.bubble_mailer_medium.1": 1,
+      "retrieval_pool.exclusion.bubble_mailer_medium.2": 1,
+      "retrieval_pool.exclusion.clear_wide_poly_tape.1": 1,
+      "retrieval_pool.exclusion.clear_wide_poly_tape.2": 0,
+      "retrieval_pool.exclusion.cling_film.1": 1,
+      "retrieval_pool.exclusion.cling_film.2": 0,
+      "retrieval_pool.exclusion.double_wall_large.1": 1,
+      "retrieval_pool.exclusion.double_wall_large.2": 0,
+      "retrieval_pool.exclusion.double_wall_mid.1": 1,
+      "retrieval_pool.exclusion.double_wall_mid.2": 0,
+      "retrieval_pool.exclusion.double_wall_oversize.1": 1,
+      "retrieval_pool.exclusion.double_wall_oversize.2": 0,
+      "retrieval_pool.exclusion.narrow_kraft_tape.1": 1,
+      "retrieval_pool.exclusion.narrow_kraft_tape.2": 1,
+      "retrieval_pool.exclusion.poly_mailer_xl.1": 1,
+      "retrieval_pool.exclusion.poly_mailer_xl.2": 0,
+      "retrieval_pool.exclusion.shredded_paper.1": 1,
+      "retrieval_pool.exclusion.shredded_paper.2": 0,
+      "retrieval_pool.multi.archive_transfer.1": 1,
+      "retrieval_pool.multi.archive_transfer.2": 1,
+      "retrieval_pool.multi.cleaning_cart.1": 1,
+      "retrieval_pool.multi.cleaning_cart.2": 1,
+      "retrieval_pool.multi.incoming_shipments.1": 1,
+      "retrieval_pool.multi.incoming_shipments.2": 0,
+      "retrieval_pool.multi.poster_mail.1": 1,
+      "retrieval_pool.multi.poster_mail.2": 0,
+      "retrieval_pool.multi.project_table.1": 1,
+      "retrieval_pool.multi.project_table.2": 1,
+      "retrieval_pool.multi.retail_counter.1": 1,
+      "retrieval_pool.multi.retail_counter.2": 1
+    },
+    "sha": "18723742ba53f5288b564fd4086a439954053b7c99b2d15c6414cb1c53fdf465"
+  },
+  "21c205a1e2bd5f95b18b070d219e28ef9a17bac9de51fad8f8d333c6482a36b7": {
+    "forbidden_hits": 8,
+    "rankings": {
+      "retrieval_pool.broad.clear_desk.1": [
+        "p068",
+        "p069",
+        "p070",
+        "p071",
+        "p020"
+      ],
+      "retrieval_pool.broad.clear_desk.2": [
+        "p100",
+        "p103",
+        "p044",
+        "p068",
+        "p069"
+      ],
+      "retrieval_pool.broad.closeout_station.1": [
+        "p094",
+        "p025",
+        "p029",
+        "p026",
+        "p030"
+      ],
+      "retrieval_pool.broad.closeout_station.2": [
+        "p094",
+        "p096",
+        "p101",
+        "p090",
+        "p046"
+      ],
+      "retrieval_pool.broad.desktop_fastening.1": [
+        "p092",
+        "p068",
+        "p069",
+        "p070",
+        "p096"
+      ],
+      "retrieval_pool.broad.desktop_fastening.2": [
+        "p083",
+        "p057",
+        "p060",
+        "p092",
+        "p048"
+      ],
+      "retrieval_pool.broad.desktop_tape.1": [
+        "p095",
+        "p092",
+        "p049",
+        "p040",
+        "p037"
+      ],
+      "retrieval_pool.broad.desktop_tape.2": [
+        "p098",
+        "p097",
+        "p092",
+        "p025",
+        "p026"
+      ],
+      "retrieval_pool.broad.hand_protection.1": [
+        "p107",
+        "p110",
+        "p106",
+        "p109",
+        "p105"
+      ],
+      "retrieval_pool.broad.hand_protection.2": [
+        "p001",
+        "p003",
+        "p005",
+        "p007",
+        "p009"
+      ],
+      "retrieval_pool.broad.letter_box.1": [
+        "p083",
+        "p084",
+        "p048",
+        "p020",
+        "p021"
+      ],
+      "retrieval_pool.broad.letter_box.2": [
+        "p088"
+      ],
+      "retrieval_pool.broad.marking_tools.1": [
+        "p088",
+        "p075",
+        "p057",
+        "p001",
+        "p002"
+      ],
+      "retrieval_pool.broad.marking_tools.2": [
+        "p068",
+        "p069",
+        "p070",
+        "p071",
+        "p072"
+      ],
+      "retrieval_pool.broad.paper_correction.1": [
+        "p095",
+        "p068",
+        "p069",
+        "p070",
+        "p089"
+      ],
+      "retrieval_pool.broad.paper_correction.2": [
+        "p077",
+        "p078"
+      ],
+      "retrieval_pool.broad.paper_mailers.1": [
+        "p020",
+        "p021",
+        "p022",
+        "p013",
+        "p014"
+      ],
+      "retrieval_pool.broad.paper_mailers.2": [
+        "p023",
+        "p024"
+      ],
+      "retrieval_pool.broad.presentation_notes.1": [],
+      "retrieval_pool.broad.presentation_notes.2": [
+        "p074",
+        "p072",
+        "p073",
+        "p035",
+        "p036"
+      ],
+      "retrieval_pool.broad.retail_labels.1": [
+        "p059",
+        "p057",
+        "p058",
+        "p051",
+        "p052"
+      ],
+      "retrieval_pool.broad.retail_labels.2": [
+        "p059",
+        "p056",
+        "p055",
+        "p058"
+      ],
+      "retrieval_pool.broad.vinyl_gloves.1": [
+        "p025",
+        "p027",
+        "p029",
+        "p031",
+        "p107"
+      ],
+      "retrieval_pool.broad.vinyl_gloves.2": [
+        "p105",
+        "p108",
+        "p107",
+        "p110",
+        "p106"
+      ],
+      "retrieval_pool.exclusion.address_labels_eight.1": [
+        "p054",
+        "p085",
+        "p086",
+        "p061",
+        "p066"
+      ],
+      "retrieval_pool.exclusion.address_labels_eight.2": [
+        "p054",
+        "p056",
+        "p055",
+        "p062"
+      ],
+      "retrieval_pool.exclusion.board_envelope_a3.1": [
+        "p022",
+        "p020"
+      ],
+      "retrieval_pool.exclusion.board_envelope_a3.2": [
+        "p022",
+        "p062",
+        "p020"
+      ],
+      "retrieval_pool.exclusion.brown_poly_tape.1": [
+        "p026",
+        "p028",
+        "p036"
+      ],
+      "retrieval_pool.exclusion.brown_poly_tape.2": [
+        "p026"
+      ],
+      "retrieval_pool.exclusion.bubble_mailer_medium.1": [
+        "p015",
+        "p013",
+        "p014",
+        "p037"
+      ],
+      "retrieval_pool.exclusion.bubble_mailer_medium.2": [
+        "p013",
+        "p014",
+        "p015",
+        "p023"
+      ],
+      "retrieval_pool.exclusion.clear_wide_poly_tape.1": [
+        "p032",
+        "p030",
+        "p028"
+      ],
+      "retrieval_pool.exclusion.clear_wide_poly_tape.2": [
+        "p029",
+        "p030",
+        "p031",
+        "p032"
+      ],
+      "retrieval_pool.exclusion.cling_film.1": [
+        "p050",
+        "p079"
+      ],
+      "retrieval_pool.exclusion.cling_film.2": [
+        "p047",
+        "p046",
+        "p049",
+        "p080",
+        "p050"
+      ],
+      "retrieval_pool.exclusion.double_wall_large.1": [
+        "p008"
+      ],
+      "retrieval_pool.exclusion.double_wall_large.2": [
+        "p007",
+        "p008",
+        "p001",
+        "p002",
+        "p003"
+      ],
+      "retrieval_pool.exclusion.double_wall_mid.1": [
+        "p004"
+      ],
+      "retrieval_pool.exclusion.double_wall_mid.2": [
+        "p003",
+        "p004",
+        "p001",
+        "p002",
+        "p005"
+      ],
+      "retrieval_pool.exclusion.double_wall_oversize.1": [
+        "p012"
+      ],
+      "retrieval_pool.exclusion.double_wall_oversize.2": [
+        "p011",
+        "p012",
+        "p001",
+        "p003",
+        "p005"
+      ],
+      "retrieval_pool.exclusion.narrow_kraft_tape.1": [
+        "p033",
+        "p025",
+        "p026",
+        "p029"
+      ],
+      "retrieval_pool.exclusion.narrow_kraft_tape.2": [
+        "p033",
+        "p039",
+        "p013",
+        "p014"
+      ],
+      "retrieval_pool.exclusion.poly_mailer_xl.1": [
+        "p019",
+        "p017",
+        "p023",
+        "p024"
+      ],
+      "retrieval_pool.exclusion.poly_mailer_xl.2": [
+        "p017",
+        "p038"
+      ],
+      "retrieval_pool.exclusion.shredded_paper.1": [
+        "p045",
+        "p040"
+      ],
+      "retrieval_pool.exclusion.shredded_paper.2": [
+        "p045",
+        "p041",
+        "p042",
+        "p061"
+      ],
+      "retrieval_pool.multi.archive_transfer.1": [
+        "p088",
+        "p084",
+        "p083",
+        "p090",
+        "p056"
+      ],
+      "retrieval_pool.multi.archive_transfer.2": [
+        "p084",
+        "p088",
+        "p096",
+        "p082",
+        "p057"
+      ],
+      "retrieval_pool.multi.cleaning_cart.1": [
+        "p100",
+        "p103",
+        "p107",
+        "p110",
+        "p106"
+      ],
+      "retrieval_pool.multi.cleaning_cart.2": [
+        "p103",
+        "p100",
+        "p107",
+        "p110",
+        "p106"
+      ],
+      "retrieval_pool.multi.incoming_shipments.1": [
+        "p057",
+        "p096",
+        "p094",
+        "p084",
+        "p089"
+      ],
+      "retrieval_pool.multi.incoming_shipments.2": [
+        "p094",
+        "p067",
+        "p056",
+        "p055",
+        "p060"
+      ],
+      "retrieval_pool.multi.poster_mail.1": [
+        "p022",
+        "p053",
+        "p054",
+        "p020",
+        "p021"
+      ],
+      "retrieval_pool.multi.poster_mail.2": [
+        "p022",
+        "p020",
+        "p021",
+        "p056",
+        "p062"
+      ],
+      "retrieval_pool.multi.project_table.1": [
+        "p095",
+        "p074",
+        "p092",
+        "p093",
+        "p097"
+      ],
+      "retrieval_pool.multi.project_table.2": [
+        "p095",
+        "p092",
+        "p075",
+        "p099",
+        "p074"
+      ],
+      "retrieval_pool.multi.retail_counter.1": [
+        "p059",
+        "p072",
+        "p073",
+        "p095",
+        "p058"
+      ],
+      "retrieval_pool.multi.retail_counter.2": [
+        "p059",
+        "p058",
+        "p068",
+        "p069",
+        "p070"
+      ]
+    },
+    "rankings_sha256": "66ca2ecb2cf7f105c5daacf344404ef8241110778d7c159dca7a6b8a279aa18a",
+    "scores": {
+      "retrieval_pool.broad.clear_desk.1": 0,
+      "retrieval_pool.broad.clear_desk.2": 1,
+      "retrieval_pool.broad.closeout_station.1": 1,
+      "retrieval_pool.broad.closeout_station.2": 1,
+      "retrieval_pool.broad.desktop_fastening.1": 1,
+      "retrieval_pool.broad.desktop_fastening.2": 0,
+      "retrieval_pool.broad.desktop_tape.1": 0,
+      "retrieval_pool.broad.desktop_tape.2": 1,
+      "retrieval_pool.broad.hand_protection.1": 1,
+      "retrieval_pool.broad.hand_protection.2": 0,
+      "retrieval_pool.broad.letter_box.1": 1,
+      "retrieval_pool.broad.letter_box.2": 1,
+      "retrieval_pool.broad.marking_tools.1": 0,
+      "retrieval_pool.broad.marking_tools.2": 1,
+      "retrieval_pool.broad.paper_correction.1": 0,
+      "retrieval_pool.broad.paper_correction.2": 1,
+      "retrieval_pool.broad.paper_mailers.1": 0,
+      "retrieval_pool.broad.paper_mailers.2": 1,
+      "retrieval_pool.broad.presentation_notes.1": 0,
+      "retrieval_pool.broad.presentation_notes.2": 0,
+      "retrieval_pool.broad.retail_labels.1": 1,
+      "retrieval_pool.broad.retail_labels.2": 1,
+      "retrieval_pool.broad.vinyl_gloves.1": 0,
+      "retrieval_pool.broad.vinyl_gloves.2": 1,
+      "retrieval_pool.exclusion.address_labels_eight.1": 1,
+      "retrieval_pool.exclusion.address_labels_eight.2": 1,
+      "retrieval_pool.exclusion.board_envelope_a3.1": 1,
+      "retrieval_pool.exclusion.board_envelope_a3.2": 1,
+      "retrieval_pool.exclusion.brown_poly_tape.1": 1,
+      "retrieval_pool.exclusion.brown_poly_tape.2": 1,
+      "retrieval_pool.exclusion.bubble_mailer_medium.1": 1,
+      "retrieval_pool.exclusion.bubble_mailer_medium.2": 1,
+      "retrieval_pool.exclusion.clear_wide_poly_tape.1": 1,
+      "retrieval_pool.exclusion.clear_wide_poly_tape.2": 0,
+      "retrieval_pool.exclusion.cling_film.1": 1,
+      "retrieval_pool.exclusion.cling_film.2": 0,
+      "retrieval_pool.exclusion.double_wall_large.1": 1,
+      "retrieval_pool.exclusion.double_wall_large.2": 0,
+      "retrieval_pool.exclusion.double_wall_mid.1": 1,
+      "retrieval_pool.exclusion.double_wall_mid.2": 0,
+      "retrieval_pool.exclusion.double_wall_oversize.1": 1,
+      "retrieval_pool.exclusion.double_wall_oversize.2": 0,
+      "retrieval_pool.exclusion.narrow_kraft_tape.1": 1,
+      "retrieval_pool.exclusion.narrow_kraft_tape.2": 1,
+      "retrieval_pool.exclusion.poly_mailer_xl.1": 1,
+      "retrieval_pool.exclusion.poly_mailer_xl.2": 0,
+      "retrieval_pool.exclusion.shredded_paper.1": 1,
+      "retrieval_pool.exclusion.shredded_paper.2": 0,
+      "retrieval_pool.multi.archive_transfer.1": 1,
+      "retrieval_pool.multi.archive_transfer.2": 1,
+      "retrieval_pool.multi.cleaning_cart.1": 1,
+      "retrieval_pool.multi.cleaning_cart.2": 1,
+      "retrieval_pool.multi.incoming_shipments.1": 1,
+      "retrieval_pool.multi.incoming_shipments.2": 0,
+      "retrieval_pool.multi.poster_mail.1": 1,
+      "retrieval_pool.multi.poster_mail.2": 1,
+      "retrieval_pool.multi.project_table.1": 1,
+      "retrieval_pool.multi.project_table.2": 1,
+      "retrieval_pool.multi.retail_counter.1": 1,
+      "retrieval_pool.multi.retail_counter.2": 1
+    },
+    "sha": "21c205a1e2bd5f95b18b070d219e28ef9a17bac9de51fad8f8d333c6482a36b7"
+  },
+  "4e9d516e07b5fe5773fa8fd97dd2597c05faa002044d15d4eb55d8f153757fb2": {
+    "forbidden_hits": 8,
+    "rankings": {
+      "retrieval_pool.broad.clear_desk.1": [
+        "p020",
+        "p021",
+        "p022",
+        "p083"
+      ],
+      "retrieval_pool.broad.clear_desk.2": [
+        "p103",
+        "p100",
+        "p044",
+        "p068",
+        "p069"
+      ],
+      "retrieval_pool.broad.closeout_station.1": [
+        "p094",
+        "p090",
+        "p096",
+        "p089",
+        "p091"
+      ],
+      "retrieval_pool.broad.closeout_station.2": [
+        "p094",
+        "p096",
+        "p090",
+        "p101",
+        "p089"
+      ],
+      "retrieval_pool.broad.desktop_fastening.1": [
+        "p092",
+        "p096",
+        "p057",
+        "p013",
+        "p014"
+      ],
+      "retrieval_pool.broad.desktop_fastening.2": [
+        "p083",
+        "p060",
+        "p057",
+        "p092",
+        "p048"
+      ],
+      "retrieval_pool.broad.desktop_tape.1": [
+        "p095",
+        "p092",
+        "p049",
+        "p040",
+        "p037"
+      ],
+      "retrieval_pool.broad.desktop_tape.2": [
+        "p098",
+        "p097",
+        "p092",
+        "p025",
+        "p026"
+      ],
+      "retrieval_pool.broad.hand_protection.1": [
+        "p107",
+        "p110",
+        "p105",
+        "p106",
+        "p108"
+      ],
+      "retrieval_pool.broad.hand_protection.2": [
+        "p001",
+        "p003",
+        "p005",
+        "p007",
+        "p009"
+      ],
+      "retrieval_pool.broad.letter_box.1": [
+        "p083",
+        "p084",
+        "p048",
+        "p020",
+        "p021"
+      ],
+      "retrieval_pool.broad.letter_box.2": [
+        "p088"
+      ],
+      "retrieval_pool.broad.marking_tools.1": [
+        "p088",
+        "p057",
+        "p075",
+        "p001",
+        "p002"
+      ],
+      "retrieval_pool.broad.marking_tools.2": [
+        "p068",
+        "p069",
+        "p070",
+        "p071",
+        "p072"
+      ],
+      "retrieval_pool.broad.paper_correction.1": [
+        "p095",
+        "p077",
+        "p078",
+        "p068",
+        "p069"
+      ],
+      "retrieval_pool.broad.paper_correction.2": [
+        "p077",
+        "p078"
+      ],
+      "retrieval_pool.broad.paper_mailers.1": [
+        "p013",
+        "p014",
+        "p015",
+        "p016",
+        "p020"
+      ],
+      "retrieval_pool.broad.paper_mailers.2": [
+        "p023",
+        "p024"
+      ],
+      "retrieval_pool.broad.presentation_notes.1": [],
+      "retrieval_pool.broad.presentation_notes.2": [
+        "p074",
+        "p072",
+        "p073",
+        "p035",
+        "p036"
+      ],
+      "retrieval_pool.broad.retail_labels.1": [
+        "p059",
+        "p057",
+        "p058",
+        "p051",
+        "p052"
+      ],
+      "retrieval_pool.broad.retail_labels.2": [
+        "p058",
+        "p056",
+        "p055",
+        "p059"
+      ],
+      "retrieval_pool.broad.vinyl_gloves.1": [
+        "p107",
+        "p110",
+        "p106",
+        "p109",
+        "p025"
+      ],
+      "retrieval_pool.broad.vinyl_gloves.2": [
+        "p105",
+        "p108",
+        "p107",
+        "p110",
+        "p106"
+      ],
+      "retrieval_pool.exclusion.address_labels_eight.1": [
+        "p054",
+        "p051",
+        "p052",
+        "p085",
+        "p086"
+      ],
+      "retrieval_pool.exclusion.address_labels_eight.2": [
+        "p054",
+        "p056",
+        "p055",
+        "p062"
+      ],
+      "retrieval_pool.exclusion.board_envelope_a3.1": [
+        "p022",
+        "p020"
+      ],
+      "retrieval_pool.exclusion.board_envelope_a3.2": [
+        "p022",
+        "p020",
+        "p062"
+      ],
+      "retrieval_pool.exclusion.brown_poly_tape.1": [
+        "p026",
+        "p028",
+        "p030"
+      ],
+      "retrieval_pool.exclusion.brown_poly_tape.2": [
+        "p026"
+      ],
+      "retrieval_pool.exclusion.bubble_mailer_medium.1": [
+        "p015",
+        "p013",
+        "p014",
+        "p023"
+      ],
+      "retrieval_pool.exclusion.bubble_mailer_medium.2": [
+        "p013",
+        "p014",
+        "p015",
+        "p023"
+      ],
+      "retrieval_pool.exclusion.clear_wide_poly_tape.1": [
+        "p032",
+        "p030",
+        "p028"
+      ],
+      "retrieval_pool.exclusion.clear_wide_poly_tape.2": [
+        "p029",
+        "p030",
+        "p031",
+        "p032",
+        "p025"
+      ],
+      "retrieval_pool.exclusion.cling_film.1": [
+        "p050",
+        "p079"
+      ],
+      "retrieval_pool.exclusion.cling_film.2": [
+        "p047",
+        "p046",
+        "p049",
+        "p080",
+        "p050"
+      ],
+      "retrieval_pool.exclusion.double_wall_large.1": [
+        "p008"
+      ],
+      "retrieval_pool.exclusion.double_wall_large.2": [
+        "p007",
+        "p008",
+        "p090",
+        "p001",
+        "p002"
+      ],
+      "retrieval_pool.exclusion.double_wall_mid.1": [
+        "p004"
+      ],
+      "retrieval_pool.exclusion.double_wall_mid.2": [
+        "p003",
+        "p004",
+        "p001",
+        "p002",
+        "p005"
+      ],
+      "retrieval_pool.exclusion.double_wall_oversize.1": [
+        "p012"
+      ],
+      "retrieval_pool.exclusion.double_wall_oversize.2": [
+        "p011",
+        "p012",
+        "p001",
+        "p003",
+        "p005"
+      ],
+      "retrieval_pool.exclusion.narrow_kraft_tape.1": [
+        "p033",
+        "p025",
+        "p026",
+        "p029"
+      ],
+      "retrieval_pool.exclusion.narrow_kraft_tape.2": [
+        "p033",
+        "p039",
+        "p013",
+        "p014"
+      ],
+      "retrieval_pool.exclusion.poly_mailer_xl.1": [
+        "p019",
+        "p017",
+        "p023",
+        "p024"
+      ],
+      "retrieval_pool.exclusion.poly_mailer_xl.2": [
+        "p017",
+        "p038"
+      ],
+      "retrieval_pool.exclusion.shredded_paper.1": [
+        "p045",
+        "p040"
+      ],
+      "retrieval_pool.exclusion.shredded_paper.2": [
+        "p045",
+        "p041",
+        "p042",
+        "p061"
+      ],
+      "retrieval_pool.multi.archive_transfer.1": [
+        "p088",
+        "p084",
+        "p083",
+        "p090",
+        "p020"
+      ],
+      "retrieval_pool.multi.archive_transfer.2": [
+        "p084",
+        "p088",
+        "p096",
+        "p082",
+        "p083"
+      ],
+      "retrieval_pool.multi.cleaning_cart.1": [
+        "p100",
+        "p103",
+        "p107",
+        "p110",
+        "p105"
+      ],
+      "retrieval_pool.multi.cleaning_cart.2": [
+        "p103",
+        "p107",
+        "p110",
+        "p105",
+        "p106"
+      ],
+      "retrieval_pool.multi.incoming_shipments.1": [
+        "p057",
+        "p096",
+        "p094",
+        "p084",
+        "p089"
+      ],
+      "retrieval_pool.multi.incoming_shipments.2": [
+        "p094",
+        "p067",
+        "p056",
+        "p055",
+        "p088"
+      ],
+      "retrieval_pool.multi.poster_mail.1": [
+        "p022",
+        "p053",
+        "p054",
+        "p020",
+        "p021"
+      ],
+      "retrieval_pool.multi.poster_mail.2": [
+        "p022",
+        "p017",
+        "p018",
+        "p019",
+        "p020"
+      ],
+      "retrieval_pool.multi.project_table.1": [
+        "p095",
+        "p092",
+        "p074",
+        "p097",
+        "p093"
+      ],
+      "retrieval_pool.multi.project_table.2": [
+        "p095",
+        "p092",
+        "p074",
+        "p075",
+        "p068"
+      ],
+      "retrieval_pool.multi.retail_counter.1": [
+        "p059",
+        "p072",
+        "p073",
+        "p095",
+        "p074"
+      ],
+      "retrieval_pool.multi.retail_counter.2": [
+        "p059",
+        "p058",
+        "p068",
+        "p069",
+        "p070"
+      ]
+    },
+    "rankings_sha256": "7908bf59509c4b467ed9fae05a2b653855fb7c723353757819f5e7847bcb1dfe",
+    "scores": {
+      "retrieval_pool.broad.clear_desk.1": 0,
+      "retrieval_pool.broad.clear_desk.2": 1,
+      "retrieval_pool.broad.closeout_station.1": 1,
+      "retrieval_pool.broad.closeout_station.2": 1,
+      "retrieval_pool.broad.desktop_fastening.1": 1,
+      "retrieval_pool.broad.desktop_fastening.2": 0,
+      "retrieval_pool.broad.desktop_tape.1": 0,
+      "retrieval_pool.broad.desktop_tape.2": 1,
+      "retrieval_pool.broad.hand_protection.1": 1,
+      "retrieval_pool.broad.hand_protection.2": 0,
+      "retrieval_pool.broad.letter_box.1": 1,
+      "retrieval_pool.broad.letter_box.2": 1,
+      "retrieval_pool.broad.marking_tools.1": 0,
+      "retrieval_pool.broad.marking_tools.2": 1,
+      "retrieval_pool.broad.paper_correction.1": 1,
+      "retrieval_pool.broad.paper_correction.2": 1,
+      "retrieval_pool.broad.paper_mailers.1": 0,
+      "retrieval_pool.broad.paper_mailers.2": 1,
+      "retrieval_pool.broad.presentation_notes.1": 0,
+      "retrieval_pool.broad.presentation_notes.2": 0,
+      "retrieval_pool.broad.retail_labels.1": 1,
+      "retrieval_pool.broad.retail_labels.2": 1,
+      "retrieval_pool.broad.vinyl_gloves.1": 0,
+      "retrieval_pool.broad.vinyl_gloves.2": 1,
+      "retrieval_pool.exclusion.address_labels_eight.1": 1,
+      "retrieval_pool.exclusion.address_labels_eight.2": 1,
+      "retrieval_pool.exclusion.board_envelope_a3.1": 1,
+      "retrieval_pool.exclusion.board_envelope_a3.2": 1,
+      "retrieval_pool.exclusion.brown_poly_tape.1": 1,
+      "retrieval_pool.exclusion.brown_poly_tape.2": 1,
+      "retrieval_pool.exclusion.bubble_mailer_medium.1": 1,
+      "retrieval_pool.exclusion.bubble_mailer_medium.2": 1,
+      "retrieval_pool.exclusion.clear_wide_poly_tape.1": 1,
+      "retrieval_pool.exclusion.clear_wide_poly_tape.2": 0,
+      "retrieval_pool.exclusion.cling_film.1": 1,
+      "retrieval_pool.exclusion.cling_film.2": 0,
+      "retrieval_pool.exclusion.double_wall_large.1": 1,
+      "retrieval_pool.exclusion.double_wall_large.2": 0,
+      "retrieval_pool.exclusion.double_wall_mid.1": 1,
+      "retrieval_pool.exclusion.double_wall_mid.2": 0,
+      "retrieval_pool.exclusion.double_wall_oversize.1": 1,
+      "retrieval_pool.exclusion.double_wall_oversize.2": 0,
+      "retrieval_pool.exclusion.narrow_kraft_tape.1": 1,
+      "retrieval_pool.exclusion.narrow_kraft_tape.2": 1,
+      "retrieval_pool.exclusion.poly_mailer_xl.1": 1,
+      "retrieval_pool.exclusion.poly_mailer_xl.2": 0,
+      "retrieval_pool.exclusion.shredded_paper.1": 1,
+      "retrieval_pool.exclusion.shredded_paper.2": 0,
+      "retrieval_pool.multi.archive_transfer.1": 1,
+      "retrieval_pool.multi.archive_transfer.2": 1,
+      "retrieval_pool.multi.cleaning_cart.1": 1,
+      "retrieval_pool.multi.cleaning_cart.2": 1,
+      "retrieval_pool.multi.incoming_shipments.1": 1,
+      "retrieval_pool.multi.incoming_shipments.2": 0,
+      "retrieval_pool.multi.poster_mail.1": 1,
+      "retrieval_pool.multi.poster_mail.2": 0,
+      "retrieval_pool.multi.project_table.1": 1,
+      "retrieval_pool.multi.project_table.2": 1,
+      "retrieval_pool.multi.retail_counter.1": 1,
+      "retrieval_pool.multi.retail_counter.2": 1
+    },
+    "sha": "4e9d516e07b5fe5773fa8fd97dd2597c05faa002044d15d4eb55d8f153757fb2"
+  },
+  "56297c0cb74d0e9197395932aaf1e7e3346b0eef2d90c3c49b683b4cfbf81992": {
+    "forbidden_hits": 26,
+    "rankings": {
+      "retrieval_pool.broad.clear_desk.1": [
+        "p068",
+        "p069",
+        "p070",
+        "p071",
+        "p020"
+      ],
+      "retrieval_pool.broad.clear_desk.2": [
+        "p100",
+        "p103",
+        "p044",
+        "p068",
+        "p069"
+      ],
+      "retrieval_pool.broad.closeout_station.1": [
+        "p094",
+        "p025",
+        "p029",
+        "p026",
+        "p030"
+      ],
+      "retrieval_pool.broad.closeout_station.2": [
+        "p094",
+        "p096",
+        "p101",
+        "p090",
+        "p046"
+      ],
+      "retrieval_pool.broad.desktop_fastening.1": [
+        "p092",
+        "p068",
+        "p069",
+        "p070",
+        "p096"
+      ],
+      "retrieval_pool.broad.desktop_fastening.2": [
+        "p083",
+        "p057",
+        "p060",
+        "p092",
+        "p048"
+      ],
+      "retrieval_pool.broad.desktop_tape.1": [
+        "p095",
+        "p092",
+        "p049",
+        "p040",
+        "p037"
+      ],
+      "retrieval_pool.broad.desktop_tape.2": [
+        "p098",
+        "p097",
+        "p092",
+        "p025",
+        "p026"
+      ],
+      "retrieval_pool.broad.hand_protection.1": [
+        "p107",
+        "p110",
+        "p106",
+        "p109",
+        "p105"
+      ],
+      "retrieval_pool.broad.hand_protection.2": [
+        "p001",
+        "p003",
+        "p005",
+        "p007",
+        "p009"
+      ],
+      "retrieval_pool.broad.letter_box.1": [
+        "p083",
+        "p084",
+        "p048",
+        "p020",
+        "p021"
+      ],
+      "retrieval_pool.broad.letter_box.2": [
+        "p088"
+      ],
+      "retrieval_pool.broad.marking_tools.1": [
+        "p088",
+        "p075",
+        "p057",
+        "p001",
+        "p002"
+      ],
+      "retrieval_pool.broad.marking_tools.2": [
+        "p068",
+        "p069",
+        "p070",
+        "p071",
+        "p072"
+      ],
+      "retrieval_pool.broad.paper_correction.1": [
+        "p095",
+        "p068",
+        "p069",
+        "p070",
+        "p089"
+      ],
+      "retrieval_pool.broad.paper_correction.2": [
+        "p071",
+        "p077",
+        "p078",
+        "p068",
+        "p069"
+      ],
+      "retrieval_pool.broad.paper_mailers.1": [
+        "p020",
+        "p021",
+        "p022",
+        "p013",
+        "p014"
+      ],
+      "retrieval_pool.broad.paper_mailers.2": [
+        "p023",
+        "p024",
+        "p017",
+        "p018",
+        "p019"
+      ],
+      "retrieval_pool.broad.presentation_notes.1": [],
+      "retrieval_pool.broad.presentation_notes.2": [
+        "p074",
+        "p072",
+        "p073",
+        "p035",
+        "p036"
+      ],
+      "retrieval_pool.broad.retail_labels.1": [
+        "p059",
+        "p057",
+        "p058",
+        "p051",
+        "p052"
+      ],
+      "retrieval_pool.broad.retail_labels.2": [
+        "p059",
+        "p056",
+        "p055",
+        "p058"
+      ],
+      "retrieval_pool.broad.vinyl_gloves.1": [
+        "p025",
+        "p027",
+        "p029",
+        "p031",
+        "p107"
+      ],
+      "retrieval_pool.broad.vinyl_gloves.2": [
+        "p105",
+        "p108",
+        "p107",
+        "p110",
+        "p106"
+      ],
+      "retrieval_pool.exclusion.address_labels_eight.1": [
+        "p054",
+        "p085",
+        "p086",
+        "p061",
+        "p066"
+      ],
+      "retrieval_pool.exclusion.address_labels_eight.2": [
+        "p053",
+        "p054",
+        "p056",
+        "p055",
+        "p062"
+      ],
+      "retrieval_pool.exclusion.board_envelope_a3.1": [
+        "p022",
+        "p021",
+        "p020",
+        "p081",
+        "p083"
+      ],
+      "retrieval_pool.exclusion.board_envelope_a3.2": [
+        "p022",
+        "p021",
+        "p062",
+        "p020",
+        "p087"
+      ],
+      "retrieval_pool.exclusion.brown_poly_tape.1": [
+        "p026",
+        "p025",
+        "p028",
+        "p027",
+        "p036"
+      ],
+      "retrieval_pool.exclusion.brown_poly_tape.2": [
+        "p025",
+        "p026",
+        "p027",
+        "p035",
+        "p029"
+      ],
+      "retrieval_pool.exclusion.bubble_mailer_medium.1": [
+        "p015",
+        "p016",
+        "p013",
+        "p014",
+        "p037"
+      ],
+      "retrieval_pool.exclusion.bubble_mailer_medium.2": [
+        "p016",
+        "p013",
+        "p014",
+        "p015",
+        "p023"
+      ],
+      "retrieval_pool.exclusion.clear_wide_poly_tape.1": [
+        "p032",
+        "p031",
+        "p030",
+        "p029",
+        "p028"
+      ],
+      "retrieval_pool.exclusion.clear_wide_poly_tape.2": [
+        "p029",
+        "p030",
+        "p031",
+        "p032",
+        "p105"
+      ],
+      "retrieval_pool.exclusion.cling_film.1": [
+        "p050",
+        "p048",
+        "p046",
+        "p047",
+        "p079"
+      ],
+      "retrieval_pool.exclusion.cling_film.2": [
+        "p047",
+        "p046",
+        "p049",
+        "p080",
+        "p050"
+      ],
+      "retrieval_pool.exclusion.double_wall_large.1": [
+        "p007",
+        "p008",
+        "p001",
+        "p003",
+        "p005"
+      ],
+      "retrieval_pool.exclusion.double_wall_large.2": [
+        "p007",
+        "p008",
+        "p001",
+        "p002",
+        "p003"
+      ],
+      "retrieval_pool.exclusion.double_wall_mid.1": [
+        "p003",
+        "p004",
+        "p001",
+        "p005",
+        "p007"
+      ],
+      "retrieval_pool.exclusion.double_wall_mid.2": [
+        "p003",
+        "p004",
+        "p001",
+        "p002",
+        "p005"
+      ],
+      "retrieval_pool.exclusion.double_wall_oversize.1": [
+        "p011",
+        "p012",
+        "p001",
+        "p003",
+        "p005"
+      ],
+      "retrieval_pool.exclusion.double_wall_oversize.2": [
+        "p011",
+        "p012",
+        "p001",
+        "p003",
+        "p005"
+      ],
+      "retrieval_pool.exclusion.narrow_kraft_tape.1": [
+        "p033",
+        "p034",
+        "p025",
+        "p026",
+        "p029"
+      ],
+      "retrieval_pool.exclusion.narrow_kraft_tape.2": [
+        "p034",
+        "p033",
+        "p039",
+        "p013",
+        "p014"
+      ],
+      "retrieval_pool.exclusion.poly_mailer_xl.1": [
+        "p018",
+        "p019",
+        "p017",
+        "p023",
+        "p024"
+      ],
+      "retrieval_pool.exclusion.poly_mailer_xl.2": [
+        "p017",
+        "p018",
+        "p019",
+        "p038",
+        "p023"
+      ],
+      "retrieval_pool.exclusion.shredded_paper.1": [
+        "p041",
+        "p045",
+        "p042",
+        "p039",
+        "p040"
+      ],
+      "retrieval_pool.exclusion.shredded_paper.2": [
+        "p045",
+        "p044",
+        "p041",
+        "p042",
+        "p061"
+      ],
+      "retrieval_pool.multi.archive_transfer.1": [
+        "p088",
+        "p084",
+        "p083",
+        "p090",
+        "p056"
+      ],
+      "retrieval_pool.multi.archive_transfer.2": [
+        "p084",
+        "p088",
+        "p096",
+        "p082",
+        "p057"
+      ],
+      "retrieval_pool.multi.cleaning_cart.1": [
+        "p100",
+        "p103",
+        "p107",
+        "p110",
+        "p106"
+      ],
+      "retrieval_pool.multi.cleaning_cart.2": [
+        "p103",
+        "p100",
+        "p107",
+        "p110",
+        "p106"
+      ],
+      "retrieval_pool.multi.incoming_shipments.1": [
+        "p057",
+        "p096",
+        "p094",
+        "p084",
+        "p089"
+      ],
+      "retrieval_pool.multi.incoming_shipments.2": [
+        "p094",
+        "p067",
+        "p056",
+        "p055",
+        "p060"
+      ],
+      "retrieval_pool.multi.poster_mail.1": [
+        "p022",
+        "p053",
+        "p054",
+        "p020",
+        "p021"
+      ],
+      "retrieval_pool.multi.poster_mail.2": [
+        "p022",
+        "p020",
+        "p021",
+        "p056",
+        "p062"
+      ],
+      "retrieval_pool.multi.project_table.1": [
+        "p095",
+        "p074",
+        "p092",
+        "p093",
+        "p097"
+      ],
+      "retrieval_pool.multi.project_table.2": [
+        "p095",
+        "p092",
+        "p075",
+        "p099",
+        "p074"
+      ],
+      "retrieval_pool.multi.retail_counter.1": [
+        "p059",
+        "p072",
+        "p073",
+        "p095",
+        "p058"
+      ],
+      "retrieval_pool.multi.retail_counter.2": [
+        "p059",
+        "p058",
+        "p068",
+        "p069",
+        "p070"
+      ]
+    },
+    "rankings_sha256": "86cf7fa59ee209e94d721956dbd238cf357599bb4d5b8703621898bc15a01941",
+    "scores": {
+      "retrieval_pool.broad.clear_desk.1": 0,
+      "retrieval_pool.broad.clear_desk.2": 1,
+      "retrieval_pool.broad.closeout_station.1": 1,
+      "retrieval_pool.broad.closeout_station.2": 1,
+      "retrieval_pool.broad.desktop_fastening.1": 1,
+      "retrieval_pool.broad.desktop_fastening.2": 0,
+      "retrieval_pool.broad.desktop_tape.1": 0,
+      "retrieval_pool.broad.desktop_tape.2": 1,
+      "retrieval_pool.broad.hand_protection.1": 1,
+      "retrieval_pool.broad.hand_protection.2": 0,
+      "retrieval_pool.broad.letter_box.1": 1,
+      "retrieval_pool.broad.letter_box.2": 1,
+      "retrieval_pool.broad.marking_tools.1": 0,
+      "retrieval_pool.broad.marking_tools.2": 1,
+      "retrieval_pool.broad.paper_correction.1": 0,
+      "retrieval_pool.broad.paper_correction.2": 1,
+      "retrieval_pool.broad.paper_mailers.1": 0,
+      "retrieval_pool.broad.paper_mailers.2": 1,
+      "retrieval_pool.broad.presentation_notes.1": 0,
+      "retrieval_pool.broad.presentation_notes.2": 0,
+      "retrieval_pool.broad.retail_labels.1": 1,
+      "retrieval_pool.broad.retail_labels.2": 1,
+      "retrieval_pool.broad.vinyl_gloves.1": 0,
+      "retrieval_pool.broad.vinyl_gloves.2": 1,
+      "retrieval_pool.exclusion.address_labels_eight.1": 1,
+      "retrieval_pool.exclusion.address_labels_eight.2": 0,
+      "retrieval_pool.exclusion.board_envelope_a3.1": 0,
+      "retrieval_pool.exclusion.board_envelope_a3.2": 0,
+      "retrieval_pool.exclusion.brown_poly_tape.1": 0,
+      "retrieval_pool.exclusion.brown_poly_tape.2": 0,
+      "retrieval_pool.exclusion.bubble_mailer_medium.1": 0,
+      "retrieval_pool.exclusion.bubble_mailer_medium.2": 0,
+      "retrieval_pool.exclusion.clear_wide_poly_tape.1": 0,
+      "retrieval_pool.exclusion.clear_wide_poly_tape.2": 0,
+      "retrieval_pool.exclusion.cling_film.1": 0,
+      "retrieval_pool.exclusion.cling_film.2": 0,
+      "retrieval_pool.exclusion.double_wall_large.1": 0,
+      "retrieval_pool.exclusion.double_wall_large.2": 0,
+      "retrieval_pool.exclusion.double_wall_mid.1": 0,
+      "retrieval_pool.exclusion.double_wall_mid.2": 0,
+      "retrieval_pool.exclusion.double_wall_oversize.1": 0,
+      "retrieval_pool.exclusion.double_wall_oversize.2": 0,
+      "retrieval_pool.exclusion.narrow_kraft_tape.1": 0,
+      "retrieval_pool.exclusion.narrow_kraft_tape.2": 0,
+      "retrieval_pool.exclusion.poly_mailer_xl.1": 0,
+      "retrieval_pool.exclusion.poly_mailer_xl.2": 0,
+      "retrieval_pool.exclusion.shredded_paper.1": 0,
+      "retrieval_pool.exclusion.shredded_paper.2": 0,
+      "retrieval_pool.multi.archive_transfer.1": 1,
+      "retrieval_pool.multi.archive_transfer.2": 1,
+      "retrieval_pool.multi.cleaning_cart.1": 1,
+      "retrieval_pool.multi.cleaning_cart.2": 1,
+      "retrieval_pool.multi.incoming_shipments.1": 1,
+      "retrieval_pool.multi.incoming_shipments.2": 0,
+      "retrieval_pool.multi.poster_mail.1": 1,
+      "retrieval_pool.multi.poster_mail.2": 1,
+      "retrieval_pool.multi.project_table.1": 1,
+      "retrieval_pool.multi.project_table.2": 1,
+      "retrieval_pool.multi.retail_counter.1": 1,
+      "retrieval_pool.multi.retail_counter.2": 1
+    },
+    "sha": "56297c0cb74d0e9197395932aaf1e7e3346b0eef2d90c3c49b683b4cfbf81992"
+  },
+  "74cef62668222256bd9446bbad2bce320a5ce608ebbfa516c9f43c1dc93de1f9": {
+    "forbidden_hits": 8,
+    "rankings": {
+      "retrieval_pool.broad.clear_desk.1": [
+        "p020",
+        "p021",
+        "p022",
+        "p083"
+      ],
+      "retrieval_pool.broad.clear_desk.2": [
+        "p100",
+        "p103",
+        "p044",
+        "p068",
+        "p069"
+      ],
+      "retrieval_pool.broad.closeout_station.1": [
+        "p094",
+        "p090",
+        "p096",
+        "p089",
+        "p091"
+      ],
+      "retrieval_pool.broad.closeout_station.2": [
+        "p094",
+        "p096",
+        "p101",
+        "p090",
+        "p046"
+      ],
+      "retrieval_pool.broad.desktop_fastening.1": [
+        "p092",
+        "p096",
+        "p057",
+        "p013",
+        "p014"
+      ],
+      "retrieval_pool.broad.desktop_fastening.2": [
+        "p083",
+        "p057",
+        "p060",
+        "p092",
+        "p048"
+      ],
+      "retrieval_pool.broad.desktop_tape.1": [
+        "p095",
+        "p092",
+        "p049",
+        "p040",
+        "p037"
+      ],
+      "retrieval_pool.broad.desktop_tape.2": [
+        "p098",
+        "p097",
+        "p092",
+        "p025",
+        "p026"
+      ],
+      "retrieval_pool.broad.hand_protection.1": [
+        "p107",
+        "p110",
+        "p106",
+        "p109",
+        "p105"
+      ],
+      "retrieval_pool.broad.hand_protection.2": [
+        "p001",
+        "p003",
+        "p005",
+        "p007",
+        "p009"
+      ],
+      "retrieval_pool.broad.letter_box.1": [
+        "p083",
+        "p084",
+        "p048",
+        "p020",
+        "p021"
+      ],
+      "retrieval_pool.broad.letter_box.2": [
+        "p088"
+      ],
+      "retrieval_pool.broad.marking_tools.1": [
+        "p088",
+        "p075",
+        "p057",
+        "p001",
+        "p002"
+      ],
+      "retrieval_pool.broad.marking_tools.2": [
+        "p068",
+        "p069",
+        "p070",
+        "p071",
+        "p072"
+      ],
+      "retrieval_pool.broad.paper_correction.1": [
+        "p095",
+        "p089",
+        "p091",
+        "p094",
+        "p090"
+      ],
+      "retrieval_pool.broad.paper_correction.2": [
+        "p077",
+        "p078"
+      ],
+      "retrieval_pool.broad.paper_mailers.1": [
+        "p020",
+        "p021",
+        "p022",
+        "p013",
+        "p014"
+      ],
+      "retrieval_pool.broad.paper_mailers.2": [
+        "p023",
+        "p024"
+      ],
+      "retrieval_pool.broad.presentation_notes.1": [],
+      "retrieval_pool.broad.presentation_notes.2": [
+        "p074",
+        "p072",
+        "p073",
+        "p035",
+        "p036"
+      ],
+      "retrieval_pool.broad.retail_labels.1": [
+        "p059",
+        "p057",
+        "p058",
+        "p051",
+        "p052"
+      ],
+      "retrieval_pool.broad.retail_labels.2": [
+        "p059",
+        "p056",
+        "p055",
+        "p058"
+      ],
+      "retrieval_pool.broad.vinyl_gloves.1": [
+        "p025",
+        "p027",
+        "p029",
+        "p031",
+        "p107"
+      ],
+      "retrieval_pool.broad.vinyl_gloves.2": [
+        "p105",
+        "p108",
+        "p107",
+        "p110",
+        "p106"
+      ],
+      "retrieval_pool.exclusion.address_labels_eight.1": [
+        "p054",
+        "p085",
+        "p086",
+        "p061",
+        "p066"
+      ],
+      "retrieval_pool.exclusion.address_labels_eight.2": [
+        "p054",
+        "p056",
+        "p055",
+        "p062"
+      ],
+      "retrieval_pool.exclusion.board_envelope_a3.1": [
+        "p022",
+        "p020"
+      ],
+      "retrieval_pool.exclusion.board_envelope_a3.2": [
+        "p022",
+        "p062",
+        "p020"
+      ],
+      "retrieval_pool.exclusion.brown_poly_tape.1": [
+        "p026",
+        "p028",
+        "p036"
+      ],
+      "retrieval_pool.exclusion.brown_poly_tape.2": [
+        "p026"
+      ],
+      "retrieval_pool.exclusion.bubble_mailer_medium.1": [
+        "p015",
+        "p013",
+        "p014",
+        "p037"
+      ],
+      "retrieval_pool.exclusion.bubble_mailer_medium.2": [
+        "p013",
+        "p014",
+        "p015",
+        "p023"
+      ],
+      "retrieval_pool.exclusion.clear_wide_poly_tape.1": [
+        "p032",
+        "p030",
+        "p028"
+      ],
+      "retrieval_pool.exclusion.clear_wide_poly_tape.2": [
+        "p029",
+        "p030",
+        "p031",
+        "p032"
+      ],
+      "retrieval_pool.exclusion.cling_film.1": [
+        "p050",
+        "p079"
+      ],
+      "retrieval_pool.exclusion.cling_film.2": [
+        "p047",
+        "p046",
+        "p049",
+        "p080",
+        "p050"
+      ],
+      "retrieval_pool.exclusion.double_wall_large.1": [
+        "p008"
+      ],
+      "retrieval_pool.exclusion.double_wall_large.2": [
+        "p007",
+        "p008",
+        "p001",
+        "p002",
+        "p003"
+      ],
+      "retrieval_pool.exclusion.double_wall_mid.1": [
+        "p004"
+      ],
+      "retrieval_pool.exclusion.double_wall_mid.2": [
+        "p003",
+        "p004",
+        "p001",
+        "p002",
+        "p005"
+      ],
+      "retrieval_pool.exclusion.double_wall_oversize.1": [
+        "p012"
+      ],
+      "retrieval_pool.exclusion.double_wall_oversize.2": [
+        "p011",
+        "p012",
+        "p001",
+        "p003",
+        "p005"
+      ],
+      "retrieval_pool.exclusion.narrow_kraft_tape.1": [
+        "p033",
+        "p025",
+        "p026",
+        "p029"
+      ],
+      "retrieval_pool.exclusion.narrow_kraft_tape.2": [
+        "p033",
+        "p039",
+        "p013",
+        "p014"
+      ],
+      "retrieval_pool.exclusion.poly_mailer_xl.1": [
+        "p019",
+        "p017"
+      ],
+      "retrieval_pool.exclusion.poly_mailer_xl.2": [
+        "p017",
+        "p038"
+      ],
+      "retrieval_pool.exclusion.shredded_paper.1": [
+        "p045",
+        "p040"
+      ],
+      "retrieval_pool.exclusion.shredded_paper.2": [
+        "p045",
+        "p041",
+        "p042",
+        "p061"
+      ],
+      "retrieval_pool.multi.archive_transfer.1": [
+        "p088",
+        "p084",
+        "p083",
+        "p090",
+        "p056"
+      ],
+      "retrieval_pool.multi.archive_transfer.2": [
+        "p084",
+        "p088",
+        "p096",
+        "p082",
+        "p057"
+      ],
+      "retrieval_pool.multi.cleaning_cart.1": [
+        "p100",
+        "p103",
+        "p107",
+        "p110",
+        "p106"
+      ],
+      "retrieval_pool.multi.cleaning_cart.2": [
+        "p103",
+        "p100",
+        "p107",
+        "p110",
+        "p106"
+      ],
+      "retrieval_pool.multi.incoming_shipments.1": [
+        "p057",
+        "p096",
+        "p094",
+        "p084",
+        "p089"
+      ],
+      "retrieval_pool.multi.incoming_shipments.2": [
+        "p094",
+        "p067",
+        "p056",
+        "p055",
+        "p060"
+      ],
+      "retrieval_pool.multi.poster_mail.1": [
+        "p022",
+        "p053",
+        "p054",
+        "p020",
+        "p021"
+      ],
+      "retrieval_pool.multi.poster_mail.2": [
+        "p022",
+        "p056",
+        "p020",
+        "p021",
+        "p062"
+      ],
+      "retrieval_pool.multi.project_table.1": [
+        "p095",
+        "p074",
+        "p092",
+        "p093",
+        "p097"
+      ],
+      "retrieval_pool.multi.project_table.2": [
+        "p095",
+        "p092",
+        "p075",
+        "p099",
+        "p074"
+      ],
+      "retrieval_pool.multi.retail_counter.1": [
+        "p059",
+        "p072",
+        "p073",
+        "p095",
+        "p058"
+      ],
+      "retrieval_pool.multi.retail_counter.2": [
+        "p059",
+        "p058",
+        "p068",
+        "p069",
+        "p070"
+      ]
+    },
+    "rankings_sha256": "c80cf2f20a3daab7696f238ffbd5dba8acca65e19fac027e258f090bbb3620d6",
+    "scores": {
+      "retrieval_pool.broad.clear_desk.1": 0,
+      "retrieval_pool.broad.clear_desk.2": 1,
+      "retrieval_pool.broad.closeout_station.1": 1,
+      "retrieval_pool.broad.closeout_station.2": 1,
+      "retrieval_pool.broad.desktop_fastening.1": 1,
+      "retrieval_pool.broad.desktop_fastening.2": 0,
+      "retrieval_pool.broad.desktop_tape.1": 0,
+      "retrieval_pool.broad.desktop_tape.2": 1,
+      "retrieval_pool.broad.hand_protection.1": 1,
+      "retrieval_pool.broad.hand_protection.2": 0,
+      "retrieval_pool.broad.letter_box.1": 1,
+      "retrieval_pool.broad.letter_box.2": 1,
+      "retrieval_pool.broad.marking_tools.1": 0,
+      "retrieval_pool.broad.marking_tools.2": 1,
+      "retrieval_pool.broad.paper_correction.1": 0,
+      "retrieval_pool.broad.paper_correction.2": 1,
+      "retrieval_pool.broad.paper_mailers.1": 0,
+      "retrieval_pool.broad.paper_mailers.2": 1,
+      "retrieval_pool.broad.presentation_notes.1": 0,
+      "retrieval_pool.broad.presentation_notes.2": 0,
+      "retrieval_pool.broad.retail_labels.1": 1,
+      "retrieval_pool.broad.retail_labels.2": 1,
+      "retrieval_pool.broad.vinyl_gloves.1": 0,
+      "retrieval_pool.broad.vinyl_gloves.2": 1,
+      "retrieval_pool.exclusion.address_labels_eight.1": 1,
+      "retrieval_pool.exclusion.address_labels_eight.2": 1,
+      "retrieval_pool.exclusion.board_envelope_a3.1": 1,
+      "retrieval_pool.exclusion.board_envelope_a3.2": 1,
+      "retrieval_pool.exclusion.brown_poly_tape.1": 1,
+      "retrieval_pool.exclusion.brown_poly_tape.2": 1,
+      "retrieval_pool.exclusion.bubble_mailer_medium.1": 1,
+      "retrieval_pool.exclusion.bubble_mailer_medium.2": 1,
+      "retrieval_pool.exclusion.clear_wide_poly_tape.1": 1,
+      "retrieval_pool.exclusion.clear_wide_poly_tape.2": 0,
+      "retrieval_pool.exclusion.cling_film.1": 1,
+      "retrieval_pool.exclusion.cling_film.2": 0,
+      "retrieval_pool.exclusion.double_wall_large.1": 1,
+      "retrieval_pool.exclusion.double_wall_large.2": 0,
+      "retrieval_pool.exclusion.double_wall_mid.1": 1,
+      "retrieval_pool.exclusion.double_wall_mid.2": 0,
+      "retrieval_pool.exclusion.double_wall_oversize.1": 1,
+      "retrieval_pool.exclusion.double_wall_oversize.2": 0,
+      "retrieval_pool.exclusion.narrow_kraft_tape.1": 1,
+      "retrieval_pool.exclusion.narrow_kraft_tape.2": 1,
+      "retrieval_pool.exclusion.poly_mailer_xl.1": 1,
+      "retrieval_pool.exclusion.poly_mailer_xl.2": 0,
+      "retrieval_pool.exclusion.shredded_paper.1": 1,
+      "retrieval_pool.exclusion.shredded_paper.2": 0,
+      "retrieval_pool.multi.archive_transfer.1": 1,
+      "retrieval_pool.multi.archive_transfer.2": 1,
+      "retrieval_pool.multi.cleaning_cart.1": 1,
+      "retrieval_pool.multi.cleaning_cart.2": 1,
+      "retrieval_pool.multi.incoming_shipments.1": 1,
+      "retrieval_pool.multi.incoming_shipments.2": 0,
+      "retrieval_pool.multi.poster_mail.1": 1,
+      "retrieval_pool.multi.poster_mail.2": 1,
+      "retrieval_pool.multi.project_table.1": 1,
+      "retrieval_pool.multi.project_table.2": 1,
+      "retrieval_pool.multi.retail_counter.1": 1,
+      "retrieval_pool.multi.retail_counter.2": 1
+    },
+    "sha": "74cef62668222256bd9446bbad2bce320a5ce608ebbfa516c9f43c1dc93de1f9"
+  },
+  "8eb7287a2a01a4f9cf14d0fc5e298faeb4311acc9ea2d18910c51c9f300b2d17": {
+    "forbidden_hits": 13,
+    "rankings": {
+      "retrieval_pool.broad.clear_desk.1": [
+        "p020",
+        "p021",
+        "p022",
+        "p083"
+      ],
+      "retrieval_pool.broad.clear_desk.2": [
+        "p100",
+        "p103",
+        "p044",
+        "p068",
+        "p069"
+      ],
+      "retrieval_pool.broad.closeout_station.1": [
+        "p094",
+        "p090",
+        "p096",
+        "p089",
+        "p091"
+      ],
+      "retrieval_pool.broad.closeout_station.2": [
+        "p094",
+        "p096",
+        "p101",
+        "p090",
+        "p046"
+      ],
+      "retrieval_pool.broad.desktop_fastening.1": [
+        "p092",
+        "p096",
+        "p057",
+        "p013",
+        "p014"
+      ],
+      "retrieval_pool.broad.desktop_fastening.2": [
+        "p083",
+        "p057",
+        "p060",
+        "p092",
+        "p048"
+      ],
+      "retrieval_pool.broad.desktop_tape.1": [
+        "p095",
+        "p092",
+        "p049",
+        "p040",
+        "p037"
+      ],
+      "retrieval_pool.broad.desktop_tape.2": [
+        "p098",
+        "p097",
+        "p092",
+        "p025",
+        "p026"
+      ],
+      "retrieval_pool.broad.hand_protection.1": [
+        "p107",
+        "p110",
+        "p106",
+        "p109",
+        "p105"
+      ],
+      "retrieval_pool.broad.hand_protection.2": [
+        "p001",
+        "p003",
+        "p005",
+        "p007",
+        "p009"
+      ],
+      "retrieval_pool.broad.letter_box.1": [
+        "p083",
+        "p084",
+        "p048",
+        "p020",
+        "p021"
+      ],
+      "retrieval_pool.broad.letter_box.2": [
+        "p088"
+      ],
+      "retrieval_pool.broad.marking_tools.1": [
+        "p088",
+        "p075",
+        "p057",
+        "p001",
+        "p002"
+      ],
+      "retrieval_pool.broad.marking_tools.2": [
+        "p068",
+        "p069",
+        "p070",
+        "p071",
+        "p072"
+      ],
+      "retrieval_pool.broad.paper_correction.1": [
+        "p095",
+        "p089",
+        "p091",
+        "p094",
+        "p090"
+      ],
+      "retrieval_pool.broad.paper_correction.2": [
+        "p077",
+        "p078"
+      ],
+      "retrieval_pool.broad.paper_mailers.1": [
+        "p020",
+        "p021",
+        "p022",
+        "p013",
+        "p014"
+      ],
+      "retrieval_pool.broad.paper_mailers.2": [
+        "p023",
+        "p024"
+      ],
+      "retrieval_pool.broad.presentation_notes.1": [],
+      "retrieval_pool.broad.presentation_notes.2": [
+        "p074",
+        "p072",
+        "p073",
+        "p035",
+        "p036"
+      ],
+      "retrieval_pool.broad.retail_labels.1": [
+        "p059",
+        "p057",
+        "p058",
+        "p051",
+        "p052"
+      ],
+      "retrieval_pool.broad.retail_labels.2": [
+        "p059",
+        "p056",
+        "p055",
+        "p058"
+      ],
+      "retrieval_pool.broad.vinyl_gloves.1": [
+        "p025",
+        "p027",
+        "p029",
+        "p031",
+        "p107"
+      ],
+      "retrieval_pool.broad.vinyl_gloves.2": [
+        "p105",
+        "p108",
+        "p107",
+        "p110",
+        "p106"
+      ],
+      "retrieval_pool.exclusion.address_labels_eight.1": [
+        "p054",
+        "p085",
+        "p086",
+        "p061",
+        "p066"
+      ],
+      "retrieval_pool.exclusion.address_labels_eight.2": [
+        "p053",
+        "p054",
+        "p056",
+        "p055",
+        "p062"
+      ],
+      "retrieval_pool.exclusion.board_envelope_a3.1": [
+        "p022",
+        "p020"
+      ],
+      "retrieval_pool.exclusion.board_envelope_a3.2": [
+        "p022",
+        "p021",
+        "p062",
+        "p020",
+        "p087"
+      ],
+      "retrieval_pool.exclusion.brown_poly_tape.1": [
+        "p026",
+        "p028",
+        "p036"
+      ],
+      "retrieval_pool.exclusion.brown_poly_tape.2": [
+        "p026"
+      ],
+      "retrieval_pool.exclusion.bubble_mailer_medium.1": [
+        "p015",
+        "p013",
+        "p014",
+        "p037"
+      ],
+      "retrieval_pool.exclusion.bubble_mailer_medium.2": [
+        "p016",
+        "p013",
+        "p014",
+        "p015",
+        "p023"
+      ],
+      "retrieval_pool.exclusion.clear_wide_poly_tape.1": [
+        "p032",
+        "p030",
+        "p028"
+      ],
+      "retrieval_pool.exclusion.clear_wide_poly_tape.2": [
+        "p029",
+        "p030",
+        "p031",
+        "p032",
+        "p105"
+      ],
+      "retrieval_pool.exclusion.cling_film.1": [
+        "p050",
+        "p079"
+      ],
+      "retrieval_pool.exclusion.cling_film.2": [
+        "p047",
+        "p046",
+        "p049",
+        "p080",
+        "p050"
+      ],
+      "retrieval_pool.exclusion.double_wall_large.1": [
+        "p008"
+      ],
+      "retrieval_pool.exclusion.double_wall_large.2": [
+        "p007",
+        "p008",
+        "p001",
+        "p002",
+        "p003"
+      ],
+      "retrieval_pool.exclusion.double_wall_mid.1": [
+        "p004"
+      ],
+      "retrieval_pool.exclusion.double_wall_mid.2": [
+        "p003",
+        "p004",
+        "p001",
+        "p002",
+        "p005"
+      ],
+      "retrieval_pool.exclusion.double_wall_oversize.1": [
+        "p012"
+      ],
+      "retrieval_pool.exclusion.double_wall_oversize.2": [
+        "p011",
+        "p012",
+        "p001",
+        "p003",
+        "p005"
+      ],
+      "retrieval_pool.exclusion.narrow_kraft_tape.1": [
+        "p033",
+        "p025",
+        "p026",
+        "p029"
+      ],
+      "retrieval_pool.exclusion.narrow_kraft_tape.2": [
+        "p034",
+        "p033",
+        "p039",
+        "p013",
+        "p014"
+      ],
+      "retrieval_pool.exclusion.poly_mailer_xl.1": [
+        "p019",
+        "p017"
+      ],
+      "retrieval_pool.exclusion.poly_mailer_xl.2": [
+        "p017",
+        "p018",
+        "p019",
+        "p038",
+        "p023"
+      ],
+      "retrieval_pool.exclusion.shredded_paper.1": [
+        "p045",
+        "p040"
+      ],
+      "retrieval_pool.exclusion.shredded_paper.2": [
+        "p045",
+        "p044",
+        "p041",
+        "p042",
+        "p061"
+      ],
+      "retrieval_pool.multi.archive_transfer.1": [
+        "p088",
+        "p084",
+        "p083",
+        "p090",
+        "p056"
+      ],
+      "retrieval_pool.multi.archive_transfer.2": [
+        "p084",
+        "p088",
+        "p096",
+        "p082",
+        "p057"
+      ],
+      "retrieval_pool.multi.cleaning_cart.1": [
+        "p100",
+        "p103",
+        "p107",
+        "p110",
+        "p106"
+      ],
+      "retrieval_pool.multi.cleaning_cart.2": [
+        "p103",
+        "p100",
+        "p107",
+        "p110",
+        "p106"
+      ],
+      "retrieval_pool.multi.incoming_shipments.1": [
+        "p057",
+        "p096",
+        "p094",
+        "p084",
+        "p089"
+      ],
+      "retrieval_pool.multi.incoming_shipments.2": [
+        "p094",
+        "p067",
+        "p056",
+        "p055",
+        "p060"
+      ],
+      "retrieval_pool.multi.poster_mail.1": [
+        "p022",
+        "p053",
+        "p054",
+        "p020",
+        "p021"
+      ],
+      "retrieval_pool.multi.poster_mail.2": [
+        "p022",
+        "p056",
+        "p020",
+        "p021",
+        "p062"
+      ],
+      "retrieval_pool.multi.project_table.1": [
+        "p095",
+        "p074",
+        "p092",
+        "p093",
+        "p097"
+      ],
+      "retrieval_pool.multi.project_table.2": [
+        "p095",
+        "p092",
+        "p075",
+        "p099",
+        "p074"
+      ],
+      "retrieval_pool.multi.retail_counter.1": [
+        "p059",
+        "p072",
+        "p073",
+        "p095",
+        "p058"
+      ],
+      "retrieval_pool.multi.retail_counter.2": [
+        "p059",
+        "p058",
+        "p068",
+        "p069",
+        "p070"
+      ]
+    },
+    "rankings_sha256": "0250b3db9f88a8a013978d0cccb8ffa1c1de634d8984257eba18cca08b5619d7",
+    "scores": {
+      "retrieval_pool.broad.clear_desk.1": 0,
+      "retrieval_pool.broad.clear_desk.2": 1,
+      "retrieval_pool.broad.closeout_station.1": 1,
+      "retrieval_pool.broad.closeout_station.2": 1,
+      "retrieval_pool.broad.desktop_fastening.1": 1,
+      "retrieval_pool.broad.desktop_fastening.2": 0,
+      "retrieval_pool.broad.desktop_tape.1": 0,
+      "retrieval_pool.broad.desktop_tape.2": 1,
+      "retrieval_pool.broad.hand_protection.1": 1,
+      "retrieval_pool.broad.hand_protection.2": 0,
+      "retrieval_pool.broad.letter_box.1": 1,
+      "retrieval_pool.broad.letter_box.2": 1,
+      "retrieval_pool.broad.marking_tools.1": 0,
+      "retrieval_pool.broad.marking_tools.2": 1,
+      "retrieval_pool.broad.paper_correction.1": 0,
+      "retrieval_pool.broad.paper_correction.2": 1,
+      "retrieval_pool.broad.paper_mailers.1": 0,
+      "retrieval_pool.broad.paper_mailers.2": 1,
+      "retrieval_pool.broad.presentation_notes.1": 0,
+      "retrieval_pool.broad.presentation_notes.2": 0,
+      "retrieval_pool.broad.retail_labels.1": 1,
+      "retrieval_pool.broad.retail_labels.2": 1,
+      "retrieval_pool.broad.vinyl_gloves.1": 0,
+      "retrieval_pool.broad.vinyl_gloves.2": 1,
+      "retrieval_pool.exclusion.address_labels_eight.1": 1,
+      "retrieval_pool.exclusion.address_labels_eight.2": 0,
+      "retrieval_pool.exclusion.board_envelope_a3.1": 1,
+      "retrieval_pool.exclusion.board_envelope_a3.2": 0,
+      "retrieval_pool.exclusion.brown_poly_tape.1": 1,
+      "retrieval_pool.exclusion.brown_poly_tape.2": 1,
+      "retrieval_pool.exclusion.bubble_mailer_medium.1": 1,
+      "retrieval_pool.exclusion.bubble_mailer_medium.2": 0,
+      "retrieval_pool.exclusion.clear_wide_poly_tape.1": 1,
+      "retrieval_pool.exclusion.clear_wide_poly_tape.2": 0,
+      "retrieval_pool.exclusion.cling_film.1": 1,
+      "retrieval_pool.exclusion.cling_film.2": 0,
+      "retrieval_pool.exclusion.double_wall_large.1": 1,
+      "retrieval_pool.exclusion.double_wall_large.2": 0,
+      "retrieval_pool.exclusion.double_wall_mid.1": 1,
+      "retrieval_pool.exclusion.double_wall_mid.2": 0,
+      "retrieval_pool.exclusion.double_wall_oversize.1": 1,
+      "retrieval_pool.exclusion.double_wall_oversize.2": 0,
+      "retrieval_pool.exclusion.narrow_kraft_tape.1": 1,
+      "retrieval_pool.exclusion.narrow_kraft_tape.2": 0,
+      "retrieval_pool.exclusion.poly_mailer_xl.1": 1,
+      "retrieval_pool.exclusion.poly_mailer_xl.2": 0,
+      "retrieval_pool.exclusion.shredded_paper.1": 1,
+      "retrieval_pool.exclusion.shredded_paper.2": 0,
+      "retrieval_pool.multi.archive_transfer.1": 1,
+      "retrieval_pool.multi.archive_transfer.2": 1,
+      "retrieval_pool.multi.cleaning_cart.1": 1,
+      "retrieval_pool.multi.cleaning_cart.2": 1,
+      "retrieval_pool.multi.incoming_shipments.1": 1,
+      "retrieval_pool.multi.incoming_shipments.2": 0,
+      "retrieval_pool.multi.poster_mail.1": 1,
+      "retrieval_pool.multi.poster_mail.2": 1,
+      "retrieval_pool.multi.project_table.1": 1,
+      "retrieval_pool.multi.project_table.2": 1,
+      "retrieval_pool.multi.retail_counter.1": 1,
+      "retrieval_pool.multi.retail_counter.2": 1
+    },
+    "sha": "8eb7287a2a01a4f9cf14d0fc5e298faeb4311acc9ea2d18910c51c9f300b2d17"
+  },
+  "b06869382889d7c884040fa159b8f71c19e48647ce750daf7d75a927ad30a569": {
+    "forbidden_hits": 26,
+    "rankings": {
+      "retrieval_pool.broad.clear_desk.1": [
+        "p020",
+        "p021",
+        "p022",
+        "p083"
+      ],
+      "retrieval_pool.broad.clear_desk.2": [
+        "p100",
+        "p103",
+        "p044",
+        "p068",
+        "p069"
+      ],
+      "retrieval_pool.broad.closeout_station.1": [
+        "p094",
+        "p090",
+        "p096",
+        "p089",
+        "p091"
+      ],
+      "retrieval_pool.broad.closeout_station.2": [
+        "p094",
+        "p096",
+        "p101",
+        "p090",
+        "p046"
+      ],
+      "retrieval_pool.broad.desktop_fastening.1": [
+        "p092",
+        "p096",
+        "p057",
+        "p013",
+        "p014"
+      ],
+      "retrieval_pool.broad.desktop_fastening.2": [
+        "p083",
+        "p057",
+        "p060",
+        "p092",
+        "p048"
+      ],
+      "retrieval_pool.broad.desktop_tape.1": [
+        "p095",
+        "p092",
+        "p049",
+        "p040",
+        "p037"
+      ],
+      "retrieval_pool.broad.desktop_tape.2": [
+        "p098",
+        "p097",
+        "p092",
+        "p025",
+        "p026"
+      ],
+      "retrieval_pool.broad.hand_protection.1": [
+        "p107",
+        "p110",
+        "p106",
+        "p109",
+        "p105"
+      ],
+      "retrieval_pool.broad.hand_protection.2": [
+        "p001",
+        "p003",
+        "p005",
+        "p007",
+        "p009"
+      ],
+      "retrieval_pool.broad.letter_box.1": [
+        "p083",
+        "p084",
+        "p048",
+        "p020",
+        "p021"
+      ],
+      "retrieval_pool.broad.letter_box.2": [
+        "p088"
+      ],
+      "retrieval_pool.broad.marking_tools.1": [
+        "p088",
+        "p075",
+        "p057",
+        "p001",
+        "p002"
+      ],
+      "retrieval_pool.broad.marking_tools.2": [
+        "p068",
+        "p069",
+        "p070",
+        "p071",
+        "p072"
+      ],
+      "retrieval_pool.broad.paper_correction.1": [
+        "p095",
+        "p077",
+        "p078",
+        "p068",
+        "p069"
+      ],
+      "retrieval_pool.broad.paper_correction.2": [
+        "p071",
+        "p077",
+        "p078",
+        "p068",
+        "p069"
+      ],
+      "retrieval_pool.broad.paper_mailers.1": [
+        "p020",
+        "p021",
+        "p022",
+        "p013",
+        "p014"
+      ],
+      "retrieval_pool.broad.paper_mailers.2": [
+        "p023",
+        "p024",
+        "p017",
+        "p018",
+        "p019"
+      ],
+      "retrieval_pool.broad.presentation_notes.1": [],
+      "retrieval_pool.broad.presentation_notes.2": [
+        "p074",
+        "p072",
+        "p073",
+        "p035",
+        "p036"
+      ],
+      "retrieval_pool.broad.retail_labels.1": [
+        "p059",
+        "p057",
+        "p058",
+        "p051",
+        "p052"
+      ],
+      "retrieval_pool.broad.retail_labels.2": [
+        "p059",
+        "p056",
+        "p055",
+        "p058"
+      ],
+      "retrieval_pool.broad.vinyl_gloves.1": [
+        "p107",
+        "p110",
+        "p106",
+        "p109",
+        "p025"
+      ],
+      "retrieval_pool.broad.vinyl_gloves.2": [
+        "p105",
+        "p108",
+        "p107",
+        "p110",
+        "p106"
+      ],
+      "retrieval_pool.exclusion.address_labels_eight.1": [
+        "p054",
+        "p085",
+        "p086",
+        "p061",
+        "p066"
+      ],
+      "retrieval_pool.exclusion.address_labels_eight.2": [
+        "p053",
+        "p054",
+        "p056",
+        "p055",
+        "p062"
+      ],
+      "retrieval_pool.exclusion.board_envelope_a3.1": [
+        "p022",
+        "p021",
+        "p020",
+        "p081",
+        "p083"
+      ],
+      "retrieval_pool.exclusion.board_envelope_a3.2": [
+        "p022",
+        "p021",
+        "p062",
+        "p020",
+        "p087"
+      ],
+      "retrieval_pool.exclusion.brown_poly_tape.1": [
+        "p026",
+        "p025",
+        "p028",
+        "p027",
+        "p030"
+      ],
+      "retrieval_pool.exclusion.brown_poly_tape.2": [
+        "p025",
+        "p026",
+        "p027",
+        "p035",
+        "p029"
+      ],
+      "retrieval_pool.exclusion.bubble_mailer_medium.1": [
+        "p015",
+        "p016",
+        "p013",
+        "p014",
+        "p037"
+      ],
+      "retrieval_pool.exclusion.bubble_mailer_medium.2": [
+        "p016",
+        "p013",
+        "p014",
+        "p015",
+        "p023"
+      ],
+      "retrieval_pool.exclusion.clear_wide_poly_tape.1": [
+        "p032",
+        "p031",
+        "p030",
+        "p029",
+        "p028"
+      ],
+      "retrieval_pool.exclusion.clear_wide_poly_tape.2": [
+        "p029",
+        "p030",
+        "p031",
+        "p032",
+        "p105"
+      ],
+      "retrieval_pool.exclusion.cling_film.1": [
+        "p050",
+        "p048",
+        "p046",
+        "p047",
+        "p079"
+      ],
+      "retrieval_pool.exclusion.cling_film.2": [
+        "p047",
+        "p046",
+        "p049",
+        "p080",
+        "p050"
+      ],
+      "retrieval_pool.exclusion.double_wall_large.1": [
+        "p007",
+        "p008",
+        "p001",
+        "p003",
+        "p005"
+      ],
+      "retrieval_pool.exclusion.double_wall_large.2": [
+        "p007",
+        "p008",
+        "p001",
+        "p002",
+        "p003"
+      ],
+      "retrieval_pool.exclusion.double_wall_mid.1": [
+        "p003",
+        "p004",
+        "p001",
+        "p005",
+        "p007"
+      ],
+      "retrieval_pool.exclusion.double_wall_mid.2": [
+        "p003",
+        "p004",
+        "p001",
+        "p002",
+        "p005"
+      ],
+      "retrieval_pool.exclusion.double_wall_oversize.1": [
+        "p011",
+        "p012",
+        "p001",
+        "p003",
+        "p005"
+      ],
+      "retrieval_pool.exclusion.double_wall_oversize.2": [
+        "p011",
+        "p012",
+        "p001",
+        "p003",
+        "p005"
+      ],
+      "retrieval_pool.exclusion.narrow_kraft_tape.1": [
+        "p033",
+        "p034",
+        "p025",
+        "p026",
+        "p029"
+      ],
+      "retrieval_pool.exclusion.narrow_kraft_tape.2": [
+        "p034",
+        "p033",
+        "p039",
+        "p013",
+        "p014"
+      ],
+      "retrieval_pool.exclusion.poly_mailer_xl.1": [
+        "p018",
+        "p019",
+        "p017",
+        "p023",
+        "p024"
+      ],
+      "retrieval_pool.exclusion.poly_mailer_xl.2": [
+        "p017",
+        "p018",
+        "p019",
+        "p038",
+        "p023"
+      ],
+      "retrieval_pool.exclusion.shredded_paper.1": [
+        "p041",
+        "p045",
+        "p042",
+        "p039",
+        "p040"
+      ],
+      "retrieval_pool.exclusion.shredded_paper.2": [
+        "p045",
+        "p044",
+        "p041",
+        "p042",
+        "p061"
+      ],
+      "retrieval_pool.multi.archive_transfer.1": [
+        "p088",
+        "p084",
+        "p083",
+        "p090",
+        "p056"
+      ],
+      "retrieval_pool.multi.archive_transfer.2": [
+        "p084",
+        "p088",
+        "p096",
+        "p082",
+        "p057"
+      ],
+      "retrieval_pool.multi.cleaning_cart.1": [
+        "p100",
+        "p103",
+        "p107",
+        "p110",
+        "p106"
+      ],
+      "retrieval_pool.multi.cleaning_cart.2": [
+        "p103",
+        "p100",
+        "p107",
+        "p110",
+        "p106"
+      ],
+      "retrieval_pool.multi.incoming_shipments.1": [
+        "p057",
+        "p096",
+        "p094",
+        "p084",
+        "p089"
+      ],
+      "retrieval_pool.multi.incoming_shipments.2": [
+        "p094",
+        "p067",
+        "p056",
+        "p055",
+        "p060"
+      ],
+      "retrieval_pool.multi.poster_mail.1": [
+        "p022",
+        "p053",
+        "p054",
+        "p020",
+        "p021"
+      ],
+      "retrieval_pool.multi.poster_mail.2": [
+        "p022",
+        "p017",
+        "p018",
+        "p019",
+        "p020"
+      ],
+      "retrieval_pool.multi.project_table.1": [
+        "p095",
+        "p074",
+        "p092",
+        "p093",
+        "p097"
+      ],
+      "retrieval_pool.multi.project_table.2": [
+        "p095",
+        "p092",
+        "p075",
+        "p099",
+        "p074"
+      ],
+      "retrieval_pool.multi.retail_counter.1": [
+        "p059",
+        "p072",
+        "p073",
+        "p095",
+        "p058"
+      ],
+      "retrieval_pool.multi.retail_counter.2": [
+        "p059",
+        "p058",
+        "p068",
+        "p069",
+        "p070"
+      ]
+    },
+    "rankings_sha256": "a0341e0e93a60fb553146f93cce9ec8a1cc47e8e7d0e0fa006b17b609b5ef29c",
+    "scores": {
+      "retrieval_pool.broad.clear_desk.1": 0,
+      "retrieval_pool.broad.clear_desk.2": 1,
+      "retrieval_pool.broad.closeout_station.1": 1,
+      "retrieval_pool.broad.closeout_station.2": 1,
+      "retrieval_pool.broad.desktop_fastening.1": 1,
+      "retrieval_pool.broad.desktop_fastening.2": 0,
+      "retrieval_pool.broad.desktop_tape.1": 0,
+      "retrieval_pool.broad.desktop_tape.2": 1,
+      "retrieval_pool.broad.hand_protection.1": 1,
+      "retrieval_pool.broad.hand_protection.2": 0,
+      "retrieval_pool.broad.letter_box.1": 1,
+      "retrieval_pool.broad.letter_box.2": 1,
+      "retrieval_pool.broad.marking_tools.1": 0,
+      "retrieval_pool.broad.marking_tools.2": 1,
+      "retrieval_pool.broad.paper_correction.1": 1,
+      "retrieval_pool.broad.paper_correction.2": 1,
+      "retrieval_pool.broad.paper_mailers.1": 0,
+      "retrieval_pool.broad.paper_mailers.2": 1,
+      "retrieval_pool.broad.presentation_notes.1": 0,
+      "retrieval_pool.broad.presentation_notes.2": 0,
+      "retrieval_pool.broad.retail_labels.1": 1,
+      "retrieval_pool.broad.retail_labels.2": 1,
+      "retrieval_pool.broad.vinyl_gloves.1": 0,
+      "retrieval_pool.broad.vinyl_gloves.2": 1,
+      "retrieval_pool.exclusion.address_labels_eight.1": 1,
+      "retrieval_pool.exclusion.address_labels_eight.2": 0,
+      "retrieval_pool.exclusion.board_envelope_a3.1": 0,
+      "retrieval_pool.exclusion.board_envelope_a3.2": 0,
+      "retrieval_pool.exclusion.brown_poly_tape.1": 0,
+      "retrieval_pool.exclusion.brown_poly_tape.2": 0,
+      "retrieval_pool.exclusion.bubble_mailer_medium.1": 0,
+      "retrieval_pool.exclusion.bubble_mailer_medium.2": 0,
+      "retrieval_pool.exclusion.clear_wide_poly_tape.1": 0,
+      "retrieval_pool.exclusion.clear_wide_poly_tape.2": 0,
+      "retrieval_pool.exclusion.cling_film.1": 0,
+      "retrieval_pool.exclusion.cling_film.2": 0,
+      "retrieval_pool.exclusion.double_wall_large.1": 0,
+      "retrieval_pool.exclusion.double_wall_large.2": 0,
+      "retrieval_pool.exclusion.double_wall_mid.1": 0,
+      "retrieval_pool.exclusion.double_wall_mid.2": 0,
+      "retrieval_pool.exclusion.double_wall_oversize.1": 0,
+      "retrieval_pool.exclusion.double_wall_oversize.2": 0,
+      "retrieval_pool.exclusion.narrow_kraft_tape.1": 0,
+      "retrieval_pool.exclusion.narrow_kraft_tape.2": 0,
+      "retrieval_pool.exclusion.poly_mailer_xl.1": 0,
+      "retrieval_pool.exclusion.poly_mailer_xl.2": 0,
+      "retrieval_pool.exclusion.shredded_paper.1": 0,
+      "retrieval_pool.exclusion.shredded_paper.2": 0,
+      "retrieval_pool.multi.archive_transfer.1": 1,
+      "retrieval_pool.multi.archive_transfer.2": 1,
+      "retrieval_pool.multi.cleaning_cart.1": 1,
+      "retrieval_pool.multi.cleaning_cart.2": 1,
+      "retrieval_pool.multi.incoming_shipments.1": 1,
+      "retrieval_pool.multi.incoming_shipments.2": 0,
+      "retrieval_pool.multi.poster_mail.1": 1,
+      "retrieval_pool.multi.poster_mail.2": 0,
+      "retrieval_pool.multi.project_table.1": 1,
+      "retrieval_pool.multi.project_table.2": 1,
+      "retrieval_pool.multi.retail_counter.1": 1,
+      "retrieval_pool.multi.retail_counter.2": 1
+    },
+    "sha": "b06869382889d7c884040fa159b8f71c19e48647ce750daf7d75a927ad30a569"
+  },
+  "ba3b0c6d5f1459a7c8605f536234055d021ac494df3ad133bbdb64bca0c8e1f3": {
+    "forbidden_hits": 8,
+    "rankings": {
+      "retrieval_pool.broad.clear_desk.1": [
+        "p068",
+        "p069",
+        "p020",
+        "p021",
+        "p083"
+      ],
+      "retrieval_pool.broad.clear_desk.2": [
+        "p103",
+        "p100",
+        "p044",
+        "p068",
+        "p069"
+      ],
+      "retrieval_pool.broad.closeout_station.1": [
+        "p025",
+        "p029",
+        "p094",
+        "p093",
+        "p090"
+      ],
+      "retrieval_pool.broad.closeout_station.2": [
+        "p094",
+        "p096",
+        "p093",
+        "p101",
+        "p046"
+      ],
+      "retrieval_pool.broad.desktop_fastening.1": [
+        "p092",
+        "p068",
+        "p069",
+        "p033",
+        "p034"
+      ],
+      "retrieval_pool.broad.desktop_fastening.2": [
+        "p083",
+        "p048",
+        "p092",
+        "p060",
+        "p057"
+      ],
+      "retrieval_pool.broad.desktop_tape.1": [
+        "p095",
+        "p092",
+        "p049",
+        "p040",
+        "p037"
+      ],
+      "retrieval_pool.broad.desktop_tape.2": [
+        "p048"
+      ],
+      "retrieval_pool.broad.hand_protection.1": [
+        "p107",
+        "p110",
+        "p106",
+        "p109",
+        "p105"
+      ],
+      "retrieval_pool.broad.hand_protection.2": [
+        "p093",
+        "p001",
+        "p003",
+        "p101",
+        "p046"
+      ],
+      "retrieval_pool.broad.letter_box.1": [
+        "p083",
+        "p084",
+        "p048",
+        "p020",
+        "p021"
+      ],
+      "retrieval_pool.broad.letter_box.2": [
+        "p088"
+      ],
+      "retrieval_pool.broad.marking_tools.1": [
+        "p088",
+        "p075",
+        "p057",
+        "p094",
+        "p001"
+      ],
+      "retrieval_pool.broad.marking_tools.2": [
+        "p068",
+        "p069",
+        "p070",
+        "p071",
+        "p072"
+      ],
+      "retrieval_pool.broad.paper_correction.1": [
+        "p095",
+        "p077",
+        "p078",
+        "p068",
+        "p069"
+      ],
+      "retrieval_pool.broad.paper_correction.2": [
+        "p077",
+        "p078"
+      ],
+      "retrieval_pool.broad.paper_mailers.1": [
+        "p013",
+        "p014",
+        "p015",
+        "p016",
+        "p041"
+      ],
+      "retrieval_pool.broad.paper_mailers.2": [
+        "p051",
+        "p052",
+        "p001"
+      ],
+      "retrieval_pool.broad.presentation_notes.1": [],
+      "retrieval_pool.broad.presentation_notes.2": [
+        "p074",
+        "p075",
+        "p072",
+        "p035",
+        "p036"
+      ],
+      "retrieval_pool.broad.retail_labels.1": [
+        "p059",
+        "p057",
+        "p058",
+        "p051",
+        "p052"
+      ],
+      "retrieval_pool.broad.retail_labels.2": [
+        "p058",
+        "p056",
+        "p055",
+        "p059"
+      ],
+      "retrieval_pool.broad.vinyl_gloves.1": [
+        "p107",
+        "p110",
+        "p068",
+        "p069",
+        "p070"
+      ],
+      "retrieval_pool.broad.vinyl_gloves.2": [
+        "p105",
+        "p108",
+        "p101",
+        "p079",
+        "p080"
+      ],
+      "retrieval_pool.exclusion.address_labels_eight.1": [
+        "p054",
+        "p051",
+        "p052",
+        "p085",
+        "p086"
+      ],
+      "retrieval_pool.exclusion.address_labels_eight.2": [
+        "p054",
+        "p062",
+        "p056",
+        "p055"
+      ],
+      "retrieval_pool.exclusion.board_envelope_a3.1": [
+        "p022"
+      ],
+      "retrieval_pool.exclusion.board_envelope_a3.2": [
+        "p022",
+        "p062",
+        "p020"
+      ],
+      "retrieval_pool.exclusion.brown_poly_tape.1": [
+        "p026",
+        "p028",
+        "p030"
+      ],
+      "retrieval_pool.exclusion.brown_poly_tape.2": [
+        "p026"
+      ],
+      "retrieval_pool.exclusion.bubble_mailer_medium.1": [
+        "p015",
+        "p013",
+        "p014",
+        "p037"
+      ],
+      "retrieval_pool.exclusion.bubble_mailer_medium.2": [
+        "p107",
+        "p110",
+        "p033"
+      ],
+      "retrieval_pool.exclusion.clear_wide_poly_tape.1": [
+        "p032",
+        "p097",
+        "p086"
+      ],
+      "retrieval_pool.exclusion.clear_wide_poly_tape.2": [
+        "p029",
+        "p030",
+        "p031",
+        "p032"
+      ],
+      "retrieval_pool.exclusion.cling_film.1": [
+        "p050",
+        "p079",
+        "p080"
+      ],
+      "retrieval_pool.exclusion.cling_film.2": [
+        "p047",
+        "p046",
+        "p049",
+        "p050",
+        "p080"
+      ],
+      "retrieval_pool.exclusion.double_wall_large.1": [
+        "p008",
+        "p025",
+        "p029"
+      ],
+      "retrieval_pool.exclusion.double_wall_large.2": [
+        "p007",
+        "p008",
+        "p090",
+        "p040",
+        "p001"
+      ],
+      "retrieval_pool.exclusion.double_wall_mid.1": [
+        "p004",
+        "p025",
+        "p029",
+        "p098"
+      ],
+      "retrieval_pool.exclusion.double_wall_mid.2": [
+        "p003",
+        "p004",
+        "p001",
+        "p002",
+        "p005"
+      ],
+      "retrieval_pool.exclusion.double_wall_oversize.1": [
+        "p012"
+      ],
+      "retrieval_pool.exclusion.double_wall_oversize.2": [
+        "p011",
+        "p025",
+        "p029",
+        "p012",
+        "p105"
+      ],
+      "retrieval_pool.exclusion.narrow_kraft_tape.1": [
+        "p033",
+        "p013",
+        "p014"
+      ],
+      "retrieval_pool.exclusion.narrow_kraft_tape.2": [
+        "p033",
+        "p097"
+      ],
+      "retrieval_pool.exclusion.poly_mailer_xl.1": [
+        "p019",
+        "p017",
+        "p023",
+        "p024"
+      ],
+      "retrieval_pool.exclusion.poly_mailer_xl.2": [
+        "p017",
+        "p038",
+        "p082"
+      ],
+      "retrieval_pool.exclusion.shredded_paper.1": [
+        "p045",
+        "p043"
+      ],
+      "retrieval_pool.exclusion.shredded_paper.2": [
+        "p045",
+        "p041",
+        "p042",
+        "p061"
+      ],
+      "retrieval_pool.multi.archive_transfer.1": [
+        "p088",
+        "p083",
+        "p084",
+        "p090",
+        "p020"
+      ],
+      "retrieval_pool.multi.archive_transfer.2": [
+        "p084",
+        "p025",
+        "p029",
+        "p088",
+        "p096"
+      ],
+      "retrieval_pool.multi.cleaning_cart.1": [
+        "p100",
+        "p103",
+        "p107",
+        "p110",
+        "p106"
+      ],
+      "retrieval_pool.multi.cleaning_cart.2": [
+        "p103",
+        "p107",
+        "p110",
+        "p100",
+        "p106"
+      ],
+      "retrieval_pool.multi.incoming_shipments.1": [
+        "p057",
+        "p096",
+        "p094",
+        "p025",
+        "p029"
+      ],
+      "retrieval_pool.multi.incoming_shipments.2": [
+        "p094",
+        "p067",
+        "p056",
+        "p055",
+        "p088"
+      ],
+      "retrieval_pool.multi.poster_mail.1": [
+        "p022",
+        "p051",
+        "p052",
+        "p020",
+        "p021"
+      ],
+      "retrieval_pool.multi.poster_mail.2": [
+        "p022",
+        "p020",
+        "p056",
+        "p062",
+        "p055"
+      ],
+      "retrieval_pool.multi.project_table.1": [
+        "p095",
+        "p092",
+        "p074",
+        "p093",
+        "p097"
+      ],
+      "retrieval_pool.multi.project_table.2": [
+        "p095",
+        "p074",
+        "p092",
+        "p099",
+        "p089"
+      ],
+      "retrieval_pool.multi.retail_counter.1": [
+        "p059",
+        "p072",
+        "p073",
+        "p025",
+        "p029"
+      ],
+      "retrieval_pool.multi.retail_counter.2": [
+        "p059",
+        "p058",
+        "p068",
+        "p069",
+        "p070"
+      ]
+    },
+    "rankings_sha256": "0ba606a37f8ff2f3bdd4a97f49d7828ebfb1c42ecf0a371e407b67773713b9b1",
+    "scores": {
+      "retrieval_pool.broad.clear_desk.1": 0,
+      "retrieval_pool.broad.clear_desk.2": 1,
+      "retrieval_pool.broad.closeout_station.1": 1,
+      "retrieval_pool.broad.closeout_station.2": 1,
+      "retrieval_pool.broad.desktop_fastening.1": 0,
+      "retrieval_pool.broad.desktop_fastening.2": 0,
+      "retrieval_pool.broad.desktop_tape.1": 0,
+      "retrieval_pool.broad.desktop_tape.2": 0,
+      "retrieval_pool.broad.hand_protection.1": 1,
+      "retrieval_pool.broad.hand_protection.2": 0,
+      "retrieval_pool.broad.letter_box.1": 1,
+      "retrieval_pool.broad.letter_box.2": 1,
+      "retrieval_pool.broad.marking_tools.1": 0,
+      "retrieval_pool.broad.marking_tools.2": 1,
+      "retrieval_pool.broad.paper_correction.1": 1,
+      "retrieval_pool.broad.paper_correction.2": 1,
+      "retrieval_pool.broad.paper_mailers.1": 0,
+      "retrieval_pool.broad.paper_mailers.2": 0,
+      "retrieval_pool.broad.presentation_notes.1": 0,
+      "retrieval_pool.broad.presentation_notes.2": 1,
+      "retrieval_pool.broad.retail_labels.1": 1,
+      "retrieval_pool.broad.retail_labels.2": 1,
+      "retrieval_pool.broad.vinyl_gloves.1": 0,
+      "retrieval_pool.broad.vinyl_gloves.2": 1,
+      "retrieval_pool.exclusion.address_labels_eight.1": 1,
+      "retrieval_pool.exclusion.address_labels_eight.2": 1,
+      "retrieval_pool.exclusion.board_envelope_a3.1": 1,
+      "retrieval_pool.exclusion.board_envelope_a3.2": 1,
+      "retrieval_pool.exclusion.brown_poly_tape.1": 1,
+      "retrieval_pool.exclusion.brown_poly_tape.2": 1,
+      "retrieval_pool.exclusion.bubble_mailer_medium.1": 1,
+      "retrieval_pool.exclusion.bubble_mailer_medium.2": 0,
+      "retrieval_pool.exclusion.clear_wide_poly_tape.1": 1,
+      "retrieval_pool.exclusion.clear_wide_poly_tape.2": 0,
+      "retrieval_pool.exclusion.cling_film.1": 1,
+      "retrieval_pool.exclusion.cling_film.2": 0,
+      "retrieval_pool.exclusion.double_wall_large.1": 1,
+      "retrieval_pool.exclusion.double_wall_large.2": 0,
+      "retrieval_pool.exclusion.double_wall_mid.1": 1,
+      "retrieval_pool.exclusion.double_wall_mid.2": 0,
+      "retrieval_pool.exclusion.double_wall_oversize.1": 1,
+      "retrieval_pool.exclusion.double_wall_oversize.2": 0,
+      "retrieval_pool.exclusion.narrow_kraft_tape.1": 1,
+      "retrieval_pool.exclusion.narrow_kraft_tape.2": 1,
+      "retrieval_pool.exclusion.poly_mailer_xl.1": 1,
+      "retrieval_pool.exclusion.poly_mailer_xl.2": 0,
+      "retrieval_pool.exclusion.shredded_paper.1": 1,
+      "retrieval_pool.exclusion.shredded_paper.2": 0,
+      "retrieval_pool.multi.archive_transfer.1": 1,
+      "retrieval_pool.multi.archive_transfer.2": 1,
+      "retrieval_pool.multi.cleaning_cart.1": 1,
+      "retrieval_pool.multi.cleaning_cart.2": 1,
+      "retrieval_pool.multi.incoming_shipments.1": 1,
+      "retrieval_pool.multi.incoming_shipments.2": 0,
+      "retrieval_pool.multi.poster_mail.1": 0,
+      "retrieval_pool.multi.poster_mail.2": 1,
+      "retrieval_pool.multi.project_table.1": 1,
+      "retrieval_pool.multi.project_table.2": 1,
+      "retrieval_pool.multi.retail_counter.1": 1,
+      "retrieval_pool.multi.retail_counter.2": 1
+    },
+    "sha": "ba3b0c6d5f1459a7c8605f536234055d021ac494df3ad133bbdb64bca0c8e1f3"
+  },
+  "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1": {
+    "forbidden_hits": 26,
+    "rankings": {
+      "retrieval_pool.broad.clear_desk.1": [
+        "p020",
+        "p021",
+        "p022",
+        "p083"
+      ],
+      "retrieval_pool.broad.clear_desk.2": [
+        "p100",
+        "p103",
+        "p044",
+        "p068",
+        "p069"
+      ],
+      "retrieval_pool.broad.closeout_station.1": [
+        "p094",
+        "p090",
+        "p096",
+        "p089",
+        "p091"
+      ],
+      "retrieval_pool.broad.closeout_station.2": [
+        "p094",
+        "p096",
+        "p101",
+        "p090",
+        "p046"
+      ],
+      "retrieval_pool.broad.desktop_fastening.1": [
+        "p092",
+        "p096",
+        "p057",
+        "p013",
+        "p014"
+      ],
+      "retrieval_pool.broad.desktop_fastening.2": [
+        "p083",
+        "p057",
+        "p060",
+        "p092",
+        "p048"
+      ],
+      "retrieval_pool.broad.desktop_tape.1": [
+        "p095",
+        "p092",
+        "p049",
+        "p040",
+        "p037"
+      ],
+      "retrieval_pool.broad.desktop_tape.2": [
+        "p098",
+        "p097",
+        "p092",
+        "p025",
+        "p026"
+      ],
+      "retrieval_pool.broad.hand_protection.1": [
+        "p107",
+        "p110",
+        "p106",
+        "p109",
+        "p105"
+      ],
+      "retrieval_pool.broad.hand_protection.2": [
+        "p001",
+        "p003",
+        "p005",
+        "p007",
+        "p009"
+      ],
+      "retrieval_pool.broad.letter_box.1": [
+        "p083",
+        "p084",
+        "p048",
+        "p020",
+        "p021"
+      ],
+      "retrieval_pool.broad.letter_box.2": [
+        "p088"
+      ],
+      "retrieval_pool.broad.marking_tools.1": [
+        "p088",
+        "p075",
+        "p057",
+        "p001",
+        "p002"
+      ],
+      "retrieval_pool.broad.marking_tools.2": [
+        "p068",
+        "p069",
+        "p070",
+        "p071",
+        "p072"
+      ],
+      "retrieval_pool.broad.paper_correction.1": [
+        "p095",
+        "p089",
+        "p091",
+        "p094",
+        "p090"
+      ],
+      "retrieval_pool.broad.paper_correction.2": [
+        "p071",
+        "p077",
+        "p078",
+        "p068",
+        "p069"
+      ],
+      "retrieval_pool.broad.paper_mailers.1": [
+        "p020",
+        "p021",
+        "p022",
+        "p013",
+        "p014"
+      ],
+      "retrieval_pool.broad.paper_mailers.2": [
+        "p023",
+        "p024",
+        "p017",
+        "p018",
+        "p019"
+      ],
+      "retrieval_pool.broad.presentation_notes.1": [],
+      "retrieval_pool.broad.presentation_notes.2": [
+        "p074",
+        "p072",
+        "p073",
+        "p035",
+        "p036"
+      ],
+      "retrieval_pool.broad.retail_labels.1": [
+        "p059",
+        "p057",
+        "p058",
+        "p051",
+        "p052"
+      ],
+      "retrieval_pool.broad.retail_labels.2": [
+        "p059",
+        "p056",
+        "p055",
+        "p058"
+      ],
+      "retrieval_pool.broad.vinyl_gloves.1": [
+        "p025",
+        "p027",
+        "p029",
+        "p031",
+        "p107"
+      ],
+      "retrieval_pool.broad.vinyl_gloves.2": [
+        "p105",
+        "p108",
+        "p107",
+        "p110",
+        "p106"
+      ],
+      "retrieval_pool.exclusion.address_labels_eight.1": [
+        "p054",
+        "p085",
+        "p086",
+        "p061",
+        "p066"
+      ],
+      "retrieval_pool.exclusion.address_labels_eight.2": [
+        "p053",
+        "p054",
+        "p056",
+        "p055",
+        "p062"
+      ],
+      "retrieval_pool.exclusion.board_envelope_a3.1": [
+        "p022",
+        "p021",
+        "p020",
+        "p081",
+        "p083"
+      ],
+      "retrieval_pool.exclusion.board_envelope_a3.2": [
+        "p022",
+        "p021",
+        "p062",
+        "p020",
+        "p087"
+      ],
+      "retrieval_pool.exclusion.brown_poly_tape.1": [
+        "p026",
+        "p025",
+        "p028",
+        "p027",
+        "p036"
+      ],
+      "retrieval_pool.exclusion.brown_poly_tape.2": [
+        "p025",
+        "p026",
+        "p027",
+        "p035",
+        "p029"
+      ],
+      "retrieval_pool.exclusion.bubble_mailer_medium.1": [
+        "p015",
+        "p016",
+        "p013",
+        "p014",
+        "p037"
+      ],
+      "retrieval_pool.exclusion.bubble_mailer_medium.2": [
+        "p016",
+        "p013",
+        "p014",
+        "p015",
+        "p023"
+      ],
+      "retrieval_pool.exclusion.clear_wide_poly_tape.1": [
+        "p032",
+        "p031",
+        "p030",
+        "p029",
+        "p028"
+      ],
+      "retrieval_pool.exclusion.clear_wide_poly_tape.2": [
+        "p029",
+        "p030",
+        "p031",
+        "p032",
+        "p105"
+      ],
+      "retrieval_pool.exclusion.cling_film.1": [
+        "p050",
+        "p048",
+        "p046",
+        "p047",
+        "p079"
+      ],
+      "retrieval_pool.exclusion.cling_film.2": [
+        "p047",
+        "p046",
+        "p049",
+        "p080",
+        "p050"
+      ],
+      "retrieval_pool.exclusion.double_wall_large.1": [
+        "p007",
+        "p008",
+        "p001",
+        "p003",
+        "p005"
+      ],
+      "retrieval_pool.exclusion.double_wall_large.2": [
+        "p007",
+        "p008",
+        "p001",
+        "p002",
+        "p003"
+      ],
+      "retrieval_pool.exclusion.double_wall_mid.1": [
+        "p003",
+        "p004",
+        "p001",
+        "p005",
+        "p007"
+      ],
+      "retrieval_pool.exclusion.double_wall_mid.2": [
+        "p003",
+        "p004",
+        "p001",
+        "p002",
+        "p005"
+      ],
+      "retrieval_pool.exclusion.double_wall_oversize.1": [
+        "p011",
+        "p012",
+        "p001",
+        "p003",
+        "p005"
+      ],
+      "retrieval_pool.exclusion.double_wall_oversize.2": [
+        "p011",
+        "p012",
+        "p001",
+        "p003",
+        "p005"
+      ],
+      "retrieval_pool.exclusion.narrow_kraft_tape.1": [
+        "p033",
+        "p034",
+        "p025",
+        "p026",
+        "p029"
+      ],
+      "retrieval_pool.exclusion.narrow_kraft_tape.2": [
+        "p034",
+        "p033",
+        "p039",
+        "p013",
+        "p014"
+      ],
+      "retrieval_pool.exclusion.poly_mailer_xl.1": [
+        "p018",
+        "p019",
+        "p017"
+      ],
+      "retrieval_pool.exclusion.poly_mailer_xl.2": [
+        "p017",
+        "p018",
+        "p019",
+        "p038",
+        "p023"
+      ],
+      "retrieval_pool.exclusion.shredded_paper.1": [
+        "p041",
+        "p045",
+        "p042",
+        "p039",
+        "p040"
+      ],
+      "retrieval_pool.exclusion.shredded_paper.2": [
+        "p045",
+        "p044",
+        "p041",
+        "p042",
+        "p061"
+      ],
+      "retrieval_pool.multi.archive_transfer.1": [
+        "p088",
+        "p084",
+        "p083",
+        "p090",
+        "p056"
+      ],
+      "retrieval_pool.multi.archive_transfer.2": [
+        "p084",
+        "p088",
+        "p096",
+        "p082",
+        "p057"
+      ],
+      "retrieval_pool.multi.cleaning_cart.1": [
+        "p100",
+        "p103",
+        "p107",
+        "p110",
+        "p106"
+      ],
+      "retrieval_pool.multi.cleaning_cart.2": [
+        "p103",
+        "p100",
+        "p107",
+        "p110",
+        "p106"
+      ],
+      "retrieval_pool.multi.incoming_shipments.1": [
+        "p057",
+        "p096",
+        "p094",
+        "p084",
+        "p089"
+      ],
+      "retrieval_pool.multi.incoming_shipments.2": [
+        "p094",
+        "p067",
+        "p056",
+        "p055",
+        "p060"
+      ],
+      "retrieval_pool.multi.poster_mail.1": [
+        "p022",
+        "p053",
+        "p054",
+        "p020",
+        "p021"
+      ],
+      "retrieval_pool.multi.poster_mail.2": [
+        "p022",
+        "p056",
+        "p020",
+        "p021",
+        "p062"
+      ],
+      "retrieval_pool.multi.project_table.1": [
+        "p095",
+        "p074",
+        "p092",
+        "p093",
+        "p097"
+      ],
+      "retrieval_pool.multi.project_table.2": [
+        "p095",
+        "p092",
+        "p075",
+        "p099",
+        "p074"
+      ],
+      "retrieval_pool.multi.retail_counter.1": [
+        "p059",
+        "p072",
+        "p073",
+        "p095",
+        "p058"
+      ],
+      "retrieval_pool.multi.retail_counter.2": [
+        "p059",
+        "p058",
+        "p068",
+        "p069",
+        "p070"
+      ]
+    },
+    "rankings_sha256": "ad267ec58b94bd63adf2152dac25c5c0dba44ae6fe98e6551ae4afa0cff52959",
+    "scores": {
+      "retrieval_pool.broad.clear_desk.1": 0,
+      "retrieval_pool.broad.clear_desk.2": 1,
+      "retrieval_pool.broad.closeout_station.1": 1,
+      "retrieval_pool.broad.closeout_station.2": 1,
+      "retrieval_pool.broad.desktop_fastening.1": 1,
+      "retrieval_pool.broad.desktop_fastening.2": 0,
+      "retrieval_pool.broad.desktop_tape.1": 0,
+      "retrieval_pool.broad.desktop_tape.2": 1,
+      "retrieval_pool.broad.hand_protection.1": 1,
+      "retrieval_pool.broad.hand_protection.2": 0,
+      "retrieval_pool.broad.letter_box.1": 1,
+      "retrieval_pool.broad.letter_box.2": 1,
+      "retrieval_pool.broad.marking_tools.1": 0,
+      "retrieval_pool.broad.marking_tools.2": 1,
+      "retrieval_pool.broad.paper_correction.1": 0,
+      "retrieval_pool.broad.paper_correction.2": 1,
+      "retrieval_pool.broad.paper_mailers.1": 0,
+      "retrieval_pool.broad.paper_mailers.2": 1,
+      "retrieval_pool.broad.presentation_notes.1": 0,
+      "retrieval_pool.broad.presentation_notes.2": 0,
+      "retrieval_pool.broad.retail_labels.1": 1,
+      "retrieval_pool.broad.retail_labels.2": 1,
+      "retrieval_pool.broad.vinyl_gloves.1": 0,
+      "retrieval_pool.broad.vinyl_gloves.2": 1,
+      "retrieval_pool.exclusion.address_labels_eight.1": 1,
+      "retrieval_pool.exclusion.address_labels_eight.2": 0,
+      "retrieval_pool.exclusion.board_envelope_a3.1": 0,
+      "retrieval_pool.exclusion.board_envelope_a3.2": 0,
+      "retrieval_pool.exclusion.brown_poly_tape.1": 0,
+      "retrieval_pool.exclusion.brown_poly_tape.2": 0,
+      "retrieval_pool.exclusion.bubble_mailer_medium.1": 0,
+      "retrieval_pool.exclusion.bubble_mailer_medium.2": 0,
+      "retrieval_pool.exclusion.clear_wide_poly_tape.1": 0,
+      "retrieval_pool.exclusion.clear_wide_poly_tape.2": 0,
+      "retrieval_pool.exclusion.cling_film.1": 0,
+      "retrieval_pool.exclusion.cling_film.2": 0,
+      "retrieval_pool.exclusion.double_wall_large.1": 0,
+      "retrieval_pool.exclusion.double_wall_large.2": 0,
+      "retrieval_pool.exclusion.double_wall_mid.1": 0,
+      "retrieval_pool.exclusion.double_wall_mid.2": 0,
+      "retrieval_pool.exclusion.double_wall_oversize.1": 0,
+      "retrieval_pool.exclusion.double_wall_oversize.2": 0,
+      "retrieval_pool.exclusion.narrow_kraft_tape.1": 0,
+      "retrieval_pool.exclusion.narrow_kraft_tape.2": 0,
+      "retrieval_pool.exclusion.poly_mailer_xl.1": 0,
+      "retrieval_pool.exclusion.poly_mailer_xl.2": 0,
+      "retrieval_pool.exclusion.shredded_paper.1": 0,
+      "retrieval_pool.exclusion.shredded_paper.2": 0,
+      "retrieval_pool.multi.archive_transfer.1": 1,
+      "retrieval_pool.multi.archive_transfer.2": 1,
+      "retrieval_pool.multi.cleaning_cart.1": 1,
+      "retrieval_pool.multi.cleaning_cart.2": 1,
+      "retrieval_pool.multi.incoming_shipments.1": 1,
+      "retrieval_pool.multi.incoming_shipments.2": 0,
+      "retrieval_pool.multi.poster_mail.1": 1,
+      "retrieval_pool.multi.poster_mail.2": 1,
+      "retrieval_pool.multi.project_table.1": 1,
+      "retrieval_pool.multi.project_table.2": 1,
+      "retrieval_pool.multi.retail_counter.1": 1,
+      "retrieval_pool.multi.retail_counter.2": 1
+    },
+    "sha": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1"
+  },
+  "c3f30620395e9a5bb1f2d93bc83fc10b32b41dad94c0755be67d7fa31811d529": {
+    "forbidden_hits": 26,
+    "rankings": {
+      "retrieval_pool.broad.clear_desk.1": [
+        "p020",
+        "p021",
+        "p022",
+        "p083"
+      ],
+      "retrieval_pool.broad.clear_desk.2": [
+        "p100",
+        "p103",
+        "p044",
+        "p068",
+        "p069"
+      ],
+      "retrieval_pool.broad.closeout_station.1": [
+        "p094",
+        "p090",
+        "p096",
+        "p089",
+        "p091"
+      ],
+      "retrieval_pool.broad.closeout_station.2": [
+        "p094",
+        "p096",
+        "p101",
+        "p090",
+        "p046"
+      ],
+      "retrieval_pool.broad.desktop_fastening.1": [
+        "p092",
+        "p096",
+        "p057",
+        "p013",
+        "p014"
+      ],
+      "retrieval_pool.broad.desktop_fastening.2": [
+        "p083",
+        "p057",
+        "p060",
+        "p092",
+        "p048"
+      ],
+      "retrieval_pool.broad.desktop_tape.1": [
+        "p095",
+        "p092",
+        "p049",
+        "p040",
+        "p037"
+      ],
+      "retrieval_pool.broad.desktop_tape.2": [
+        "p098",
+        "p097",
+        "p092",
+        "p025",
+        "p026"
+      ],
+      "retrieval_pool.broad.hand_protection.1": [
+        "p107",
+        "p110",
+        "p106",
+        "p109",
+        "p105"
+      ],
+      "retrieval_pool.broad.hand_protection.2": [
+        "p001",
+        "p003",
+        "p005",
+        "p007",
+        "p009"
+      ],
+      "retrieval_pool.broad.letter_box.1": [
+        "p083",
+        "p084",
+        "p048",
+        "p020",
+        "p021"
+      ],
+      "retrieval_pool.broad.letter_box.2": [
+        "p088"
+      ],
+      "retrieval_pool.broad.marking_tools.1": [
+        "p088",
+        "p075",
+        "p057",
+        "p001",
+        "p002"
+      ],
+      "retrieval_pool.broad.marking_tools.2": [
+        "p068",
+        "p069",
+        "p070",
+        "p071",
+        "p072"
+      ],
+      "retrieval_pool.broad.paper_correction.1": [
+        "p095",
+        "p089",
+        "p091",
+        "p094",
+        "p090"
+      ],
+      "retrieval_pool.broad.paper_correction.2": [
+        "p071",
+        "p077",
+        "p078",
+        "p068",
+        "p069"
+      ],
+      "retrieval_pool.broad.paper_mailers.1": [
+        "p020",
+        "p021",
+        "p022",
+        "p013",
+        "p014"
+      ],
+      "retrieval_pool.broad.paper_mailers.2": [
+        "p023",
+        "p024",
+        "p017",
+        "p018",
+        "p019"
+      ],
+      "retrieval_pool.broad.presentation_notes.1": [],
+      "retrieval_pool.broad.presentation_notes.2": [
+        "p074",
+        "p072",
+        "p073",
+        "p035",
+        "p036"
+      ],
+      "retrieval_pool.broad.retail_labels.1": [
+        "p059",
+        "p057",
+        "p058",
+        "p051",
+        "p052"
+      ],
+      "retrieval_pool.broad.retail_labels.2": [
+        "p059",
+        "p056",
+        "p055",
+        "p058"
+      ],
+      "retrieval_pool.broad.vinyl_gloves.1": [
+        "p025",
+        "p027",
+        "p029",
+        "p031",
+        "p107"
+      ],
+      "retrieval_pool.broad.vinyl_gloves.2": [
+        "p105",
+        "p108",
+        "p107",
+        "p110",
+        "p106"
+      ],
+      "retrieval_pool.exclusion.address_labels_eight.1": [
+        "p054",
+        "p085",
+        "p086",
+        "p061",
+        "p066"
+      ],
+      "retrieval_pool.exclusion.address_labels_eight.2": [
+        "p053",
+        "p054",
+        "p056",
+        "p055",
+        "p062"
+      ],
+      "retrieval_pool.exclusion.board_envelope_a3.1": [
+        "p022",
+        "p021",
+        "p020",
+        "p081",
+        "p083"
+      ],
+      "retrieval_pool.exclusion.board_envelope_a3.2": [
+        "p022",
+        "p021",
+        "p062",
+        "p020",
+        "p087"
+      ],
+      "retrieval_pool.exclusion.brown_poly_tape.1": [
+        "p026",
+        "p025",
+        "p028",
+        "p027",
+        "p036"
+      ],
+      "retrieval_pool.exclusion.brown_poly_tape.2": [
+        "p025",
+        "p026",
+        "p027",
+        "p035",
+        "p029"
+      ],
+      "retrieval_pool.exclusion.bubble_mailer_medium.1": [
+        "p015",
+        "p016",
+        "p013",
+        "p014",
+        "p037"
+      ],
+      "retrieval_pool.exclusion.bubble_mailer_medium.2": [
+        "p016",
+        "p013",
+        "p014",
+        "p015",
+        "p023"
+      ],
+      "retrieval_pool.exclusion.clear_wide_poly_tape.1": [
+        "p032",
+        "p031",
+        "p030",
+        "p029",
+        "p028"
+      ],
+      "retrieval_pool.exclusion.clear_wide_poly_tape.2": [
+        "p029",
+        "p030",
+        "p031",
+        "p032",
+        "p105"
+      ],
+      "retrieval_pool.exclusion.cling_film.1": [
+        "p050",
+        "p048",
+        "p046",
+        "p047",
+        "p079"
+      ],
+      "retrieval_pool.exclusion.cling_film.2": [
+        "p047",
+        "p046",
+        "p049",
+        "p080",
+        "p050"
+      ],
+      "retrieval_pool.exclusion.double_wall_large.1": [
+        "p007",
+        "p008",
+        "p001",
+        "p003",
+        "p005"
+      ],
+      "retrieval_pool.exclusion.double_wall_large.2": [
+        "p007",
+        "p008",
+        "p001",
+        "p002",
+        "p003"
+      ],
+      "retrieval_pool.exclusion.double_wall_mid.1": [
+        "p003",
+        "p004",
+        "p001",
+        "p005",
+        "p007"
+      ],
+      "retrieval_pool.exclusion.double_wall_mid.2": [
+        "p003",
+        "p004",
+        "p001",
+        "p002",
+        "p005"
+      ],
+      "retrieval_pool.exclusion.double_wall_oversize.1": [
+        "p011",
+        "p012",
+        "p001",
+        "p003",
+        "p005"
+      ],
+      "retrieval_pool.exclusion.double_wall_oversize.2": [
+        "p011",
+        "p012",
+        "p001",
+        "p003",
+        "p005"
+      ],
+      "retrieval_pool.exclusion.narrow_kraft_tape.1": [
+        "p033",
+        "p034",
+        "p025",
+        "p026",
+        "p029"
+      ],
+      "retrieval_pool.exclusion.narrow_kraft_tape.2": [
+        "p034",
+        "p033",
+        "p039",
+        "p013",
+        "p014"
+      ],
+      "retrieval_pool.exclusion.poly_mailer_xl.1": [
+        "p018",
+        "p019",
+        "p017"
+      ],
+      "retrieval_pool.exclusion.poly_mailer_xl.2": [
+        "p017",
+        "p018",
+        "p019",
+        "p038",
+        "p023"
+      ],
+      "retrieval_pool.exclusion.shredded_paper.1": [
+        "p041",
+        "p045",
+        "p042",
+        "p039",
+        "p040"
+      ],
+      "retrieval_pool.exclusion.shredded_paper.2": [
+        "p045",
+        "p044",
+        "p041",
+        "p042",
+        "p061"
+      ],
+      "retrieval_pool.multi.archive_transfer.1": [
+        "p088",
+        "p084",
+        "p083",
+        "p090",
+        "p056"
+      ],
+      "retrieval_pool.multi.archive_transfer.2": [
+        "p084",
+        "p088",
+        "p096",
+        "p082",
+        "p057"
+      ],
+      "retrieval_pool.multi.cleaning_cart.1": [
+        "p100",
+        "p103",
+        "p107",
+        "p110",
+        "p106"
+      ],
+      "retrieval_pool.multi.cleaning_cart.2": [
+        "p103",
+        "p100",
+        "p107",
+        "p110",
+        "p106"
+      ],
+      "retrieval_pool.multi.incoming_shipments.1": [
+        "p057",
+        "p096",
+        "p094",
+        "p084",
+        "p089"
+      ],
+      "retrieval_pool.multi.incoming_shipments.2": [
+        "p094",
+        "p067",
+        "p056",
+        "p055",
+        "p060"
+      ],
+      "retrieval_pool.multi.poster_mail.1": [
+        "p022",
+        "p053",
+        "p054",
+        "p020",
+        "p021"
+      ],
+      "retrieval_pool.multi.poster_mail.2": [
+        "p022",
+        "p056",
+        "p020",
+        "p021",
+        "p062"
+      ],
+      "retrieval_pool.multi.project_table.1": [
+        "p095",
+        "p074",
+        "p092",
+        "p093",
+        "p097"
+      ],
+      "retrieval_pool.multi.project_table.2": [
+        "p095",
+        "p092",
+        "p075",
+        "p099",
+        "p074"
+      ],
+      "retrieval_pool.multi.retail_counter.1": [
+        "p059",
+        "p072",
+        "p073",
+        "p095",
+        "p058"
+      ],
+      "retrieval_pool.multi.retail_counter.2": [
+        "p059",
+        "p058",
+        "p068",
+        "p069",
+        "p070"
+      ]
+    },
+    "rankings_sha256": "ad267ec58b94bd63adf2152dac25c5c0dba44ae6fe98e6551ae4afa0cff52959",
+    "scores": {
+      "retrieval_pool.broad.clear_desk.1": 0,
+      "retrieval_pool.broad.clear_desk.2": 1,
+      "retrieval_pool.broad.closeout_station.1": 1,
+      "retrieval_pool.broad.closeout_station.2": 1,
+      "retrieval_pool.broad.desktop_fastening.1": 1,
+      "retrieval_pool.broad.desktop_fastening.2": 0,
+      "retrieval_pool.broad.desktop_tape.1": 0,
+      "retrieval_pool.broad.desktop_tape.2": 1,
+      "retrieval_pool.broad.hand_protection.1": 1,
+      "retrieval_pool.broad.hand_protection.2": 0,
+      "retrieval_pool.broad.letter_box.1": 1,
+      "retrieval_pool.broad.letter_box.2": 1,
+      "retrieval_pool.broad.marking_tools.1": 0,
+      "retrieval_pool.broad.marking_tools.2": 1,
+      "retrieval_pool.broad.paper_correction.1": 0,
+      "retrieval_pool.broad.paper_correction.2": 1,
+      "retrieval_pool.broad.paper_mailers.1": 0,
+      "retrieval_pool.broad.paper_mailers.2": 1,
+      "retrieval_pool.broad.presentation_notes.1": 0,
+      "retrieval_pool.broad.presentation_notes.2": 0,
+      "retrieval_pool.broad.retail_labels.1": 1,
+      "retrieval_pool.broad.retail_labels.2": 1,
+      "retrieval_pool.broad.vinyl_gloves.1": 0,
+      "retrieval_pool.broad.vinyl_gloves.2": 1,
+      "retrieval_pool.exclusion.address_labels_eight.1": 1,
+      "retrieval_pool.exclusion.address_labels_eight.2": 0,
+      "retrieval_pool.exclusion.board_envelope_a3.1": 0,
+      "retrieval_pool.exclusion.board_envelope_a3.2": 0,
+      "retrieval_pool.exclusion.brown_poly_tape.1": 0,
+      "retrieval_pool.exclusion.brown_poly_tape.2": 0,
+      "retrieval_pool.exclusion.bubble_mailer_medium.1": 0,
+      "retrieval_pool.exclusion.bubble_mailer_medium.2": 0,
+      "retrieval_pool.exclusion.clear_wide_poly_tape.1": 0,
+      "retrieval_pool.exclusion.clear_wide_poly_tape.2": 0,
+      "retrieval_pool.exclusion.cling_film.1": 0,
+      "retrieval_pool.exclusion.cling_film.2": 0,
+      "retrieval_pool.exclusion.double_wall_large.1": 0,
+      "retrieval_pool.exclusion.double_wall_large.2": 0,
+      "retrieval_pool.exclusion.double_wall_mid.1": 0,
+      "retrieval_pool.exclusion.double_wall_mid.2": 0,
+      "retrieval_pool.exclusion.double_wall_oversize.1": 0,
+      "retrieval_pool.exclusion.double_wall_oversize.2": 0,
+      "retrieval_pool.exclusion.narrow_kraft_tape.1": 0,
+      "retrieval_pool.exclusion.narrow_kraft_tape.2": 0,
+      "retrieval_pool.exclusion.poly_mailer_xl.1": 0,
+      "retrieval_pool.exclusion.poly_mailer_xl.2": 0,
+      "retrieval_pool.exclusion.shredded_paper.1": 0,
+      "retrieval_pool.exclusion.shredded_paper.2": 0,
+      "retrieval_pool.multi.archive_transfer.1": 1,
+      "retrieval_pool.multi.archive_transfer.2": 1,
+      "retrieval_pool.multi.cleaning_cart.1": 1,
+      "retrieval_pool.multi.cleaning_cart.2": 1,
+      "retrieval_pool.multi.incoming_shipments.1": 1,
+      "retrieval_pool.multi.incoming_shipments.2": 0,
+      "retrieval_pool.multi.poster_mail.1": 1,
+      "retrieval_pool.multi.poster_mail.2": 1,
+      "retrieval_pool.multi.project_table.1": 1,
+      "retrieval_pool.multi.project_table.2": 1,
+      "retrieval_pool.multi.retail_counter.1": 1,
+      "retrieval_pool.multi.retail_counter.2": 1
+    },
+    "sha": "c3f30620395e9a5bb1f2d93bc83fc10b32b41dad94c0755be67d7fa31811d529"
+  },
+  "d961fc74694998765db8a10e96f31b77dc243dee16c3c24c8735541e25b6e332": {
+    "forbidden_hits": 8,
+    "rankings": {
+      "retrieval_pool.broad.clear_desk.1": [
+        "p020",
+        "p021",
+        "p022",
+        "p083"
+      ],
+      "retrieval_pool.broad.clear_desk.2": [
+        "p100",
+        "p103",
+        "p044",
+        "p068",
+        "p069"
+      ],
+      "retrieval_pool.broad.closeout_station.1": [
+        "p094",
+        "p090",
+        "p096",
+        "p089",
+        "p091"
+      ],
+      "retrieval_pool.broad.closeout_station.2": [
+        "p094",
+        "p096",
+        "p101",
+        "p090",
+        "p046"
+      ],
+      "retrieval_pool.broad.desktop_fastening.1": [
+        "p092",
+        "p096",
+        "p057",
+        "p013",
+        "p014"
+      ],
+      "retrieval_pool.broad.desktop_fastening.2": [
+        "p083",
+        "p057",
+        "p060",
+        "p092",
+        "p048"
+      ],
+      "retrieval_pool.broad.desktop_tape.1": [
+        "p095",
+        "p092",
+        "p049",
+        "p040",
+        "p037"
+      ],
+      "retrieval_pool.broad.desktop_tape.2": [
+        "p098",
+        "p097",
+        "p092",
+        "p025",
+        "p026"
+      ],
+      "retrieval_pool.broad.hand_protection.1": [
+        "p107",
+        "p110",
+        "p106",
+        "p109",
+        "p105"
+      ],
+      "retrieval_pool.broad.hand_protection.2": [
+        "p001",
+        "p003",
+        "p005",
+        "p007",
+        "p009"
+      ],
+      "retrieval_pool.broad.letter_box.1": [
+        "p083",
+        "p084",
+        "p048",
+        "p020",
+        "p021"
+      ],
+      "retrieval_pool.broad.letter_box.2": [
+        "p088"
+      ],
+      "retrieval_pool.broad.marking_tools.1": [
+        "p088",
+        "p075",
+        "p057",
+        "p001",
+        "p002"
+      ],
+      "retrieval_pool.broad.marking_tools.2": [
+        "p068",
+        "p069",
+        "p070",
+        "p071",
+        "p072"
+      ],
+      "retrieval_pool.broad.paper_correction.1": [
+        "p095",
+        "p077",
+        "p078",
+        "p068",
+        "p069"
+      ],
+      "retrieval_pool.broad.paper_correction.2": [
+        "p077",
+        "p078"
+      ],
+      "retrieval_pool.broad.paper_mailers.1": [
+        "p020",
+        "p021",
+        "p022",
+        "p013",
+        "p014"
+      ],
+      "retrieval_pool.broad.paper_mailers.2": [
+        "p023",
+        "p024"
+      ],
+      "retrieval_pool.broad.presentation_notes.1": [],
+      "retrieval_pool.broad.presentation_notes.2": [
+        "p074",
+        "p072",
+        "p073",
+        "p035",
+        "p036"
+      ],
+      "retrieval_pool.broad.retail_labels.1": [
+        "p059",
+        "p057",
+        "p058",
+        "p051",
+        "p052"
+      ],
+      "retrieval_pool.broad.retail_labels.2": [
+        "p059",
+        "p056",
+        "p055",
+        "p058"
+      ],
+      "retrieval_pool.broad.vinyl_gloves.1": [
+        "p107",
+        "p110",
+        "p106",
+        "p109",
+        "p025"
+      ],
+      "retrieval_pool.broad.vinyl_gloves.2": [
+        "p105",
+        "p108",
+        "p107",
+        "p110",
+        "p106"
+      ],
+      "retrieval_pool.exclusion.address_labels_eight.1": [
+        "p054",
+        "p085",
+        "p086",
+        "p061",
+        "p066"
+      ],
+      "retrieval_pool.exclusion.address_labels_eight.2": [
+        "p054",
+        "p056",
+        "p055",
+        "p062"
+      ],
+      "retrieval_pool.exclusion.board_envelope_a3.1": [
+        "p022",
+        "p020"
+      ],
+      "retrieval_pool.exclusion.board_envelope_a3.2": [
+        "p022",
+        "p062",
+        "p020"
+      ],
+      "retrieval_pool.exclusion.brown_poly_tape.1": [
+        "p026",
+        "p028",
+        "p030"
+      ],
+      "retrieval_pool.exclusion.brown_poly_tape.2": [
+        "p026"
+      ],
+      "retrieval_pool.exclusion.bubble_mailer_medium.1": [
+        "p015",
+        "p013",
+        "p014",
+        "p037"
+      ],
+      "retrieval_pool.exclusion.bubble_mailer_medium.2": [
+        "p013",
+        "p014",
+        "p015",
+        "p023"
+      ],
+      "retrieval_pool.exclusion.clear_wide_poly_tape.1": [
+        "p032",
+        "p030",
+        "p028"
+      ],
+      "retrieval_pool.exclusion.clear_wide_poly_tape.2": [
+        "p029",
+        "p030",
+        "p031",
+        "p032"
+      ],
+      "retrieval_pool.exclusion.cling_film.1": [
+        "p050",
+        "p079"
+      ],
+      "retrieval_pool.exclusion.cling_film.2": [
+        "p047",
+        "p046",
+        "p049",
+        "p080",
+        "p050"
+      ],
+      "retrieval_pool.exclusion.double_wall_large.1": [
+        "p008"
+      ],
+      "retrieval_pool.exclusion.double_wall_large.2": [
+        "p007",
+        "p008",
+        "p001",
+        "p002",
+        "p003"
+      ],
+      "retrieval_pool.exclusion.double_wall_mid.1": [
+        "p004"
+      ],
+      "retrieval_pool.exclusion.double_wall_mid.2": [
+        "p003",
+        "p004",
+        "p001",
+        "p002",
+        "p005"
+      ],
+      "retrieval_pool.exclusion.double_wall_oversize.1": [
+        "p012"
+      ],
+      "retrieval_pool.exclusion.double_wall_oversize.2": [
+        "p011",
+        "p012",
+        "p001",
+        "p003",
+        "p005"
+      ],
+      "retrieval_pool.exclusion.narrow_kraft_tape.1": [
+        "p033",
+        "p025",
+        "p026",
+        "p029"
+      ],
+      "retrieval_pool.exclusion.narrow_kraft_tape.2": [
+        "p033",
+        "p039",
+        "p013",
+        "p014"
+      ],
+      "retrieval_pool.exclusion.poly_mailer_xl.1": [
+        "p019",
+        "p017",
+        "p023",
+        "p024"
+      ],
+      "retrieval_pool.exclusion.poly_mailer_xl.2": [
+        "p017",
+        "p038"
+      ],
+      "retrieval_pool.exclusion.shredded_paper.1": [
+        "p045",
+        "p040"
+      ],
+      "retrieval_pool.exclusion.shredded_paper.2": [
+        "p045",
+        "p041",
+        "p042",
+        "p061"
+      ],
+      "retrieval_pool.multi.archive_transfer.1": [
+        "p088",
+        "p084",
+        "p083",
+        "p090",
+        "p056"
+      ],
+      "retrieval_pool.multi.archive_transfer.2": [
+        "p084",
+        "p088",
+        "p096",
+        "p082",
+        "p057"
+      ],
+      "retrieval_pool.multi.cleaning_cart.1": [
+        "p100",
+        "p103",
+        "p107",
+        "p110",
+        "p106"
+      ],
+      "retrieval_pool.multi.cleaning_cart.2": [
+        "p103",
+        "p100",
+        "p107",
+        "p110",
+        "p106"
+      ],
+      "retrieval_pool.multi.incoming_shipments.1": [
+        "p057",
+        "p096",
+        "p094",
+        "p084",
+        "p089"
+      ],
+      "retrieval_pool.multi.incoming_shipments.2": [
+        "p094",
+        "p067",
+        "p056",
+        "p055",
+        "p060"
+      ],
+      "retrieval_pool.multi.poster_mail.1": [
+        "p022",
+        "p053",
+        "p054",
+        "p020",
+        "p021"
+      ],
+      "retrieval_pool.multi.poster_mail.2": [
+        "p022",
+        "p017",
+        "p018",
+        "p019",
+        "p020"
+      ],
+      "retrieval_pool.multi.project_table.1": [
+        "p095",
+        "p074",
+        "p092",
+        "p093",
+        "p097"
+      ],
+      "retrieval_pool.multi.project_table.2": [
+        "p095",
+        "p092",
+        "p075",
+        "p099",
+        "p074"
+      ],
+      "retrieval_pool.multi.retail_counter.1": [
+        "p059",
+        "p072",
+        "p073",
+        "p095",
+        "p058"
+      ],
+      "retrieval_pool.multi.retail_counter.2": [
+        "p059",
+        "p058",
+        "p068",
+        "p069",
+        "p070"
+      ]
+    },
+    "rankings_sha256": "ae527f6689d3106f075e8ff15efc1176abbb4c0dc9ad621b7a9adcd1819dd52d",
+    "scores": {
+      "retrieval_pool.broad.clear_desk.1": 0,
+      "retrieval_pool.broad.clear_desk.2": 1,
+      "retrieval_pool.broad.closeout_station.1": 1,
+      "retrieval_pool.broad.closeout_station.2": 1,
+      "retrieval_pool.broad.desktop_fastening.1": 1,
+      "retrieval_pool.broad.desktop_fastening.2": 0,
+      "retrieval_pool.broad.desktop_tape.1": 0,
+      "retrieval_pool.broad.desktop_tape.2": 1,
+      "retrieval_pool.broad.hand_protection.1": 1,
+      "retrieval_pool.broad.hand_protection.2": 0,
+      "retrieval_pool.broad.letter_box.1": 1,
+      "retrieval_pool.broad.letter_box.2": 1,
+      "retrieval_pool.broad.marking_tools.1": 0,
+      "retrieval_pool.broad.marking_tools.2": 1,
+      "retrieval_pool.broad.paper_correction.1": 1,
+      "retrieval_pool.broad.paper_correction.2": 1,
+      "retrieval_pool.broad.paper_mailers.1": 0,
+      "retrieval_pool.broad.paper_mailers.2": 1,
+      "retrieval_pool.broad.presentation_notes.1": 0,
+      "retrieval_pool.broad.presentation_notes.2": 0,
+      "retrieval_pool.broad.retail_labels.1": 1,
+      "retrieval_pool.broad.retail_labels.2": 1,
+      "retrieval_pool.broad.vinyl_gloves.1": 0,
+      "retrieval_pool.broad.vinyl_gloves.2": 1,
+      "retrieval_pool.exclusion.address_labels_eight.1": 1,
+      "retrieval_pool.exclusion.address_labels_eight.2": 1,
+      "retrieval_pool.exclusion.board_envelope_a3.1": 1,
+      "retrieval_pool.exclusion.board_envelope_a3.2": 1,
+      "retrieval_pool.exclusion.brown_poly_tape.1": 1,
+      "retrieval_pool.exclusion.brown_poly_tape.2": 1,
+      "retrieval_pool.exclusion.bubble_mailer_medium.1": 1,
+      "retrieval_pool.exclusion.bubble_mailer_medium.2": 1,
+      "retrieval_pool.exclusion.clear_wide_poly_tape.1": 1,
+      "retrieval_pool.exclusion.clear_wide_poly_tape.2": 0,
+      "retrieval_pool.exclusion.cling_film.1": 1,
+      "retrieval_pool.exclusion.cling_film.2": 0,
+      "retrieval_pool.exclusion.double_wall_large.1": 1,
+      "retrieval_pool.exclusion.double_wall_large.2": 0,
+      "retrieval_pool.exclusion.double_wall_mid.1": 1,
+      "retrieval_pool.exclusion.double_wall_mid.2": 0,
+      "retrieval_pool.exclusion.double_wall_oversize.1": 1,
+      "retrieval_pool.exclusion.double_wall_oversize.2": 0,
+      "retrieval_pool.exclusion.narrow_kraft_tape.1": 1,
+      "retrieval_pool.exclusion.narrow_kraft_tape.2": 1,
+      "retrieval_pool.exclusion.poly_mailer_xl.1": 1,
+      "retrieval_pool.exclusion.poly_mailer_xl.2": 0,
+      "retrieval_pool.exclusion.shredded_paper.1": 1,
+      "retrieval_pool.exclusion.shredded_paper.2": 0,
+      "retrieval_pool.multi.archive_transfer.1": 1,
+      "retrieval_pool.multi.archive_transfer.2": 1,
+      "retrieval_pool.multi.cleaning_cart.1": 1,
+      "retrieval_pool.multi.cleaning_cart.2": 1,
+      "retrieval_pool.multi.incoming_shipments.1": 1,
+      "retrieval_pool.multi.incoming_shipments.2": 0,
+      "retrieval_pool.multi.poster_mail.1": 1,
+      "retrieval_pool.multi.poster_mail.2": 0,
+      "retrieval_pool.multi.project_table.1": 1,
+      "retrieval_pool.multi.project_table.2": 1,
+      "retrieval_pool.multi.retail_counter.1": 1,
+      "retrieval_pool.multi.retail_counter.2": 1
+    },
+    "sha": "d961fc74694998765db8a10e96f31b77dc243dee16c3c24c8735541e25b6e332"
+  },
+  "ebc0e2801f708a7950088c35268f107cc5f4d514c4e78ff1586969b98d52fbfe": {
+    "forbidden_hits": 13,
+    "rankings": {
+      "retrieval_pool.broad.clear_desk.1": [
+        "p020",
+        "p021",
+        "p022",
+        "p083"
+      ],
+      "retrieval_pool.broad.clear_desk.2": [
+        "p100",
+        "p103",
+        "p044",
+        "p068",
+        "p069"
+      ],
+      "retrieval_pool.broad.closeout_station.1": [
+        "p094",
+        "p090",
+        "p096",
+        "p089",
+        "p091"
+      ],
+      "retrieval_pool.broad.closeout_station.2": [
+        "p094",
+        "p096",
+        "p101",
+        "p090",
+        "p046"
+      ],
+      "retrieval_pool.broad.desktop_fastening.1": [
+        "p092",
+        "p096",
+        "p057",
+        "p013",
+        "p014"
+      ],
+      "retrieval_pool.broad.desktop_fastening.2": [
+        "p083",
+        "p057",
+        "p060",
+        "p092",
+        "p048"
+      ],
+      "retrieval_pool.broad.desktop_tape.1": [
+        "p095",
+        "p092",
+        "p049",
+        "p040",
+        "p037"
+      ],
+      "retrieval_pool.broad.desktop_tape.2": [
+        "p098",
+        "p097",
+        "p092",
+        "p025",
+        "p026"
+      ],
+      "retrieval_pool.broad.hand_protection.1": [
+        "p107",
+        "p110",
+        "p106",
+        "p109",
+        "p105"
+      ],
+      "retrieval_pool.broad.hand_protection.2": [
+        "p001",
+        "p003",
+        "p005",
+        "p007",
+        "p009"
+      ],
+      "retrieval_pool.broad.letter_box.1": [
+        "p083",
+        "p084",
+        "p048",
+        "p020",
+        "p021"
+      ],
+      "retrieval_pool.broad.letter_box.2": [
+        "p088"
+      ],
+      "retrieval_pool.broad.marking_tools.1": [
+        "p088",
+        "p075",
+        "p057",
+        "p001",
+        "p002"
+      ],
+      "retrieval_pool.broad.marking_tools.2": [
+        "p068",
+        "p069",
+        "p070",
+        "p071",
+        "p072"
+      ],
+      "retrieval_pool.broad.paper_correction.1": [
+        "p095",
+        "p089",
+        "p091",
+        "p094",
+        "p090"
+      ],
+      "retrieval_pool.broad.paper_correction.2": [
+        "p077",
+        "p078"
+      ],
+      "retrieval_pool.broad.paper_mailers.1": [
+        "p020",
+        "p021",
+        "p022",
+        "p013",
+        "p014"
+      ],
+      "retrieval_pool.broad.paper_mailers.2": [
+        "p023",
+        "p024"
+      ],
+      "retrieval_pool.broad.presentation_notes.1": [],
+      "retrieval_pool.broad.presentation_notes.2": [
+        "p074",
+        "p072",
+        "p073",
+        "p035",
+        "p036"
+      ],
+      "retrieval_pool.broad.retail_labels.1": [
+        "p059",
+        "p057",
+        "p058",
+        "p051",
+        "p052"
+      ],
+      "retrieval_pool.broad.retail_labels.2": [
+        "p059",
+        "p056",
+        "p055",
+        "p058"
+      ],
+      "retrieval_pool.broad.vinyl_gloves.1": [
+        "p025",
+        "p027",
+        "p029",
+        "p031",
+        "p107"
+      ],
+      "retrieval_pool.broad.vinyl_gloves.2": [
+        "p105",
+        "p108",
+        "p107",
+        "p110",
+        "p106"
+      ],
+      "retrieval_pool.exclusion.address_labels_eight.1": [
+        "p054",
+        "p085",
+        "p086",
+        "p061",
+        "p066"
+      ],
+      "retrieval_pool.exclusion.address_labels_eight.2": [
+        "p053",
+        "p054",
+        "p056",
+        "p055",
+        "p062"
+      ],
+      "retrieval_pool.exclusion.board_envelope_a3.1": [
+        "p022",
+        "p020"
+      ],
+      "retrieval_pool.exclusion.board_envelope_a3.2": [
+        "p022",
+        "p021",
+        "p062",
+        "p020",
+        "p087"
+      ],
+      "retrieval_pool.exclusion.brown_poly_tape.1": [
+        "p026",
+        "p028",
+        "p036"
+      ],
+      "retrieval_pool.exclusion.brown_poly_tape.2": [
+        "p026"
+      ],
+      "retrieval_pool.exclusion.bubble_mailer_medium.1": [
+        "p015",
+        "p013",
+        "p014",
+        "p037"
+      ],
+      "retrieval_pool.exclusion.bubble_mailer_medium.2": [
+        "p016",
+        "p013",
+        "p014",
+        "p015",
+        "p023"
+      ],
+      "retrieval_pool.exclusion.clear_wide_poly_tape.1": [
+        "p032",
+        "p030",
+        "p028"
+      ],
+      "retrieval_pool.exclusion.clear_wide_poly_tape.2": [
+        "p029",
+        "p030",
+        "p031",
+        "p032",
+        "p105"
+      ],
+      "retrieval_pool.exclusion.cling_film.1": [
+        "p050",
+        "p079"
+      ],
+      "retrieval_pool.exclusion.cling_film.2": [
+        "p047",
+        "p046",
+        "p049",
+        "p080",
+        "p050"
+      ],
+      "retrieval_pool.exclusion.double_wall_large.1": [
+        "p008"
+      ],
+      "retrieval_pool.exclusion.double_wall_large.2": [
+        "p007",
+        "p008",
+        "p001",
+        "p002",
+        "p003"
+      ],
+      "retrieval_pool.exclusion.double_wall_mid.1": [
+        "p004"
+      ],
+      "retrieval_pool.exclusion.double_wall_mid.2": [
+        "p003",
+        "p004",
+        "p001",
+        "p002",
+        "p005"
+      ],
+      "retrieval_pool.exclusion.double_wall_oversize.1": [
+        "p012"
+      ],
+      "retrieval_pool.exclusion.double_wall_oversize.2": [
+        "p011",
+        "p012",
+        "p001",
+        "p003",
+        "p005"
+      ],
+      "retrieval_pool.exclusion.narrow_kraft_tape.1": [
+        "p033",
+        "p025",
+        "p026",
+        "p029"
+      ],
+      "retrieval_pool.exclusion.narrow_kraft_tape.2": [
+        "p034",
+        "p033",
+        "p039",
+        "p013",
+        "p014"
+      ],
+      "retrieval_pool.exclusion.poly_mailer_xl.1": [
+        "p019",
+        "p017"
+      ],
+      "retrieval_pool.exclusion.poly_mailer_xl.2": [
+        "p017",
+        "p018",
+        "p019",
+        "p038",
+        "p023"
+      ],
+      "retrieval_pool.exclusion.shredded_paper.1": [
+        "p045",
+        "p040"
+      ],
+      "retrieval_pool.exclusion.shredded_paper.2": [
+        "p045",
+        "p044",
+        "p041",
+        "p042",
+        "p061"
+      ],
+      "retrieval_pool.multi.archive_transfer.1": [
+        "p088",
+        "p084",
+        "p083",
+        "p090",
+        "p056"
+      ],
+      "retrieval_pool.multi.archive_transfer.2": [
+        "p084",
+        "p088",
+        "p096",
+        "p082",
+        "p057"
+      ],
+      "retrieval_pool.multi.cleaning_cart.1": [
+        "p100",
+        "p103",
+        "p107",
+        "p110",
+        "p106"
+      ],
+      "retrieval_pool.multi.cleaning_cart.2": [
+        "p103",
+        "p100",
+        "p107",
+        "p110",
+        "p106"
+      ],
+      "retrieval_pool.multi.incoming_shipments.1": [
+        "p057",
+        "p096",
+        "p094",
+        "p084",
+        "p089"
+      ],
+      "retrieval_pool.multi.incoming_shipments.2": [
+        "p094",
+        "p067",
+        "p056",
+        "p055",
+        "p060"
+      ],
+      "retrieval_pool.multi.poster_mail.1": [
+        "p022",
+        "p053",
+        "p054",
+        "p020",
+        "p021"
+      ],
+      "retrieval_pool.multi.poster_mail.2": [
+        "p022",
+        "p056",
+        "p020",
+        "p021",
+        "p062"
+      ],
+      "retrieval_pool.multi.project_table.1": [
+        "p095",
+        "p074",
+        "p092",
+        "p093",
+        "p097"
+      ],
+      "retrieval_pool.multi.project_table.2": [
+        "p095",
+        "p092",
+        "p075",
+        "p099",
+        "p074"
+      ],
+      "retrieval_pool.multi.retail_counter.1": [
+        "p059",
+        "p072",
+        "p073",
+        "p095",
+        "p058"
+      ],
+      "retrieval_pool.multi.retail_counter.2": [
+        "p059",
+        "p058",
+        "p068",
+        "p069",
+        "p070"
+      ]
+    },
+    "rankings_sha256": "0250b3db9f88a8a013978d0cccb8ffa1c1de634d8984257eba18cca08b5619d7",
+    "scores": {
+      "retrieval_pool.broad.clear_desk.1": 0,
+      "retrieval_pool.broad.clear_desk.2": 1,
+      "retrieval_pool.broad.closeout_station.1": 1,
+      "retrieval_pool.broad.closeout_station.2": 1,
+      "retrieval_pool.broad.desktop_fastening.1": 1,
+      "retrieval_pool.broad.desktop_fastening.2": 0,
+      "retrieval_pool.broad.desktop_tape.1": 0,
+      "retrieval_pool.broad.desktop_tape.2": 1,
+      "retrieval_pool.broad.hand_protection.1": 1,
+      "retrieval_pool.broad.hand_protection.2": 0,
+      "retrieval_pool.broad.letter_box.1": 1,
+      "retrieval_pool.broad.letter_box.2": 1,
+      "retrieval_pool.broad.marking_tools.1": 0,
+      "retrieval_pool.broad.marking_tools.2": 1,
+      "retrieval_pool.broad.paper_correction.1": 0,
+      "retrieval_pool.broad.paper_correction.2": 1,
+      "retrieval_pool.broad.paper_mailers.1": 0,
+      "retrieval_pool.broad.paper_mailers.2": 1,
+      "retrieval_pool.broad.presentation_notes.1": 0,
+      "retrieval_pool.broad.presentation_notes.2": 0,
+      "retrieval_pool.broad.retail_labels.1": 1,
+      "retrieval_pool.broad.retail_labels.2": 1,
+      "retrieval_pool.broad.vinyl_gloves.1": 0,
+      "retrieval_pool.broad.vinyl_gloves.2": 1,
+      "retrieval_pool.exclusion.address_labels_eight.1": 1,
+      "retrieval_pool.exclusion.address_labels_eight.2": 0,
+      "retrieval_pool.exclusion.board_envelope_a3.1": 1,
+      "retrieval_pool.exclusion.board_envelope_a3.2": 0,
+      "retrieval_pool.exclusion.brown_poly_tape.1": 1,
+      "retrieval_pool.exclusion.brown_poly_tape.2": 1,
+      "retrieval_pool.exclusion.bubble_mailer_medium.1": 1,
+      "retrieval_pool.exclusion.bubble_mailer_medium.2": 0,
+      "retrieval_pool.exclusion.clear_wide_poly_tape.1": 1,
+      "retrieval_pool.exclusion.clear_wide_poly_tape.2": 0,
+      "retrieval_pool.exclusion.cling_film.1": 1,
+      "retrieval_pool.exclusion.cling_film.2": 0,
+      "retrieval_pool.exclusion.double_wall_large.1": 1,
+      "retrieval_pool.exclusion.double_wall_large.2": 0,
+      "retrieval_pool.exclusion.double_wall_mid.1": 1,
+      "retrieval_pool.exclusion.double_wall_mid.2": 0,
+      "retrieval_pool.exclusion.double_wall_oversize.1": 1,
+      "retrieval_pool.exclusion.double_wall_oversize.2": 0,
+      "retrieval_pool.exclusion.narrow_kraft_tape.1": 1,
+      "retrieval_pool.exclusion.narrow_kraft_tape.2": 0,
+      "retrieval_pool.exclusion.poly_mailer_xl.1": 1,
+      "retrieval_pool.exclusion.poly_mailer_xl.2": 0,
+      "retrieval_pool.exclusion.shredded_paper.1": 1,
+      "retrieval_pool.exclusion.shredded_paper.2": 0,
+      "retrieval_pool.multi.archive_transfer.1": 1,
+      "retrieval_pool.multi.archive_transfer.2": 1,
+      "retrieval_pool.multi.cleaning_cart.1": 1,
+      "retrieval_pool.multi.cleaning_cart.2": 1,
+      "retrieval_pool.multi.incoming_shipments.1": 1,
+      "retrieval_pool.multi.incoming_shipments.2": 0,
+      "retrieval_pool.multi.poster_mail.1": 1,
+      "retrieval_pool.multi.poster_mail.2": 1,
+      "retrieval_pool.multi.project_table.1": 1,
+      "retrieval_pool.multi.project_table.2": 1,
+      "retrieval_pool.multi.retail_counter.1": 1,
+      "retrieval_pool.multi.retail_counter.2": 1
+    },
+    "sha": "ebc0e2801f708a7950088c35268f107cc5f4d514c4e78ff1586969b98d52fbfe"
+  },
+  "ee20d39704aa933727094d80d89a94857b55affb491ea9f55937ab0ef6dc122f": {
+    "forbidden_hits": 8,
+    "rankings": {
+      "retrieval_pool.broad.clear_desk.1": [
+        "p068",
+        "p069",
+        "p020",
+        "p021",
+        "p025"
+      ],
+      "retrieval_pool.broad.clear_desk.2": [
+        "p103",
+        "p100",
+        "p044",
+        "p068",
+        "p069"
+      ],
+      "retrieval_pool.broad.closeout_station.1": [
+        "p025",
+        "p029",
+        "p094",
+        "p093",
+        "p085"
+      ],
+      "retrieval_pool.broad.closeout_station.2": [
+        "p094",
+        "p096",
+        "p101",
+        "p046",
+        "p047"
+      ],
+      "retrieval_pool.broad.desktop_fastening.1": [
+        "p068",
+        "p069",
+        "p092",
+        "p033",
+        "p034"
+      ],
+      "retrieval_pool.broad.desktop_fastening.2": [
+        "p083",
+        "p048",
+        "p060",
+        "p092",
+        "p057"
+      ],
+      "retrieval_pool.broad.desktop_tape.1": [
+        "p095",
+        "p092",
+        "p049",
+        "p040",
+        "p037"
+      ],
+      "retrieval_pool.broad.desktop_tape.2": [
+        "p098",
+        "p092",
+        "p097",
+        "p025",
+        "p026"
+      ],
+      "retrieval_pool.broad.hand_protection.1": [
+        "p107",
+        "p110",
+        "p106",
+        "p109",
+        "p105"
+      ],
+      "retrieval_pool.broad.hand_protection.2": [
+        "p001",
+        "p003",
+        "p093",
+        "p101",
+        "p046"
+      ],
+      "retrieval_pool.broad.letter_box.1": [
+        "p083",
+        "p084",
+        "p048",
+        "p020",
+        "p021"
+      ],
+      "retrieval_pool.broad.letter_box.2": [
+        "p088"
+      ],
+      "retrieval_pool.broad.marking_tools.1": [
+        "p088",
+        "p075",
+        "p057",
+        "p001",
+        "p002"
+      ],
+      "retrieval_pool.broad.marking_tools.2": [
+        "p068",
+        "p069",
+        "p070",
+        "p071",
+        "p072"
+      ],
+      "retrieval_pool.broad.paper_correction.1": [
+        "p095",
+        "p077",
+        "p078",
+        "p068",
+        "p069"
+      ],
+      "retrieval_pool.broad.paper_correction.2": [
+        "p077",
+        "p078"
+      ],
+      "retrieval_pool.broad.paper_mailers.1": [
+        "p013",
+        "p014",
+        "p015",
+        "p016",
+        "p020"
+      ],
+      "retrieval_pool.broad.paper_mailers.2": [
+        "p051",
+        "p052",
+        "p061"
+      ],
+      "retrieval_pool.broad.presentation_notes.1": [],
+      "retrieval_pool.broad.presentation_notes.2": [
+        "p074",
+        "p072",
+        "p035",
+        "p036",
+        "p075"
+      ],
+      "retrieval_pool.broad.retail_labels.1": [
+        "p059",
+        "p057",
+        "p058",
+        "p051",
+        "p052"
+      ],
+      "retrieval_pool.broad.retail_labels.2": [
+        "p058",
+        "p056",
+        "p055",
+        "p059"
+      ],
+      "retrieval_pool.broad.vinyl_gloves.1": [
+        "p107",
+        "p110",
+        "p025",
+        "p027",
+        "p029"
+      ],
+      "retrieval_pool.broad.vinyl_gloves.2": [
+        "p105",
+        "p108",
+        "p101",
+        "p046",
+        "p047"
+      ],
+      "retrieval_pool.exclusion.address_labels_eight.1": [
+        "p054",
+        "p051",
+        "p052",
+        "p085",
+        "p086"
+      ],
+      "retrieval_pool.exclusion.address_labels_eight.2": [
+        "p054",
+        "p062",
+        "p056",
+        "p055"
+      ],
+      "retrieval_pool.exclusion.board_envelope_a3.1": [
+        "p022",
+        "p062"
+      ],
+      "retrieval_pool.exclusion.board_envelope_a3.2": [
+        "p022",
+        "p062",
+        "p020"
+      ],
+      "retrieval_pool.exclusion.brown_poly_tape.1": [
+        "p026",
+        "p028",
+        "p030"
+      ],
+      "retrieval_pool.exclusion.brown_poly_tape.2": [
+        "p026"
+      ],
+      "retrieval_pool.exclusion.bubble_mailer_medium.1": [
+        "p015",
+        "p013",
+        "p014",
+        "p037"
+      ],
+      "retrieval_pool.exclusion.bubble_mailer_medium.2": [
+        "p107",
+        "p110",
+        "p033"
+      ],
+      "retrieval_pool.exclusion.clear_wide_poly_tape.1": [
+        "p032",
+        "p097",
+        "p086"
+      ],
+      "retrieval_pool.exclusion.clear_wide_poly_tape.2": [
+        "p029",
+        "p030",
+        "p031",
+        "p032"
+      ],
+      "retrieval_pool.exclusion.cling_film.1": [
+        "p050",
+        "p079",
+        "p080"
+      ],
+      "retrieval_pool.exclusion.cling_film.2": [
+        "p047",
+        "p046",
+        "p049",
+        "p080",
+        "p050"
+      ],
+      "retrieval_pool.exclusion.double_wall_large.1": [
+        "p008",
+        "p025",
+        "p029"
+      ],
+      "retrieval_pool.exclusion.double_wall_large.2": [
+        "p007",
+        "p008",
+        "p090",
+        "p001",
+        "p002"
+      ],
+      "retrieval_pool.exclusion.double_wall_mid.1": [
+        "p004",
+        "p025",
+        "p029",
+        "p098"
+      ],
+      "retrieval_pool.exclusion.double_wall_mid.2": [
+        "p003",
+        "p004",
+        "p001",
+        "p002",
+        "p005"
+      ],
+      "retrieval_pool.exclusion.double_wall_oversize.1": [
+        "p012"
+      ],
+      "retrieval_pool.exclusion.double_wall_oversize.2": [
+        "p011",
+        "p025",
+        "p029",
+        "p012",
+        "p001"
+      ],
+      "retrieval_pool.exclusion.narrow_kraft_tape.1": [
+        "p033",
+        "p013",
+        "p014"
+      ],
+      "retrieval_pool.exclusion.narrow_kraft_tape.2": [
+        "p033",
+        "p039",
+        "p013",
+        "p014"
+      ],
+      "retrieval_pool.exclusion.poly_mailer_xl.1": [
+        "p019",
+        "p017",
+        "p023",
+        "p024"
+      ],
+      "retrieval_pool.exclusion.poly_mailer_xl.2": [
+        "p017",
+        "p038"
+      ],
+      "retrieval_pool.exclusion.shredded_paper.1": [
+        "p045",
+        "p040"
+      ],
+      "retrieval_pool.exclusion.shredded_paper.2": [
+        "p045",
+        "p041",
+        "p042",
+        "p061"
+      ],
+      "retrieval_pool.multi.archive_transfer.1": [
+        "p088",
+        "p083",
+        "p084",
+        "p090",
+        "p020"
+      ],
+      "retrieval_pool.multi.archive_transfer.2": [
+        "p084",
+        "p025",
+        "p029",
+        "p088",
+        "p096"
+      ],
+      "retrieval_pool.multi.cleaning_cart.1": [
+        "p100",
+        "p103",
+        "p107",
+        "p110",
+        "p106"
+      ],
+      "retrieval_pool.multi.cleaning_cart.2": [
+        "p103",
+        "p107",
+        "p110",
+        "p100",
+        "p106"
+      ],
+      "retrieval_pool.multi.incoming_shipments.1": [
+        "p057",
+        "p096",
+        "p094",
+        "p025",
+        "p029"
+      ],
+      "retrieval_pool.multi.incoming_shipments.2": [
+        "p094",
+        "p067",
+        "p056",
+        "p055",
+        "p088"
+      ],
+      "retrieval_pool.multi.poster_mail.1": [
+        "p022",
+        "p053",
+        "p051",
+        "p052",
+        "p020"
+      ],
+      "retrieval_pool.multi.poster_mail.2": [
+        "p022",
+        "p020",
+        "p056",
+        "p062",
+        "p055"
+      ],
+      "retrieval_pool.multi.project_table.1": [
+        "p095",
+        "p092",
+        "p074",
+        "p093",
+        "p097"
+      ],
+      "retrieval_pool.multi.project_table.2": [
+        "p095",
+        "p092",
+        "p074",
+        "p075",
+        "p099"
+      ],
+      "retrieval_pool.multi.retail_counter.1": [
+        "p059",
+        "p072",
+        "p073",
+        "p025",
+        "p029"
+      ],
+      "retrieval_pool.multi.retail_counter.2": [
+        "p059",
+        "p058",
+        "p068",
+        "p069",
+        "p070"
+      ]
+    },
+    "rankings_sha256": "de300c3b06d0e4cc389cebfb76dac8e576cb515139d0923477b24b9fe871916c",
+    "scores": {
+      "retrieval_pool.broad.clear_desk.1": 0,
+      "retrieval_pool.broad.clear_desk.2": 1,
+      "retrieval_pool.broad.closeout_station.1": 1,
+      "retrieval_pool.broad.closeout_station.2": 1,
+      "retrieval_pool.broad.desktop_fastening.1": 0,
+      "retrieval_pool.broad.desktop_fastening.2": 0,
+      "retrieval_pool.broad.desktop_tape.1": 0,
+      "retrieval_pool.broad.desktop_tape.2": 1,
+      "retrieval_pool.broad.hand_protection.1": 1,
+      "retrieval_pool.broad.hand_protection.2": 0,
+      "retrieval_pool.broad.letter_box.1": 1,
+      "retrieval_pool.broad.letter_box.2": 1,
+      "retrieval_pool.broad.marking_tools.1": 0,
+      "retrieval_pool.broad.marking_tools.2": 1,
+      "retrieval_pool.broad.paper_correction.1": 1,
+      "retrieval_pool.broad.paper_correction.2": 1,
+      "retrieval_pool.broad.paper_mailers.1": 0,
+      "retrieval_pool.broad.paper_mailers.2": 0,
+      "retrieval_pool.broad.presentation_notes.1": 0,
+      "retrieval_pool.broad.presentation_notes.2": 1,
+      "retrieval_pool.broad.retail_labels.1": 1,
+      "retrieval_pool.broad.retail_labels.2": 1,
+      "retrieval_pool.broad.vinyl_gloves.1": 0,
+      "retrieval_pool.broad.vinyl_gloves.2": 1,
+      "retrieval_pool.exclusion.address_labels_eight.1": 1,
+      "retrieval_pool.exclusion.address_labels_eight.2": 1,
+      "retrieval_pool.exclusion.board_envelope_a3.1": 1,
+      "retrieval_pool.exclusion.board_envelope_a3.2": 1,
+      "retrieval_pool.exclusion.brown_poly_tape.1": 1,
+      "retrieval_pool.exclusion.brown_poly_tape.2": 1,
+      "retrieval_pool.exclusion.bubble_mailer_medium.1": 1,
+      "retrieval_pool.exclusion.bubble_mailer_medium.2": 0,
+      "retrieval_pool.exclusion.clear_wide_poly_tape.1": 1,
+      "retrieval_pool.exclusion.clear_wide_poly_tape.2": 0,
+      "retrieval_pool.exclusion.cling_film.1": 1,
+      "retrieval_pool.exclusion.cling_film.2": 0,
+      "retrieval_pool.exclusion.double_wall_large.1": 1,
+      "retrieval_pool.exclusion.double_wall_large.2": 0,
+      "retrieval_pool.exclusion.double_wall_mid.1": 1,
+      "retrieval_pool.exclusion.double_wall_mid.2": 0,
+      "retrieval_pool.exclusion.double_wall_oversize.1": 1,
+      "retrieval_pool.exclusion.double_wall_oversize.2": 0,
+      "retrieval_pool.exclusion.narrow_kraft_tape.1": 1,
+      "retrieval_pool.exclusion.narrow_kraft_tape.2": 1,
+      "retrieval_pool.exclusion.poly_mailer_xl.1": 1,
+      "retrieval_pool.exclusion.poly_mailer_xl.2": 0,
+      "retrieval_pool.exclusion.shredded_paper.1": 1,
+      "retrieval_pool.exclusion.shredded_paper.2": 0,
+      "retrieval_pool.multi.archive_transfer.1": 1,
+      "retrieval_pool.multi.archive_transfer.2": 1,
+      "retrieval_pool.multi.cleaning_cart.1": 1,
+      "retrieval_pool.multi.cleaning_cart.2": 1,
+      "retrieval_pool.multi.incoming_shipments.1": 1,
+      "retrieval_pool.multi.incoming_shipments.2": 0,
+      "retrieval_pool.multi.poster_mail.1": 1,
+      "retrieval_pool.multi.poster_mail.2": 1,
+      "retrieval_pool.multi.project_table.1": 1,
+      "retrieval_pool.multi.project_table.2": 1,
+      "retrieval_pool.multi.retail_counter.1": 1,
+      "retrieval_pool.multi.retail_counter.2": 1
+    },
+    "sha": "ee20d39704aa933727094d80d89a94857b55affb491ea9f55937ab0ef6dc122f"
+  }
+}

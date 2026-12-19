@@ -66,7 +66,7 @@ def _generation(candidate_id: str) -> int:
         raise ValueError(f"unexpected GEAR candidate ID {candidate_id!r}") from error
 
 
-def run(seed: int, lab: Lab, *, first_slate=None) -> dict[str, Any]:
+def run(seed: int, lab: Lab, *, first_slate=None, slate=None) -> dict[str, Any]:
     """Run five GEAR generations with three legal proposals each.
 
     Scores are requested only for the exact task scope emitted by GEPA.  The
@@ -113,7 +113,9 @@ def run(seed: int, lab: Lab, *, first_slate=None) -> dict[str, Any]:
             )
             actions.extend(remaining)
         actions = actions[: view.candidate_limit]
-        if first_slate is not None and len(candidate_actions) == 1:
+        if slate is not None:
+            actions = slate(1 + (len(candidate_actions) - 1) // 3, actions, legal)
+        elif first_slate is not None and len(candidate_actions) == 1:
             actions = first_slate(actions, legal)
         if len(actions) != view.candidate_limit:
             raise ValueError("GEAR lacks three legal P14.2b actions for this parent")

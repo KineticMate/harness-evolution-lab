@@ -17,6 +17,15 @@ def first_slate(actions, legal):
     return [*shared, next(action for action in actions if action not in shared)]
 
 
+def transfer_slate(generation, actions, legal):
+    if generation == 1:
+        return first_slate(actions, legal)
+    if generation != 2 or "learned-retrieval" not in legal:
+        return actions
+    shared = [k for k in ("mined-expansions", "learned-retrieval") if k in legal]
+    return list(dict.fromkeys([*shared, *actions]))[:3]
+
+
 def search(engine, hello, lab):
     from scripts.p14b_hel import _actions
     from scripts.p14b_worker import rpc
@@ -35,9 +44,9 @@ def search(engine, hello, lab):
         else:
             raise ValueError("Unknown search policy")
         options = choices.pop("options", {})
-        if g == 1 and "induced-span" in options:
+        if (g == 1 and "induced-span" in options) or (g == 2 and "learned-retrieval" in options):
             choices["native_plan"] = choices["actions"]
-            choices["actions"] = first_slate(choices["native_plan"], options)
+            choices["actions"] = transfer_slate(g, choices["native_plan"], options)
             if "selected_evidence" in choices:
                 choices["native_evidence"] = choices.pop("selected_evidence")
         decision = rpc("round", g, parent, choices["actions"])
@@ -67,7 +76,7 @@ def main():
     if engine == "gear":
         from scripts.p14b_gepa import run
 
-        result = run(hello["seed"], lab, first_slate=first_slate)
+        result = run(hello["seed"], lab, slate=transfer_slate)
     else:
         result = search(engine, hello, lab)
     print(json.dumps({"op": "done", "args": [result]}), flush=True)

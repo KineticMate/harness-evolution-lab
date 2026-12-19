@@ -127,13 +127,16 @@ def grade(row, block, tasks, products):
     )
 
 
-def score(out, lock, leaders, tasks, products):
+def score(out, lock, leaders, tasks, products, *, observe=None):
     actual = Counter()
     original = SearchAdapter.run
 
     def counted(self, task, harness, *args, **kwargs):
         actual[task.task_id] += 1
-        return original(self, task, harness, *args, **kwargs)
+        output = original(self, task, harness, *args, **kwargs)
+        if observe is not None:
+            observe(len(blocks), task.task_id, args[1].ordered())
+        return output
 
     blocks = []
     with patch.object(SearchAdapter, "run", counted):

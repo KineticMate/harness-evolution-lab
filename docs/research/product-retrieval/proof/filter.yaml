@@ -1,0 +1,10 @@
+negation_handling: filter
+negation_cues: [without, 'no', not, non]
+suffix_cues: [free]
+match_fields: [material, title]
+span_rule:
+  markers: [not, instead of, rather than, exclude, out, leave, omit]
+  phase: results
+  width: 4
+  protect_shared: true
+  protect_intent: best

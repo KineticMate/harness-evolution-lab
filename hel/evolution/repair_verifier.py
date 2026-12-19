@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from hel.adapters.search.agent import SearchAdapter
-from hel.adapters.search.policies import CONSTRAINTS
+from hel.adapters.search.policies import CONSTRAINTS, RETRIEVAL, REWRITE
 from hel.core.harness import Harness, HarnessError, load_harness
 from hel.core.types import Budgets, Task, TaskInput
 from hel.core.util import write_json
@@ -21,6 +21,7 @@ from hel.replay.gateway import ToolGateway
 
 _MAX_TOOL_CALLS = 4
 _MAX_COST_UNITS = 10.0
+_EDITABLE_POLICY_FILES = frozenset({CONSTRAINTS, REWRITE, RETRIEVAL})
 
 
 def _validated_copy(harness: Harness) -> Harness:
@@ -62,6 +63,31 @@ def _grade(task: Task, results: list[str]) -> tuple[int, int, set[str]]:
     denominator = max(1, min(len(task.relevant_groups), 5))
     success = int(hits / denominator + 1e-9 >= task.pass_threshold and not forbidden)
     return success, len(forbidden), forbidden
+
+
+def coverage_delta(task: Task, before_ids: list[str], after_ids: list[str]) -> dict[str, Any]:
+    """Describe coverage lost by a candidate, independent of binary success.
+
+    The verifier's release gate protects relevant *groups* that the parent
+    already covered. ``lost_relevant`` is deliberately stricter telemetry. It
+    records an individual known-good product removed even when another product
+    in its group remains. Rankings are top-five surfaces, so only that prefix
+    is part of the contract.
+    """
+
+    before = set(before_ids[:5])
+    after = set(after_ids[:5])
+    lost_groups = [
+        index
+        for index, group in enumerate(task.relevant_groups)
+        if before.intersection(group) and not after.intersection(group)
+    ]
+    relevant = {product_id for group in task.relevant_groups for product_id in group}
+    return {
+        "lost_groups": lost_groups,
+        "lost_relevant": sorted(before.intersection(relevant) - after),
+        "new_empty": bool(before and not after),
+    }
 
 
 def _suite(
@@ -110,7 +136,11 @@ def _suite(
 
 
 def _validate_inputs(
-    parent: Harness, candidate: Harness, tasks: list[Task], catalog_dir: Path
+    parent: Harness,
+    candidate: Harness,
+    tasks: list[Task],
+    catalog_dir: Path,
+    edit_path: str,
 ) -> tuple[list[str], bool]:
     reasons: list[str] = []
     try:
@@ -132,8 +162,10 @@ def _validate_inputs(
         for rel in set(parent.files).union(candidate.files)
         if parent.files.get(rel) != candidate.files.get(rel)
     )
-    if changed != [CONSTRAINTS]:
-        reasons.append(f"candidate may change only {CONSTRAINTS}")
+    if edit_path not in _EDITABLE_POLICY_FILES:
+        reasons.append(f"unsupported editable policy: {edit_path}")
+    elif changed != [edit_path]:
+        reasons.append(f"candidate may change only {edit_path}")
     if not tasks or len({task.id for task in tasks}) != len(tasks):
         reasons.append("tasks must be nonempty and have unique ids")
     if any(task.split != "dev" for task in tasks):
@@ -145,7 +177,9 @@ def _validate_inputs(
     return reasons, False
 
 
-def _comparison(parent_rows: dict[str, Any], candidate_rows: dict[str, Any]) -> dict[str, Any]:
+def _comparison(
+    parent_rows: dict[str, Any], candidate_rows: dict[str, Any], tasks: list[Task] | None = None
+) -> dict[str, Any]:
     repaired = [
         key
         for key in parent_rows
@@ -174,6 +208,10 @@ def _comparison(parent_rows: dict[str, Any], candidate_rows: dict[str, Any]) -> 
         for key in parent_rows
         if candidate_rows[key]["tool_calls"] > parent_rows[key]["tool_calls"]
     ]
+    coverage = {
+        key: coverage_delta(task, parent_rows[key]["results"], candidate_rows[key]["results"])
+        for key, task in ((task.id, task) for task in tasks or [])
+    }
     return {
         "parent_successes": sum(row["success"] for row in parent_rows.values()),
         "candidate_successes": sum(row["success"] for row in candidate_rows.values()),
@@ -184,13 +222,27 @@ def _comparison(parent_rows: dict[str, Any], candidate_rows: dict[str, Any]) -> 
         "parent_tool_calls": sum(row["tool_calls"] for row in parent_rows.values()),
         "candidate_tool_calls": sum(row["tool_calls"] for row in candidate_rows.values()),
         "tool_overuse_task_ids": overuse,
+        "lost_group_task_ids": sorted(
+            key for key, delta in coverage.items() if delta["lost_groups"]
+        ),
+        "new_empty_task_ids": sorted(key for key, delta in coverage.items() if delta["new_empty"]),
+        "lost_relevant_task_ids": sorted(
+            key for key, delta in coverage.items() if delta["lost_relevant"]
+        ),
+        "coverage": coverage,
     }
 
 
 def verify_repair(
-    parent: Harness, candidate: Harness, tasks: list[Task], catalog_dir: Path, folder: Path
+    parent: Harness,
+    candidate: Harness,
+    tasks: list[Task],
+    catalog_dir: Path,
+    folder: Path,
+    *,
+    edit_path: str = CONSTRAINTS,
 ) -> dict[str, Any]:
-    """Verify a constraints-only repair in a new isolated directory.
+    """Verify a one-file policy repair in a new isolated directory.
 
     ``folder`` must not exist.  A receipt is written there after the parent is
     restored.  Invalid inputs are rejected before staging any harness bytes.
@@ -198,7 +250,7 @@ def verify_repair(
 
     if folder.exists() or folder.is_symlink():
         raise ValueError("verification folder must be a new non-symlink path")
-    reasons, invalid_parent = _validate_inputs(parent, candidate, tasks, catalog_dir)
+    reasons, invalid_parent = _validate_inputs(parent, candidate, tasks, catalog_dir, edit_path)
     if invalid_parent or reasons:
         return {
             "schema": "repair-verifier-v1",
@@ -257,7 +309,9 @@ def verify_repair(
     rollback_same = bool(parent_rows) and parent_rows == rollback_rows
     if not rollback_same and rollback_error is None:
         reasons.append("rollback_output_mismatch")
-    paired = _comparison(parent_rows, candidate_rows) if parent_rows and candidate_rows else {}
+    paired = (
+        _comparison(parent_rows, candidate_rows, tasks) if parent_rows and candidate_rows else {}
+    )
     if paired:
         if paired["candidate_successes"] <= paired["parent_successes"]:
             reasons.append("no_strict_success_gain")
@@ -267,6 +321,10 @@ def verify_repair(
             reasons.append("new_forbidden_hit")
         if paired["tool_overuse_task_ids"]:
             reasons.append("tool_call_overuse")
+        if paired["lost_group_task_ids"]:
+            reasons.append("relevant_group_lost")
+        if paired["new_empty_task_ids"]:
+            reasons.append("new_empty_results")
     else:
         reasons.append("candidate_not_evaluated")
     result: dict[str, Any] = {

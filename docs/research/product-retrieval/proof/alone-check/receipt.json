@@ -1,0 +1,1235 @@
+{
+  "accepted": true,
+  "calls": 711,
+  "candidate_sha": "b06869382889d7c884040fa159b8f71c19e48647ce750daf7d75a927ad30a569",
+  "paired": {
+    "candidate_successes": 178,
+    "candidate_tool_calls": 237,
+    "coverage": {
+      "broad_intent.archive.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "broad_intent.archive.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "broad_intent.archive.3": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "broad_intent.organize_documents.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "broad_intent.organize_documents.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "broad_intent.organize_documents.3": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "broad_intent.pallet.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "broad_intent.pallet.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "broad_intent.pallet.3": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "broad_intent.printing.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "broad_intent.printing.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "broad_intent.printing.3": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "broad_intent.protect_fragile.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "broad_intent.protect_fragile.2": {
+        "lost_groups": [],
+        "lost_relevant": [
+          "p041",
+          "p042",
+          "p044"
+        ],
+        "new_empty": false
+      },
+      "broad_intent.protect_fragile.3": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "broad_intent.seal_boxes.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "broad_intent.seal_boxes.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "broad_intent.seal_boxes.3": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "broad_intent.writing_supplies.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "broad_intent.writing_supplies.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "broad_intent.writing_supplies.3": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "exact_product.bubble_mailers.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "exact_product.bubble_mailers.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "exact_product.bubble_mailers.3": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "exact_product.cleaning.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "exact_product.cleaning.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "exact_product.cleaning.3": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "exact_product.desk.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "exact_product.desk.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "exact_product.desk.3": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "exact_product.mailers.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "exact_product.mailers.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "exact_product.mailers.3": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "exact_product.office_tape.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "exact_product.office_tape.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "exact_product.office_tape.3": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "exact_product.paper.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "exact_product.paper.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "exact_product.paper.3": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "exact_product.writing.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "exact_product.writing.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "exact_product.writing.3": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "multi_variant.address_labels.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "multi_variant.address_labels.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "multi_variant.address_labels.3": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "multi_variant.board_envelopes.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "multi_variant.board_envelopes.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "multi_variant.board_envelopes.3": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "multi_variant.bubble_wrap.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "multi_variant.bubble_wrap.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "multi_variant.bubble_wrap.3": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "multi_variant.double_wall.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "multi_variant.double_wall.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "multi_variant.double_wall.3": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "multi_variant.nitrile.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "multi_variant.nitrile.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "multi_variant.nitrile.3": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "multi_variant.permanent_markers.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "multi_variant.permanent_markers.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "multi_variant.permanent_markers.3": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "multi_variant.stretch_film.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "multi_variant.stretch_film.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "multi_variant.stretch_film.3": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "negative_constraint.binder_cardboard.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "negative_constraint.binder_cardboard.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "negative_constraint.binder_cardboard.3": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "negative_constraint.binder_pvc.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "negative_constraint.binder_pvc.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "negative_constraint.binder_pvc.3": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "negative_constraint.boxes_single.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "negative_constraint.boxes_single.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "negative_constraint.boxes_single.3": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "negative_constraint.film_black.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "negative_constraint.film_black.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "negative_constraint.film_black.3": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "negative_constraint.gloves_latex.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "negative_constraint.gloves_latex.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "negative_constraint.gloves_latex.3": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "negative_constraint.mailers_plastic.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "negative_constraint.mailers_plastic.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "negative_constraint.mailers_plastic.3": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "negative_constraint.marker_black.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "negative_constraint.marker_black.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "negative_constraint.marker_black.3": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "negative_constraint.paper_recycled.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "negative_constraint.paper_recycled.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "negative_constraint.paper_recycled.3": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "negative_constraint.tape_pvc.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "negative_constraint.tape_pvc.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "negative_constraint.tape_pvc.3": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "product_repair.exclusion.black_stretch_film.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "product_repair.exclusion.black_stretch_film.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "product_repair.exclusion.board_envelope_a4.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "product_repair.exclusion.board_envelope_a4.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "product_repair.exclusion.brown_wide_poly_tape.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "product_repair.exclusion.brown_wide_poly_tape.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "product_repair.exclusion.bubble_mailer_large.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "product_repair.exclusion.bubble_mailer_large.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "product_repair.exclusion.clear_poly_tape.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "product_repair.exclusion.clear_poly_tape.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "product_repair.exclusion.double_wall_large.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "product_repair.exclusion.double_wall_large.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "product_repair.exclusion.double_wall_medium.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "product_repair.exclusion.double_wall_medium.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "product_repair.exclusion.double_wall_small.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "product_repair.exclusion.double_wall_small.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "product_repair.exclusion.fragile_poly_tape.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "product_repair.exclusion.fragile_poly_tape.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "product_repair.exclusion.gel_pen.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "product_repair.exclusion.gel_pen.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "product_repair.exclusion.honeycomb_wrap.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "product_repair.exclusion.honeycomb_wrap.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "product_repair.exclusion.lever_arch.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "product_repair.exclusion.lever_arch.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "product_repair.exclusion.machine_wrap.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "product_repair.exclusion.machine_wrap.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "product_repair.exclusion.poly_mailer_large.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "product_repair.exclusion.poly_mailer_large.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "product_repair.exclusion.polystyrene_peanuts.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "product_repair.exclusion.polystyrene_peanuts.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "product_repair.exclusion.premium_copy_paper.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "product_repair.exclusion.premium_copy_paper.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "product_repair.exclusion.small_thermal_label.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "product_repair.exclusion.small_thermal_label.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "product_repair.exclusion.wide_kraft_tape.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "product_repair.exclusion.wide_kraft_tape.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "product_repair.multi.clean_desk.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "product_repair.multi.clean_desk.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "product_repair.multi.desk_fastening.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "product_repair.multi.desk_fastening.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "product_repair.multi.document_post.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "product_repair.multi.document_post.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "product_repair.multi.filing_kit.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "product_repair.multi.filing_kit.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "product_repair.multi.fragile_dispatch.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "product_repair.multi.fragile_dispatch.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "product_repair.multi.heavy_sealing.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "product_repair.multi.heavy_sealing.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "product_repair.positive.air_pillow.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "product_repair.positive.air_pillow.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "product_repair.positive.file_labels.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "product_repair.positive.file_labels.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "product_repair.positive.foam_sheets.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "product_repair.positive.foam_sheets.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "product_repair.positive.latex_gloves_large.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "product_repair.positive.latex_gloves_large.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "product_repair.positive.nitrile_gloves.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "product_repair.positive.nitrile_gloves.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "product_repair.positive.receipt_rolls.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "product_repair.positive.receipt_rolls.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "psv1.contrast.barcode_not_shipping.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "psv1.contrast.barcode_not_shipping.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "psv1.contrast.cling_not_pallet.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "psv1.contrast.cling_not_pallet.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "psv1.contrast.gel_not_ballpoint.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "psv1.contrast.gel_not_ballpoint.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "psv1.contrast.lever_not_ring.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "psv1.contrast.lever_not_ring.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "psv1.contrast.machine_not_hand.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "psv1.contrast.machine_not_hand.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "psv1.contrast.microfibre_not_wipes.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "psv1.contrast.microfibre_not_wipes.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "psv1.contrast.photo_not_copy.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "psv1.contrast.photo_not_copy.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "psv1.contrast.rigid_not_padded.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "psv1.contrast.rigid_not_padded.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "psv1.exact.assorted_highlighters.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "psv1.exact.assorted_highlighters.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "psv1.exact.barcode_labels.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "psv1.exact.barcode_labels.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "psv1.exact.black_gel_pens.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "psv1.exact.black_gel_pens.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "psv1.exact.cardboard_dividers.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "psv1.exact.cardboard_dividers.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "psv1.exact.glossy_photo_paper.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "psv1.exact.glossy_photo_paper.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "psv1.exact.hb_pencils.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "psv1.exact.hb_pencils.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "psv1.exact.lever_arch_file.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "psv1.exact.lever_arch_file.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "psv1.exact.machine_pallet_wrap.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "psv1.exact.machine_pallet_wrap.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "psv1.exact.mechanical_pencil.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "psv1.exact.mechanical_pencil.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "psv1.exact.microfibre_cloths.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "psv1.exact.microfibre_cloths.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "psv1.exact.mini_stretch_handle.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "psv1.exact.mini_stretch_handle.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "psv1.exact.packing_tape_gun.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "psv1.exact.packing_tape_gun.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "psv1.exact.removable_price_labels.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "psv1.exact.removable_price_labels.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "psv1.exact.suspension_files.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "psv1.exact.suspension_files.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "psv1.workflow.breakroom_refresh.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "psv1.workflow.breakroom_refresh.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "psv1.workflow.dispatch_control.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "psv1.workflow.dispatch_control.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "psv1.workflow.mailroom_documents.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "psv1.workflow.mailroom_documents.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "psv1.workflow.protective_packing.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "psv1.workflow.protective_packing.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "psv1.workflow.records_transfer.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "psv1.workflow.records_transfer.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "psv1.workflow.report_annotation.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "psv1.workflow.report_annotation.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "psv1.workflow.retail_pricing.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "psv1.workflow.retail_pricing.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "psv1.workflow.workstation_hygiene.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "psv1.workflow.workstation_hygiene.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "vocabulary.biro.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "vocabulary.biro.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "vocabulary.biro.3": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "vocabulary.drywipe.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "vocabulary.drywipe.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "vocabulary.drywipe.3": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "vocabulary.jiffy.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "vocabulary.jiffy.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "vocabulary.jiffy.3": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "vocabulary.mailing_sacks.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "vocabulary.mailing_sacks.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "vocabulary.mailing_sacks.3": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "vocabulary.parcel_tape.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "vocabulary.parcel_tape.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "vocabulary.parcel_tape.3": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "vocabulary.postits.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "vocabulary.postits.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "vocabulary.postits.3": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "vocabulary.punched_pockets.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "vocabulary.punched_pockets.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "vocabulary.punched_pockets.3": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "vocabulary.reams.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "vocabulary.reams.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "vocabulary.reams.3": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "vocabulary.shrink_wrap.1": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "vocabulary.shrink_wrap.2": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      },
+      "vocabulary.shrink_wrap.3": {
+        "lost_groups": [],
+        "lost_relevant": [],
+        "new_empty": false
+      }
+    },
+    "lost_group_task_ids": [],
+    "lost_relevant_task_ids": [
+      "broad_intent.protect_fragile.2"
+    ],
+    "new_empty_task_ids": [],
+    "new_forbidden_product_ids": [],
+    "new_forbidden_task_ids": [],
+    "parent_successes": 167,
+    "parent_tool_calls": 237,
+    "regressed_task_ids": [],
+    "repaired_task_ids": [
+      "broad_intent.protect_fragile.2",
+      "broad_intent.writing_supplies.1",
+      "broad_intent.seal_boxes.2",
+      "vocabulary.jiffy.1",
+      "vocabulary.jiffy.3",
+      "vocabulary.biro.2",
+      "vocabulary.postits.1",
+      "vocabulary.postits.3",
+      "vocabulary.mailing_sacks.1",
+      "vocabulary.mailing_sacks.2",
+      "vocabulary.drywipe.1"
+    ],
+    "tool_overuse_task_ids": []
+  },
+  "parent_sha": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+  "reasons": [],
+  "rollback": {
+    "error": null,
+    "files_match": true,
+    "outputs_match": true,
+    "parent_sha": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+    "restored_sha": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1"
+  },
+  "schema": "repair-verifier-v1",
+  "task_count": 237
+}

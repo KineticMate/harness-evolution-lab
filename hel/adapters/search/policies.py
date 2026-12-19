@@ -56,6 +56,7 @@ class SpanRule(_Policy):
     phase: Literal["query", "results"]
     width: int = Field(strict=True, ge=1, le=8)
     protect_shared: bool = Field(strict=True)
+    protect_intent: Literal["off", "best", "ties"] = "off"
 
 
 class ConstraintPolicy(_Policy):

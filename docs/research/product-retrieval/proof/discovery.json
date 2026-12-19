@@ -1,0 +1,16 @@
+{
+  "calls": {
+    "diagnose": 5688,
+    "filter": 3792,
+    "retrieval": 13272,
+    "stock": 237,
+    "verify_alone": 711,
+    "verify_both": 711,
+    "verify_filter": 711
+  },
+  "dev": "28d0fe4ddd98036b8614dfc423ab5322e052ca1cd38af872c65d4e4677df8b2b",
+  "n": 237,
+  "parent": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+  "status": "ACCEPT_FOR_OFFLINE_COMPARISON",
+  "usd": 0
+}
