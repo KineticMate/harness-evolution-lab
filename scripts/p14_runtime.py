@@ -23,6 +23,8 @@ REPO = Path(__file__).resolve().parents[1]
 GEAR_TREE = "c2cf6a70148baae8b99fc33b4f3ded6f8c67c01f"
 MODULES = [
     "hel/adapters/search/agent",
+    "hel/adapters/search/contextual",
+    "hel/adapters/search/intent_rank",
     "hel/adapters/search/diagnostics",
     "hel/adapters/search/index",
     "hel/adapters/search/policies",

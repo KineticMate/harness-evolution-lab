@@ -20,6 +20,8 @@ def first_slate(actions, legal):
 def transfer_slate(generation, actions, legal):
     if generation == 1:
         return first_slate(actions, legal)
+    if generation == 3 and "intent-ranking" in legal:
+        return list(dict.fromkeys(["intent-ranking", *actions]))[:3]
     if generation != 2 or "learned-retrieval" not in legal:
         return actions
     shared = [k for k in ("mined-expansions", "learned-retrieval") if k in legal]
@@ -44,7 +46,11 @@ def search(engine, hello, lab):
         else:
             raise ValueError("Unknown search policy")
         options = choices.pop("options", {})
-        if (g == 1 and "induced-span" in options) or (g == 2 and "learned-retrieval" in options):
+        if (
+            (g == 1 and "induced-span" in options)
+            or (g == 2 and "learned-retrieval" in options)
+            or (g == 3 and "intent-ranking" in options)
+        ):
             choices["native_plan"] = choices["actions"]
             choices["actions"] = transfer_slate(g, choices["native_plan"], options)
             if "selected_evidence" in choices:

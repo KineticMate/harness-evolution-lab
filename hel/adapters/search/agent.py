@@ -11,7 +11,9 @@ from pathlib import Path
 from typing import Any
 
 from hel.adapters.search import diagnostics
+from hel.adapters.search.contextual import allow_expansion
 from hel.adapters.search.index import fixture_sha, make_tools
+from hel.adapters.search.intent_rank import rank_intents
 from hel.adapters.search.policies import SearchPolicies, SpanRule, load_policies
 from hel.adapters.search.text import is_dimension, raw_tokens, stem, tokenize
 from hel.core.harness import Harness
@@ -86,7 +88,7 @@ def classify_route(query: str, tokens: list[str], policies: SearchPolicies) -> t
 
 
 def expand_terms(
-    tokens: list[str], policies: SearchPolicies
+    tokens: list[str], policies: SearchPolicies, *, query: str = ""
 ) -> tuple[list[tuple[str, float]], list[str]]:
     rewrite = policies.rewrite
     terms: list[tuple[str, float]] = [(t, 1.0) for t in dict.fromkeys(tokens)]
@@ -94,7 +96,10 @@ def expand_terms(
     added: list[str] = []
     table = {stem(k): v for k, v in rewrite.expansions.items()}
     for token in tokens:
-        for extra in table.get(token, []):
+        extras = table.get(token, [])
+        if extras and not allow_expansion(query, tokens, token, extras, rewrite.context_mode):
+            continue
+        for extra in extras:
             for piece in tokenize(extra):
                 if piece not in present and len(added) < rewrite.max_expansion_terms:
                     present.add(piece)
@@ -208,7 +213,7 @@ class SearchAdapter:
 
             with recorder.span("query.rewrite", input={"tokens": tokens}) as span:
                 if route.expand:
-                    terms, added = expand_terms(tokens, policies)
+                    terms, added = expand_terms(tokens, policies, query=query)
                 else:
                     terms, added = [(t, 1.0) for t in dict.fromkeys(tokens)], []
                 span.output = {"terms": terms, "added": added}
@@ -222,7 +227,7 @@ class SearchAdapter:
             )
             if fb.enabled and weak and tokens:
                 with recorder.span("fallback", input={"reason": "weak_results"}) as span:
-                    forced, _ = expand_terms(tokens, policies)
+                    forced, _ = expand_terms(tokens, policies, query=query)
                     if forced != terms:
                         fallback_used = True
                         best = {item["id"]: item for item in items}
@@ -244,27 +249,34 @@ class SearchAdapter:
                     items = _diversify(items, route.max_per_category)
                     span.output = {"order": [i["id"] for i in items[: policies.retrieval.top_k]]}
 
-            top = items[: policies.retrieval.top_k]
             rule = policies.constraints.span_rule
-            if (
-                rule
+            refinement = (
+                apply_rule(task.query, rule)
+                if rule
                 and rule.phase == "results"
                 and policies.constraints.negation_handling == "filter"
-            ):
-                parsed = apply_rule(task.query, rule)
-                if parsed:
-                    positive, denied = parsed
-                    fields = list(map(str, policies.constraints.match_fields))
-                    if rule.protect_shared and len(top) > 1:
-                        # Terms present in every result cannot distinguish alternatives.
-                        denied = [
-                            t for t in denied if not all(_violates(i, [t], fields) for i in top)
-                        ]
-                    with recorder.span("constraint.refine", input={"excluded": denied}) as span:
-                        original = len(top)
-                        top = refine_results(top, positive, denied, fields, rule)
-                        span.output = {"removed": original - len(top)}
-                        excluded = sorted(set(excluded).union(denied))
+                else None
+            )
+            intent_mode = policies.retrieval.intent_ranking
+            if intent_mode != "off":
+                with recorder.span("rank.intents", input={"mode": intent_mode}) as span:
+                    positive_query = refinement[0] if refinement else query
+                    items = rank_intents(
+                        positive_query, items, intent_mode, policies.retrieval.top_k
+                    )
+                    span.output = {"order": [i["id"] for i in items[: policies.retrieval.top_k]]}
+            top = items[: policies.retrieval.top_k]
+            if refinement and rule:
+                positive, denied = refinement
+                fields = list(map(str, policies.constraints.match_fields))
+                if rule.protect_shared and len(top) > 1:
+                    # Terms present in every result cannot distinguish alternatives.
+                    denied = [t for t in denied if not all(_violates(i, [t], fields) for i in top)]
+                with recorder.span("constraint.refine", input={"excluded": denied}) as span:
+                    original = len(top)
+                    top = refine_results(top, positive, denied, fields, rule)
+                    span.output = {"removed": original - len(top)}
+                    excluded = sorted(set(excluded).union(denied))
             output = AgentOutput(
                 results=[i["id"] for i in top],
                 metadata={

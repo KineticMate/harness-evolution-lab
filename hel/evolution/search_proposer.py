@@ -53,6 +53,7 @@ _CATEGORY_WEIGHTS: dict[str, dict[str, float]] = {
         "weight-category-2": 0.2,
     },
     "category_collapse": {
+        "intent-ranking": 0.8,
         "generic-cue-routing": 0.7,
         "broad-default-routing": 0.6,
         "diversify-precise-1": 0.5,
@@ -60,6 +61,7 @@ _CATEGORY_WEIGHTS: dict[str, dict[str, float]] = {
         "diversify-precise-3": 0.5,
     },
     "ranking_miss": {
+        "intent-ranking": 0.8,
         "description-weight": 0.7,
         "weight-title-1": 0.4,
         "weight-title-3": 0.4,

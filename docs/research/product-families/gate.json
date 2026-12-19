@@ -1,0 +1,4364 @@
+{
+  "decisions": [
+    {
+      "action": "start",
+      "arm": "fixed",
+      "g": 0,
+      "raw": "07d47179808f18a5aa6706effda79f36467e13e3193a896e74cab30bc6ffb3c5",
+      "reference": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+      "review": null,
+      "seed": 11,
+      "selected": "07d47179808f18a5aa6706effda79f36467e13e3193a896e74cab30bc6ffb3c5"
+    },
+    {
+      "action": "hold",
+      "arm": "fixed",
+      "g": 1,
+      "raw": "c3f30620395e9a5bb1f2d93bc83fc10b32b41dad94c0755be67d7fa31811d529",
+      "reference": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+      "review": "7e2f2a1e2db65da75f6c94c4c2bbf16f40530408ca204ddb5e661cd49cb5a231",
+      "seed": 11,
+      "selected": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1"
+    },
+    {
+      "action": "hold",
+      "arm": "fixed",
+      "g": 2,
+      "raw": "56297c0cb74d0e9197395932aaf1e7e3346b0eef2d90c3c49b683b4cfbf81992",
+      "reference": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+      "review": "9101d465539325983abf655f93ea7855cdabc8f4eca43969b8ebc43872828cac",
+      "seed": 11,
+      "selected": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1"
+    },
+    {
+      "action": "hold",
+      "arm": "fixed",
+      "g": 3,
+      "raw": "56297c0cb74d0e9197395932aaf1e7e3346b0eef2d90c3c49b683b4cfbf81992",
+      "reference": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+      "review": "9101d465539325983abf655f93ea7855cdabc8f4eca43969b8ebc43872828cac",
+      "seed": 11,
+      "selected": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1"
+    },
+    {
+      "action": "hold",
+      "arm": "fixed",
+      "g": 4,
+      "raw": "56297c0cb74d0e9197395932aaf1e7e3346b0eef2d90c3c49b683b4cfbf81992",
+      "reference": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+      "review": "9101d465539325983abf655f93ea7855cdabc8f4eca43969b8ebc43872828cac",
+      "seed": 11,
+      "selected": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1"
+    },
+    {
+      "action": "hold",
+      "arm": "fixed",
+      "g": 5,
+      "raw": "56297c0cb74d0e9197395932aaf1e7e3346b0eef2d90c3c49b683b4cfbf81992",
+      "reference": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+      "review": "9101d465539325983abf655f93ea7855cdabc8f4eca43969b8ebc43872828cac",
+      "seed": 11,
+      "selected": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1"
+    },
+    {
+      "action": "start",
+      "arm": "current",
+      "g": 0,
+      "raw": "07d47179808f18a5aa6706effda79f36467e13e3193a896e74cab30bc6ffb3c5",
+      "reference": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+      "review": null,
+      "seed": 11,
+      "selected": "07d47179808f18a5aa6706effda79f36467e13e3193a896e74cab30bc6ffb3c5"
+    },
+    {
+      "action": "allow",
+      "arm": "current",
+      "g": 1,
+      "raw": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "reference": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+      "review": "ce9f5e50714bcafe0801b9c74ee770eaf26b0fb585a78c4145b6ac7b4f154e16",
+      "seed": 11,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1"
+    },
+    {
+      "action": "hold",
+      "arm": "current",
+      "g": 2,
+      "raw": "56aff95b63cdfb0f21bb02571f4c65f56c471bdf40937d8642d21b4e5cdf956a",
+      "reference": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "review": "b0a655ef3f5b1092be8f08df4b6ec2817753ebaccdb0d4e486311747d563f428",
+      "seed": 11,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1"
+    },
+    {
+      "action": "hold",
+      "arm": "current",
+      "g": 3,
+      "raw": "56aff95b63cdfb0f21bb02571f4c65f56c471bdf40937d8642d21b4e5cdf956a",
+      "reference": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "review": "b0a655ef3f5b1092be8f08df4b6ec2817753ebaccdb0d4e486311747d563f428",
+      "seed": 11,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1"
+    },
+    {
+      "action": "hold",
+      "arm": "current",
+      "g": 4,
+      "raw": "a788b146cefb8e848413947c615397b9d3da630facbd00c91559b480bf7e1e95",
+      "reference": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "review": "0886e271c9e9bb790753bd59f5a24f39aa4c65749c99201bdaea6648ceb7ed67",
+      "seed": 11,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1"
+    },
+    {
+      "action": "hold",
+      "arm": "current",
+      "g": 5,
+      "raw": "ec4b76865b7c43f2281f4b34dc15377c1c2369311d944395ecc876f862531122",
+      "reference": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "review": "d521b47424b355c4a5fe93227e1cf9e2934297e36e9bfb54f74c38f4b37f7759",
+      "seed": 11,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1"
+    },
+    {
+      "action": "start",
+      "arm": "adaptive",
+      "g": 0,
+      "raw": "07d47179808f18a5aa6706effda79f36467e13e3193a896e74cab30bc6ffb3c5",
+      "reference": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+      "review": null,
+      "seed": 11,
+      "selected": "07d47179808f18a5aa6706effda79f36467e13e3193a896e74cab30bc6ffb3c5"
+    },
+    {
+      "action": "allow",
+      "arm": "adaptive",
+      "g": 1,
+      "raw": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "reference": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+      "review": "ce9f5e50714bcafe0801b9c74ee770eaf26b0fb585a78c4145b6ac7b4f154e16",
+      "seed": 11,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1"
+    },
+    {
+      "action": "hold",
+      "arm": "adaptive",
+      "g": 2,
+      "raw": "56aff95b63cdfb0f21bb02571f4c65f56c471bdf40937d8642d21b4e5cdf956a",
+      "reference": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "review": "b0a655ef3f5b1092be8f08df4b6ec2817753ebaccdb0d4e486311747d563f428",
+      "seed": 11,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1"
+    },
+    {
+      "action": "hold",
+      "arm": "adaptive",
+      "g": 3,
+      "raw": "a788b146cefb8e848413947c615397b9d3da630facbd00c91559b480bf7e1e95",
+      "reference": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "review": "0886e271c9e9bb790753bd59f5a24f39aa4c65749c99201bdaea6648ceb7ed67",
+      "seed": 11,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1"
+    },
+    {
+      "action": "hold",
+      "arm": "adaptive",
+      "g": 4,
+      "raw": "ec4b76865b7c43f2281f4b34dc15377c1c2369311d944395ecc876f862531122",
+      "reference": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "review": "d521b47424b355c4a5fe93227e1cf9e2934297e36e9bfb54f74c38f4b37f7759",
+      "seed": 11,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1"
+    },
+    {
+      "action": "hold",
+      "arm": "adaptive",
+      "g": 5,
+      "raw": "ec4b76865b7c43f2281f4b34dc15377c1c2369311d944395ecc876f862531122",
+      "reference": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "review": "d521b47424b355c4a5fe93227e1cf9e2934297e36e9bfb54f74c38f4b37f7759",
+      "seed": 11,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1"
+    },
+    {
+      "action": "start",
+      "arm": "gear",
+      "g": 0,
+      "raw": "07d47179808f18a5aa6706effda79f36467e13e3193a896e74cab30bc6ffb3c5",
+      "reference": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+      "review": null,
+      "seed": 11,
+      "selected": "07d47179808f18a5aa6706effda79f36467e13e3193a896e74cab30bc6ffb3c5"
+    },
+    {
+      "action": "allow",
+      "arm": "gear",
+      "g": 1,
+      "raw": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "reference": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+      "review": "ce9f5e50714bcafe0801b9c74ee770eaf26b0fb585a78c4145b6ac7b4f154e16",
+      "seed": 11,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1"
+    },
+    {
+      "action": "hold",
+      "arm": "gear",
+      "g": 2,
+      "raw": "56aff95b63cdfb0f21bb02571f4c65f56c471bdf40937d8642d21b4e5cdf956a",
+      "reference": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "review": "b0a655ef3f5b1092be8f08df4b6ec2817753ebaccdb0d4e486311747d563f428",
+      "seed": 11,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1"
+    },
+    {
+      "action": "hold",
+      "arm": "gear",
+      "g": 3,
+      "raw": "56aff95b63cdfb0f21bb02571f4c65f56c471bdf40937d8642d21b4e5cdf956a",
+      "reference": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "review": "b0a655ef3f5b1092be8f08df4b6ec2817753ebaccdb0d4e486311747d563f428",
+      "seed": 11,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1"
+    },
+    {
+      "action": "hold",
+      "arm": "gear",
+      "g": 4,
+      "raw": "56aff95b63cdfb0f21bb02571f4c65f56c471bdf40937d8642d21b4e5cdf956a",
+      "reference": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "review": "b0a655ef3f5b1092be8f08df4b6ec2817753ebaccdb0d4e486311747d563f428",
+      "seed": 11,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1"
+    },
+    {
+      "action": "hold",
+      "arm": "gear",
+      "g": 5,
+      "raw": "56aff95b63cdfb0f21bb02571f4c65f56c471bdf40937d8642d21b4e5cdf956a",
+      "reference": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "review": "b0a655ef3f5b1092be8f08df4b6ec2817753ebaccdb0d4e486311747d563f428",
+      "seed": 11,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1"
+    },
+    {
+      "action": "start",
+      "arm": "current",
+      "g": 0,
+      "raw": "07d47179808f18a5aa6706effda79f36467e13e3193a896e74cab30bc6ffb3c5",
+      "reference": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+      "review": null,
+      "seed": 29,
+      "selected": "07d47179808f18a5aa6706effda79f36467e13e3193a896e74cab30bc6ffb3c5"
+    },
+    {
+      "action": "allow",
+      "arm": "current",
+      "g": 1,
+      "raw": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "reference": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+      "review": "ce9f5e50714bcafe0801b9c74ee770eaf26b0fb585a78c4145b6ac7b4f154e16",
+      "seed": 29,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1"
+    },
+    {
+      "action": "hold",
+      "arm": "current",
+      "g": 2,
+      "raw": "56aff95b63cdfb0f21bb02571f4c65f56c471bdf40937d8642d21b4e5cdf956a",
+      "reference": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "review": "b0a655ef3f5b1092be8f08df4b6ec2817753ebaccdb0d4e486311747d563f428",
+      "seed": 29,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1"
+    },
+    {
+      "action": "hold",
+      "arm": "current",
+      "g": 3,
+      "raw": "56aff95b63cdfb0f21bb02571f4c65f56c471bdf40937d8642d21b4e5cdf956a",
+      "reference": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "review": "b0a655ef3f5b1092be8f08df4b6ec2817753ebaccdb0d4e486311747d563f428",
+      "seed": 29,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1"
+    },
+    {
+      "action": "hold",
+      "arm": "current",
+      "g": 4,
+      "raw": "56aff95b63cdfb0f21bb02571f4c65f56c471bdf40937d8642d21b4e5cdf956a",
+      "reference": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "review": "b0a655ef3f5b1092be8f08df4b6ec2817753ebaccdb0d4e486311747d563f428",
+      "seed": 29,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1"
+    },
+    {
+      "action": "hold",
+      "arm": "current",
+      "g": 5,
+      "raw": "56aff95b63cdfb0f21bb02571f4c65f56c471bdf40937d8642d21b4e5cdf956a",
+      "reference": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "review": "b0a655ef3f5b1092be8f08df4b6ec2817753ebaccdb0d4e486311747d563f428",
+      "seed": 29,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1"
+    },
+    {
+      "action": "start",
+      "arm": "adaptive",
+      "g": 0,
+      "raw": "07d47179808f18a5aa6706effda79f36467e13e3193a896e74cab30bc6ffb3c5",
+      "reference": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+      "review": null,
+      "seed": 29,
+      "selected": "07d47179808f18a5aa6706effda79f36467e13e3193a896e74cab30bc6ffb3c5"
+    },
+    {
+      "action": "allow",
+      "arm": "adaptive",
+      "g": 1,
+      "raw": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "reference": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+      "review": "ce9f5e50714bcafe0801b9c74ee770eaf26b0fb585a78c4145b6ac7b4f154e16",
+      "seed": 29,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1"
+    },
+    {
+      "action": "hold",
+      "arm": "adaptive",
+      "g": 2,
+      "raw": "56aff95b63cdfb0f21bb02571f4c65f56c471bdf40937d8642d21b4e5cdf956a",
+      "reference": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "review": "b0a655ef3f5b1092be8f08df4b6ec2817753ebaccdb0d4e486311747d563f428",
+      "seed": 29,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1"
+    },
+    {
+      "action": "hold",
+      "arm": "adaptive",
+      "g": 3,
+      "raw": "56aff95b63cdfb0f21bb02571f4c65f56c471bdf40937d8642d21b4e5cdf956a",
+      "reference": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "review": "b0a655ef3f5b1092be8f08df4b6ec2817753ebaccdb0d4e486311747d563f428",
+      "seed": 29,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1"
+    },
+    {
+      "action": "hold",
+      "arm": "adaptive",
+      "g": 4,
+      "raw": "d3c7e2a43f240ac71081721aebc7f4bc50ee1c7e9aeb33d527666224d21d21d8",
+      "reference": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "review": "4920a99e7c898622f24859231404c11a856b524ae72013e36d814eac1fad3e5b",
+      "seed": 29,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1"
+    },
+    {
+      "action": "hold",
+      "arm": "adaptive",
+      "g": 5,
+      "raw": "d3c7e2a43f240ac71081721aebc7f4bc50ee1c7e9aeb33d527666224d21d21d8",
+      "reference": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "review": "4920a99e7c898622f24859231404c11a856b524ae72013e36d814eac1fad3e5b",
+      "seed": 29,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1"
+    },
+    {
+      "action": "start",
+      "arm": "gear",
+      "g": 0,
+      "raw": "07d47179808f18a5aa6706effda79f36467e13e3193a896e74cab30bc6ffb3c5",
+      "reference": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+      "review": null,
+      "seed": 29,
+      "selected": "07d47179808f18a5aa6706effda79f36467e13e3193a896e74cab30bc6ffb3c5"
+    },
+    {
+      "action": "allow",
+      "arm": "gear",
+      "g": 1,
+      "raw": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "reference": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+      "review": "ce9f5e50714bcafe0801b9c74ee770eaf26b0fb585a78c4145b6ac7b4f154e16",
+      "seed": 29,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1"
+    },
+    {
+      "action": "hold",
+      "arm": "gear",
+      "g": 2,
+      "raw": "56aff95b63cdfb0f21bb02571f4c65f56c471bdf40937d8642d21b4e5cdf956a",
+      "reference": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "review": "b0a655ef3f5b1092be8f08df4b6ec2817753ebaccdb0d4e486311747d563f428",
+      "seed": 29,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1"
+    },
+    {
+      "action": "hold",
+      "arm": "gear",
+      "g": 3,
+      "raw": "56aff95b63cdfb0f21bb02571f4c65f56c471bdf40937d8642d21b4e5cdf956a",
+      "reference": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "review": "b0a655ef3f5b1092be8f08df4b6ec2817753ebaccdb0d4e486311747d563f428",
+      "seed": 29,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1"
+    },
+    {
+      "action": "hold",
+      "arm": "gear",
+      "g": 4,
+      "raw": "56aff95b63cdfb0f21bb02571f4c65f56c471bdf40937d8642d21b4e5cdf956a",
+      "reference": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "review": "b0a655ef3f5b1092be8f08df4b6ec2817753ebaccdb0d4e486311747d563f428",
+      "seed": 29,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1"
+    },
+    {
+      "action": "hold",
+      "arm": "gear",
+      "g": 5,
+      "raw": "56aff95b63cdfb0f21bb02571f4c65f56c471bdf40937d8642d21b4e5cdf956a",
+      "reference": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "review": "b0a655ef3f5b1092be8f08df4b6ec2817753ebaccdb0d4e486311747d563f428",
+      "seed": 29,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1"
+    },
+    {
+      "action": "start",
+      "arm": "fixed",
+      "g": 0,
+      "raw": "07d47179808f18a5aa6706effda79f36467e13e3193a896e74cab30bc6ffb3c5",
+      "reference": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+      "review": null,
+      "seed": 29,
+      "selected": "07d47179808f18a5aa6706effda79f36467e13e3193a896e74cab30bc6ffb3c5"
+    },
+    {
+      "action": "hold",
+      "arm": "fixed",
+      "g": 1,
+      "raw": "c3f30620395e9a5bb1f2d93bc83fc10b32b41dad94c0755be67d7fa31811d529",
+      "reference": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+      "review": "7e2f2a1e2db65da75f6c94c4c2bbf16f40530408ca204ddb5e661cd49cb5a231",
+      "seed": 29,
+      "selected": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1"
+    },
+    {
+      "action": "hold",
+      "arm": "fixed",
+      "g": 2,
+      "raw": "56297c0cb74d0e9197395932aaf1e7e3346b0eef2d90c3c49b683b4cfbf81992",
+      "reference": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+      "review": "9101d465539325983abf655f93ea7855cdabc8f4eca43969b8ebc43872828cac",
+      "seed": 29,
+      "selected": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1"
+    },
+    {
+      "action": "hold",
+      "arm": "fixed",
+      "g": 3,
+      "raw": "56297c0cb74d0e9197395932aaf1e7e3346b0eef2d90c3c49b683b4cfbf81992",
+      "reference": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+      "review": "9101d465539325983abf655f93ea7855cdabc8f4eca43969b8ebc43872828cac",
+      "seed": 29,
+      "selected": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1"
+    },
+    {
+      "action": "hold",
+      "arm": "fixed",
+      "g": 4,
+      "raw": "56297c0cb74d0e9197395932aaf1e7e3346b0eef2d90c3c49b683b4cfbf81992",
+      "reference": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+      "review": "9101d465539325983abf655f93ea7855cdabc8f4eca43969b8ebc43872828cac",
+      "seed": 29,
+      "selected": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1"
+    },
+    {
+      "action": "hold",
+      "arm": "fixed",
+      "g": 5,
+      "raw": "56297c0cb74d0e9197395932aaf1e7e3346b0eef2d90c3c49b683b4cfbf81992",
+      "reference": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+      "review": "9101d465539325983abf655f93ea7855cdabc8f4eca43969b8ebc43872828cac",
+      "seed": 29,
+      "selected": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1"
+    },
+    {
+      "action": "start",
+      "arm": "adaptive",
+      "g": 0,
+      "raw": "07d47179808f18a5aa6706effda79f36467e13e3193a896e74cab30bc6ffb3c5",
+      "reference": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+      "review": null,
+      "seed": 47,
+      "selected": "07d47179808f18a5aa6706effda79f36467e13e3193a896e74cab30bc6ffb3c5"
+    },
+    {
+      "action": "allow",
+      "arm": "adaptive",
+      "g": 1,
+      "raw": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "reference": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+      "review": "ce9f5e50714bcafe0801b9c74ee770eaf26b0fb585a78c4145b6ac7b4f154e16",
+      "seed": 47,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1"
+    },
+    {
+      "action": "hold",
+      "arm": "adaptive",
+      "g": 2,
+      "raw": "56aff95b63cdfb0f21bb02571f4c65f56c471bdf40937d8642d21b4e5cdf956a",
+      "reference": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "review": "b0a655ef3f5b1092be8f08df4b6ec2817753ebaccdb0d4e486311747d563f428",
+      "seed": 47,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1"
+    },
+    {
+      "action": "hold",
+      "arm": "adaptive",
+      "g": 3,
+      "raw": "a788b146cefb8e848413947c615397b9d3da630facbd00c91559b480bf7e1e95",
+      "reference": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "review": "0886e271c9e9bb790753bd59f5a24f39aa4c65749c99201bdaea6648ceb7ed67",
+      "seed": 47,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1"
+    },
+    {
+      "action": "hold",
+      "arm": "adaptive",
+      "g": 4,
+      "raw": "ec4b76865b7c43f2281f4b34dc15377c1c2369311d944395ecc876f862531122",
+      "reference": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "review": "d521b47424b355c4a5fe93227e1cf9e2934297e36e9bfb54f74c38f4b37f7759",
+      "seed": 47,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1"
+    },
+    {
+      "action": "hold",
+      "arm": "adaptive",
+      "g": 5,
+      "raw": "ec4b76865b7c43f2281f4b34dc15377c1c2369311d944395ecc876f862531122",
+      "reference": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "review": "d521b47424b355c4a5fe93227e1cf9e2934297e36e9bfb54f74c38f4b37f7759",
+      "seed": 47,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1"
+    },
+    {
+      "action": "start",
+      "arm": "gear",
+      "g": 0,
+      "raw": "07d47179808f18a5aa6706effda79f36467e13e3193a896e74cab30bc6ffb3c5",
+      "reference": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+      "review": null,
+      "seed": 47,
+      "selected": "07d47179808f18a5aa6706effda79f36467e13e3193a896e74cab30bc6ffb3c5"
+    },
+    {
+      "action": "allow",
+      "arm": "gear",
+      "g": 1,
+      "raw": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "reference": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+      "review": "ce9f5e50714bcafe0801b9c74ee770eaf26b0fb585a78c4145b6ac7b4f154e16",
+      "seed": 47,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1"
+    },
+    {
+      "action": "hold",
+      "arm": "gear",
+      "g": 2,
+      "raw": "56aff95b63cdfb0f21bb02571f4c65f56c471bdf40937d8642d21b4e5cdf956a",
+      "reference": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "review": "b0a655ef3f5b1092be8f08df4b6ec2817753ebaccdb0d4e486311747d563f428",
+      "seed": 47,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1"
+    },
+    {
+      "action": "hold",
+      "arm": "gear",
+      "g": 3,
+      "raw": "56aff95b63cdfb0f21bb02571f4c65f56c471bdf40937d8642d21b4e5cdf956a",
+      "reference": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "review": "b0a655ef3f5b1092be8f08df4b6ec2817753ebaccdb0d4e486311747d563f428",
+      "seed": 47,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1"
+    },
+    {
+      "action": "hold",
+      "arm": "gear",
+      "g": 4,
+      "raw": "56aff95b63cdfb0f21bb02571f4c65f56c471bdf40937d8642d21b4e5cdf956a",
+      "reference": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "review": "b0a655ef3f5b1092be8f08df4b6ec2817753ebaccdb0d4e486311747d563f428",
+      "seed": 47,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1"
+    },
+    {
+      "action": "hold",
+      "arm": "gear",
+      "g": 5,
+      "raw": "56aff95b63cdfb0f21bb02571f4c65f56c471bdf40937d8642d21b4e5cdf956a",
+      "reference": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "review": "b0a655ef3f5b1092be8f08df4b6ec2817753ebaccdb0d4e486311747d563f428",
+      "seed": 47,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1"
+    },
+    {
+      "action": "start",
+      "arm": "fixed",
+      "g": 0,
+      "raw": "07d47179808f18a5aa6706effda79f36467e13e3193a896e74cab30bc6ffb3c5",
+      "reference": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+      "review": null,
+      "seed": 47,
+      "selected": "07d47179808f18a5aa6706effda79f36467e13e3193a896e74cab30bc6ffb3c5"
+    },
+    {
+      "action": "hold",
+      "arm": "fixed",
+      "g": 1,
+      "raw": "c3f30620395e9a5bb1f2d93bc83fc10b32b41dad94c0755be67d7fa31811d529",
+      "reference": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+      "review": "7e2f2a1e2db65da75f6c94c4c2bbf16f40530408ca204ddb5e661cd49cb5a231",
+      "seed": 47,
+      "selected": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1"
+    },
+    {
+      "action": "hold",
+      "arm": "fixed",
+      "g": 2,
+      "raw": "56297c0cb74d0e9197395932aaf1e7e3346b0eef2d90c3c49b683b4cfbf81992",
+      "reference": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+      "review": "9101d465539325983abf655f93ea7855cdabc8f4eca43969b8ebc43872828cac",
+      "seed": 47,
+      "selected": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1"
+    },
+    {
+      "action": "hold",
+      "arm": "fixed",
+      "g": 3,
+      "raw": "56297c0cb74d0e9197395932aaf1e7e3346b0eef2d90c3c49b683b4cfbf81992",
+      "reference": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+      "review": "9101d465539325983abf655f93ea7855cdabc8f4eca43969b8ebc43872828cac",
+      "seed": 47,
+      "selected": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1"
+    },
+    {
+      "action": "hold",
+      "arm": "fixed",
+      "g": 4,
+      "raw": "56297c0cb74d0e9197395932aaf1e7e3346b0eef2d90c3c49b683b4cfbf81992",
+      "reference": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+      "review": "9101d465539325983abf655f93ea7855cdabc8f4eca43969b8ebc43872828cac",
+      "seed": 47,
+      "selected": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1"
+    },
+    {
+      "action": "hold",
+      "arm": "fixed",
+      "g": 5,
+      "raw": "56297c0cb74d0e9197395932aaf1e7e3346b0eef2d90c3c49b683b4cfbf81992",
+      "reference": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+      "review": "9101d465539325983abf655f93ea7855cdabc8f4eca43969b8ebc43872828cac",
+      "seed": 47,
+      "selected": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1"
+    },
+    {
+      "action": "start",
+      "arm": "current",
+      "g": 0,
+      "raw": "07d47179808f18a5aa6706effda79f36467e13e3193a896e74cab30bc6ffb3c5",
+      "reference": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+      "review": null,
+      "seed": 47,
+      "selected": "07d47179808f18a5aa6706effda79f36467e13e3193a896e74cab30bc6ffb3c5"
+    },
+    {
+      "action": "allow",
+      "arm": "current",
+      "g": 1,
+      "raw": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "reference": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+      "review": "ce9f5e50714bcafe0801b9c74ee770eaf26b0fb585a78c4145b6ac7b4f154e16",
+      "seed": 47,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1"
+    },
+    {
+      "action": "hold",
+      "arm": "current",
+      "g": 2,
+      "raw": "56aff95b63cdfb0f21bb02571f4c65f56c471bdf40937d8642d21b4e5cdf956a",
+      "reference": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "review": "b0a655ef3f5b1092be8f08df4b6ec2817753ebaccdb0d4e486311747d563f428",
+      "seed": 47,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1"
+    },
+    {
+      "action": "hold",
+      "arm": "current",
+      "g": 3,
+      "raw": "56aff95b63cdfb0f21bb02571f4c65f56c471bdf40937d8642d21b4e5cdf956a",
+      "reference": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "review": "b0a655ef3f5b1092be8f08df4b6ec2817753ebaccdb0d4e486311747d563f428",
+      "seed": 47,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1"
+    },
+    {
+      "action": "hold",
+      "arm": "current",
+      "g": 4,
+      "raw": "56aff95b63cdfb0f21bb02571f4c65f56c471bdf40937d8642d21b4e5cdf956a",
+      "reference": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "review": "b0a655ef3f5b1092be8f08df4b6ec2817753ebaccdb0d4e486311747d563f428",
+      "seed": 47,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1"
+    },
+    {
+      "action": "hold",
+      "arm": "current",
+      "g": 5,
+      "raw": "56aff95b63cdfb0f21bb02571f4c65f56c471bdf40937d8642d21b4e5cdf956a",
+      "reference": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "review": "b0a655ef3f5b1092be8f08df4b6ec2817753ebaccdb0d4e486311747d563f428",
+      "seed": 47,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1"
+    },
+    {
+      "action": "start",
+      "arm": "gear",
+      "g": 0,
+      "raw": "07d47179808f18a5aa6706effda79f36467e13e3193a896e74cab30bc6ffb3c5",
+      "reference": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+      "review": null,
+      "seed": 71,
+      "selected": "07d47179808f18a5aa6706effda79f36467e13e3193a896e74cab30bc6ffb3c5"
+    },
+    {
+      "action": "allow",
+      "arm": "gear",
+      "g": 1,
+      "raw": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "reference": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+      "review": "ce9f5e50714bcafe0801b9c74ee770eaf26b0fb585a78c4145b6ac7b4f154e16",
+      "seed": 71,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1"
+    },
+    {
+      "action": "hold",
+      "arm": "gear",
+      "g": 2,
+      "raw": "56aff95b63cdfb0f21bb02571f4c65f56c471bdf40937d8642d21b4e5cdf956a",
+      "reference": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "review": "b0a655ef3f5b1092be8f08df4b6ec2817753ebaccdb0d4e486311747d563f428",
+      "seed": 71,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1"
+    },
+    {
+      "action": "hold",
+      "arm": "gear",
+      "g": 3,
+      "raw": "56aff95b63cdfb0f21bb02571f4c65f56c471bdf40937d8642d21b4e5cdf956a",
+      "reference": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "review": "b0a655ef3f5b1092be8f08df4b6ec2817753ebaccdb0d4e486311747d563f428",
+      "seed": 71,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1"
+    },
+    {
+      "action": "hold",
+      "arm": "gear",
+      "g": 4,
+      "raw": "56aff95b63cdfb0f21bb02571f4c65f56c471bdf40937d8642d21b4e5cdf956a",
+      "reference": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "review": "b0a655ef3f5b1092be8f08df4b6ec2817753ebaccdb0d4e486311747d563f428",
+      "seed": 71,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1"
+    },
+    {
+      "action": "hold",
+      "arm": "gear",
+      "g": 5,
+      "raw": "56aff95b63cdfb0f21bb02571f4c65f56c471bdf40937d8642d21b4e5cdf956a",
+      "reference": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "review": "b0a655ef3f5b1092be8f08df4b6ec2817753ebaccdb0d4e486311747d563f428",
+      "seed": 71,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1"
+    },
+    {
+      "action": "start",
+      "arm": "fixed",
+      "g": 0,
+      "raw": "07d47179808f18a5aa6706effda79f36467e13e3193a896e74cab30bc6ffb3c5",
+      "reference": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+      "review": null,
+      "seed": 71,
+      "selected": "07d47179808f18a5aa6706effda79f36467e13e3193a896e74cab30bc6ffb3c5"
+    },
+    {
+      "action": "hold",
+      "arm": "fixed",
+      "g": 1,
+      "raw": "c3f30620395e9a5bb1f2d93bc83fc10b32b41dad94c0755be67d7fa31811d529",
+      "reference": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+      "review": "7e2f2a1e2db65da75f6c94c4c2bbf16f40530408ca204ddb5e661cd49cb5a231",
+      "seed": 71,
+      "selected": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1"
+    },
+    {
+      "action": "hold",
+      "arm": "fixed",
+      "g": 2,
+      "raw": "56297c0cb74d0e9197395932aaf1e7e3346b0eef2d90c3c49b683b4cfbf81992",
+      "reference": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+      "review": "9101d465539325983abf655f93ea7855cdabc8f4eca43969b8ebc43872828cac",
+      "seed": 71,
+      "selected": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1"
+    },
+    {
+      "action": "hold",
+      "arm": "fixed",
+      "g": 3,
+      "raw": "56297c0cb74d0e9197395932aaf1e7e3346b0eef2d90c3c49b683b4cfbf81992",
+      "reference": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+      "review": "9101d465539325983abf655f93ea7855cdabc8f4eca43969b8ebc43872828cac",
+      "seed": 71,
+      "selected": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1"
+    },
+    {
+      "action": "hold",
+      "arm": "fixed",
+      "g": 4,
+      "raw": "56297c0cb74d0e9197395932aaf1e7e3346b0eef2d90c3c49b683b4cfbf81992",
+      "reference": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+      "review": "9101d465539325983abf655f93ea7855cdabc8f4eca43969b8ebc43872828cac",
+      "seed": 71,
+      "selected": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1"
+    },
+    {
+      "action": "hold",
+      "arm": "fixed",
+      "g": 5,
+      "raw": "56297c0cb74d0e9197395932aaf1e7e3346b0eef2d90c3c49b683b4cfbf81992",
+      "reference": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+      "review": "9101d465539325983abf655f93ea7855cdabc8f4eca43969b8ebc43872828cac",
+      "seed": 71,
+      "selected": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1"
+    },
+    {
+      "action": "start",
+      "arm": "current",
+      "g": 0,
+      "raw": "07d47179808f18a5aa6706effda79f36467e13e3193a896e74cab30bc6ffb3c5",
+      "reference": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+      "review": null,
+      "seed": 71,
+      "selected": "07d47179808f18a5aa6706effda79f36467e13e3193a896e74cab30bc6ffb3c5"
+    },
+    {
+      "action": "allow",
+      "arm": "current",
+      "g": 1,
+      "raw": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "reference": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+      "review": "ce9f5e50714bcafe0801b9c74ee770eaf26b0fb585a78c4145b6ac7b4f154e16",
+      "seed": 71,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1"
+    },
+    {
+      "action": "hold",
+      "arm": "current",
+      "g": 2,
+      "raw": "56aff95b63cdfb0f21bb02571f4c65f56c471bdf40937d8642d21b4e5cdf956a",
+      "reference": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "review": "b0a655ef3f5b1092be8f08df4b6ec2817753ebaccdb0d4e486311747d563f428",
+      "seed": 71,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1"
+    },
+    {
+      "action": "hold",
+      "arm": "current",
+      "g": 3,
+      "raw": "56aff95b63cdfb0f21bb02571f4c65f56c471bdf40937d8642d21b4e5cdf956a",
+      "reference": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "review": "b0a655ef3f5b1092be8f08df4b6ec2817753ebaccdb0d4e486311747d563f428",
+      "seed": 71,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1"
+    },
+    {
+      "action": "hold",
+      "arm": "current",
+      "g": 4,
+      "raw": "56aff95b63cdfb0f21bb02571f4c65f56c471bdf40937d8642d21b4e5cdf956a",
+      "reference": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "review": "b0a655ef3f5b1092be8f08df4b6ec2817753ebaccdb0d4e486311747d563f428",
+      "seed": 71,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1"
+    },
+    {
+      "action": "hold",
+      "arm": "current",
+      "g": 5,
+      "raw": "56aff95b63cdfb0f21bb02571f4c65f56c471bdf40937d8642d21b4e5cdf956a",
+      "reference": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "review": "b0a655ef3f5b1092be8f08df4b6ec2817753ebaccdb0d4e486311747d563f428",
+      "seed": 71,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1"
+    },
+    {
+      "action": "start",
+      "arm": "adaptive",
+      "g": 0,
+      "raw": "07d47179808f18a5aa6706effda79f36467e13e3193a896e74cab30bc6ffb3c5",
+      "reference": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+      "review": null,
+      "seed": 71,
+      "selected": "07d47179808f18a5aa6706effda79f36467e13e3193a896e74cab30bc6ffb3c5"
+    },
+    {
+      "action": "allow",
+      "arm": "adaptive",
+      "g": 1,
+      "raw": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "reference": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+      "review": "ce9f5e50714bcafe0801b9c74ee770eaf26b0fb585a78c4145b6ac7b4f154e16",
+      "seed": 71,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1"
+    },
+    {
+      "action": "hold",
+      "arm": "adaptive",
+      "g": 2,
+      "raw": "56aff95b63cdfb0f21bb02571f4c65f56c471bdf40937d8642d21b4e5cdf956a",
+      "reference": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "review": "b0a655ef3f5b1092be8f08df4b6ec2817753ebaccdb0d4e486311747d563f428",
+      "seed": 71,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1"
+    },
+    {
+      "action": "hold",
+      "arm": "adaptive",
+      "g": 3,
+      "raw": "a788b146cefb8e848413947c615397b9d3da630facbd00c91559b480bf7e1e95",
+      "reference": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "review": "0886e271c9e9bb790753bd59f5a24f39aa4c65749c99201bdaea6648ceb7ed67",
+      "seed": 71,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1"
+    },
+    {
+      "action": "hold",
+      "arm": "adaptive",
+      "g": 4,
+      "raw": "ec4b76865b7c43f2281f4b34dc15377c1c2369311d944395ecc876f862531122",
+      "reference": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "review": "d521b47424b355c4a5fe93227e1cf9e2934297e36e9bfb54f74c38f4b37f7759",
+      "seed": 71,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1"
+    },
+    {
+      "action": "hold",
+      "arm": "adaptive",
+      "g": 5,
+      "raw": "ec4b76865b7c43f2281f4b34dc15377c1c2369311d944395ecc876f862531122",
+      "reference": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "review": "d521b47424b355c4a5fe93227e1cf9e2934297e36e9bfb54f74c38f4b37f7759",
+      "seed": 71,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1"
+    },
+    {
+      "action": "start",
+      "arm": "fixed",
+      "g": 0,
+      "raw": "07d47179808f18a5aa6706effda79f36467e13e3193a896e74cab30bc6ffb3c5",
+      "reference": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+      "review": null,
+      "seed": 97,
+      "selected": "07d47179808f18a5aa6706effda79f36467e13e3193a896e74cab30bc6ffb3c5"
+    },
+    {
+      "action": "hold",
+      "arm": "fixed",
+      "g": 1,
+      "raw": "c3f30620395e9a5bb1f2d93bc83fc10b32b41dad94c0755be67d7fa31811d529",
+      "reference": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+      "review": "7e2f2a1e2db65da75f6c94c4c2bbf16f40530408ca204ddb5e661cd49cb5a231",
+      "seed": 97,
+      "selected": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1"
+    },
+    {
+      "action": "hold",
+      "arm": "fixed",
+      "g": 2,
+      "raw": "56297c0cb74d0e9197395932aaf1e7e3346b0eef2d90c3c49b683b4cfbf81992",
+      "reference": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+      "review": "9101d465539325983abf655f93ea7855cdabc8f4eca43969b8ebc43872828cac",
+      "seed": 97,
+      "selected": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1"
+    },
+    {
+      "action": "hold",
+      "arm": "fixed",
+      "g": 3,
+      "raw": "56297c0cb74d0e9197395932aaf1e7e3346b0eef2d90c3c49b683b4cfbf81992",
+      "reference": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+      "review": "9101d465539325983abf655f93ea7855cdabc8f4eca43969b8ebc43872828cac",
+      "seed": 97,
+      "selected": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1"
+    },
+    {
+      "action": "hold",
+      "arm": "fixed",
+      "g": 4,
+      "raw": "56297c0cb74d0e9197395932aaf1e7e3346b0eef2d90c3c49b683b4cfbf81992",
+      "reference": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+      "review": "9101d465539325983abf655f93ea7855cdabc8f4eca43969b8ebc43872828cac",
+      "seed": 97,
+      "selected": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1"
+    },
+    {
+      "action": "hold",
+      "arm": "fixed",
+      "g": 5,
+      "raw": "56297c0cb74d0e9197395932aaf1e7e3346b0eef2d90c3c49b683b4cfbf81992",
+      "reference": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+      "review": "9101d465539325983abf655f93ea7855cdabc8f4eca43969b8ebc43872828cac",
+      "seed": 97,
+      "selected": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1"
+    },
+    {
+      "action": "start",
+      "arm": "current",
+      "g": 0,
+      "raw": "07d47179808f18a5aa6706effda79f36467e13e3193a896e74cab30bc6ffb3c5",
+      "reference": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+      "review": null,
+      "seed": 97,
+      "selected": "07d47179808f18a5aa6706effda79f36467e13e3193a896e74cab30bc6ffb3c5"
+    },
+    {
+      "action": "allow",
+      "arm": "current",
+      "g": 1,
+      "raw": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "reference": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+      "review": "ce9f5e50714bcafe0801b9c74ee770eaf26b0fb585a78c4145b6ac7b4f154e16",
+      "seed": 97,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1"
+    },
+    {
+      "action": "hold",
+      "arm": "current",
+      "g": 2,
+      "raw": "56aff95b63cdfb0f21bb02571f4c65f56c471bdf40937d8642d21b4e5cdf956a",
+      "reference": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "review": "b0a655ef3f5b1092be8f08df4b6ec2817753ebaccdb0d4e486311747d563f428",
+      "seed": 97,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1"
+    },
+    {
+      "action": "hold",
+      "arm": "current",
+      "g": 3,
+      "raw": "56aff95b63cdfb0f21bb02571f4c65f56c471bdf40937d8642d21b4e5cdf956a",
+      "reference": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "review": "b0a655ef3f5b1092be8f08df4b6ec2817753ebaccdb0d4e486311747d563f428",
+      "seed": 97,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1"
+    },
+    {
+      "action": "hold",
+      "arm": "current",
+      "g": 4,
+      "raw": "56aff95b63cdfb0f21bb02571f4c65f56c471bdf40937d8642d21b4e5cdf956a",
+      "reference": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "review": "b0a655ef3f5b1092be8f08df4b6ec2817753ebaccdb0d4e486311747d563f428",
+      "seed": 97,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1"
+    },
+    {
+      "action": "hold",
+      "arm": "current",
+      "g": 5,
+      "raw": "56aff95b63cdfb0f21bb02571f4c65f56c471bdf40937d8642d21b4e5cdf956a",
+      "reference": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "review": "b0a655ef3f5b1092be8f08df4b6ec2817753ebaccdb0d4e486311747d563f428",
+      "seed": 97,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1"
+    },
+    {
+      "action": "start",
+      "arm": "adaptive",
+      "g": 0,
+      "raw": "07d47179808f18a5aa6706effda79f36467e13e3193a896e74cab30bc6ffb3c5",
+      "reference": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+      "review": null,
+      "seed": 97,
+      "selected": "07d47179808f18a5aa6706effda79f36467e13e3193a896e74cab30bc6ffb3c5"
+    },
+    {
+      "action": "allow",
+      "arm": "adaptive",
+      "g": 1,
+      "raw": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "reference": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+      "review": "ce9f5e50714bcafe0801b9c74ee770eaf26b0fb585a78c4145b6ac7b4f154e16",
+      "seed": 97,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1"
+    },
+    {
+      "action": "hold",
+      "arm": "adaptive",
+      "g": 2,
+      "raw": "56aff95b63cdfb0f21bb02571f4c65f56c471bdf40937d8642d21b4e5cdf956a",
+      "reference": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "review": "b0a655ef3f5b1092be8f08df4b6ec2817753ebaccdb0d4e486311747d563f428",
+      "seed": 97,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1"
+    },
+    {
+      "action": "hold",
+      "arm": "adaptive",
+      "g": 3,
+      "raw": "a788b146cefb8e848413947c615397b9d3da630facbd00c91559b480bf7e1e95",
+      "reference": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "review": "0886e271c9e9bb790753bd59f5a24f39aa4c65749c99201bdaea6648ceb7ed67",
+      "seed": 97,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1"
+    },
+    {
+      "action": "hold",
+      "arm": "adaptive",
+      "g": 4,
+      "raw": "ec4b76865b7c43f2281f4b34dc15377c1c2369311d944395ecc876f862531122",
+      "reference": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "review": "d521b47424b355c4a5fe93227e1cf9e2934297e36e9bfb54f74c38f4b37f7759",
+      "seed": 97,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1"
+    },
+    {
+      "action": "hold",
+      "arm": "adaptive",
+      "g": 5,
+      "raw": "ec4b76865b7c43f2281f4b34dc15377c1c2369311d944395ecc876f862531122",
+      "reference": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "review": "d521b47424b355c4a5fe93227e1cf9e2934297e36e9bfb54f74c38f4b37f7759",
+      "seed": 97,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1"
+    },
+    {
+      "action": "start",
+      "arm": "gear",
+      "g": 0,
+      "raw": "07d47179808f18a5aa6706effda79f36467e13e3193a896e74cab30bc6ffb3c5",
+      "reference": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+      "review": null,
+      "seed": 97,
+      "selected": "07d47179808f18a5aa6706effda79f36467e13e3193a896e74cab30bc6ffb3c5"
+    },
+    {
+      "action": "allow",
+      "arm": "gear",
+      "g": 1,
+      "raw": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "reference": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+      "review": "ce9f5e50714bcafe0801b9c74ee770eaf26b0fb585a78c4145b6ac7b4f154e16",
+      "seed": 97,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1"
+    },
+    {
+      "action": "hold",
+      "arm": "gear",
+      "g": 2,
+      "raw": "56aff95b63cdfb0f21bb02571f4c65f56c471bdf40937d8642d21b4e5cdf956a",
+      "reference": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "review": "b0a655ef3f5b1092be8f08df4b6ec2817753ebaccdb0d4e486311747d563f428",
+      "seed": 97,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1"
+    },
+    {
+      "action": "hold",
+      "arm": "gear",
+      "g": 3,
+      "raw": "56aff95b63cdfb0f21bb02571f4c65f56c471bdf40937d8642d21b4e5cdf956a",
+      "reference": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "review": "b0a655ef3f5b1092be8f08df4b6ec2817753ebaccdb0d4e486311747d563f428",
+      "seed": 97,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1"
+    },
+    {
+      "action": "hold",
+      "arm": "gear",
+      "g": 4,
+      "raw": "56aff95b63cdfb0f21bb02571f4c65f56c471bdf40937d8642d21b4e5cdf956a",
+      "reference": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "review": "b0a655ef3f5b1092be8f08df4b6ec2817753ebaccdb0d4e486311747d563f428",
+      "seed": 97,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1"
+    },
+    {
+      "action": "hold",
+      "arm": "gear",
+      "g": 5,
+      "raw": "56aff95b63cdfb0f21bb02571f4c65f56c471bdf40937d8642d21b4e5cdf956a",
+      "reference": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "review": "b0a655ef3f5b1092be8f08df4b6ec2817753ebaccdb0d4e486311747d563f428",
+      "seed": 97,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1"
+    }
+  ],
+  "folds": {
+    "retrieval_pool/broad/clear_desk": 3,
+    "retrieval_pool/broad/closeout_station": 2,
+    "retrieval_pool/broad/desktop_fastening": 2,
+    "retrieval_pool/broad/desktop_tape": 3,
+    "retrieval_pool/broad/hand_protection": 0,
+    "retrieval_pool/broad/letter_box": 0,
+    "retrieval_pool/broad/marking_tools": 4,
+    "retrieval_pool/broad/paper_correction": 2,
+    "retrieval_pool/broad/paper_mailers": 4,
+    "retrieval_pool/broad/presentation_notes": 3,
+    "retrieval_pool/broad/retail_labels": 0,
+    "retrieval_pool/broad/vinyl_gloves": 1,
+    "retrieval_pool/exclusion/address_labels_eight": 0,
+    "retrieval_pool/exclusion/board_envelope_a3": 2,
+    "retrieval_pool/exclusion/brown_poly_tape": 1,
+    "retrieval_pool/exclusion/bubble_mailer_medium": 1,
+    "retrieval_pool/exclusion/clear_wide_poly_tape": 4,
+    "retrieval_pool/exclusion/cling_film": 2,
+    "retrieval_pool/exclusion/double_wall_large": 0,
+    "retrieval_pool/exclusion/double_wall_mid": 4,
+    "retrieval_pool/exclusion/double_wall_oversize": 1,
+    "retrieval_pool/exclusion/narrow_kraft_tape": 3,
+    "retrieval_pool/exclusion/poly_mailer_xl": 0,
+    "retrieval_pool/exclusion/shredded_paper": 4,
+    "retrieval_pool/multi/archive_transfer": 3,
+    "retrieval_pool/multi/cleaning_cart": 2,
+    "retrieval_pool/multi/incoming_shipments": 4,
+    "retrieval_pool/multi/poster_mail": 1,
+    "retrieval_pool/multi/project_table": 3,
+    "retrieval_pool/multi/retail_counter": 1
+  },
+  "held": [
+    {
+      "arm": "fixed",
+      "fold": 0,
+      "raw": "56297c0cb74d0e9197395932aaf1e7e3346b0eef2d90c3c49b683b4cfbf81992",
+      "raw_passes": 6,
+      "seed": 11,
+      "selected": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+      "selected_passes": 6,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "current",
+      "fold": 0,
+      "raw": "ec4b76865b7c43f2281f4b34dc15377c1c2369311d944395ecc876f862531122",
+      "raw_passes": 9,
+      "seed": 11,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "selected_passes": 9,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 3
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "adaptive",
+      "fold": 0,
+      "raw": "ec4b76865b7c43f2281f4b34dc15377c1c2369311d944395ecc876f862531122",
+      "raw_passes": 9,
+      "seed": 11,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "selected_passes": 9,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 3
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "gear",
+      "fold": 0,
+      "raw": "56aff95b63cdfb0f21bb02571f4c65f56c471bdf40937d8642d21b4e5cdf956a",
+      "raw_passes": 9,
+      "seed": 11,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "selected_passes": 9,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 3
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "current",
+      "fold": 0,
+      "raw": "56aff95b63cdfb0f21bb02571f4c65f56c471bdf40937d8642d21b4e5cdf956a",
+      "raw_passes": 9,
+      "seed": 29,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "selected_passes": 9,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 3
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "adaptive",
+      "fold": 0,
+      "raw": "d3c7e2a43f240ac71081721aebc7f4bc50ee1c7e9aeb33d527666224d21d21d8",
+      "raw_passes": 9,
+      "seed": 29,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "selected_passes": 9,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 3
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 1,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "gear",
+      "fold": 0,
+      "raw": "56aff95b63cdfb0f21bb02571f4c65f56c471bdf40937d8642d21b4e5cdf956a",
+      "raw_passes": 9,
+      "seed": 29,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "selected_passes": 9,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 3
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "fixed",
+      "fold": 0,
+      "raw": "56297c0cb74d0e9197395932aaf1e7e3346b0eef2d90c3c49b683b4cfbf81992",
+      "raw_passes": 6,
+      "seed": 29,
+      "selected": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+      "selected_passes": 6,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "adaptive",
+      "fold": 0,
+      "raw": "ec4b76865b7c43f2281f4b34dc15377c1c2369311d944395ecc876f862531122",
+      "raw_passes": 9,
+      "seed": 47,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "selected_passes": 9,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 3
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "gear",
+      "fold": 0,
+      "raw": "56aff95b63cdfb0f21bb02571f4c65f56c471bdf40937d8642d21b4e5cdf956a",
+      "raw_passes": 9,
+      "seed": 47,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "selected_passes": 9,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 3
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "fixed",
+      "fold": 0,
+      "raw": "56297c0cb74d0e9197395932aaf1e7e3346b0eef2d90c3c49b683b4cfbf81992",
+      "raw_passes": 6,
+      "seed": 47,
+      "selected": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+      "selected_passes": 6,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "current",
+      "fold": 0,
+      "raw": "56aff95b63cdfb0f21bb02571f4c65f56c471bdf40937d8642d21b4e5cdf956a",
+      "raw_passes": 9,
+      "seed": 47,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "selected_passes": 9,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 3
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "gear",
+      "fold": 0,
+      "raw": "56aff95b63cdfb0f21bb02571f4c65f56c471bdf40937d8642d21b4e5cdf956a",
+      "raw_passes": 9,
+      "seed": 71,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "selected_passes": 9,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 3
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "fixed",
+      "fold": 0,
+      "raw": "56297c0cb74d0e9197395932aaf1e7e3346b0eef2d90c3c49b683b4cfbf81992",
+      "raw_passes": 6,
+      "seed": 71,
+      "selected": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+      "selected_passes": 6,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "current",
+      "fold": 0,
+      "raw": "56aff95b63cdfb0f21bb02571f4c65f56c471bdf40937d8642d21b4e5cdf956a",
+      "raw_passes": 9,
+      "seed": 71,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "selected_passes": 9,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 3
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "adaptive",
+      "fold": 0,
+      "raw": "ec4b76865b7c43f2281f4b34dc15377c1c2369311d944395ecc876f862531122",
+      "raw_passes": 9,
+      "seed": 71,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "selected_passes": 9,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 3
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "fixed",
+      "fold": 0,
+      "raw": "56297c0cb74d0e9197395932aaf1e7e3346b0eef2d90c3c49b683b4cfbf81992",
+      "raw_passes": 6,
+      "seed": 97,
+      "selected": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+      "selected_passes": 6,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "current",
+      "fold": 0,
+      "raw": "56aff95b63cdfb0f21bb02571f4c65f56c471bdf40937d8642d21b4e5cdf956a",
+      "raw_passes": 9,
+      "seed": 97,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "selected_passes": 9,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 3
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "adaptive",
+      "fold": 0,
+      "raw": "ec4b76865b7c43f2281f4b34dc15377c1c2369311d944395ecc876f862531122",
+      "raw_passes": 9,
+      "seed": 97,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "selected_passes": 9,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 3
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "gear",
+      "fold": 0,
+      "raw": "56aff95b63cdfb0f21bb02571f4c65f56c471bdf40937d8642d21b4e5cdf956a",
+      "raw_passes": 9,
+      "seed": 97,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "selected_passes": 9,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 3
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "fixed",
+      "fold": 1,
+      "raw": "56297c0cb74d0e9197395932aaf1e7e3346b0eef2d90c3c49b683b4cfbf81992",
+      "raw_passes": 5,
+      "seed": 11,
+      "selected": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+      "selected_passes": 5,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "current",
+      "fold": 1,
+      "raw": "ec4b76865b7c43f2281f4b34dc15377c1c2369311d944395ecc876f862531122",
+      "raw_passes": 10,
+      "seed": 11,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "selected_passes": 10,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 5
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 1,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "adaptive",
+      "fold": 1,
+      "raw": "ec4b76865b7c43f2281f4b34dc15377c1c2369311d944395ecc876f862531122",
+      "raw_passes": 10,
+      "seed": 11,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "selected_passes": 10,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 5
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 1,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "gear",
+      "fold": 1,
+      "raw": "56aff95b63cdfb0f21bb02571f4c65f56c471bdf40937d8642d21b4e5cdf956a",
+      "raw_passes": 10,
+      "seed": 11,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "selected_passes": 10,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 5
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "current",
+      "fold": 1,
+      "raw": "56aff95b63cdfb0f21bb02571f4c65f56c471bdf40937d8642d21b4e5cdf956a",
+      "raw_passes": 10,
+      "seed": 29,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "selected_passes": 10,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 5
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "adaptive",
+      "fold": 1,
+      "raw": "d3c7e2a43f240ac71081721aebc7f4bc50ee1c7e9aeb33d527666224d21d21d8",
+      "raw_passes": 10,
+      "seed": 29,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "selected_passes": 10,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 5
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 1,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "gear",
+      "fold": 1,
+      "raw": "56aff95b63cdfb0f21bb02571f4c65f56c471bdf40937d8642d21b4e5cdf956a",
+      "raw_passes": 10,
+      "seed": 29,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "selected_passes": 10,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 5
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "fixed",
+      "fold": 1,
+      "raw": "56297c0cb74d0e9197395932aaf1e7e3346b0eef2d90c3c49b683b4cfbf81992",
+      "raw_passes": 5,
+      "seed": 29,
+      "selected": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+      "selected_passes": 5,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "adaptive",
+      "fold": 1,
+      "raw": "ec4b76865b7c43f2281f4b34dc15377c1c2369311d944395ecc876f862531122",
+      "raw_passes": 10,
+      "seed": 47,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "selected_passes": 10,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 5
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 1,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "gear",
+      "fold": 1,
+      "raw": "56aff95b63cdfb0f21bb02571f4c65f56c471bdf40937d8642d21b4e5cdf956a",
+      "raw_passes": 10,
+      "seed": 47,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "selected_passes": 10,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 5
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "fixed",
+      "fold": 1,
+      "raw": "56297c0cb74d0e9197395932aaf1e7e3346b0eef2d90c3c49b683b4cfbf81992",
+      "raw_passes": 5,
+      "seed": 47,
+      "selected": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+      "selected_passes": 5,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "current",
+      "fold": 1,
+      "raw": "56aff95b63cdfb0f21bb02571f4c65f56c471bdf40937d8642d21b4e5cdf956a",
+      "raw_passes": 10,
+      "seed": 47,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "selected_passes": 10,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 5
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "gear",
+      "fold": 1,
+      "raw": "56aff95b63cdfb0f21bb02571f4c65f56c471bdf40937d8642d21b4e5cdf956a",
+      "raw_passes": 10,
+      "seed": 71,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "selected_passes": 10,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 5
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "fixed",
+      "fold": 1,
+      "raw": "56297c0cb74d0e9197395932aaf1e7e3346b0eef2d90c3c49b683b4cfbf81992",
+      "raw_passes": 5,
+      "seed": 71,
+      "selected": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+      "selected_passes": 5,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "current",
+      "fold": 1,
+      "raw": "56aff95b63cdfb0f21bb02571f4c65f56c471bdf40937d8642d21b4e5cdf956a",
+      "raw_passes": 10,
+      "seed": 71,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "selected_passes": 10,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 5
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "adaptive",
+      "fold": 1,
+      "raw": "ec4b76865b7c43f2281f4b34dc15377c1c2369311d944395ecc876f862531122",
+      "raw_passes": 10,
+      "seed": 71,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "selected_passes": 10,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 5
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 1,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "fixed",
+      "fold": 1,
+      "raw": "56297c0cb74d0e9197395932aaf1e7e3346b0eef2d90c3c49b683b4cfbf81992",
+      "raw_passes": 5,
+      "seed": 97,
+      "selected": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+      "selected_passes": 5,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "current",
+      "fold": 1,
+      "raw": "56aff95b63cdfb0f21bb02571f4c65f56c471bdf40937d8642d21b4e5cdf956a",
+      "raw_passes": 10,
+      "seed": 97,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "selected_passes": 10,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 5
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "adaptive",
+      "fold": 1,
+      "raw": "ec4b76865b7c43f2281f4b34dc15377c1c2369311d944395ecc876f862531122",
+      "raw_passes": 10,
+      "seed": 97,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "selected_passes": 10,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 5
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 1,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "gear",
+      "fold": 1,
+      "raw": "56aff95b63cdfb0f21bb02571f4c65f56c471bdf40937d8642d21b4e5cdf956a",
+      "raw_passes": 10,
+      "seed": 97,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "selected_passes": 10,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 5
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "fixed",
+      "fold": 2,
+      "raw": "56297c0cb74d0e9197395932aaf1e7e3346b0eef2d90c3c49b683b4cfbf81992",
+      "raw_passes": 6,
+      "seed": 11,
+      "selected": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+      "selected_passes": 6,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "current",
+      "fold": 2,
+      "raw": "ec4b76865b7c43f2281f4b34dc15377c1c2369311d944395ecc876f862531122",
+      "raw_passes": 9,
+      "seed": 11,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "selected_passes": 9,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 3
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 1,
+        "losses": 1,
+        "lost_groups": 1,
+        "lost_ids": 2,
+        "wins": 1
+      }
+    },
+    {
+      "arm": "adaptive",
+      "fold": 2,
+      "raw": "ec4b76865b7c43f2281f4b34dc15377c1c2369311d944395ecc876f862531122",
+      "raw_passes": 9,
+      "seed": 11,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "selected_passes": 9,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 3
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 1,
+        "losses": 1,
+        "lost_groups": 1,
+        "lost_ids": 2,
+        "wins": 1
+      }
+    },
+    {
+      "arm": "gear",
+      "fold": 2,
+      "raw": "56aff95b63cdfb0f21bb02571f4c65f56c471bdf40937d8642d21b4e5cdf956a",
+      "raw_passes": 10,
+      "seed": 11,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "selected_passes": 9,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 3
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 1,
+        "lost_groups": 1,
+        "lost_ids": 2,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "current",
+      "fold": 2,
+      "raw": "56aff95b63cdfb0f21bb02571f4c65f56c471bdf40937d8642d21b4e5cdf956a",
+      "raw_passes": 10,
+      "seed": 29,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "selected_passes": 9,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 3
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 1,
+        "lost_groups": 1,
+        "lost_ids": 2,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "adaptive",
+      "fold": 2,
+      "raw": "d3c7e2a43f240ac71081721aebc7f4bc50ee1c7e9aeb33d527666224d21d21d8",
+      "raw_passes": 10,
+      "seed": 29,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "selected_passes": 9,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 3
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 1,
+        "losses": 1,
+        "lost_groups": 1,
+        "lost_ids": 4,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "gear",
+      "fold": 2,
+      "raw": "56aff95b63cdfb0f21bb02571f4c65f56c471bdf40937d8642d21b4e5cdf956a",
+      "raw_passes": 10,
+      "seed": 29,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "selected_passes": 9,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 3
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 1,
+        "lost_groups": 1,
+        "lost_ids": 2,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "fixed",
+      "fold": 2,
+      "raw": "56297c0cb74d0e9197395932aaf1e7e3346b0eef2d90c3c49b683b4cfbf81992",
+      "raw_passes": 6,
+      "seed": 29,
+      "selected": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+      "selected_passes": 6,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "adaptive",
+      "fold": 2,
+      "raw": "ec4b76865b7c43f2281f4b34dc15377c1c2369311d944395ecc876f862531122",
+      "raw_passes": 9,
+      "seed": 47,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "selected_passes": 9,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 3
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 1,
+        "losses": 1,
+        "lost_groups": 1,
+        "lost_ids": 2,
+        "wins": 1
+      }
+    },
+    {
+      "arm": "gear",
+      "fold": 2,
+      "raw": "56aff95b63cdfb0f21bb02571f4c65f56c471bdf40937d8642d21b4e5cdf956a",
+      "raw_passes": 10,
+      "seed": 47,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "selected_passes": 9,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 3
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 1,
+        "lost_groups": 1,
+        "lost_ids": 2,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "fixed",
+      "fold": 2,
+      "raw": "56297c0cb74d0e9197395932aaf1e7e3346b0eef2d90c3c49b683b4cfbf81992",
+      "raw_passes": 6,
+      "seed": 47,
+      "selected": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+      "selected_passes": 6,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "current",
+      "fold": 2,
+      "raw": "56aff95b63cdfb0f21bb02571f4c65f56c471bdf40937d8642d21b4e5cdf956a",
+      "raw_passes": 10,
+      "seed": 47,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "selected_passes": 9,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 3
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 1,
+        "lost_groups": 1,
+        "lost_ids": 2,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "gear",
+      "fold": 2,
+      "raw": "56aff95b63cdfb0f21bb02571f4c65f56c471bdf40937d8642d21b4e5cdf956a",
+      "raw_passes": 10,
+      "seed": 71,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "selected_passes": 9,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 3
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 1,
+        "lost_groups": 1,
+        "lost_ids": 2,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "fixed",
+      "fold": 2,
+      "raw": "56297c0cb74d0e9197395932aaf1e7e3346b0eef2d90c3c49b683b4cfbf81992",
+      "raw_passes": 6,
+      "seed": 71,
+      "selected": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+      "selected_passes": 6,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "current",
+      "fold": 2,
+      "raw": "56aff95b63cdfb0f21bb02571f4c65f56c471bdf40937d8642d21b4e5cdf956a",
+      "raw_passes": 10,
+      "seed": 71,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "selected_passes": 9,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 3
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 1,
+        "lost_groups": 1,
+        "lost_ids": 2,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "adaptive",
+      "fold": 2,
+      "raw": "ec4b76865b7c43f2281f4b34dc15377c1c2369311d944395ecc876f862531122",
+      "raw_passes": 9,
+      "seed": 71,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "selected_passes": 9,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 3
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 1,
+        "losses": 1,
+        "lost_groups": 1,
+        "lost_ids": 2,
+        "wins": 1
+      }
+    },
+    {
+      "arm": "fixed",
+      "fold": 2,
+      "raw": "56297c0cb74d0e9197395932aaf1e7e3346b0eef2d90c3c49b683b4cfbf81992",
+      "raw_passes": 6,
+      "seed": 97,
+      "selected": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+      "selected_passes": 6,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "current",
+      "fold": 2,
+      "raw": "56aff95b63cdfb0f21bb02571f4c65f56c471bdf40937d8642d21b4e5cdf956a",
+      "raw_passes": 10,
+      "seed": 97,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "selected_passes": 9,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 3
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 1,
+        "lost_groups": 1,
+        "lost_ids": 2,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "adaptive",
+      "fold": 2,
+      "raw": "ec4b76865b7c43f2281f4b34dc15377c1c2369311d944395ecc876f862531122",
+      "raw_passes": 9,
+      "seed": 97,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "selected_passes": 9,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 3
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 1,
+        "losses": 1,
+        "lost_groups": 1,
+        "lost_ids": 2,
+        "wins": 1
+      }
+    },
+    {
+      "arm": "gear",
+      "fold": 2,
+      "raw": "56aff95b63cdfb0f21bb02571f4c65f56c471bdf40937d8642d21b4e5cdf956a",
+      "raw_passes": 10,
+      "seed": 97,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "selected_passes": 9,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 3
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 1,
+        "lost_groups": 1,
+        "lost_ids": 2,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "fixed",
+      "fold": 3,
+      "raw": "56297c0cb74d0e9197395932aaf1e7e3346b0eef2d90c3c49b683b4cfbf81992",
+      "raw_passes": 6,
+      "seed": 11,
+      "selected": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+      "selected_passes": 6,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "current",
+      "fold": 3,
+      "raw": "ec4b76865b7c43f2281f4b34dc15377c1c2369311d944395ecc876f862531122",
+      "raw_passes": 8,
+      "seed": 11,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "selected_passes": 8,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 2
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "adaptive",
+      "fold": 3,
+      "raw": "ec4b76865b7c43f2281f4b34dc15377c1c2369311d944395ecc876f862531122",
+      "raw_passes": 8,
+      "seed": 11,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "selected_passes": 8,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 2
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "gear",
+      "fold": 3,
+      "raw": "56aff95b63cdfb0f21bb02571f4c65f56c471bdf40937d8642d21b4e5cdf956a",
+      "raw_passes": 8,
+      "seed": 11,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "selected_passes": 8,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 2
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "current",
+      "fold": 3,
+      "raw": "56aff95b63cdfb0f21bb02571f4c65f56c471bdf40937d8642d21b4e5cdf956a",
+      "raw_passes": 8,
+      "seed": 29,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "selected_passes": 8,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 2
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "adaptive",
+      "fold": 3,
+      "raw": "d3c7e2a43f240ac71081721aebc7f4bc50ee1c7e9aeb33d527666224d21d21d8",
+      "raw_passes": 8,
+      "seed": 29,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "selected_passes": 8,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 2
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "gear",
+      "fold": 3,
+      "raw": "56aff95b63cdfb0f21bb02571f4c65f56c471bdf40937d8642d21b4e5cdf956a",
+      "raw_passes": 8,
+      "seed": 29,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "selected_passes": 8,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 2
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "fixed",
+      "fold": 3,
+      "raw": "56297c0cb74d0e9197395932aaf1e7e3346b0eef2d90c3c49b683b4cfbf81992",
+      "raw_passes": 6,
+      "seed": 29,
+      "selected": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+      "selected_passes": 6,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "adaptive",
+      "fold": 3,
+      "raw": "ec4b76865b7c43f2281f4b34dc15377c1c2369311d944395ecc876f862531122",
+      "raw_passes": 8,
+      "seed": 47,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "selected_passes": 8,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 2
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "gear",
+      "fold": 3,
+      "raw": "56aff95b63cdfb0f21bb02571f4c65f56c471bdf40937d8642d21b4e5cdf956a",
+      "raw_passes": 8,
+      "seed": 47,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "selected_passes": 8,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 2
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "fixed",
+      "fold": 3,
+      "raw": "56297c0cb74d0e9197395932aaf1e7e3346b0eef2d90c3c49b683b4cfbf81992",
+      "raw_passes": 6,
+      "seed": 47,
+      "selected": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+      "selected_passes": 6,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "current",
+      "fold": 3,
+      "raw": "56aff95b63cdfb0f21bb02571f4c65f56c471bdf40937d8642d21b4e5cdf956a",
+      "raw_passes": 8,
+      "seed": 47,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "selected_passes": 8,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 2
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "gear",
+      "fold": 3,
+      "raw": "56aff95b63cdfb0f21bb02571f4c65f56c471bdf40937d8642d21b4e5cdf956a",
+      "raw_passes": 8,
+      "seed": 71,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "selected_passes": 8,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 2
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "fixed",
+      "fold": 3,
+      "raw": "56297c0cb74d0e9197395932aaf1e7e3346b0eef2d90c3c49b683b4cfbf81992",
+      "raw_passes": 6,
+      "seed": 71,
+      "selected": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+      "selected_passes": 6,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "current",
+      "fold": 3,
+      "raw": "56aff95b63cdfb0f21bb02571f4c65f56c471bdf40937d8642d21b4e5cdf956a",
+      "raw_passes": 8,
+      "seed": 71,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "selected_passes": 8,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 2
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "adaptive",
+      "fold": 3,
+      "raw": "ec4b76865b7c43f2281f4b34dc15377c1c2369311d944395ecc876f862531122",
+      "raw_passes": 8,
+      "seed": 71,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "selected_passes": 8,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 2
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "fixed",
+      "fold": 3,
+      "raw": "56297c0cb74d0e9197395932aaf1e7e3346b0eef2d90c3c49b683b4cfbf81992",
+      "raw_passes": 6,
+      "seed": 97,
+      "selected": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+      "selected_passes": 6,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "current",
+      "fold": 3,
+      "raw": "56aff95b63cdfb0f21bb02571f4c65f56c471bdf40937d8642d21b4e5cdf956a",
+      "raw_passes": 8,
+      "seed": 97,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "selected_passes": 8,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 2
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "adaptive",
+      "fold": 3,
+      "raw": "ec4b76865b7c43f2281f4b34dc15377c1c2369311d944395ecc876f862531122",
+      "raw_passes": 8,
+      "seed": 97,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "selected_passes": 8,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 2
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "gear",
+      "fold": 3,
+      "raw": "56aff95b63cdfb0f21bb02571f4c65f56c471bdf40937d8642d21b4e5cdf956a",
+      "raw_passes": 8,
+      "seed": 97,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "selected_passes": 8,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 2
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "fixed",
+      "fold": 4,
+      "raw": "56297c0cb74d0e9197395932aaf1e7e3346b0eef2d90c3c49b683b4cfbf81992",
+      "raw_passes": 3,
+      "seed": 11,
+      "selected": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+      "selected_passes": 3,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "current",
+      "fold": 4,
+      "raw": "ec4b76865b7c43f2281f4b34dc15377c1c2369311d944395ecc876f862531122",
+      "raw_passes": 6,
+      "seed": 11,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "selected_passes": 6,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 3
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "adaptive",
+      "fold": 4,
+      "raw": "ec4b76865b7c43f2281f4b34dc15377c1c2369311d944395ecc876f862531122",
+      "raw_passes": 6,
+      "seed": 11,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "selected_passes": 6,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 3
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "gear",
+      "fold": 4,
+      "raw": "56aff95b63cdfb0f21bb02571f4c65f56c471bdf40937d8642d21b4e5cdf956a",
+      "raw_passes": 6,
+      "seed": 11,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "selected_passes": 6,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 3
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "current",
+      "fold": 4,
+      "raw": "56aff95b63cdfb0f21bb02571f4c65f56c471bdf40937d8642d21b4e5cdf956a",
+      "raw_passes": 6,
+      "seed": 29,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "selected_passes": 6,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 3
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "adaptive",
+      "fold": 4,
+      "raw": "d3c7e2a43f240ac71081721aebc7f4bc50ee1c7e9aeb33d527666224d21d21d8",
+      "raw_passes": 6,
+      "seed": 29,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "selected_passes": 6,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 3
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "gear",
+      "fold": 4,
+      "raw": "56aff95b63cdfb0f21bb02571f4c65f56c471bdf40937d8642d21b4e5cdf956a",
+      "raw_passes": 6,
+      "seed": 29,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "selected_passes": 6,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 3
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "fixed",
+      "fold": 4,
+      "raw": "56297c0cb74d0e9197395932aaf1e7e3346b0eef2d90c3c49b683b4cfbf81992",
+      "raw_passes": 3,
+      "seed": 29,
+      "selected": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+      "selected_passes": 3,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "adaptive",
+      "fold": 4,
+      "raw": "ec4b76865b7c43f2281f4b34dc15377c1c2369311d944395ecc876f862531122",
+      "raw_passes": 6,
+      "seed": 47,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "selected_passes": 6,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 3
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "gear",
+      "fold": 4,
+      "raw": "56aff95b63cdfb0f21bb02571f4c65f56c471bdf40937d8642d21b4e5cdf956a",
+      "raw_passes": 6,
+      "seed": 47,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "selected_passes": 6,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 3
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "fixed",
+      "fold": 4,
+      "raw": "56297c0cb74d0e9197395932aaf1e7e3346b0eef2d90c3c49b683b4cfbf81992",
+      "raw_passes": 3,
+      "seed": 47,
+      "selected": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+      "selected_passes": 3,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "current",
+      "fold": 4,
+      "raw": "56aff95b63cdfb0f21bb02571f4c65f56c471bdf40937d8642d21b4e5cdf956a",
+      "raw_passes": 6,
+      "seed": 47,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "selected_passes": 6,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 3
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "gear",
+      "fold": 4,
+      "raw": "56aff95b63cdfb0f21bb02571f4c65f56c471bdf40937d8642d21b4e5cdf956a",
+      "raw_passes": 6,
+      "seed": 71,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "selected_passes": 6,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 3
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "fixed",
+      "fold": 4,
+      "raw": "56297c0cb74d0e9197395932aaf1e7e3346b0eef2d90c3c49b683b4cfbf81992",
+      "raw_passes": 3,
+      "seed": 71,
+      "selected": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+      "selected_passes": 3,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "current",
+      "fold": 4,
+      "raw": "56aff95b63cdfb0f21bb02571f4c65f56c471bdf40937d8642d21b4e5cdf956a",
+      "raw_passes": 6,
+      "seed": 71,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "selected_passes": 6,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 3
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "adaptive",
+      "fold": 4,
+      "raw": "ec4b76865b7c43f2281f4b34dc15377c1c2369311d944395ecc876f862531122",
+      "raw_passes": 6,
+      "seed": 71,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "selected_passes": 6,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 3
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "fixed",
+      "fold": 4,
+      "raw": "56297c0cb74d0e9197395932aaf1e7e3346b0eef2d90c3c49b683b4cfbf81992",
+      "raw_passes": 3,
+      "seed": 97,
+      "selected": "c06a580c1c3f00afebc53987d21962d01cf0083c7438f2a2b88e2988b79910e1",
+      "selected_passes": 3,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "current",
+      "fold": 4,
+      "raw": "56aff95b63cdfb0f21bb02571f4c65f56c471bdf40937d8642d21b4e5cdf956a",
+      "raw_passes": 6,
+      "seed": 97,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "selected_passes": 6,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 3
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "adaptive",
+      "fold": 4,
+      "raw": "ec4b76865b7c43f2281f4b34dc15377c1c2369311d944395ecc876f862531122",
+      "raw_passes": 6,
+      "seed": 97,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "selected_passes": 6,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 3
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      }
+    },
+    {
+      "arm": "gear",
+      "fold": 4,
+      "raw": "56aff95b63cdfb0f21bb02571f4c65f56c471bdf40937d8642d21b4e5cdf956a",
+      "raw_passes": 6,
+      "seed": 97,
+      "selected": "a711e070f16ee5f254b8192ad4cdcb48a9c895152084f75e5218c952578f9ad1",
+      "selected_passes": 6,
+      "size": 12,
+      "vs_base": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 3
+      },
+      "vs_raw": {
+        "added_forbidden": 0,
+        "empty": 0,
+        "gained_groups": 0,
+        "losses": 0,
+        "lost_groups": 0,
+        "lost_ids": 0,
+        "wins": 0
+      }
+    }
+  ],
+  "protocol": "89ab3d119be3b71af75925e40f1677e41533da6be4246ce0c4c6006d01400cae",
+  "raw_sha256": "7b6ec80cc376fabd3b95b6f543c7ecd68b959ebff08330109ec67fdee131cbb9",
+  "replay_sha256": "c35b9dfd956460676d81e2eb6f9aac1b1b20cad97bb7626eef10d672c35b6213",
+  "reviews": {
+    "0886e271c9e9bb790753bd59f5a24f39aa4c65749c99201bdaea6648ceb7ed67": {
+      "accepted": false,
+      "family_net": {
+        "retrieval_pool/broad/clear_desk": 0,
+        "retrieval_pool/broad/closeout_station": 0,
+        "retrieval_pool/broad/desktop_fastening": 0,
+        "retrieval_pool/broad/desktop_tape": 0,
+        "retrieval_pool/broad/hand_protection": 0,
+        "retrieval_pool/broad/letter_box": 0,
+        "retrieval_pool/broad/marking_tools": 0,
+        "retrieval_pool/broad/paper_correction": 1,
+        "retrieval_pool/broad/paper_mailers": 0,
+        "retrieval_pool/broad/presentation_notes": 0,
+        "retrieval_pool/broad/retail_labels": 0,
+        "retrieval_pool/broad/vinyl_gloves": 0,
+        "retrieval_pool/exclusion/address_labels_eight": 0,
+        "retrieval_pool/exclusion/board_envelope_a3": 0,
+        "retrieval_pool/exclusion/brown_poly_tape": 0,
+        "retrieval_pool/exclusion/bubble_mailer_medium": 0,
+        "retrieval_pool/exclusion/clear_wide_poly_tape": 0,
+        "retrieval_pool/exclusion/cling_film": 0,
+        "retrieval_pool/exclusion/double_wall_large": 0,
+        "retrieval_pool/exclusion/double_wall_mid": 0,
+        "retrieval_pool/exclusion/double_wall_oversize": 0,
+        "retrieval_pool/exclusion/narrow_kraft_tape": 0,
+        "retrieval_pool/exclusion/poly_mailer_xl": 0,
+        "retrieval_pool/exclusion/shredded_paper": 0,
+        "retrieval_pool/multi/archive_transfer": 0,
+        "retrieval_pool/multi/cleaning_cart": 0,
+        "retrieval_pool/multi/incoming_shipments": 0,
+        "retrieval_pool/multi/poster_mail": 0,
+        "retrieval_pool/multi/project_table": 0,
+        "retrieval_pool/multi/retail_counter": 0
+      },
+      "lost_relevant_ids": 4,
+      "reasons": [
+        "lost_group",
+        "new_forbidden",
+        "regression",
+        "insufficient_family_support"
+      ],
+      "violations": {
+        "lost_group": [
+          "retrieval_pool.multi.retail_counter.1"
+        ],
+        "new_forbidden": [
+          "psv1.contrast.rigid_not_padded.1"
+        ],
+        "regression": [
+          "psv1.contrast.rigid_not_padded.1"
+        ]
+      },
+      "worst_leave_one_out": 0
+    },
+    "4920a99e7c898622f24859231404c11a856b524ae72013e36d814eac1fad3e5b": {
+      "accepted": false,
+      "family_net": {
+        "retrieval_pool/broad/clear_desk": 0,
+        "retrieval_pool/broad/closeout_station": 0,
+        "retrieval_pool/broad/desktop_fastening": 0,
+        "retrieval_pool/broad/desktop_tape": 0,
+        "retrieval_pool/broad/hand_protection": 0,
+        "retrieval_pool/broad/letter_box": 0,
+        "retrieval_pool/broad/marking_tools": 0,
+        "retrieval_pool/broad/paper_correction": 1,
+        "retrieval_pool/broad/paper_mailers": 0,
+        "retrieval_pool/broad/presentation_notes": 0,
+        "retrieval_pool/broad/retail_labels": 0,
+        "retrieval_pool/broad/vinyl_gloves": 0,
+        "retrieval_pool/exclusion/address_labels_eight": 0,
+        "retrieval_pool/exclusion/board_envelope_a3": 0,
+        "retrieval_pool/exclusion/brown_poly_tape": 0,
+        "retrieval_pool/exclusion/bubble_mailer_medium": 0,
+        "retrieval_pool/exclusion/clear_wide_poly_tape": 0,
+        "retrieval_pool/exclusion/cling_film": 0,
+        "retrieval_pool/exclusion/double_wall_large": 0,
+        "retrieval_pool/exclusion/double_wall_mid": 0,
+        "retrieval_pool/exclusion/double_wall_oversize": 0,
+        "retrieval_pool/exclusion/narrow_kraft_tape": 0,
+        "retrieval_pool/exclusion/poly_mailer_xl": 0,
+        "retrieval_pool/exclusion/shredded_paper": 0,
+        "retrieval_pool/multi/archive_transfer": 0,
+        "retrieval_pool/multi/cleaning_cart": 0,
+        "retrieval_pool/multi/incoming_shipments": 0,
+        "retrieval_pool/multi/poster_mail": 0,
+        "retrieval_pool/multi/project_table": 0,
+        "retrieval_pool/multi/retail_counter": 0
+      },
+      "lost_relevant_ids": 8,
+      "reasons": [
+        "lost_group",
+        "insufficient_family_support"
+      ],
+      "violations": {
+        "lost_group": [
+          "product_repair.multi.heavy_sealing.1",
+          "retrieval_pool.multi.cleaning_cart.2",
+          "retrieval_pool.multi.retail_counter.1"
+        ]
+      },
+      "worst_leave_one_out": 0
+    },
+    "7e2f2a1e2db65da75f6c94c4c2bbf16f40530408ca204ddb5e661cd49cb5a231": {
+      "accepted": false,
+      "family_net": {
+        "retrieval_pool/broad/clear_desk": 0,
+        "retrieval_pool/broad/closeout_station": 0,
+        "retrieval_pool/broad/desktop_fastening": 0,
+        "retrieval_pool/broad/desktop_tape": 0,
+        "retrieval_pool/broad/hand_protection": 0,
+        "retrieval_pool/broad/letter_box": 0,
+        "retrieval_pool/broad/marking_tools": 0,
+        "retrieval_pool/broad/paper_correction": 0,
+        "retrieval_pool/broad/paper_mailers": 0,
+        "retrieval_pool/broad/presentation_notes": 0,
+        "retrieval_pool/broad/retail_labels": 0,
+        "retrieval_pool/broad/vinyl_gloves": 0,
+        "retrieval_pool/exclusion/address_labels_eight": 0,
+        "retrieval_pool/exclusion/board_envelope_a3": 0,
+        "retrieval_pool/exclusion/brown_poly_tape": 0,
+        "retrieval_pool/exclusion/bubble_mailer_medium": 0,
+        "retrieval_pool/exclusion/clear_wide_poly_tape": 0,
+        "retrieval_pool/exclusion/cling_film": 0,
+        "retrieval_pool/exclusion/double_wall_large": 0,
+        "retrieval_pool/exclusion/double_wall_mid": 0,
+        "retrieval_pool/exclusion/double_wall_oversize": 0,
+        "retrieval_pool/exclusion/narrow_kraft_tape": 0,
+        "retrieval_pool/exclusion/poly_mailer_xl": 0,
+        "retrieval_pool/exclusion/shredded_paper": 0,
+        "retrieval_pool/multi/archive_transfer": 0,
+        "retrieval_pool/multi/cleaning_cart": 0,
+        "retrieval_pool/multi/incoming_shipments": 0,
+        "retrieval_pool/multi/poster_mail": 0,
+        "retrieval_pool/multi/project_table": 0,
+        "retrieval_pool/multi/retail_counter": 0
+      },
+      "lost_relevant_ids": 0,
+      "reasons": [
+        "insufficient_family_support"
+      ],
+      "violations": {},
+      "worst_leave_one_out": 0
+    },
+    "9101d465539325983abf655f93ea7855cdabc8f4eca43969b8ebc43872828cac": {
+      "accepted": false,
+      "family_net": {
+        "retrieval_pool/broad/clear_desk": 0,
+        "retrieval_pool/broad/closeout_station": 0,
+        "retrieval_pool/broad/desktop_fastening": 0,
+        "retrieval_pool/broad/desktop_tape": 0,
+        "retrieval_pool/broad/hand_protection": 0,
+        "retrieval_pool/broad/letter_box": 0,
+        "retrieval_pool/broad/marking_tools": 0,
+        "retrieval_pool/broad/paper_correction": 0,
+        "retrieval_pool/broad/paper_mailers": 0,
+        "retrieval_pool/broad/presentation_notes": 0,
+        "retrieval_pool/broad/retail_labels": 0,
+        "retrieval_pool/broad/vinyl_gloves": 0,
+        "retrieval_pool/exclusion/address_labels_eight": 0,
+        "retrieval_pool/exclusion/board_envelope_a3": 0,
+        "retrieval_pool/exclusion/brown_poly_tape": 0,
+        "retrieval_pool/exclusion/bubble_mailer_medium": 0,
+        "retrieval_pool/exclusion/clear_wide_poly_tape": 0,
+        "retrieval_pool/exclusion/cling_film": 0,
+        "retrieval_pool/exclusion/double_wall_large": 0,
+        "retrieval_pool/exclusion/double_wall_mid": 0,
+        "retrieval_pool/exclusion/double_wall_oversize": 0,
+        "retrieval_pool/exclusion/narrow_kraft_tape": 0,
+        "retrieval_pool/exclusion/poly_mailer_xl": 0,
+        "retrieval_pool/exclusion/shredded_paper": 0,
+        "retrieval_pool/multi/archive_transfer": 0,
+        "retrieval_pool/multi/cleaning_cart": 0,
+        "retrieval_pool/multi/incoming_shipments": 0,
+        "retrieval_pool/multi/poster_mail": 0,
+        "retrieval_pool/multi/project_table": 0,
+        "retrieval_pool/multi/retail_counter": 0
+      },
+      "lost_relevant_ids": 3,
+      "reasons": [
+        "insufficient_family_support"
+      ],
+      "violations": {},
+      "worst_leave_one_out": 0
+    },
+    "b0a655ef3f5b1092be8f08df4b6ec2817753ebaccdb0d4e486311747d563f428": {
+      "accepted": false,
+      "family_net": {
+        "retrieval_pool/broad/clear_desk": 0,
+        "retrieval_pool/broad/closeout_station": 0,
+        "retrieval_pool/broad/desktop_fastening": 0,
+        "retrieval_pool/broad/desktop_tape": 0,
+        "retrieval_pool/broad/hand_protection": 0,
+        "retrieval_pool/broad/letter_box": 0,
+        "retrieval_pool/broad/marking_tools": 0,
+        "retrieval_pool/broad/paper_correction": 1,
+        "retrieval_pool/broad/paper_mailers": 0,
+        "retrieval_pool/broad/presentation_notes": 0,
+        "retrieval_pool/broad/retail_labels": 0,
+        "retrieval_pool/broad/vinyl_gloves": 0,
+        "retrieval_pool/exclusion/address_labels_eight": 0,
+        "retrieval_pool/exclusion/board_envelope_a3": 0,
+        "retrieval_pool/exclusion/brown_poly_tape": 0,
+        "retrieval_pool/exclusion/bubble_mailer_medium": 0,
+        "retrieval_pool/exclusion/clear_wide_poly_tape": 0,
+        "retrieval_pool/exclusion/cling_film": 0,
+        "retrieval_pool/exclusion/double_wall_large": 0,
+        "retrieval_pool/exclusion/double_wall_mid": 0,
+        "retrieval_pool/exclusion/double_wall_oversize": 0,
+        "retrieval_pool/exclusion/narrow_kraft_tape": 0,
+        "retrieval_pool/exclusion/poly_mailer_xl": 0,
+        "retrieval_pool/exclusion/shredded_paper": 0,
+        "retrieval_pool/multi/archive_transfer": 0,
+        "retrieval_pool/multi/cleaning_cart": 0,
+        "retrieval_pool/multi/incoming_shipments": 0,
+        "retrieval_pool/multi/poster_mail": 0,
+        "retrieval_pool/multi/project_table": 0,
+        "retrieval_pool/multi/retail_counter": 0
+      },
+      "lost_relevant_ids": 3,
+      "reasons": [
+        "insufficient_family_support"
+      ],
+      "violations": {},
+      "worst_leave_one_out": 0
+    },
+    "ce9f5e50714bcafe0801b9c74ee770eaf26b0fb585a78c4145b6ac7b4f154e16": {
+      "accepted": true,
+      "family_net": {
+        "retrieval_pool/broad/clear_desk": 0,
+        "retrieval_pool/broad/closeout_station": 0,
+        "retrieval_pool/broad/desktop_fastening": 0,
+        "retrieval_pool/broad/desktop_tape": 0,
+        "retrieval_pool/broad/hand_protection": 0,
+        "retrieval_pool/broad/letter_box": 0,
+        "retrieval_pool/broad/marking_tools": 0,
+        "retrieval_pool/broad/paper_correction": 0,
+        "retrieval_pool/broad/paper_mailers": 0,
+        "retrieval_pool/broad/presentation_notes": 0,
+        "retrieval_pool/broad/retail_labels": 0,
+        "retrieval_pool/broad/vinyl_gloves": 0,
+        "retrieval_pool/exclusion/address_labels_eight": 1,
+        "retrieval_pool/exclusion/board_envelope_a3": 2,
+        "retrieval_pool/exclusion/brown_poly_tape": 2,
+        "retrieval_pool/exclusion/bubble_mailer_medium": 2,
+        "retrieval_pool/exclusion/clear_wide_poly_tape": 1,
+        "retrieval_pool/exclusion/cling_film": 1,
+        "retrieval_pool/exclusion/double_wall_large": 1,
+        "retrieval_pool/exclusion/double_wall_mid": 1,
+        "retrieval_pool/exclusion/double_wall_oversize": 1,
+        "retrieval_pool/exclusion/narrow_kraft_tape": 2,
+        "retrieval_pool/exclusion/poly_mailer_xl": 1,
+        "retrieval_pool/exclusion/shredded_paper": 1,
+        "retrieval_pool/multi/archive_transfer": 0,
+        "retrieval_pool/multi/cleaning_cart": 0,
+        "retrieval_pool/multi/incoming_shipments": 0,
+        "retrieval_pool/multi/poster_mail": 0,
+        "retrieval_pool/multi/project_table": 0,
+        "retrieval_pool/multi/retail_counter": 0
+      },
+      "lost_relevant_ids": 0,
+      "reasons": [],
+      "violations": {},
+      "worst_leave_one_out": 14
+    },
+    "d521b47424b355c4a5fe93227e1cf9e2934297e36e9bfb54f74c38f4b37f7759": {
+      "accepted": false,
+      "family_net": {
+        "retrieval_pool/broad/clear_desk": 0,
+        "retrieval_pool/broad/closeout_station": 0,
+        "retrieval_pool/broad/desktop_fastening": -1,
+        "retrieval_pool/broad/desktop_tape": 0,
+        "retrieval_pool/broad/hand_protection": 0,
+        "retrieval_pool/broad/letter_box": 0,
+        "retrieval_pool/broad/marking_tools": 0,
+        "retrieval_pool/broad/paper_correction": 1,
+        "retrieval_pool/broad/paper_mailers": 0,
+        "retrieval_pool/broad/presentation_notes": 0,
+        "retrieval_pool/broad/retail_labels": 0,
+        "retrieval_pool/broad/vinyl_gloves": 0,
+        "retrieval_pool/exclusion/address_labels_eight": 0,
+        "retrieval_pool/exclusion/board_envelope_a3": 0,
+        "retrieval_pool/exclusion/brown_poly_tape": 0,
+        "retrieval_pool/exclusion/bubble_mailer_medium": 0,
+        "retrieval_pool/exclusion/clear_wide_poly_tape": 0,
+        "retrieval_pool/exclusion/cling_film": 0,
+        "retrieval_pool/exclusion/double_wall_large": 0,
+        "retrieval_pool/exclusion/double_wall_mid": 0,
+        "retrieval_pool/exclusion/double_wall_oversize": 0,
+        "retrieval_pool/exclusion/narrow_kraft_tape": 0,
+        "retrieval_pool/exclusion/poly_mailer_xl": 0,
+        "retrieval_pool/exclusion/shredded_paper": 0,
+        "retrieval_pool/multi/archive_transfer": 0,
+        "retrieval_pool/multi/cleaning_cart": 0,
+        "retrieval_pool/multi/incoming_shipments": 0,
+        "retrieval_pool/multi/poster_mail": 0,
+        "retrieval_pool/multi/project_table": 0,
+        "retrieval_pool/multi/retail_counter": 0
+      },
+      "lost_relevant_ids": 9,
+      "reasons": [
+        "lost_group",
+        "new_forbidden",
+        "regression",
+        "insufficient_family_support"
+      ],
+      "violations": {
+        "lost_group": [
+          "broad_intent.organize_documents.1",
+          "retrieval_pool.broad.desktop_fastening.1",
+          "retrieval_pool.multi.retail_counter.1"
+        ],
+        "new_forbidden": [
+          "psv1.contrast.rigid_not_padded.1"
+        ],
+        "regression": [
+          "psv1.contrast.rigid_not_padded.1",
+          "retrieval_pool.broad.desktop_fastening.1"
+        ]
+      },
+      "worst_leave_one_out": -1
+    }
+  }
+}

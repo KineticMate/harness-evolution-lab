@@ -22,6 +22,7 @@ class _Policy(BaseModel):
 
 
 class RewritePolicy(_Policy):
+    context_mode: Literal["always", "focused", "sparse"] = "always"
     expansions: dict[str, list[str]] = Field(default_factory=dict)
     expansion_weight: float = Field(0.5, ge=0.0, le=1.0)
     max_expansion_terms: int = Field(8, ge=0, le=16)
@@ -68,6 +69,7 @@ class ConstraintPolicy(_Policy):
 
 
 class RetrievalPolicy(_Policy):
+    intent_ranking: Literal["off", "coverage"] = "off"
     k1: float = Field(1.2, ge=0.1, le=3.0)
     b: float = Field(0.75, ge=0.0, le=1.0)
     field_weights: dict[Literal["title", "category", "description", "attributes"], float]
