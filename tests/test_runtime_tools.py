@@ -219,7 +219,7 @@ def test_write_step_needs_state_postcondition_and_duplicate_key_is_refused() -> 
     class TransitionExecutor(ScriptedExecutor):
         def read_state(self, scope: str) -> Mapping[str, object]:
             self.reads += 1
-            if self.reads == 1:
+            if self.reads in (1, 3):
                 return {"order": {"status": "pending"}}
             return {"order": {"status": "done"}}
 
@@ -231,6 +231,37 @@ def test_write_step_needs_state_postcondition_and_duplicate_key_is_refused() -> 
     assert result.status is PlanStatus.FAILED
     assert result.detail == "tool_refused"
     assert len(executor.calls) == 1
+
+
+def test_precondition_failure_does_not_spend_a_write_idempotency_key() -> None:
+    class MutableStateExecutor(ScriptedExecutor):
+        def invoke(self, requested: ToolCall) -> ToolReceipt:
+            receipt = super().invoke(requested)
+            self.state = {"order": {"status": "done"}}
+            return receipt
+
+        def read_state(self, scope: str) -> Mapping[str, object]:
+            self.reads += 1
+            return dict(self.state)
+
+    executor = MutableStateExecutor(
+        [ToolReceipt(ReceiptStatus.SUCCESS, {"ok": True})], {"order": {"status": "changed"}}
+    )
+    runner = ToolPlanRunner(ToolRegistry((declaration(),)), executor)
+    attempted = step(call(key="deferred-write"))
+
+    blocked = runner.run((attempted,))
+    assert blocked.status is PlanStatus.FAILED
+    assert blocked.detail == "precondition_failed"
+    assert executor.calls == []
+
+    executor.state = {"order": {"status": "pending"}}
+    accepted = runner.run((attempted,))
+
+    assert accepted.status is PlanStatus.VERIFIED
+    assert [request.arguments["idempotency_key"] for request in executor.calls] == [
+        "deferred-write"
+    ]
 
 
 def test_postcondition_failure_runs_declared_reversible_compensation() -> None:

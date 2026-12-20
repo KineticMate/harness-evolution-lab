@@ -312,10 +312,13 @@ class ToolPlanRunner:
             try:
                 declaration = self._registry.validate(step.call)
                 self._validate_step(step, declaration)
-                self._reserve_write_key(step.call, declaration)
                 before = self._executor.read_state(step.call.scope)
                 if not _conditions_match(before, step.preconditions):
                     return self._failure(receipts, completed, "precondition_failed", before)
+                # A key becomes spent only once the call has passed its trusted
+                # precondition check and may reach the executor. Otherwise a
+                # later, valid plan would be blocked despite no write attempt.
+                self._reserve_write_key(step.call, declaration)
                 receipt = self._invoke_or_unknown(step.call, declaration)
                 receipts.append(receipt)
                 if (

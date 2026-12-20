@@ -242,6 +242,31 @@ def test_runtime_stops_before_estimated_budget_and_charges_actual_overrun() -> N
     assert len(overrun.observations) == 1
 
 
+def test_runtime_does_not_verify_when_receipt_exceeds_capability_budget() -> None:
+    class OverBudgetExecutor:
+        def execute(self, action: Action) -> ActionReceipt:
+            return ActionReceipt(
+                action.name,
+                {"saved": True},
+                cost_units=0.75,
+                idempotency_key=action.idempotency_key,
+            )
+
+    verifier = ScriptedVerifier([Verification(True, True, "stored")])
+    result = AgentRuntime(
+        QueuePlanner([Action("write", {"id": "42"}, "write-42", 0.5)]),
+        OverBudgetExecutor(),
+        verifier,
+        capabilities=(Capability("write", ActionKind.WRITE, max_cost_units=0.5),),
+    ).run("record")
+
+    assert result.status is RunStatus.BUDGET_EXHAUSTED
+    assert result.error == "receipt exceeds capability budget"
+    assert result.cost_units == 0.75
+    assert len(result.observations) == 1
+    assert verifier.calls == 0
+
+
 def test_runtime_checks_cancellation_timeout_and_serializes_stable_evidence() -> None:
     cancelled = AgentRuntime(
         QueuePlanner([Action("read")]),
