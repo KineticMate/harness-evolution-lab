@@ -1,5 +1,7 @@
 # HEL development plan · P15–P23
 
+> Historical development plan. See the [current roadmap](../ROADMAP.md) for next steps.
+
 This cycle turns the existing replayable evaluation harness into a bounded agent runtime and then extends it through context assembly, memory, skills, tools, proactive work and a demonstrable end-to-end service. Checked tasks record local test evidence. Each phase is independently releasable only after its acceptance checks pass. No phase may weaken split isolation, independent verification, rollback, budget accounting or human approval.
 
 ## First offline implementation
