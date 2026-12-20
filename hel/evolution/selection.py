@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from hel.control.policy import SelectionGate
 from hel.core.types import CandidateVerdict, PairedReport, SelectionDecision
+from hel.evaluation.compare import MIN_FAMILIES_FOR_CI
 from hel.evolution.objectives import (
     describe_gain,
     objective_constraints,
@@ -41,6 +42,12 @@ def evidence_gaps(report: PairedReport, gate: SelectionGate) -> list[str]:
     if gate.objective != "quality":
         return objective_gaps(report, gate)
     reasons: list[str] = []
+    # A cluster bootstrap with one (or a few) families can be numerically
+    # positive even though it has not sampled independent situations.  The
+    # report already marks that interval as a smoke signal; selection must not
+    # promote it as confirmatory quality evidence.
+    if gate.require_ci_lower_bound_above_zero and report.n_families < MIN_FAMILIES_FOR_CI:
+        reasons.append(f"needs at least {MIN_FAMILIES_FOR_CI} task families for quality inference")
     if report.delta_pp < gate.min_improvement_pp:
         reasons.append(
             f"improvement {report.delta_pp:+.2f} pp is below the minimum "

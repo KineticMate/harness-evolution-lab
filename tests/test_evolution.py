@@ -158,6 +158,16 @@ def test_gate_rejects_over_budget_cost_and_uncertain_gains(harness, variant, sel
     assert "below the minimum" in " ".join(evidence_gaps(tiny, SelectionGate()))
 
 
+def test_quality_gate_needs_independent_task_families(harness, variant, selection):
+    """A single-family bootstrap interval is a smoke signal, not a winner."""
+    report = compare_paired(harness, variant({CONSTRAINTS: enable_filter(harness)}), selection)
+    one_family = report.model_copy(
+        update={"n_families": 1, "delta_pp": 10.0, "ci95_pp": (1.0, 20.0)}
+    )
+    reasons = evidence_gaps(one_family, SelectionGate())
+    assert "at least 8 task families" in " ".join(reasons)
+
+
 def test_report_states_sample_size_and_uncertainty(harness, variant, selection):
     report = compare_paired(harness, variant({CONSTRAINTS: enable_filter(harness)}), selection)
     assert report.n_tasks == len(selection.tasks) and report.n_families == 25
