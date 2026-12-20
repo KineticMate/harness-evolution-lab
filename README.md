@@ -215,7 +215,7 @@ The proposer sees failures on development tasks. HEL validates each patch agains
 - **Evidence** · A [recorder](hel/observability/recorder.py) captures spans. Replays use saved tool responses. [Evolution](hel/evolution/round.py) proposes changes from DEV failures.
 - **Verified runtime** · The [local service](hel/runtime/service.py) and runtime CLI record actions, checkpoints and state-based verdicts.
 
-The evaluation harness (`hel/evaluation`, `ToolGateway`) wraps external or model-backed adapters for replay, paired testing and evolution. The verified runtime (`hel/runtime`) is a separate, framework-free reference loop (plan, act, verify) built to test state verification, write idempotency and delivery faults in isolation.
+The evaluation harness (`hel/evaluation`, `ToolGateway`) wraps external or model-backed adapters for replay, paired testing and evolution. The verified runtime (`hel/runtime`) is a framework-free reference loop (plan, act, verify) that can run standalone (`hel demo`) or inside the main evaluation runner via [runtime_bridge.py](hel/adapters/runtime_bridge.py) (`runtime-helpdesk`), preserving cassette `event_playback` and `checkpoint_fork`. See [Architecture and information flow](docs/architecture.md) for system diagrams and explicit design boundaries.
 
 ### Where to read the code
 
@@ -226,7 +226,7 @@ Core framework code is small; the rest of the repository holds frozen research s
 | Replay & harness core | [hel/core](hel/core), [gateway.py](hel/replay/gateway.py) | Versioned manifests, SHA snapshots, budgeted tool calls and cassette replay |
 | Spend & release control | [spend.py](hel/control/spend.py), [release.py](hel/control/release.py) | Thread-safe pre-call USD reservations, sealed holdout handoff, approval and rollback |
 | Evolution loop | [patcher.py](hel/evolution/patcher.py), [round.py](hel/evolution/round.py) | Allowlisted diff materialization, DEV evidence, screening and paired selection |
-| Verified runtime | [loop.py](hel/runtime/loop.py), [handoff.py](hel/runtime/handoff.py) | Reference plan–act–verify loop with write idempotency and delivery-fault checks |
+| Verified runtime | [loop.py](hel/runtime/loop.py), [handoff.py](hel/runtime/handoff.py), [runtime_bridge.py](hel/adapters/runtime_bridge.py) | Reference plan–act–verify loop with write idempotency, delivery-fault checks and runner bridge |
 | External interfaces | [service.py](hel/mcp/service.py), [api.py](hel/sdk/api.py) | Spend-guarded stdio MCP server (DEV/SELECTION only) and local deterministic Python SDK |
 | Research archive | [hel/studies](hel/studies), [scripts](scripts), [docs/research](docs/research/README.md) | Archived study runners, grade verifiers and reproducibility records (not needed to use core HEL) |
 
@@ -306,7 +306,7 @@ python3 docs/research/wands-intents/verify.py
 
 ## Documentation
 
-[Glossary](GLOSSARY.md) · [Verification guide](AGENTS.md) · [Orders v2](docs/adr/0014-held-out-situations.md) · [Model tier study](docs/adr/0015-model-tier-study.md) · [Runtime](docs/runtime.md) · [Research records](docs/research/README.md) · [Design decisions](docs/adr) · [Original brief](docs/origin/README.md)
+[Architecture](docs/architecture.md) · [Glossary](GLOSSARY.md) · [Verification guide](AGENTS.md) · [Orders v2](docs/adr/0014-held-out-situations.md) · [Model tier study](docs/adr/0015-model-tier-study.md) · [Runtime](docs/runtime.md) · [Research records](docs/research/README.md) · [Design decisions](docs/adr) · [Original brief](docs/origin/README.md)
 
 ---
 

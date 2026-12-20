@@ -7,6 +7,7 @@ from hel.adapters.orders.proposer import SURFACE_GUIDE as ORDERS_GUIDE
 from hel.adapters.orders.proposer import HeuristicOrdersProposer
 from hel.adapters.orders_llm.agent import SURFACE_GUIDE as ORDERS_LLM_GUIDE
 from hel.adapters.orders_llm.agent import OrdersLLMAdapter
+from hel.adapters.runtime_bridge import HelpdeskRuntimeAdapter
 from hel.adapters.search.agent import SearchAdapter
 from hel.adapters.search.proposer import SURFACE_GUIDE, HeuristicSearchProposer
 from hel.adapters.search_llm.agent import SURFACE_GUIDE as LLM_AGENT_GUIDE
@@ -23,6 +24,7 @@ register(SearchAdapter())
 register(SearchLLMAdapter())
 register(OrdersAdapter())
 register(OrdersLLMAdapter())
+register(HelpdeskRuntimeAdapter())
 register(TauRetailSDKAdapter())
 
 # (adapter id, proposer name) -> factory

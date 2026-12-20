@@ -27,8 +27,15 @@ from hel.replay.engine import PlaybackResult, checkpoint_fork, event_playback, s
 
 SDK_VERSION = "1"
 _DATASET_ID = re.compile(r"[a-z][a-z0-9-]*-v[1-9][0-9]*")
-_BUILTIN_IDS = {"search", "orders", "search-llm", "orders-llm", "tau-retail-sdk"}
-_LOCAL_ADAPTERS = {"search", "orders"}
+_BUILTIN_IDS = {
+    "search",
+    "orders",
+    "search-llm",
+    "orders-llm",
+    "runtime-helpdesk",
+    "tau-retail-sdk",
+}
+_LOCAL_ADAPTERS = {"search", "orders", "runtime-helpdesk"}
 
 
 class CapabilityError(ValueError):
