@@ -50,9 +50,11 @@ jobs:
         run: |
           hel demo
           hel demo tickets
-      - name: SDK examples
+      - name: Runnable examples
         run: |
           python examples/sdk_offline.py
-          python examples/sdk_adapter.py "$RUNNER_TEMP/hel-sdk-adapter"
+          python examples/sdk_adapter.py
+          python examples/repair_order.py
+          python examples/runtime_bridge.py
       - name: Full loop demo
         run: HEL=hel scripts/demo.sh
