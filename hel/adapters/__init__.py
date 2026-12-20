@@ -14,6 +14,7 @@ from hel.adapters.search_llm.agent import SearchLLMAdapter
 from hel.adapters.tau_retail.agent import SURFACE_GUIDE as TAU_RETAIL_GUIDE
 from hel.adapters.tau_retail.agent import TauRetailSDKAdapter
 from hel.core.adapter import register
+from hel.evolution.llm_proposer import PRICES as LLM_PRICES
 from hel.evolution.llm_proposer import LLMProposer, OPROProposer
 from hel.evolution.proposer import Proposer
 from hel.evolution.search_proposer import EvidenceRankedSearchProposer
@@ -38,3 +39,20 @@ PROPOSERS: dict[tuple[str, str], Callable[[], Proposer]] = {
     ("tau-retail-sdk", "opro"): lambda: OPROProposer(TAU_RETAIL_GUIDE),
     ("tau-retail-sdk", "llm"): lambda: LLMProposer(TAU_RETAIL_GUIDE),
 }
+
+
+def build_proposer(adapter: str, name: str, *, model: str | None = None) -> Proposer:
+    """Instantiate a registered proposer, optionally overriding the LLM model id."""
+    try:
+        proposer = PROPOSERS[(adapter, name)]()
+    except KeyError:
+        known = sorted(n for a, n in PROPOSERS if a == adapter)
+        raise ValueError(f"unknown proposer {name!r} for {adapter}; known: {known}") from None
+    if model is None:
+        return proposer
+    if not isinstance(proposer, LLMProposer):
+        raise ValueError(f"--proposer-model is only supported for llm/opro proposers, not {name!r}")
+    if model not in LLM_PRICES:
+        known_models = ", ".join(sorted(LLM_PRICES))
+        raise ValueError(f"unknown proposer model {model!r}; priced models: {known_models}")
+    return type(proposer)(proposer.surface_guide, model=model)

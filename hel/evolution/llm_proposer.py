@@ -12,7 +12,9 @@ different proposals. The proposals that were actually tested are saved by the ro
 from __future__ import annotations
 
 import json
+import math
 import sys
+from collections.abc import Mapping
 from typing import Any
 
 from pydantic import BaseModel
@@ -25,7 +27,34 @@ from hel.evolution.proposer import ProposerContext
 MODEL = "claude-opus-5-5"
 FULL_HISTORY = 8  # most recent attempts sent in full; older ones as one line
 # USD per million tokens (input, output) for the proposer's spend counter.
-PRICES = {"claude-opus-5-5": (4.0, 20.0)}
+PRICES: dict[str, tuple[float, float]] = {
+    "claude-haiku-5-5": (0.10, 0.50),
+    "claude-sonnet-5-5": (2.00, 10.00),
+    "claude-opus-5-5": (4.00, 20.00),
+    "claude-fable-5-2": (8.00, 40.00),
+}
+
+
+def _validated_prices(
+    prices: Mapping[str, tuple[float, float]] | None,
+) -> dict[str, tuple[float, float]]:
+    merged = dict(PRICES)
+    if prices is None:
+        return merged
+    for model_id, pair in prices.items():
+        if not isinstance(model_id, str) or not model_id.strip():
+            raise ValueError("price model id must be a non-empty string")
+        if len(pair) != 2:
+            raise ValueError(f"price for {model_id!r} must be a (input, output) pair")
+        price_in, price_out = pair
+        for value in (price_in, price_out):
+            if isinstance(value, bool) or not isinstance(value, int | float):
+                raise ValueError(f"price for {model_id!r} must be numeric")
+            if not math.isfinite(value) or value < 0:
+                raise ValueError(f"price for {model_id!r} must be finite and nonnegative")
+        merged[model_id] = (float(price_in), float(price_out))
+    return merged
+
 
 SYSTEM = """You improve an agent harness: the declarative policy files around a fixed \
 executor. You never change code, tests, scorers or gates, and you cannot.
@@ -70,11 +99,21 @@ class _Drafts(BaseModel):
 class LLMProposer:
     learns_from_history = True
 
-    def __init__(self, surface_guide: str, *, client: Any = None, model: str = MODEL):
+    def __init__(
+        self,
+        surface_guide: str,
+        *,
+        client: Any = None,
+        model: str = MODEL,
+        prices: Mapping[str, tuple[float, float]] | None = None,
+    ):
+        if not isinstance(model, str) or not model.strip():
+            raise ValueError("model must be a non-empty string")
         self.surface_guide = surface_guide
-        self.model = model
-        self.name = f"llm-{model}"
+        self.model = model.strip()
+        self.name = f"llm-{self.model}"
         self._client = client
+        self._prices = _validated_prices(prices)
         self.spent_usd = 0.0  # running total of this proposer's API spend
 
     def _get_client(self) -> Any:
@@ -151,17 +190,20 @@ class LLMProposer:
             messages=[{"role": "user", "content": self._prompt(context, count)}],
             output_format=_Drafts,
         )
-        with reserve_model_call("proposer.model", request, PRICES) as reservation:
+        with reserve_model_call("proposer.model", request, self._prices) as reservation:
             response = self._get_client().beta.messages.parse(**request)
             usage = getattr(response, "usage", None)
             if usage is not None:
-                price_in, price_out = PRICES.get(self.model, PRICES[MODEL])
-                actual = (
-                    (usage.input_tokens or 0) * price_in + (usage.output_tokens or 0) * price_out
-                ) / 1e6
-                if reservation is not None:
-                    reservation.commit(actual)
-                self.spent_usd += actual
+                price = self._prices.get(self.model)
+                if price is not None:
+                    price_in, price_out = price
+                    actual = (
+                        (usage.input_tokens or 0) * price_in
+                        + (usage.output_tokens or 0) * price_out
+                    ) / 1e6
+                    if reservation is not None:
+                        reservation.commit(actual)
+                    self.spent_usd += actual
         drafts = response.parsed_output
         if response.stop_reason != "end_turn" or drafts is None:
             print(
@@ -202,9 +244,16 @@ class OPROProposer(LLMProposer):
 
     path = "prompts/system.md"
 
-    def __init__(self, surface_guide: str, *, client: Any = None, model: str = MODEL):
-        super().__init__(surface_guide, client=client, model=model)
-        self.name = f"opro-v1-{model}"
+    def __init__(
+        self,
+        surface_guide: str,
+        *,
+        client: Any = None,
+        model: str = MODEL,
+        prices: Mapping[str, tuple[float, float]] | None = None,
+    ):
+        super().__init__(surface_guide, client=client, model=model, prices=prices)
+        self.name = f"opro-v1-{self.model}"
 
     def _prompt(self, context: ProposerContext, count: int) -> str:
         from dataclasses import replace
