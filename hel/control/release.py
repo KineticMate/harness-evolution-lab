@@ -12,11 +12,13 @@ import subprocess
 import sys
 from pathlib import Path
 from typing import Any
+from uuid import uuid4
 
 from pydantic import BaseModel
 
 from hel.control.policy import GatePolicy, Objective, SelectionGate
-from hel.core.harness import Harness, load_harness, snapshot_harness
+from hel.core.adapter import get_adapter
+from hel.core.harness import Harness, HarnessError, load_harness, snapshot_harness
 from hel.core.types import PairedReport, Proposal, SelectionDecision
 from hel.core.util import artifact_root, read_json, short_id, write_json
 from hel.evaluation import report as report_io
@@ -90,24 +92,32 @@ def check_live(record: ReleaseRecord, target: Path | None = None) -> Path:
     return target.resolve()
 
 
-def lineage(baseline_sha: str, candidate_sha: str) -> list[dict[str, Any]]:
+def lineage(baseline_sha: str, candidate_sha: str, dataset_id: str) -> list[dict[str, Any]]:
     """Walk selection decisions back from the candidate to the baseline."""
     decisions: dict[str, tuple[Path, SelectionDecision]] = {}
-    for path in (artifact_root() / "rounds").glob("*/decision.json"):
+    for path in sorted((artifact_root() / "rounds").glob("*/decision.json")):
+        config = path.with_name("config.json")
+        if not config.is_file():
+            continue
+        selection = read_json(config).get("config", {}).get("selection", {})
+        if selection.get("id") != dataset_id or selection.get("split") != "selection":
+            continue
         decision = SelectionDecision.model_validate(read_json(path))
         if decision.winner_sha:
             decisions[decision.winner_sha] = (path.parent, decision)
     chain: list[dict[str, Any]] = []
     sha = candidate_sha
     while sha != baseline_sha and sha in decisions:
-        directory, decision = decisions[sha]
+        directory, decision = decisions.pop(sha)
         proposal = Proposal.model_validate(
             read_json(directory / "proposals" / f"{decision.winner_proposal_id}.json")
         )
         verdict = next(v for v in decision.verdicts if v.proposal_id == proposal.proposal_id)
+        if not verdict.eligible or verdict.candidate_sha != sha or not verdict.experiment_id:
+            return []
         chain.insert(0, {"round_dir": directory, "proposal": proposal, "verdict": verdict})
         sha = decision.champion_sha
-    return chain
+    return chain if sha == baseline_sha else []
 
 
 def _release_goals(
@@ -129,12 +139,40 @@ def _release_goals(
     ]
 
 
+def _checked_snapshot(sha: str) -> Harness:
+    """A snapshot directory name alone is insufficient evidence of its contents."""
+    try:
+        stored = load_harness(artifact_root() / "harnesses" / sha)
+    except (OSError, HarnessError) as exc:
+        raise ReleaseError(f"cannot load snapshot {sha[:12]}") from exc
+    if stored.sha != sha:
+        raise ReleaseError(f"snapshot {sha[:12]} has changed")
+    return stored
+
+
+def _check_mutations(baseline: Harness, candidate: Harness) -> None:
+    # A release can combine several rounds or come from a manually edited directory.
+    changed = {
+        path
+        for path in baseline.files.keys() | candidate.files.keys()
+        if baseline.files.get(path) != candidate.files.get(path)
+    }
+    if changed.difference(baseline.manifest.allowed_mutations):
+        raise ReleaseError("release changes files outside the baseline's allowed_mutations")
+
+
 def request_release(
     baseline: Harness, candidate: Harness, dataset_id: str, gate: GatePolicy
 ) -> ReleaseRecord:
     """Run the sealed check in a separate trusted process and record the outcome."""
+    for harness in (baseline, candidate):
+        snapshot_harness(harness)
+    baseline, candidate = _checked_snapshot(baseline.sha), _checked_snapshot(candidate.sha)
+    _check_mutations(baseline, candidate)
+    errors = get_adapter(baseline.manifest.adapter).validate(candidate)
+    if errors:
+        raise ReleaseError("static validation failed: " + "; ".join(errors))
     goals = _release_goals(candidate.sha, dataset_id, gate.selection)
-    baseline_dir, candidate_dir = snapshot_harness(baseline), snapshot_harness(candidate)
     env = {**os.environ, TRUSTED_ENV: "1"}
     proc = subprocess.run(
         [
@@ -144,9 +182,9 @@ def request_release(
             "--dataset",
             dataset_id,
             "--baseline",
-            str(baseline_dir),
+            str(baseline.root),
             "--candidate",
-            str(candidate_dir),
+            str(candidate.root),
         ],
         capture_output=True,
         text=True,
@@ -157,6 +195,14 @@ def request_release(
         raise ReleaseError(proc.stderr.strip() or "sealed runner failed")
     payload = json.loads(proc.stdout)
     report = PairedReport.model_validate(payload["report"])
+    if (
+        report.baseline_sha != baseline.sha
+        or report.candidate_sha != candidate.sha
+        or report.dataset.get("id") != dataset_id
+        or report.dataset.get("split") != "sealed"
+        or report != report_io.aggregate_only(report)
+    ):
+        raise ReleaseError("unexpected holdout report for this release")
 
     reasons: list[str] = []
     for goal in goals:
@@ -170,7 +216,10 @@ def request_release(
             f"{gate.release.min_holdout_delta_pp:+.2f} pp"
         )
     record = ReleaseRecord(
-        release_id=short_id("rel", baseline.sha, candidate.sha, report.dataset["checksum"]),
+        # The ledger counts pairs. Each review has its own lifecycle and rollback target.
+        release_id=short_id(
+            "rel", baseline.sha, candidate.sha, report.dataset["checksum"], uuid4().hex
+        ),
         dataset_id=dataset_id,
         baseline_sha=baseline.sha,
         candidate_sha=candidate.sha,
@@ -209,7 +258,7 @@ def request_release(
 
 def pr_body(record: ReleaseRecord, baseline: Harness, candidate: Harness, diff: str) -> str:
     h = record.holdout
-    chain = lineage(baseline.sha, candidate.sha)
+    chain = lineage(baseline.sha, candidate.sha, record.dataset_id)
     lines = [
         f"## Harness improvement: `{baseline.short_sha}` -> `{candidate.short_sha}`",
         "",
@@ -234,7 +283,7 @@ def pr_body(record: ReleaseRecord, baseline: Harness, candidate: Harness, diff: 
             "",
         ]
     if not chain:
-        lines += ["_No selection round is recorded for this change (manual edit)._", ""]
+        lines += ["_No complete selection history for this pair on this dataset._", ""]
     lines += [
         "### Sealed holdout (aggregates only)",
         *[f"- {goal} — {describe_gain(h, goal)}" for goal in record.objectives],
@@ -255,12 +304,13 @@ def pr_body(record: ReleaseRecord, baseline: Harness, candidate: Harness, diff: 
         "### Release gates",
         "",
         "- [x] Static validation and mutation allowlist",
-        "- [x] Paired SELECTION with uncertainty",
+        f"- [{'x' if chain else ' '}] Paired SELECTION with uncertainty",
         f"- [{'x' if record.passed else ' '}] Independent sealed holdout"
         + ("" if record.passed else f" — {'; '.join(record.reasons)}"),
         "- [ ] Human approval",
         "",
-        f"**Rollback:** `hel release rollback {record.release_id}` restores `{baseline.sha[:12]}`.",
+        f"**Rollback:** `hel release rollback {record.release_id} --target <approved-directory>` "
+        f"restores `{baseline.sha[:12]}`.",
         "",
         "<details><summary>Diff</summary>",
         "",
@@ -275,8 +325,9 @@ def pr_body(record: ReleaseRecord, baseline: Harness, candidate: Harness, diff: 
 
 
 def _restore(snapshot_sha: str, target: Path) -> Harness:
-    source = load_harness(artifact_root() / "harnesses" / snapshot_sha)
+    source = _checked_snapshot(snapshot_sha)
     current = load_harness(target)
+    _check_mutations(current, source)
     for rel in current.manifest.allowed_mutations:
         (target / rel).write_text(source.files[rel])
     result = load_harness(target)
@@ -289,10 +340,13 @@ def approve(release_id: str, reviewer: str, target: Path) -> Harness:
     record = load_release(release_id)
     if not record.passed:
         raise ReleaseError(f"release {release_id} did not pass the sealed holdout")
+    if record.status != "RELEASE_READY":
+        raise ReleaseError(f"release {release_id} is {record.status}, expected RELEASE_READY")
     if not reviewer.strip():
         raise ReleaseError("a named human reviewer is required")
     if load_harness(target).sha != record.baseline_sha:
         raise ReleaseError("target harness is not the baseline this release was checked against")
+    _checked_snapshot(record.baseline_sha)  # Ensure rollback is possible before promotion.
     promoted = _restore(record.candidate_sha, target)
     write_json(
         release_dir(release_id) / "release.json",

@@ -521,7 +521,10 @@ def cmd_evolve(args: argparse.Namespace) -> int:
     if outcome.final.sha == outcome.start.sha:
         print("Decision: NO_CHANGE")
     else:
-        print(f"Next: hel release check --candidate {outcome.final.short_sha}")
+        print(
+            f"Next: hel release check --candidate {outcome.final.short_sha} "
+            f"--baseline {outcome.start.short_sha} --dataset {shlex.quote(args.dataset)}"
+        )
     print(f"Evolution report: {outcome.directory / 'report.md'}")
     return 0
 

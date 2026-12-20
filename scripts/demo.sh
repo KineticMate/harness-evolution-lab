@@ -50,11 +50,13 @@ $HEL replay event "$TWIN_RUN"
 step "9. Evolve the twin agent, then fork the failed run under the winner"
 $HEL evolve --rounds 6 --harness "$TWIN" --dataset orders-v1 | tee "$OUT"
 TWIN_WINNER=$(awk '/^Final harness:/ {sub("sha256:", "", $3); print $3}' "$OUT")
-$HEL replay fork "$TWIN_RUN" --at 2 --harness "$TWIN_WINNER" || true
+$HEL replay fork "$TWIN_RUN" --at 2 --harness "$TWIN_WINNER"
 $HEL eval coverage --harness "$TWIN_WINNER" --split selection
 
 step "10. Audit log"
 $HEL registry | tail -n 8
 echo
-echo "Reviewable PR body: artifacts/releases/*/PR_BODY.md"
-echo "Nothing was promoted. A human runs: hel release approve <release_id> --reviewer <name>"
+if ! grep -q '^Decision: NO_CHANGE' "$OUT"; then
+  echo "Reviewable PR body: ${HEL_ARTIFACTS:-artifacts}/releases/*/PR_BODY.md"
+fi
+echo "Nothing was promoted. Approval requires a human and a checkout matching the baseline."

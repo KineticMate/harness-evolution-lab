@@ -523,8 +523,9 @@ def evolve(
         ],
         "decision": "CANDIDATE_FOUND" if changed else "NO_CHANGE",
         "next_step": (
-            f"a human runs `hel release check --candidate {outcome.final.short_sha}`; "
-            "the sealed holdout and approval are not available to this server"
+            f"Operator at lab root runs `hel release check --candidate {outcome.final.short_sha} "
+            f"--baseline {outcome.start.short_sha} --dataset {dataset}`. "
+            "The sealed holdout and approval are unavailable to this server."
             if changed
             else "none: the champion stays"
         ),

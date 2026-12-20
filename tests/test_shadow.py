@@ -11,6 +11,7 @@ import pytest
 from hel.adapters.orders import monitor
 from hel.control import release, shadow, traffic
 from hel.control.policy import ShadowGate, load_gate
+from hel.core.adapter import get_adapter
 from hel.core.harness import Harness, load_harness
 from hel.core.util import write_json
 from hel.evaluation.datasets import load_dataset, sealed_dir
@@ -49,7 +50,12 @@ def promote(target: Path, candidate: Harness, dataset: str = DATASET, *, forced:
     """Sealed check plus approval. ``forced`` simulates a regression the holdout missed:
     the record is marked as passed before a reviewer approves it."""
     (sealed_dir(dataset) / "ledger.jsonl").unlink(missing_ok=True)
-    record = release.request_release(load_harness(target), candidate, dataset, load_gate())
+    with pytest.MonkeyPatch.context() as patch:
+        if forced:
+            # Inject a fault missed by both static validation and the holdout.
+            adapter = get_adapter(candidate.manifest.adapter)
+            patch.setattr(adapter, "validate", lambda harness: [])
+        record = release.request_release(load_harness(target), candidate, dataset, load_gate())
     if forced and not record.passed:
         record = record.model_copy(
             update={"passed": True, "reasons": [], "status": "RELEASE_READY"}

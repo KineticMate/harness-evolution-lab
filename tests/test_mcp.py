@@ -344,3 +344,9 @@ def test_agent_sdk_spend_is_capped_per_run(tau_copy: str, scripted_retail_agent:
     generous = ok("eval_run", {**args, "limit": 2, "max_usd": 5.0})
     assert generous["spend"]["cap_reached"] is False
     assert generous["summary"]["success"] == 1.0
+
+
+def test_evolve_handoff_preserves_the_orders_baseline_and_dataset() -> None:
+    result = ok("evolve", {"harness": ORDERS, "dataset": "orders-v1", "rounds": 1})
+    assert result["decision"] == "CANDIDATE_FOUND"
+    assert f"--baseline {result['start_sha'][:12]} --dataset orders-v1" in result["next_step"]
