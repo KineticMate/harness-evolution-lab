@@ -41,5 +41,18 @@ jobs:
         run: git diff --exit-code -- datasets
       - run: hel harness validate harnesses/search-agent
       - run: hel eval smoke
+      - name: Public evidence checks
+        run: |
+          python3 scripts/evidence.py --check
+          python3 docs/research/bfcl/check.py
+          python3 docs/research/wands-intents/verify.py
+      - name: Offline helpdesk demos
+        run: |
+          hel demo
+          hel demo tickets
+      - name: SDK examples
+        run: |
+          python examples/sdk_offline.py
+          python examples/sdk_adapter.py "$RUNNER_TEMP/hel-sdk-adapter"
       - name: Full loop demo
         run: HEL=hel scripts/demo.sh

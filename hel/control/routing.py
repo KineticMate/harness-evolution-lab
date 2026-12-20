@@ -6,8 +6,8 @@ from dataclasses import dataclass, replace
 from math import isfinite
 from typing import Literal
 
+from hel.control.model_decision import DecisionThresholds, Evidence, recommend
 from hel.core.util import canonical_json, sha256_text
-from hel.studies.model_decision import DecisionThresholds, Evidence, recommend
 from hel.twin.world import World
 
 Route = Literal["cheap", "strong", "manual_review", "abstain"]

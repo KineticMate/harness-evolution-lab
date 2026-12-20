@@ -3,6 +3,10 @@
 It is the only code path allowed to read the sealed split. Traces of sealed tasks
 are written to a private artifact directory next to the sealed data, the number of
 distinct checks is limited by a ledger, and only aggregates are printed.
+
+Locally, ``TRUSTED_ENV`` is a process-level convention that prevents accidental access
+from CLI/MCP/evolution code. Enforcing sealed isolation against an untrusted caller
+requires mounting ``HEL_SEALED_DIR`` only inside a dedicated release CI job.
 """
 
 from __future__ import annotations

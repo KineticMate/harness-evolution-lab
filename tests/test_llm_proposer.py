@@ -157,3 +157,109 @@ def test_opro_uses_bounded_dev_scores_and_only_edits_system_prompt(lab):
     prompt = client.calls[0]["messages"][0]["content"]
     assert prompt.index("example_2") < prompt.index("example_9")
     assert all(x not in prompt for x in ("example_1", "PRIVATE_RESULT", "OTHER_FILE"))
+
+
+def test_proposer_supports_configured_models_and_custom_prices(harness, dev, tmp_path):
+    from hel.control.spend import SpendLimitReached, ledger_scope
+    from hel.core.adapter import get_adapter
+    from hel.evaluation.runner import evaluate
+    from hel.evolution.evidence import analyze
+    from hel.evolution.llm_proposer import OPROProposer
+    from hel.evolution.proposer import ProposerContext
+
+    scored = evaluate(harness, dev)
+    _, evidence = analyze(harness, dev, scored, get_adapter("search"))
+    context = ProposerContext(
+        evidence,
+        harness.manifest,
+        harness.sha,
+        {"prompts/system.md": "old", **harness.files},
+    )
+
+    def make_client() -> FakeClient:
+        client = FakeClient(lambda _: _Drafts(proposals=[]))
+        original = client._parse
+
+        def with_usage(**kwargs):
+            response = original(**kwargs)
+            response.usage = SimpleNamespace(input_tokens=10_000, output_tokens=2_000)
+            return response
+
+        client.beta.messages.parse = with_usage
+        return client
+
+    sonnet_client = make_client()
+    sonnet = LLMProposer(SURFACE_GUIDE, client=sonnet_client, model="claude-sonnet-5-5")
+    with ledger_scope(1.0, tmp_path / "sonnet") as ledger:
+        sonnet.propose(context, 1)
+    expected_sonnet = (10_000 * 2.0 + 2_000 * 10.0) / 1e6
+    assert sonnet.name == "llm-claude-sonnet-5-5"
+    assert sonnet_client.calls[0]["model"] == "claude-sonnet-5-5"
+    assert sonnet.spent_usd == pytest.approx(expected_sonnet)
+    assert ledger.spent_usd == pytest.approx(expected_sonnet)
+
+    custom_client = make_client()
+    custom = OPROProposer(
+        SURFACE_GUIDE,
+        client=custom_client,
+        model="custom-model",
+        prices={"custom-model": (1.0, 5.0)},
+    )
+    with ledger_scope(1.0, tmp_path / "custom") as ledger:
+        custom.propose(context, 1)
+    expected_custom = (10_000 * 1.0 + 2_000 * 5.0) / 1e6
+    assert custom.name == "opro-v1-custom-model"
+    assert custom_client.calls[0]["model"] == "custom-model"
+    assert custom.spent_usd == pytest.approx(expected_custom)
+    assert ledger.spent_usd == pytest.approx(expected_custom)
+
+    # An unpriced custom model fails closed under a ledger and never fabricates Opus spend.
+    unpriced_client = make_client()
+    unpriced = LLMProposer(SURFACE_GUIDE, client=unpriced_client, model="unpriced-model")
+    with ledger_scope(1.0, tmp_path / "unpriced"), pytest.raises(SpendLimitReached, match="price"):
+        unpriced.propose(context, 1)
+    assert unpriced_client.calls == []
+    unpriced.propose(context, 1)
+    assert unpriced.spent_usd == 0.0
+
+
+def test_build_proposer_and_cli_validate_proposer_model(lab):
+    from hel.adapters import build_proposer
+    from hel.cli import main
+    from hel.evolution.llm_proposer import OPROProposer
+
+    proposer = build_proposer("search-llm", "opro", model="claude-sonnet-5-5")
+    assert isinstance(proposer, OPROProposer)
+    assert proposer.model == "claude-sonnet-5-5"
+    assert proposer.name == "opro-v1-claude-sonnet-5-5"
+
+    with pytest.raises(ValueError, match="llm/opro"):
+        build_proposer("search", "heuristic", model="claude-sonnet-5-5")
+    with pytest.raises(ValueError, match="unknown proposer model"):
+        build_proposer("search", "llm", model="not-a-priced-model")
+    with pytest.raises(SystemExit, match="cannot be combined"):
+        main(
+            [
+                "evolve",
+                "--harness",
+                str(lab / "harnesses/search-llm-agent"),
+                "--recipe",
+                "opro-v1",
+                "--proposer-model",
+                "claude-sonnet-5-5",
+                "--budget-usd",
+                "1.0",
+            ]
+        )
+    with pytest.raises(SystemExit, match="unknown proposer model"):
+        main(
+            [
+                "evolve",
+                "--harness",
+                str(lab / "harnesses/search-agent"),
+                "--proposer",
+                "llm",
+                "--proposer-model",
+                "typo-model",
+            ]
+        )

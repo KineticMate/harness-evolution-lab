@@ -1,10 +1,13 @@
 """Only render the allowlisted aggregate cells of the optional payment report."""
 
+from typing import get_args
+
 from hel.core.util import read_json
 from hel.dashboard.html import Child, Safe, table, tag
 from hel.dashboard.store import Store
-from hel.evaluation.business import PROFILE, THRESHOLDS
-from hel.studies.business_calibration import LABELS
+from hel.evaluation.business import PROFILE, THRESHOLDS, Status
+
+LABELS: tuple[str, ...] = get_args(Status)
 
 
 def payment_panel(store: Store) -> Safe:

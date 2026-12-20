@@ -8,7 +8,7 @@
 
 **How much of agent performance comes from the model, and how much comes from the harness?**
 
-HEL is an agent harness lab in plain Python, with no agent framework. A [runtime](#runtime-plan-act-verify) plans, acts and checks the resulting state before it reports success. An evolution loop proposes harness changes and promotes one only after a sealed holdout and human approval.
+HEL is a framework-free Python lab for **agent harness CI/CD and verified evaluation**. It tests changes to prompts, tool descriptions and context policies like code: deterministic tool replay, state-based verification instead of trusting model claims or HTTP status codes, pre-call USD spend caps, paired family-clustered intervals and release gates where `NO_CHANGE` is a first-class outcome.
 
 On the [Orders v1 sealed holdout](#orders-on-live-models), Claude Haiku 5.5 improved from **71.1% to 100%** in a simulated shop. Only the harness changed.
 
@@ -199,7 +199,7 @@ GEAR reached 44/50 one generation after HEL. The strategies ran offline on the s
 
 ## How the loop works
 
-In a [development checkout](docs/optimization-goals.md), choose `quality`, `cost`, `latency`, `safety` or `balanced` as the optimization goal. Try `hel evolve --objective cost --probe-dev` to measure the bundled search harness before selection. The PyPI 0.1.1 release predates these flags.
+From a [repository checkout](docs/optimization-goals.md), choose `quality`, `cost`, `latency`, `safety` or `balanced` as the optimization goal (for example `hel evolve --objective cost --probe-dev`; slated for the next PyPI release after 0.1.1).
 
 The proposer sees failures on development tasks. HEL validates each patch against the harness manifest, evaluates candidates on paired selection tasks and keeps the original harness if no candidate qualifies.
 
@@ -214,6 +214,21 @@ The proposer sees failures on development tasks. HEL validates each patch agains
 - **Execution** · The [runner](hel/evaluation/runner.py) passes tasks to [adapters](hel/adapters). The [gateway](hel/replay/gateway.py) applies budgets to fixtures or a [digital twin](hel/twin).
 - **Evidence** · A [recorder](hel/observability/recorder.py) captures spans. Replays use saved tool responses. [Evolution](hel/evolution/round.py) proposes changes from DEV failures.
 - **Verified runtime** · The [local service](hel/runtime/service.py) and runtime CLI record actions, checkpoints and state-based verdicts.
+
+The evaluation harness (`hel/evaluation`, `ToolGateway`) wraps external or model-backed adapters for replay, paired testing and evolution. The verified runtime (`hel/runtime`) is a separate, framework-free reference loop (plan, act, verify) built to test state verification, write idempotency and delivery faults in isolation.
+
+### Where to read the code
+
+Core framework code is small; the rest of the repository holds frozen research studies and reproducibility scripts.
+
+| Area | Start here | What it owns |
+|:--|:--|:--|
+| Replay & harness core | [hel/core](hel/core), [gateway.py](hel/replay/gateway.py) | Versioned manifests, SHA snapshots, budgeted tool calls and cassette replay |
+| Spend & release control | [spend.py](hel/control/spend.py), [release.py](hel/control/release.py) | Thread-safe pre-call USD reservations, sealed holdout handoff, approval and rollback |
+| Evolution loop | [patcher.py](hel/evolution/patcher.py), [round.py](hel/evolution/round.py) | Allowlisted diff materialization, DEV evidence, screening and paired selection |
+| Verified runtime | [loop.py](hel/runtime/loop.py), [handoff.py](hel/runtime/handoff.py) | Reference plan–act–verify loop with write idempotency and delivery-fault checks |
+| External interfaces | [service.py](hel/mcp/service.py), [api.py](hel/sdk/api.py) | Spend-guarded stdio MCP server (DEV/SELECTION only) and local deterministic Python SDK |
+| Research archive | [hel/studies](hel/studies), [scripts](scripts), [docs/research](docs/research/README.md) | Archived study runners, grade verifiers and reproducibility records (not needed to use core HEL) |
 
 ## Offline helpdesk demo
 
@@ -252,6 +267,8 @@ result = evolve(agent, dev, selection)
 print("Kept baseline", result.final.sha == agent.sha)
 ```
 
+The public SDK is local-first and accepts deterministic offline adapters only; live model runs go through the CLI (`hel eval` / `hel evolve --budget-usd`) or the spend-guarded MCP server.
+
 [Evaluate, replay and report](examples/sdk_offline.py) · [Register an adapter](examples/sdk_adapter.py)
 
 ## MCP
@@ -268,7 +285,7 @@ uvx --from "harness-evolution-lab[mcp]" hel-mcp --root ~/hel-lab
 hel dashboard build
 ```
 
-The [read-only dashboard](docs/guide.md#dashboard) shows a [separate offline search run](assets/readme/dashboard.png). A [promotion](hel/control/release.py) requires a sealed check and human approval. Rollback restores the previous harness.
+The [read-only dashboard](docs/guide.md#dashboard) shows a [separate offline search run](assets/readme/dashboard.png). A [promotion](hel/control/release.py) requires a sealed check and human approval. Rollback restores the previous harness. Locally, `hel release check` runs the sealed split in a separate subprocess gated by `HEL_TRUSTED_SEALED`; production deployments enforce that boundary by mounting sealed data only in a dedicated release CI job.
 
 ## Limitations and reproducibility
 

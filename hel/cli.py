@@ -55,16 +55,13 @@ def _find_task(dataset_id: str, task_id: str) -> tuple[Task, Path]:
     raise SystemExit(f"task {task_id!r} not found in dev or selection of {dataset_id}")
 
 
-def _proposer(harness_adapter: str, name: str) -> Proposer:
-    from hel.adapters import PROPOSERS
+def _proposer(harness_adapter: str, name: str, *, model: str | None = None) -> Proposer:
+    from hel.adapters import build_proposer
 
     try:
-        return PROPOSERS[(harness_adapter, name)]()
-    except KeyError:
-        known = sorted(n for a, n in PROPOSERS if a == harness_adapter)
-        raise SystemExit(
-            f"unknown proposer {name!r} for {harness_adapter}; known: {known}"
-        ) from None
+        return build_proposer(harness_adapter, name, model=model)
+    except ValueError as exc:
+        raise SystemExit(str(exc)) from None
 
 
 # ------------------------------------------------------------------ commands
@@ -428,10 +425,11 @@ def cmd_evolve(args: argparse.Namespace) -> int:
         raise SystemExit("Staged screening requires a deterministic adapter")
     if args.budget_usd is not None and (not math.isfinite(args.budget_usd) or args.budget_usd <= 0):
         raise SystemExit("--budget-usd must be finite and positive")
-    legacy_flags = (args.strategy, args.keep, args.seed, args.proposer)
+    legacy_flags = (args.strategy, args.keep, args.seed, args.proposer, args.proposer_model)
     if args.recipe and any(value is not None for value in legacy_flags):
         raise SystemExit(
-            "--recipe cannot be combined with --strategy, --keep, --seed or --proposer"
+            "--recipe cannot be combined with --strategy, --keep, --seed, --proposer "
+            "or --proposer-model"
         )
     try:
         if args.recipe:
@@ -440,7 +438,7 @@ def cmd_evolve(args: argparse.Namespace) -> int:
             )
             screening = recipe.recipe.screening
         else:
-            proposer = _proposer(harness.manifest.adapter, proposer_name)
+            proposer = _proposer(harness.manifest.adapter, proposer_name, model=args.proposer_model)
             recipe = None
             screening = Screening(
                 cast(
@@ -907,6 +905,11 @@ def build_parser() -> argparse.ArgumentParser:
     evo.add_argument("--seed", type=int, default=None, help="screening seed")
     evo.add_argument(
         "--proposer", default=None, help="e.g. heuristic or evidence-ranked (search quality)"
+    )
+    evo.add_argument(
+        "--proposer-model",
+        default=None,
+        help="override model id for llm or opro proposers",
     )
     evo.add_argument("--recipe", default=None, help="trusted recipe, see `hel recipes`")
     evo.add_argument("--patience", type=int, default=2, help="rounds without a winner")
