@@ -1,8 +1,8 @@
-"""Static admission controls for the future P9 tool sandbox.
+"""Non-executing static admission prototype for the future P9 tool sandbox.
 
 This module deliberately does not execute, import, write, or apply submitted patches.
-It can only validate a typed proposal and create a fail-closed execution plan.  A
-separate, reviewed runner is required before any plan could become executable.
+It only validates typed proposals and emits fail-closed execution plans; ``plan_sandbox_run``
+never returns an executable approval because no OS sandbox runner is integrated here yet.
 """
 
 from __future__ import annotations
@@ -33,6 +33,8 @@ _FORBIDDEN_PATH_PARTS = frozenset(
         "control/release_gate.yaml",
     }
 )
+# Coarse static pre-filter only — never a Python security boundary. Real execution
+# isolation must come from an OS/container sandbox with no network or credentials.
 _SUSPICIOUS_TOKENS = (
     "subprocess",
     "socket",
