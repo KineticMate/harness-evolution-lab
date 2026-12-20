@@ -24,7 +24,7 @@ flowchart TB
 
     subgraph RT["Reference Runtime (plan-act-verify)"]
         LOOP["AgentRuntime (hel/runtime/loop.py)\ncapabilities, idempotency, limits"]
-        BRIDGE["RuntimeBridge (hel/adapters/runtime_bridge.py)\nGatewayExecutor + verify_state tool"]
+        BRIDGE["RuntimeBridge (hel/adapters/runtime_bridge.py)\nWriteAuthorizer + GatewayExecutor + verify_state"]
     end
 
     subgraph EVO["Evolution Loop (DEV -> Proposals)"]
@@ -38,7 +38,7 @@ flowchart TB
 
     subgraph CTRL["Control & Release Plane (operator-only)"]
         SPEND["SpendLedger (hel/control/spend.py)\npre-call USD reservation"]
-        SEAL["sealed_runner.py (subprocess)\nHEL_TRUSTED_SEALED + max 5 queries"]
+        SEAL["sealed_runner.py (subprocess)\nHEL_TRUSTED_RELEASE_RUNNER + max 5 queries"]
         REL["release.py: approve / rollback\nPR_BODY.md + human reviewer"]
         SHAD["shadow.py: stream vs previous champion\nauto-rollback without gold labels"]
         MDEC["model_decision.py + routing.py\nnon-inferiority + Pareto frontier"]
@@ -109,14 +109,21 @@ flowchart LR
     SH -- "clean stream >= min_requests" --> PASS["PASS"]
 ```
 
-## 3. Verified runtime execution (`plan -> act -> verify`)
+## Runtime verification
 
-`hel/runtime/loop.py` (`AgentRuntime`) can run standalone (`hel demo`, `hel runtime ...`) or inside the main evaluation runner via [runtime_bridge.py](../hel/adapters/runtime_bridge.py) (`adapter: runtime-helpdesk`). In the bridge, environment delivery faults (`ok`, `false_ack` HTTP 202, `lost_ack` HTTP 504) live in the scenario `World`, while the independent verifier inspects `World` through a declared read-only gateway tool (`verify_state`) outside the planner's capabilities — preserving cassette-pure `event_playback` and `checkpoint_fork`.
+`hel/runtime/loop.py` (`AgentRuntime`) can run standalone (`hel demo`, `hel runtime ...`) or inside the main evaluation runner via [runtime_bridge.py](../hel/adapters/runtime_bridge.py) (`adapter: runtime-helpdesk`). Run `python examples/runtime_bridge.py` to inspect a full offline before/after comparison, or `python examples/repair_order.py` to trace a DEV failure through a `checkpoint_fork` repair.
+
+The bridge enforces three separate properties:
+
+1. **Authorization** — an independent default-deny `WriteAuthorizer` inside `GatewayExecutor` checks scope, idempotency key and request authorization *before* dispatching any write to `ToolGateway`, even if the planner erroneously attempts a write.
+2. **Execution verification** — `AgentRuntime` checks capability cost budgets on receipts and verifies state changes through a declared read-only gateway tool (`verify_state`) outside planner capabilities, catching HTTP 202 `false_ack` and HTTP 504 `lost_ack` while preserving cassette-pure `event_playback` and `checkpoint_fork`.
+3. **Task correctness** — scored externally against final `World` checks by `hel.evaluation.scorers.score_run`.
 
 ```mermaid
 sequenceDiagram
     participant P as Planner
     participant RT as AgentRuntime (loop.py)
+    participant AU as WriteAuthorizer (pre-dispatch)
     participant EX as GatewayExecutor + ToolGateway
     participant W as World (per-run state)
     participant V as Independent Verifier
@@ -126,9 +133,15 @@ sequenceDiagram
         P-->>RT: Plan or Action(name, args, idempotency_key, est_cost)
         Note over RT: _admit(): capability registry,<br/>writes require idempotency_key,<br/>cost <= budget, duplicate-key guard
         RT->>EX: execute(deepcopy(action))
+        opt Write action
+            EX->>AU: authorize(action, goal, scope, grant)
+            alt Unauthorized (refusal, read-only, ambiguous, wrong scope)
+                AU-->>EX: DENY -> WriteAuthorizationError (0 writes dispatched)
+            end
+        end
         EX->>W: read or write (may inject HTTP 202 false_ack or 504 lost_ack)
         EX-->>RT: ActionReceipt(action_name, idempotency_key, output, cost)
-        Note over RT: Verify receipt matches action key<br/>and charge cost even on failure
+        Note over RT: Verify receipt matches key and capability budget<br/>and charge cost even on failure
         RT->>V: verify(goal, deepcopy(observations))
         V->>EX: gateway.call("verify_state", operation="runtime.verify")
         EX->>W: Read tables and write history (or replay from cassette)
@@ -152,6 +165,6 @@ sequenceDiagram
 | **Execution environment** | Per-run in-memory `World` digital twins (`orders`, `helpdesk`, `tau-retail`) with fault perturbations and checkpoints | No OS/container execution sandbox yet; [tool_sandbox.py](../hel/control/tool_sandbox.py) is a non-executing static admission prototype |
 | **Tool interface & replay** | Single `ToolGateway` choke point (`live`, `replay`, `fork`), SHA-pinned capsules, `RuntimeBridge` connecting `AgentRuntime` | Synchronous adapter contract (async SDKs wrap their own loop internally) |
 | **Observability** | Deterministic `spans.jsonl`, `cassette.jsonl`, `world.json`, `checkpoint_fork`, static HTML dashboard | Custom JSONL trace format rather than OTLP export |
-| **Verification & statistics** | State-based scoring, `analyze_repeats`, family-clustered 95% bootstrap CI, A/A noise calibration (`hel eval noise`) | Multi-round reuse of `SELECTION` is flagged as optimistically biased; only the sealed check is unbiased |
+| **Verification & statistics** | State-based scoring, `analyze_repeats`, family-clustered 95% bootstrap CI (minimum 8 independent families for quality selection), A/A noise calibration (`hel eval noise`) | Multi-round reuse of `SELECTION` is flagged as optimistically biased; only the sealed check is unbiased |
 | **Evolution search** | Allowlisted declarative patches, DEV screening (`staged`/`hybrid`/`adaptive`), configurable `--proposer-model` | Incumbent-only parent selection (`operators.py`); exact-SHA experience memory (`experience.py`) rather than multi-branch DGM/HGM archives |
-| **Governance & release** | Thread-safe pre-call `SpendLedger`, subprocess `sealed_runner`, human `approve`/`rollback`, label-free `shadow` auto-rollback, DEV/SELECTION-only MCP | Locally `HEL_TRUSTED_SEALED` is a process convention; production isolation requires mounting `HEL_SEALED_DIR` only inside a dedicated release CI job |
+| **Governance & release** | Thread-safe pre-call `SpendLedger`, snapshot-verified `release.py` (unique review lifecycles preserving rollback across rechecks), subprocess `sealed_runner`, label-free `shadow` auto-rollback, DEV/SELECTION-only MCP | Locally `HEL_TRUSTED_RELEASE_RUNNER` (`hel/evaluation/datasets.py`) is a process-level convention against accidental CLI/MCP reads; enforcing isolation against an untrusted caller requires mounting `HEL_SEALED_DIR` only inside a dedicated release CI job |

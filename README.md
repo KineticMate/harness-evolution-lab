@@ -8,7 +8,7 @@
 
 **How much of agent performance comes from the model, and how much comes from the harness?**
 
-HEL is a framework-free Python lab for **agent harness CI/CD and verified evaluation**. It tests changes to prompts, tool descriptions and context policies like code: deterministic tool replay, state-based verification instead of trusting model claims or HTTP status codes, pre-call USD spend caps, paired family-clustered intervals and release gates where `NO_CHANGE` is a first-class outcome.
+HEL is a framework-free Python framework for **evaluating, debugging and improving AI agent harnesses**. It treats changes to prompts, tool descriptions and context policies like code: deterministic tool replay, independent state verification instead of trusting model claims or HTTP status codes, pre-call USD spend control, family-clustered regression testing and release engineering where `NO_CHANGE` is a first-class outcome.
 
 On the [Orders v1 sealed holdout](#orders-on-live-models), Claude Haiku 5.5 improved from **71.1% to 100%** in a simulated shop. Only the harness changed.
 
@@ -215,7 +215,7 @@ The proposer sees failures on development tasks. HEL validates each patch agains
 - **Evidence** · A [recorder](hel/observability/recorder.py) captures spans. Replays use saved tool responses. [Evolution](hel/evolution/round.py) proposes changes from DEV failures.
 - **Verified runtime** · The [local service](hel/runtime/service.py) and runtime CLI record actions, checkpoints and state-based verdicts.
 
-The evaluation harness (`hel/evaluation`, `ToolGateway`) wraps external or model-backed adapters for replay, paired testing and evolution. The verified runtime (`hel/runtime`) is a framework-free reference loop (plan, act, verify) that can run standalone (`hel demo`) or inside the main evaluation runner via [runtime_bridge.py](hel/adapters/runtime_bridge.py) (`runtime-helpdesk`), preserving cassette `event_playback` and `checkpoint_fork`. See [Architecture and information flow](docs/architecture.md) for system diagrams and explicit design boundaries.
+The evaluation harness (`hel/evaluation`, `ToolGateway`) wraps external or model-backed adapters for replay, paired testing and evolution. The verified runtime (`hel/runtime`) is a framework-free reference loop (plan, act, verify) that can run standalone (`hel demo`) or inside the main evaluation runner via [runtime_bridge.py](hel/adapters/runtime_bridge.py) (`runtime-helpdesk`), separating pre-dispatch write authorization, independent state verification and external task scoring while preserving cassette `event_playback` and `checkpoint_fork`. See [Architecture and information flow](docs/architecture.md), [examples/runtime_bridge.py](examples/runtime_bridge.py) and [examples/repair_order.py](examples/repair_order.py).
 
 ### Where to read the code
 
@@ -285,7 +285,7 @@ uvx --from "harness-evolution-lab[mcp]" hel-mcp --root ~/hel-lab
 hel dashboard build
 ```
 
-The [read-only dashboard](docs/guide.md#dashboard) shows a [separate offline search run](assets/readme/dashboard.png). A [promotion](hel/control/release.py) requires a sealed check and human approval. Rollback restores the previous harness. Locally, `hel release check` runs the sealed split in a separate subprocess gated by `HEL_TRUSTED_SEALED`; production deployments enforce that boundary by mounting sealed data only in a dedicated release CI job.
+The [read-only dashboard](docs/guide.md#dashboard) shows a [separate offline search run](assets/readme/dashboard.png). A [promotion](hel/control/release.py) requires a sealed check and human approval. Rollback restores the previous harness. Locally, `hel release check` runs the sealed split in a separate subprocess gated by `HEL_TRUSTED_RELEASE_RUNNER`; that env check is a local process convention, whereas production isolation requires mounting `HEL_SEALED_DIR` only inside a dedicated release CI job.
 
 ## Limitations and reproducibility
 
@@ -306,7 +306,7 @@ python3 docs/research/wands-intents/verify.py
 
 ## Documentation
 
-[Architecture](docs/architecture.md) · [Glossary](GLOSSARY.md) · [Verification guide](AGENTS.md) · [Orders v2](docs/adr/0014-held-out-situations.md) · [Model tier study](docs/adr/0015-model-tier-study.md) · [Runtime](docs/runtime.md) · [Research records](docs/research/README.md) · [Design decisions](docs/adr) · [Original brief](docs/origin/README.md)
+[Architecture](docs/architecture.md) · [Roadmap](ROADMAP.md) · [Glossary](GLOSSARY.md) · [Verification guide](AGENTS.md) · [Orders v2](docs/adr/0014-held-out-situations.md) · [Model tier study](docs/adr/0015-model-tier-study.md) · [Runtime](docs/runtime.md) · [Research records](docs/research/README.md) · [Design decisions](docs/adr) · [Original brief](docs/origin/README.md)
 
 ---
 
