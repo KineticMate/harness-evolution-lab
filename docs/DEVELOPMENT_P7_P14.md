@@ -1,5 +1,7 @@
 # HEL development plan · P7–P14
 
+> Historical development plan. See the [current roadmap](../ROADMAP.md) for next steps.
+
 [Previous cycle](EVOLUTION_ROADMAP.md)
 
 The goal is to select the lowest-cost agent configuration that meets declared task, business and safety requirements. A tie, insufficient evidence or NO_CHANGE is a valid result. This cycle extends the P0–P6 roadmap. P6.2 and noise calibration remain prerequisites for claims about live gains.

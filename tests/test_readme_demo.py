@@ -35,3 +35,26 @@ def test_demo_requires_evidence(monkeypatch, capsys, tmp_path):
     (tmp_path / "docs/research/p23").mkdir(parents=True)
     assert main(["demo"]) == 2
     assert "check failed" in capsys.readouterr().err
+
+
+def test_readme_repair_follows_a_selected_trace(tmp_path):
+    import subprocess
+    import sys
+
+    root = Path(__file__).resolve().parents[1]
+    result = subprocess.run(
+        [sys.executable, "examples/repair_order.py"],
+        env={**os.environ, "HEL_ROOT": str(root), "HEL_ARTIFACTS": str(tmp_path)},
+        cwd=root,
+        text=True,
+        capture_output=True,
+        check=True,
+    )
+    out = " ".join(result.stdout.split())
+    assert "missing_write Before cancel_order 2/3" in out
+    assert "Replay 0 live calls" in out
+    assert "Selected refund_after_cancel (5 proposals)" in out
+    assert "Fork cancel_order -> refund_payment 3/3" in out
+    assert "SELECTION +14.3 pp on 105 tasks in 35 families" in out
+    assert "Paired 15 wins, 0 losses, 90 ties" in out
+    assert not (tmp_path / "releases").exists()

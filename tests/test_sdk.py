@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import json
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -74,3 +77,15 @@ def test_sdk_refuses_provider_adapter_and_discovers_staged_recipe(lab: Path) -> 
         "staged-v1",
     )
     assert outcome.rounds
+
+
+def test_external_adapter_example_runs_without_an_undocumented_path_argument() -> None:
+    root = Path(__file__).resolve().parents[1]
+    result = subprocess.run(
+        [sys.executable, "examples/sdk_adapter.py"],
+        cwd=root,
+        capture_output=True,
+        check=True,
+        text=True,
+    )
+    assert json.loads(result.stdout) == {"tasks": 2, "replay": True, "model_calls": 0}

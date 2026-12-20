@@ -1,5 +1,7 @@
 # Harness Evolution Lab — evolution roadmap
 
+> Historical development plan. See the [current roadmap](../ROADMAP.md) for next steps.
+
 Approved direction, 2026-12-16. These P0–P6 identifiers refer to the second development
 cycle. The original implementation phases in the master spec remain historical.
 Goal: find better declarative harnesses under a fixed evaluation budget and show

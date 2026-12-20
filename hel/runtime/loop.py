@@ -424,6 +424,19 @@ class AgentRuntime:
                     cost=cost_units,
                     plan=plan,
                 )
+            capability = self._capabilities.get(action.name)
+            if (
+                capability is not None
+                and capability.max_cost_units is not None
+                and receipt.cost_units > capability.max_cost_units
+            ):
+                return self._result(
+                    RunStatus.BUDGET_EXHAUSTED,
+                    history,
+                    error="receipt exceeds capability budget",
+                    cost=cost_units,
+                    plan=plan,
+                )
             stopped = self._stop(started, history, cost_units, plan, before_action=False)
             if stopped is not None:
                 return stopped

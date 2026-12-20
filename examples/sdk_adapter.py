@@ -5,6 +5,7 @@ import json
 import os
 import sys
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from hel.sdk import (
     AgentOutput,
@@ -97,4 +98,12 @@ def main(root: Path) -> None:
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]).resolve())
+    if len(sys.argv) > 2:
+        raise SystemExit(f"usage: {Path(sys.argv[0]).name} [LAB_ROOT]")
+    if len(sys.argv) == 2:
+        main(Path(sys.argv[1]).resolve())
+    else:
+        # Keep the minimal example directly runnable while leaving no artifacts in a
+        # consumer's checkout. Passing LAB_ROOT remains useful for inspection.
+        with TemporaryDirectory(prefix="hel-sdk-adapter-") as directory:
+            main(Path(directory) / "lab")

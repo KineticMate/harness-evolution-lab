@@ -4,6 +4,12 @@
 
 Paths are relative to the root of the current revision.
 
+## Code and direction
+
+- [Architecture](docs/architecture.md) follows one missed refund from DEV evidence to a checkpoint fork and explains the separate release process.
+- [Runnable repair](examples/repair_order.py) uses the scripted Orders adapter and a hand-written proposer. It stops at SELECTION. Run it from an installed checkout.
+- [Roadmap](ROADMAP.md) distinguishes planned experiments from existing results.
+
 ## Evidence first
 
 - [Public evidence](evidence.json) gives denominators, confidence intervals, source paths and verification commands for archived study aggregates.
