@@ -42,16 +42,20 @@ from hel.evaluation.runner import evaluate_repeats, load_spans
 from hel.evaluation.statistics import percentile
 from hel.evolution import registry
 from hel.evolution.composition import CompositionPlan, compose_proposals
-from hel.evolution.evidence import analyze_repeats, repeat_evidence_archive
+from hel.evolution.evidence import _clusters, analyze_repeats, repeat_evidence_archive
 from hel.evolution.experience import (
     ExperienceScope,
+    MemoryLesson,
     import_compatible_rounds,
     load_experience,
+    load_lineage_experience,
     record_experience,
 )
+from hel.evolution.notebook import ResearchNotebook
 from hel.evolution.objectives import describe_gain, dev_gain, dev_gaps, dev_preflight
 from hel.evolution.operators import (
     OperatorPlan,
+    ParentArchive,
     ParentDecision,
     rank_proposals,
     review_dev_playbook,
@@ -62,7 +66,7 @@ from hel.evolution.patcher import Candidate, materialize
 from hel.evolution.progress import ProgressWindow
 from hel.evolution.proposer import Proposer, ProposerContext
 from hel.evolution.recipes import ResolvedRecipe
-from hel.evolution.screening import Screening, screen
+from hel.evolution.screening import Screening, minibatch_sample, screen
 from hel.evolution.selection import constraint_violations, decide, evidence_gaps
 
 MAX_REGRESSION_EXAMPLES = 6
@@ -158,6 +162,10 @@ def run_round(
     history: list[Attempt] | None = None,
     recipe: ResolvedRecipe | None = None,
     selected_parent: ParentDecision | None = None,
+    global_incumbent: Harness | None = None,
+    lessons: list[MemoryLesson] | None = None,
+    screening_seed_offset: int = 0,
+    notebook: str = "",
 ) -> RoundResult:
     history = history or []
     if dev.split != "dev" or selection.split != "selection":
@@ -176,14 +184,16 @@ def run_round(
         else None
     )
     operators = recipe.recipe.operators if recipe is not None else OperatorPlan()
-    # ``evolve`` resolves the selector once with its complete parent history.
-    # Direct callers retain the bounded incumbent-only default.
-    parent = selected_parent or select_parent(operators, champion)
-    if parent.parent is not None and parent.parent is not champion:
-        raise ValueError("Parent selector cannot choose a non-incumbent harness")
-    if parent.parent is None:
-        raise ValueError(f"Parent selector abstained: {parent.reason}")
-    champion = parent.parent
+    selection_baseline = global_incumbent if global_incumbent is not None else champion
+    if global_incumbent is None:
+        # ``evolve`` resolves the selector once with its complete parent history.
+        # Direct callers retain the bounded incumbent-only default.
+        parent = selected_parent or select_parent(operators, champion)
+        if parent.parent is not None and parent.parent is not champion:
+            raise ValueError("Parent selector cannot choose a non-incumbent harness")
+        if parent.parent is None:
+            raise ValueError(f"Parent selector abstained: {parent.reason}")
+        champion = parent.parent
     scope = ExperienceScope.from_run(
         champion,
         dev,
@@ -208,6 +218,8 @@ def run_round(
         "budget_usd": budget_usd,
         "repeats": adapter.repeats,
     }
+    if selection_baseline.sha != champion.sha:
+        config["selection_baseline_sha"] = selection_baseline.sha
     if recipe_data is not None:
         config["recipe"] = recipe_data
     digest = sha256_text(canonical_json(config))
@@ -237,6 +249,10 @@ def run_round(
                 directory,
                 operators,
                 tie_pairs,
+                selection_baseline=selection_baseline,
+                lessons=list(lessons or []),
+                screening_seed_offset=screening_seed_offset,
+                notebook=notebook,
             )
             record_experience(scope, round_id, result.attempts)
             return result
@@ -259,10 +275,18 @@ def _evaluate_round(
     directory: Path,
     operators: OperatorPlan,
     tie_pairs: int,
+    *,
+    selection_baseline: Harness | None = None,
+    lessons: list[MemoryLesson] | None = None,
+    screening_seed_offset: int = 0,
+    notebook: str = "",
 ) -> RoundResult:
+    baseline_for_selection = selection_baseline if selection_baseline is not None else champion
     round_id = directory.name
     adapter = get_adapter(champion.manifest.adapter)
     snapshot_harness(champion)
+    if baseline_for_selection.sha != champion.sha:
+        snapshot_harness(baseline_for_selection)
 
     dev_champion = evaluate_repeats(champion, dev)
     failures, evidence = analyze_repeats(champion, dev, dev_champion, adapter)
@@ -286,18 +310,53 @@ def _evaluate_round(
     write_json(directory / "failures.json", [f.model_dump() for f in failures])
     write_json(directory / "repeat_evidence.json", repeat_evidence_archive(dev_champion, failures))
 
+    proposer_evidence = evidence
+    if screening.strategy == "minibatch" and len(dev.tasks) >= 2:
+        mb_sample = minibatch_sample(dev_champion[0], screening, seed_offset=screening_seed_offset)
+        mb_task_ids = {row.task.id for row in mb_sample}
+        mb_failures = [f for f in failures if f.task_id in mb_task_ids]
+        if mb_failures:
+            mb_clusters = _clusters(
+                champion, mb_failures, adapter, len(mb_sample) * len(dev_champion)
+            )
+            mb_failed_count = sum(not row.score.success for row in mb_sample)
+            proposer_evidence = evidence.model_copy(
+                update={
+                    "clusters": mb_clusters,
+                    "constraints": {
+                        **evidence.constraints,
+                        "minibatch_focus": {
+                            "task_ids": [row.task.id for row in mb_sample],
+                            "failed_tasks": mb_failed_count,
+                            "control_tasks": len(mb_sample) - mb_failed_count,
+                            "note": (
+                                "Proposals are screened first on this exact DEV minibatch "
+                                "before full DEV verification."
+                            ),
+                        },
+                    },
+                }
+            )
+
+    if notebook.strip():
+        (directory / "notebook.md").write_text(notebook, encoding="utf-8")
+
     context = ProposerContext(
-        evidence=evidence,
+        evidence=proposer_evidence,
         manifest=champion.manifest,
         base_harness_sha=champion.sha,
         mutable_files={rel: champion.files[rel] for rel in champion.manifest.allowed_mutations},
         history=history,
+        lessons=list(lessons or []),
+        notebook=notebook,
     )
     raw = proposer.propose(context, count) if not blocked else []
     if compose:
         raw = compose_proposals(context, raw, count, plan=CompositionPlan("pairwise-dev-v1"))
     proposals = rank_proposals(operators, raw)
-    write_json(directory / "critic.json", review_dev_playbook(operators, evidence, proposals))
+    write_json(
+        directory / "critic.json", review_dev_playbook(operators, proposer_evidence, proposals)
+    )
     selection_champion = None
 
     candidates: list[Candidate] = []
@@ -309,7 +368,14 @@ def _evaluate_round(
         candidate = materialize(champion, proposal)
         candidates.append(candidate)
         (directory / "proposals" / f"{proposal.proposal_id}.diff").write_text(candidate.diff)
-    kept, audit = screen(screening, candidates, dev, dev_champion[0], extra_pairs=tie_pairs)
+    kept, audit = screen(
+        screening,
+        candidates,
+        dev,
+        dev_champion[0],
+        extra_pairs=tie_pairs,
+        seed_offset=screening_seed_offset,
+    )
     write_json(directory / "screening.json", audit)
     for candidate in candidates:
         proposal = candidate.proposal
@@ -383,7 +449,7 @@ def _evaluate_round(
             continue
         registry.record(sha, "CANDIDATE", proposal_id=proposal.proposal_id)
         if selection_champion is None:
-            selection_champion = evaluate_repeats(champion, selection)
+            selection_champion = evaluate_repeats(baseline_for_selection, selection)
         sel_report = build_report(
             selection_champion,
             evaluate_repeats(candidate.harness, selection),
@@ -438,7 +504,7 @@ def _evaluate_round(
     )
     decision = decide(
         round_id,
-        champion.sha,
+        baseline_for_selection.sha,
         verdicts,
         {c.proposal.proposal_id: c.changed_lines for c in candidates},
         gate=gate.selection,
@@ -469,11 +535,34 @@ def _evaluate_round(
     write_json(directory / "decision.json", decision.model_dump())
 
     by_id = {v.proposal_id: v for v in verdicts}
+    mb_stage = (
+        audit["stages"][0] if screening.strategy == "minibatch" and audit.get("stages") else None
+    )
     attempts: list[Attempt] = []
     for candidate in candidates:
         proposal = candidate.proposal
         verdict = by_id[proposal.proposal_id]
         if verdict.stage == "screened_out":
+            if mb_stage is None:
+                continue
+            net_wins = mb_stage.get("net_wins", {}).get(proposal.proposal_id)
+            mb_size = mb_stage.get("minibatch_size", len(mb_stage.get("task_ids", [])))
+            attempts.append(
+                Attempt(
+                    proposal_id=proposal.proposal_id,
+                    base_harness_sha=champion.sha,
+                    mechanism=proposal.mechanism,
+                    hypothesis=proposal.hypothesis,
+                    diff=candidate.diff,
+                    predicted_delta_pp=proposal.predicted_effect.expected_delta_pp,
+                    outcome=(
+                        f"screened out on {mb_size}-task DEV minibatch "
+                        f"(net_wins={int(net_wins):+d})"
+                        if net_wins is not None
+                        else "screened out on DEV minibatch"
+                    ),
+                )
+            )
             continue
         attempt = Attempt(
             proposal_id=proposal.proposal_id,
@@ -702,6 +791,9 @@ def evolve(
     history: list[Attempt] | None = None,
     should_stop: Callable[[], str | None] | None = None,
     recipe: ResolvedRecipe | None = None,
+    lineage_memory: bool = False,
+    archive_size: int | None = None,
+    notebook: ResearchNotebook | None = None,
 ) -> EvolutionResult:
     start = champion
     rounds: list[RoundResult] = []
@@ -723,20 +815,29 @@ def evolve(
     stalled = 0
     reason = None
     parent_history: list[Harness] = [champion]
+    archive = ParentArchive(max_size=archive_size) if archive_size is not None else None
+    if archive is not None:
+        archive.record(
+            champion,
+            dev_score=0.0,
+            parent_sha=None,
+            round_added=0,
+            global_incumbent_sha=champion.sha,
+        )
     evolution_id = short_id("evo", uuid4().hex)
     directory = artifact_root() / "evolution" / evolution_id
     directory.mkdir(parents=True, exist_ok=False)
+    scope = ExperienceScope.from_run(
+        champion,
+        dev,
+        selection,
+        gate,
+        search_settings,
+        count,
+        proposer_name=proposer.name,
+        recipe=recipe_data,
+    )
     if resume:
-        scope = ExperienceScope.from_run(
-            champion,
-            dev,
-            selection,
-            gate,
-            search_settings,
-            count,
-            proposer_name=proposer.name,
-            recipe=recipe_data,
-        )
         imported = import_compatible_rounds(scope)
         loaded = load_experience(scope, champion.sha, gate)
         loaded.audit["round_import"] = imported
@@ -744,15 +845,39 @@ def evolve(
         history = loaded.attempts + history
     incomplete = None
     cumulative = None
+    lineage_audits: list[dict[str, Any]] = []
+    current_notebook = ""
     try:
         with ledger_scope(budget_usd, directory):
-            for _ in range(max_rounds):
-                parent = select_parent(operators, champion, tuple(parent_history))
-                if parent.parent is None:
-                    reason = f"parent_abstained:{parent.reason}"
-                    break
+            for round_idx in range(max_rounds):
+                if archive is not None:
+                    pick = archive.select_next_parent(champion, allow_revisit=True)
+                    round_parent = pick.parent
+                    global_incumbent_for_round: Harness | None = (
+                        champion if pick.requires_global_baseline_gate else None
+                    )
+                    parent_decision = ParentDecision(round_parent, pick.reason)
+                else:
+                    parent_decision = select_parent(operators, champion, tuple(parent_history))
+                    if parent_decision.parent is None:
+                        reason = f"parent_abstained:{parent_decision.reason}"
+                        break
+                    round_parent = parent_decision.parent
+                    global_incumbent_for_round = None
+
+                round_lessons: list[MemoryLesson] = []
+                if lineage_memory:
+                    lineage_shas = (
+                        archive.lineage_for(round_parent.sha)
+                        if archive is not None
+                        else tuple(reversed([h.sha for h in parent_history]))
+                    )
+                    loaded_lineage = load_lineage_experience(scope, lineage_shas, gate)
+                    round_lessons = loaded_lineage.lessons
+                    lineage_audits.append(loaded_lineage.audit)
+
                 result = run_round(
-                    champion,
+                    round_parent,
                     dev,
                     selection,
                     proposer,
@@ -765,19 +890,64 @@ def evolve(
                     probe_dev=probe_dev,
                     budget_usd=budget_usd,
                     recipe=recipe,
-                    selected_parent=parent,
+                    selected_parent=parent_decision,
+                    global_incumbent=global_incumbent_for_round,
+                    lessons=round_lessons if lineage_memory else None,
+                    screening_seed_offset=round_idx,
+                    notebook=current_notebook,
                 )
                 rounds.append(result)
+                if notebook is not None:
+                    current_notebook = notebook.update(
+                        current_notebook,
+                        result.evidence,
+                        result.attempts,
+                        round_index=round_idx + 1,
+                        promoted=result.winner is not None,
+                    )
+                    (directory / "notebook.md").write_text(current_notebook, encoding="utf-8")
+                if archive is not None:
+                    parent_dev_rate = float(result.evidence.baseline_metrics.get("success", 0.0))
+                    archive.record(
+                        round_parent,
+                        dev_score=parent_dev_rate,
+                        global_incumbent_sha=champion.sha,
+                    )
+                    best_dev_delta = max(
+                        (r.delta_pp for r in result.dev_reports.values()), default=0.0
+                    )
+                    archive.record_branch_outcome(
+                        round_parent.sha,
+                        promoted=result.winner is not None,
+                        best_child_delta_pp=best_dev_delta,
+                    )
                 if probe_dev:
                     reason = "dev_probe"
                     break
-                if result.evidence.constraints["dev_headroom"]["blocked"]:
+                if (
+                    result.evidence.constraints["dev_headroom"]["blocked"]
+                    and round_parent.sha == champion.sha
+                ):
                     reason = "no_dev_headroom"
                     break
                 history = history + result.attempts
                 if result.winner is not None:
                     champion, stalled = result.winner, 0
                     parent_history.append(champion)
+                    if archive is not None:
+                        winner_id = result.decision.winner_proposal_id
+                        winner_dev_rate = (
+                            float(result.dev_reports[winner_id].success_candidate)
+                            if winner_id and winner_id in result.dev_reports
+                            else float(result.evidence.baseline_metrics.get("success", 0.0))
+                        )
+                        archive.record(
+                            champion,
+                            dev_score=winner_dev_rate,
+                            parent_sha=round_parent.sha,
+                            round_added=round_idx + 1,
+                            global_incumbent_sha=champion.sha,
+                        )
                 reason = should_stop() if should_stop else None
                 if reason is None:
                     reason = operator_stop_reason(operators, len(rounds))
@@ -793,11 +963,18 @@ def evolve(
                 if result.winner is not None:
                     continue
                 stalled += 1
-                # A proposer that learns from its rejected attempts gets `patience` rounds without
-                # a winner; one that would repeat itself stops at the first NO_CHANGE.
-                if not proposer.learns_from_history or stalled >= patience:
-                    reason = "no_change" if not proposer.learns_from_history else "patience"
+                # A proposer that learns from its rejected attempts (or an active archive
+                # that can revisit another parent) gets `patience` rounds without a winner.
+                can_continue = proposer.learns_from_history or (
+                    archive is not None and len(archive) > 1
+                )
+                if not can_continue or stalled >= patience:
+                    reason = "no_change" if not can_continue else "patience"
                     break
+            if lineage_memory:
+                write_json(directory / "lineage_audit.json", lineage_audits)
+            if archive is not None:
+                write_json(directory / "archive.json", archive.describe())
             if champion.sha != start.sha:
                 cumulative = build_report(
                     evaluate_repeats(start, selection),

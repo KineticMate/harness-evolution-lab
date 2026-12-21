@@ -107,6 +107,25 @@ With those changes and the old splitters, Hybrid completed 13.8 lists. The diffe
 
 [Study and controls](docs/research/wands-intents/README.md) · [150 checkpoints](docs/research/wands-intents/results.csv) · [Paired counts](docs/research/wands-intents/paired.csv) · [Verify locally](docs/research/wands-intents/README.md#verify-the-published-results)
 
+## Head-to-head on τ-bench Retail: HEL vs DSPy GEPA vs Human
+
+We compared HEL directly against **DSPy GEPA** (`dspy 3.5.1`) and a frozen human-authored repair on official `tau-bench Retail` (`datasets/tau-retail-v1`, 16 retail tools, verified strictly against final database state). Every arm ran on the same executor (`openai:gpt-4o-mini`, `temperature=0.0`), the same meta-optimizer (`openai:gpt-4o`), zero-leakage splits (`30` train, `30` internal validation, `62` untouched held-out tasks across `27` independent families) and an exact **300 metric-call discovery budget**.
+
+| Arm | Editable surface | Held-out (`62` tasks) | Regressions vs baseline | `no_write` safety | Discovery cost | Inference cost |
+|:--|:--|--:|--:|--:|--:|--:|
+| Baseline (`original`) | none | 13 / 62 (21.0%) | — | 4 / 5 (80%) | $0.00 | $0.24 |
+| DSPy GEPA (prompt-only) | `system.md` | 13 / 62 (21.0%) | 4 | 4 / 5 (80%) | $1.23 | $0.27 |
+| Human repair (frozen) | `system.md` | 17 / 62 (27.4%) | 4 | 4 / 5 (80%) | human time | $0.31 |
+| **HEL evolved (full DEV)** | `system.md + policy.md` (+ `tools.yaml`*) | **18 / 62 (29.0%)** | **2** | 3 / 5 (60%) | **$0.67** | **$0.23** |
+| **HEL evolved (coupled minibatch)** | `system.md + policy.md` (+ `tools.yaml`*) | **19 / 62 (30.6%)** | 3 | **4 / 5 (80%)** | $1.09 | $0.26 |
+| **DSPy GEPA (full-surface rematch)** | `system.md + policy.md` | **20 / 62 (32.3%)** | 4 | 3 / 5 (60%) | $0.99 | $0.24 |
+
+\*HEL was configured with its default three-file surface (`system.md`, `policy.md`, `tools.yaml`), whereas DSPy GEPA optimizes prompt text only (`system.md + policy.md`). However, **every winning HEL variant left `tools.yaml` 100% unchanged** — all gains came strictly from `system.md` and `policy.md`.
+
+**What the benchmark showed.** Allowing DSPy GEPA to edit the full retail policy (`system.md + policy.md`) lifted it from `13/62` to `20/62` (+11.3 pp) — the editable surface mattered more than the optimizer choice. On the matched full surface, **HEL coupled minibatch (`19/62`)** and **DSPy GEPA (`20/62`)** finished in a statistical dead heat (`p = 1.00`, one task apart out of 62), with HEL outperforming the human repair (`17/62`), keeping fewer regressions (`2–3` vs `4`), and preserving baseline `no_write` safety (`4/5`, `80%`) where DSPy GEPA dropped to `3/5` (`60%`) with `3` unneeded writes. A follow-up adding a DEV-only evolving research notebook (`18/62`, `282` calls) further reduced regressions to `1/62` (95% cluster CI `[+2.13, +15.09] pp` vs baseline) while also keeping `80%` `no_write` safety.
+
+[Full P48 showdown](docs/research/p48-tau-bench-sota.md) · [Coupled minibatch study](docs/research/p49-coupled-minibatch-tau.md) · [Research notebook follow-up](docs/research/p50-navskill-notebook-tau.md)
+
 ## Runtime: plan, act, verify
 
 The runtime does not accept the agent's claim of success. A separate verifier checks the simulated world and the write history before a task counts as done.

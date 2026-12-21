@@ -2,11 +2,19 @@
 
 from collections.abc import Callable
 
+from hel.adapters.dbt_duckdb_adapter import (
+    SURFACE_GUIDE as DBT_DUCKDB_GUIDE,
+)
+from hel.adapters.dbt_duckdb_adapter import DbtDuckDBAdapter
 from hel.adapters.orders.agent import OrdersAdapter
 from hel.adapters.orders.proposer import SURFACE_GUIDE as ORDERS_GUIDE
 from hel.adapters.orders.proposer import HeuristicOrdersProposer
 from hel.adapters.orders_llm.agent import SURFACE_GUIDE as ORDERS_LLM_GUIDE
 from hel.adapters.orders_llm.agent import OrdersLLMAdapter
+from hel.adapters.pydantic_ai_bridge import (
+    HeuristicPydanticAIProposer,
+    PydanticAIHelpdeskAdapter,
+)
 from hel.adapters.runtime_bridge import HelpdeskRuntimeAdapter
 from hel.adapters.search.agent import SearchAdapter
 from hel.adapters.search.proposer import SURFACE_GUIDE, HeuristicSearchProposer
@@ -16,7 +24,7 @@ from hel.adapters.tau_retail.agent import SURFACE_GUIDE as TAU_RETAIL_GUIDE
 from hel.adapters.tau_retail.agent import TauRetailSDKAdapter
 from hel.core.adapter import register
 from hel.evolution.llm_proposer import PRICES as LLM_PRICES
-from hel.evolution.llm_proposer import LLMProposer, OPROProposer
+from hel.evolution.llm_proposer import LLMProposer, OPROProposer, PydanticAIProposer
 from hel.evolution.proposer import Proposer
 from hel.evolution.search_proposer import EvidenceRankedSearchProposer
 
@@ -25,7 +33,9 @@ register(SearchLLMAdapter())
 register(OrdersAdapter())
 register(OrdersLLMAdapter())
 register(HelpdeskRuntimeAdapter())
+register(PydanticAIHelpdeskAdapter())
 register(TauRetailSDKAdapter())
+register(DbtDuckDBAdapter())
 
 # (adapter id, proposer name) -> factory
 PROPOSERS: dict[tuple[str, str], Callable[[], Proposer]] = {
@@ -38,6 +48,8 @@ PROPOSERS: dict[tuple[str, str], Callable[[], Proposer]] = {
     ("orders", "llm"): lambda: LLMProposer(ORDERS_GUIDE),
     ("orders-llm", "opro"): lambda: OPROProposer(ORDERS_LLM_GUIDE),
     ("orders-llm", "llm"): lambda: LLMProposer(ORDERS_LLM_GUIDE),
+    ("pydantic-ai-helpdesk", "heuristic"): HeuristicPydanticAIProposer,
+    ("dbt-duckdb-pydantic", "pydantic-ai"): lambda: PydanticAIProposer(DBT_DUCKDB_GUIDE),
     ("tau-retail-sdk", "opro"): lambda: OPROProposer(TAU_RETAIL_GUIDE),
     ("tau-retail-sdk", "llm"): lambda: LLMProposer(TAU_RETAIL_GUIDE),
 }

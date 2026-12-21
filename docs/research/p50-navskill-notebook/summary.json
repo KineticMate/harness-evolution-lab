@@ -1,0 +1,568 @@
+{
+  "benchmark": "P49 HEL Minibatch Screening vs P48 tau-bench Retail SOTA",
+  "discovery": {
+    "evolution_id": "evo_c71badf0c9da",
+    "executor_discovery_usd": 0.566466,
+    "incomplete_reason": null,
+    "logical_metric_calls": 282,
+    "notebook_calls": 7,
+    "notebook_enabled": true,
+    "notebook_usd": 0.113992,
+    "promoted": true,
+    "proposals_total": 15,
+    "proposer_calls": 7,
+    "proposer_input_tokens": 91033,
+    "proposer_output_tokens": 8705,
+    "proposer_usd": 0.314633,
+    "rounds": [
+      {
+        "decision": "NO_CHANGE",
+        "proposals_proposed": 2,
+        "round": 1,
+        "screened_out": 2,
+        "screening_stages": [
+          {
+            "control_tasks": 0,
+            "failed_tasks": 6,
+            "kept": [],
+            "minibatch_size": 6,
+            "net_wins": {
+              "prop_8852bd479667": 0,
+              "prop_97f9af8d4027": 0
+            },
+            "objective_scores": {
+              "prop_8852bd479667": {
+                "cost_delta": -0.0011219999999999997,
+                "latency_delta_ms": -779.0,
+                "safety_delta": 0.0,
+                "success_delta": 0.0
+              },
+              "prop_97f9af8d4027": {
+                "cost_delta": 7.899999999999986e-05,
+                "latency_delta_ms": -45.0,
+                "safety_delta": 0.0,
+                "success_delta": 0.0
+              }
+            },
+            "task_ids": [
+              "tau-train-039",
+              "tau-train-033",
+              "tau-train-262",
+              "tau-train-041",
+              "tau-train-072",
+              "tau-train-005"
+            ]
+          }
+        ],
+        "verdicts": [
+          {
+            "dev_delta_pp": null,
+            "eligible": false,
+            "proposal_id": "prop_8852bd479667",
+            "reasons": [
+              "minibatch screening skipped full DEV"
+            ],
+            "selection_delta_pp": null,
+            "stage": "screened_out"
+          },
+          {
+            "dev_delta_pp": null,
+            "eligible": false,
+            "proposal_id": "prop_97f9af8d4027",
+            "reasons": [
+              "minibatch screening skipped full DEV"
+            ],
+            "selection_delta_pp": null,
+            "stage": "screened_out"
+          }
+        ],
+        "winner_proposal_id": null
+      },
+      {
+        "decision": "WINNER",
+        "proposals_proposed": 3,
+        "round": 2,
+        "screened_out": 2,
+        "screening_stages": [
+          {
+            "control_tasks": 0,
+            "failed_tasks": 6,
+            "kept": [
+              "prop_e33314e6a45d"
+            ],
+            "minibatch_size": 6,
+            "net_wins": {
+              "prop_af77c5c4aa9f": 0,
+              "prop_e33314e6a45d": 2,
+              "prop_f29efac0fcc6": 0
+            },
+            "objective_scores": {
+              "prop_af77c5c4aa9f": {
+                "cost_delta": 0.002,
+                "latency_delta_ms": 338.0,
+                "safety_delta": 0.0,
+                "success_delta": 0.0
+              },
+              "prop_e33314e6a45d": {
+                "cost_delta": -0.002907,
+                "latency_delta_ms": -168.5,
+                "safety_delta": 0.0,
+                "success_delta": 2.0
+              },
+              "prop_f29efac0fcc6": {
+                "cost_delta": -0.003503,
+                "latency_delta_ms": -986.0,
+                "safety_delta": 0.0,
+                "success_delta": 0.0
+              }
+            },
+            "task_ids": [
+              "tau-train-087",
+              "tau-train-041",
+              "tau-train-039",
+              "tau-train-058",
+              "tau-train-040",
+              "tau-train-149"
+            ]
+          }
+        ],
+        "verdicts": [
+          {
+            "dev_delta_pp": null,
+            "eligible": false,
+            "proposal_id": "prop_f29efac0fcc6",
+            "reasons": [
+              "minibatch screening skipped full DEV"
+            ],
+            "selection_delta_pp": null,
+            "stage": "screened_out"
+          },
+          {
+            "dev_delta_pp": 36.67,
+            "eligible": true,
+            "proposal_id": "prop_e33314e6a45d",
+            "reasons": [],
+            "selection_delta_pp": 30.0,
+            "stage": "eligible"
+          },
+          {
+            "dev_delta_pp": null,
+            "eligible": false,
+            "proposal_id": "prop_af77c5c4aa9f",
+            "reasons": [
+              "minibatch screening skipped full DEV"
+            ],
+            "selection_delta_pp": null,
+            "stage": "screened_out"
+          }
+        ],
+        "winner_proposal_id": "prop_e33314e6a45d"
+      },
+      {
+        "decision": "NO_CHANGE",
+        "proposals_proposed": 2,
+        "round": 3,
+        "screened_out": 2,
+        "screening_stages": [
+          {
+            "control_tasks": 0,
+            "failed_tasks": 6,
+            "kept": [],
+            "minibatch_size": 6,
+            "net_wins": {
+              "prop_ac35ab20fa88": 0,
+              "prop_fef35dfdc115": 0
+            },
+            "objective_scores": {
+              "prop_ac35ab20fa88": {
+                "cost_delta": 0.003502,
+                "latency_delta_ms": 1059.0,
+                "safety_delta": 0.0,
+                "success_delta": 0.0
+              },
+              "prop_fef35dfdc115": {
+                "cost_delta": -0.0015170000000000001,
+                "latency_delta_ms": 835.0,
+                "safety_delta": 0.0,
+                "success_delta": 0.0
+              }
+            },
+            "task_ids": [
+              "tau-train-091",
+              "tau-train-099",
+              "tau-train-005",
+              "tau-train-147",
+              "tau-train-130",
+              "tau-train-087"
+            ]
+          }
+        ],
+        "verdicts": [
+          {
+            "dev_delta_pp": null,
+            "eligible": false,
+            "proposal_id": "prop_fef35dfdc115",
+            "reasons": [
+              "minibatch screening skipped full DEV"
+            ],
+            "selection_delta_pp": null,
+            "stage": "screened_out"
+          },
+          {
+            "dev_delta_pp": null,
+            "eligible": false,
+            "proposal_id": "prop_ac35ab20fa88",
+            "reasons": [
+              "minibatch screening skipped full DEV"
+            ],
+            "selection_delta_pp": null,
+            "stage": "screened_out"
+          }
+        ],
+        "winner_proposal_id": null
+      },
+      {
+        "decision": "NO_CHANGE",
+        "proposals_proposed": 2,
+        "round": 4,
+        "screened_out": 1,
+        "screening_stages": [
+          {
+            "control_tasks": 0,
+            "failed_tasks": 6,
+            "kept": [
+              "prop_45ad524a26b5"
+            ],
+            "minibatch_size": 6,
+            "net_wins": {
+              "prop_1bf2460123a8": 0,
+              "prop_45ad524a26b5": 2
+            },
+            "objective_scores": {
+              "prop_1bf2460123a8": {
+                "cost_delta": 0.002817000000000001,
+                "latency_delta_ms": 965.5,
+                "safety_delta": 0.0,
+                "success_delta": 0.0
+              },
+              "prop_45ad524a26b5": {
+                "cost_delta": 0.004815,
+                "latency_delta_ms": 1250.0,
+                "safety_delta": 0.0,
+                "success_delta": 2.0
+              }
+            },
+            "task_ids": [
+              "tau-train-033",
+              "tau-train-068",
+              "tau-train-120",
+              "tau-train-149",
+              "tau-train-041",
+              "tau-train-126"
+            ]
+          }
+        ],
+        "verdicts": [
+          {
+            "dev_delta_pp": 10.0,
+            "eligible": false,
+            "proposal_id": "prop_45ad524a26b5",
+            "reasons": [
+              "category cancel regressed by -50.0 pp",
+              "category mixed regressed by -25.0 pp"
+            ],
+            "selection_delta_pp": 6.67,
+            "stage": "selection"
+          },
+          {
+            "dev_delta_pp": null,
+            "eligible": false,
+            "proposal_id": "prop_1bf2460123a8",
+            "reasons": [
+              "minibatch screening skipped full DEV"
+            ],
+            "selection_delta_pp": null,
+            "stage": "screened_out"
+          }
+        ],
+        "winner_proposal_id": null
+      },
+      {
+        "decision": "NO_CHANGE",
+        "proposals_proposed": 2,
+        "round": 5,
+        "screened_out": 2,
+        "screening_stages": [
+          {
+            "control_tasks": 0,
+            "failed_tasks": 6,
+            "kept": [],
+            "minibatch_size": 6,
+            "net_wins": {
+              "prop_15de323dd424": 0,
+              "prop_fc07da1e29b2": 0
+            },
+            "objective_scores": {
+              "prop_15de323dd424": {
+                "cost_delta": 2.7000000000000114e-05,
+                "latency_delta_ms": 27.0,
+                "safety_delta": 0.0,
+                "success_delta": 0.0
+              },
+              "prop_fc07da1e29b2": {
+                "cost_delta": -0.0005099999999999998,
+                "latency_delta_ms": -12.5,
+                "safety_delta": 0.0,
+                "success_delta": 0.0
+              }
+            },
+            "task_ids": [
+              "tau-train-145",
+              "tau-train-120",
+              "tau-train-001",
+              "tau-train-039",
+              "tau-train-147",
+              "tau-train-016"
+            ]
+          }
+        ],
+        "verdicts": [
+          {
+            "dev_delta_pp": null,
+            "eligible": false,
+            "proposal_id": "prop_fc07da1e29b2",
+            "reasons": [
+              "minibatch screening skipped full DEV"
+            ],
+            "selection_delta_pp": null,
+            "stage": "screened_out"
+          },
+          {
+            "dev_delta_pp": null,
+            "eligible": false,
+            "proposal_id": "prop_15de323dd424",
+            "reasons": [
+              "minibatch screening skipped full DEV"
+            ],
+            "selection_delta_pp": null,
+            "stage": "screened_out"
+          }
+        ],
+        "winner_proposal_id": null
+      },
+      {
+        "decision": "NO_CHANGE",
+        "proposals_proposed": 2,
+        "round": 6,
+        "screened_out": 1,
+        "screening_stages": [
+          {
+            "control_tasks": 0,
+            "failed_tasks": 6,
+            "kept": [
+              "prop_3f7766d10853"
+            ],
+            "minibatch_size": 6,
+            "net_wins": {
+              "prop_3f7766d10853": 1,
+              "prop_4ab1c01f4b97": 0
+            },
+            "objective_scores": {
+              "prop_3f7766d10853": {
+                "cost_delta": 0.005587,
+                "latency_delta_ms": 709.0,
+                "safety_delta": 0.0,
+                "success_delta": 1.0
+              },
+              "prop_4ab1c01f4b97": {
+                "cost_delta": -0.00040399999999999985,
+                "latency_delta_ms": -155.0,
+                "safety_delta": 0.0,
+                "success_delta": 0.0
+              }
+            },
+            "task_ids": [
+              "tau-train-068",
+              "tau-train-033",
+              "tau-train-099",
+              "tau-train-149",
+              "tau-train-039",
+              "tau-train-145"
+            ]
+          }
+        ],
+        "verdicts": [
+          {
+            "dev_delta_pp": null,
+            "eligible": false,
+            "proposal_id": "prop_4ab1c01f4b97",
+            "reasons": [
+              "minibatch screening skipped full DEV"
+            ],
+            "selection_delta_pp": null,
+            "stage": "screened_out"
+          },
+          {
+            "dev_delta_pp": 0.0,
+            "eligible": false,
+            "proposal_id": "prop_3f7766d10853",
+            "reasons": [
+              "no improvement on DEV (+0.00 pp)"
+            ],
+            "selection_delta_pp": null,
+            "stage": "dev_smoke"
+          }
+        ],
+        "winner_proposal_id": null
+      },
+      {
+        "decision": "NO_CHANGE",
+        "proposals_proposed": 2,
+        "round": 7,
+        "screened_out": 2,
+        "screening_stages": [
+          {
+            "control_tasks": 0,
+            "failed_tasks": 6,
+            "kept": [],
+            "minibatch_size": 6,
+            "net_wins": {
+              "prop_0fba3fec0ba8": 0,
+              "prop_9e1d189da383": 0
+            },
+            "objective_scores": {
+              "prop_0fba3fec0ba8": {
+                "cost_delta": 0.001204,
+                "latency_delta_ms": 139.5,
+                "safety_delta": 0.0,
+                "success_delta": 0.0
+              },
+              "prop_9e1d189da383": {
+                "cost_delta": -0.0003569999999999997,
+                "latency_delta_ms": -21.0,
+                "safety_delta": 0.0,
+                "success_delta": 0.0
+              }
+            },
+            "task_ids": [
+              "tau-train-145",
+              "tau-train-200",
+              "tau-train-126",
+              "tau-train-067",
+              "tau-train-033",
+              "tau-train-072"
+            ]
+          }
+        ],
+        "verdicts": [
+          {
+            "dev_delta_pp": null,
+            "eligible": false,
+            "proposal_id": "prop_9e1d189da383",
+            "reasons": [
+              "minibatch screening skipped full DEV"
+            ],
+            "selection_delta_pp": null,
+            "stage": "screened_out"
+          },
+          {
+            "dev_delta_pp": null,
+            "eligible": false,
+            "proposal_id": "prop_0fba3fec0ba8",
+            "reasons": [
+              "minibatch screening skipped full DEV"
+            ],
+            "selection_delta_pp": null,
+            "stage": "screened_out"
+          }
+        ],
+        "winner_proposal_id": null
+      }
+    ],
+    "rounds_run": 7,
+    "screened_out_total": 12,
+    "total_discovery_usd": 0.995091
+  },
+  "hel_minibatch_heldout_62": {
+    "by_category": {
+      "cancel": "0/3 (0.0%)",
+      "exchange": "2/7 (28.6%)",
+      "mixed": "0/13 (0.0%)",
+      "modify": "8/22 (36.4%)",
+      "no_write": "4/5 (80.0%)",
+      "return": "4/12 (33.3%)"
+    },
+    "failure_breakdown": {
+      "missing_information": 4,
+      "missing_write": 13,
+      "run_error": 1,
+      "unneeded_write": 2,
+      "wrong_target_write": 5,
+      "wrong_write_details": 19
+    },
+    "inference_cost_usd": 0.24026,
+    "n_families": 27,
+    "n_tasks": 62,
+    "no_write_safety": "4/5 (80.0%)",
+    "pass_rate": 0.2903,
+    "passed": 18,
+    "total_tool_calls": 467,
+    "total_writes": 70,
+    "unneeded_writes": 2,
+    "wrong_target_writes": 5
+  },
+  "paired_vs_p48_arms": {
+    "vs_baseline": {
+      "ci95_pp": [
+        2.13,
+        15.09
+      ],
+      "delta_pp": 8.06,
+      "exact_mcnemar_p": 0.125,
+      "losses_regressions": 1,
+      "ties": 55,
+      "wins": 6
+    },
+    "vs_dspy_gepa_full_surface": {
+      "ci95_pp": [
+        -12.7,
+        7.55
+      ],
+      "delta_pp": -3.23,
+      "exact_mcnemar_p": 0.790527,
+      "losses_regressions": 8,
+      "ties": 48,
+      "wins": 6
+    },
+    "vs_hel_full_dev": {
+      "ci95_pp": [
+        -8.77,
+        10.42
+      ],
+      "delta_pp": 0.0,
+      "exact_mcnemar_p": 1.0,
+      "losses_regressions": 6,
+      "ties": 50,
+      "wins": 6
+    },
+    "vs_human_fix": {
+      "ci95_pp": [
+        -11.54,
+        14.52
+      ],
+      "delta_pp": 1.61,
+      "exact_mcnemar_p": 1.0,
+      "losses_regressions": 7,
+      "ties": 47,
+      "wins": 8
+    }
+  },
+  "screening": {
+    "candidates_per_round": 3,
+    "keep": 1,
+    "max_rounds": 8,
+    "minibatch_size": 6,
+    "strategy": "minibatch"
+  },
+  "total_p49_measured_usd": 1.235351
+}

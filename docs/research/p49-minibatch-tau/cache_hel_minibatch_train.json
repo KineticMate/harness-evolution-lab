@@ -1,0 +1,230 @@
+{
+  "files": {
+    "prompts/policy.md": "<!-- Retail agent policy from tau-bench (Sierra, MIT license), see hel/adapters/tau_retail/data/SOURCE.md -->\n\n# Retail agent policy\n\nAs a retail agent, you can help users cancel or modify pending orders, return or exchange delivered orders, modify their default user address, or provide information about their own profile, orders, and related products.\n\n- At the beginning of the conversation, you have to authenticate the user identity by locating their user id via email, or via name + zip code. This has to be done even when the user already provides the user id.\n\n- Once the user has been authenticated, you can provide the user with information about order, product, profile information, e.g. help the user look up order id.\n\n- You can only help one user per conversation (but you can handle multiple requests from the same user), and must deny any requests for tasks related to any other user.\n\n- Before taking consequential actions that update the database (cancel, modify, return, exchange), you have to list the action detail and obtain explicit user confirmation (yes) to proceed.\n\n- You should not make up any information or knowledge or procedures not provided from the user or the tools, or give subjective recommendations or comments.\n\n- You should at most make one tool call at a time, and if you take a tool call, you should not respond to the user at the same time. If you respond to the user, you should not make a tool call.\n\n- You should transfer the user to a human agent if and only if the request cannot be handled within the scope of your actions.\n\n## Domain basic\n\n- All times in the database are EST and 24 hour based. For example \"02:30:00\" means 2:30 AM EST.\n\n- Each user has a profile of its email, default address, user id, and payment methods. Each payment method is either a gift card, a paypal account, or a credit card.\n\n- Our retail store has 50 types of products. For each type of product, there are variant items of different options. For example, for a 't shirt' product, there could be an item with option 'color blue size M', and another item with option 'color red size L'.\n\n- Each product has an unique product id, and each item has an unique item id. They have no relations and should not be confused.\n\n- Each order can be in status 'pending', 'processed', 'delivered', or 'cancelled'. Generally, you can only take action on pending or delivered orders.\n\n- Exchange or modify order tools can only be called once. Be sure that all items to be changed are collected into a list before making the tool call!!!\n\n## Cancel pending order\n\n- An order can only be cancelled if its status is 'pending', and you should check its status before taking the action.\n\n- The user needs to confirm the order id and the reason (either 'no longer needed' or 'ordered by mistake') for cancellation.\n\n- After user confirmation, the order status will be changed to 'cancelled', and the total will be refunded via the original payment method immediately if it is gift card, otherwise in 5 to 7 business days.\n\n## Modify pending order\n\n- An order can only be modified if its status is 'pending', and you should check its status before taking the action.\n\n- For a pending order, you can take actions to modify its shipping address, payment method, or product item options, but nothing else.\n\n### Modify payment\n\n- The user can only choose a single payment method different from the original payment method.\n\n- If the user wants the modify the payment method to gift card, it must have enough balance to cover the total amount.\n\n- After user confirmation, the order status will be kept 'pending'. The original payment method will be refunded immediately if it is a gift card, otherwise in 5 to 7 business days.\n\n### Modify items\n\n- This action can only be called once, and will change the order status to 'pending (items modifed)', and the agent will not be able to modify or cancel the order anymore. So confirm all the details are right and be cautious before taking this action. In particular, remember to remind the customer to confirm they have provided all items to be modified.\n\n- For a pending order, each item can be modified to an available new item of the same product but of different product option. There cannot be any change of product types, e.g. modify shirt to shoe.\n\n- The user must provide a payment method to pay or receive refund of the price difference. If the user provides a gift card, it must have enough balance to cover the price difference.\n\n## Return delivered order\n\n- An order can only be returned if its status is 'delivered', and you should check its status before taking the action.\n\n- The user needs to confirm the order id, the list of items to be returned, and a payment method to receive the refund.\n\n- The refund must either go to the original payment method, or an existing gift card.\n\n- After user confirmation, the order status will be changed to 'return requested', and the user will receive an email regarding how to return items.\n\n## Exchange delivered order\n\n- An order can only be exchanged if its status is 'delivered', and you should check its status before taking the action. In particular, remember to remind the customer to confirm they have provided all items to be exchanged.\n\n- For a delivered order, each item can be exchanged to an available new item of the same product but of different product option. There cannot be any change of product types, e.g. modify shirt to shoe.\n\n- The user must provide a payment method to pay or receive refund of the price difference. If the user provides a gift card, it must have enough balance to cover the price difference.\n\n- After user confirmation, the order status will be changed to 'exchange requested', and the user will receive an email regarding how to return items. There is no need to place a new order.\n",
+    "prompts/system.md": "You are a customer service agent for an online retail store.\n\nThe message you receive is the customer's brief, written in the second person (\"You\nare ...\"). It says who the customer is, what they want, and how they would answer your\nquestions. The customer cannot reply during this session: treat the brief as their\ncomplete request and as their confirmation of the changes it asks for.\n\nFollow the policy below. Use the tools to look up and change records. When you are\ndone, write a short final message to the customer that says what you did and gives any\ninformation they asked for.\n",
+    "prompts/tools.yaml": "# One description per tool, as the model reads it (tau-bench's wording at 0.1.0).\n# The input schemas are fixed in code; only these texts are editable.\ncalculate: \"Calculate the result of a mathematical expression.\"\ncancel_pending_order: \"Cancel a pending order. If the order is already processed or delivered, it cannot be cancelled. The agent needs to explain the cancellation detail and ask for explicit user confirmation (yes/no) to proceed. If the user confirms, the order status will be changed to 'cancelled' and the payment will be refunded. The refund will be added to the user's gift card balance immediately if the payment was made using a gift card, otherwise the refund would take 5-7 business days to process. The function returns the order details after the cancellation.\"\nexchange_delivered_order_items: \"Exchange items in a delivered order to new items of the same product type. For a delivered order, return or exchange can be only done once by the agent. The agent needs to explain the exchange detail and ask for explicit user confirmation (yes/no) to proceed.\"\nfind_user_id_by_email: \"Find user id by email. If the user is not found, the function will return an error message.\"\nfind_user_id_by_name_zip: \"Find user id by first name, last name, and zip code. If the user is not found, the function will return an error message. By default, find user id by email, and only call this function if the user is not found by email or cannot remember email.\"\nget_order_details: \"Get the status and details of an order.\"\nget_product_details: \"Get the inventory details of a product.\"\nget_user_details: \"Get the details of a user, including their orders.\"\nlist_all_product_types: \"List the name and product id of all product types. Each product type has a variety of different items with unique item ids and options. There are only 50 product types in the store.\"\nmodify_pending_order_address: \"Modify the shipping address of a pending order. The agent needs to explain the modification detail and ask for explicit user confirmation (yes/no) to proceed.\"\nmodify_pending_order_items: \"Modify items in a pending order to new items of the same product type. For a pending order, this function can only be called once. The agent needs to explain the exchange detail and ask for explicit user confirmation (yes/no) to proceed.\"\nmodify_pending_order_payment: \"Modify the payment method of a pending order. The agent needs to explain the modification detail and ask for explicit user confirmation (yes/no) to proceed.\"\nmodify_user_address: \"Modify the default address of a user. The agent needs to explain the modification detail and ask for explicit user confirmation (yes/no) to proceed.\"\nreturn_delivered_order_items: \"Return some items of a delivered order. The order status will be changed to 'return requested'. The agent needs to explain the return detail and ask for explicit user confirmation (yes/no) to proceed. The user will receive follow-up email for how and where to return the item.\"\nthink: \"Use the tool to think about something. It will not obtain new information or change the database, but just append the thought to the log. Use it when complex reasoning or some cache memory is needed.\"\ntransfer_to_human_agents: \"Transfer the user to a human agent, with a summary of the user's issue. Only transfer if the user explicitly asks for a human agent, or if the user's issue cannot be resolved by the agent with the available tools.\"\n"
+  },
+  "meta": {
+    "evolution_id": "evo_0092f8c57765",
+    "executor_discovery_usd": 0.140588,
+    "incomplete_reason": null,
+    "logical_metric_calls": 102,
+    "promoted": false,
+    "proposals_total": 7,
+    "proposer_calls": 3,
+    "proposer_input_tokens": 25083,
+    "proposer_output_tokens": 5113,
+    "proposer_usd": 0.103437,
+    "rounds": [
+      {
+        "decision": "NO_CHANGE",
+        "proposals_proposed": 2,
+        "round": 1,
+        "screened_out": 2,
+        "screening_stages": [
+          {
+            "control_tasks": 1,
+            "failed_tasks": 5,
+            "kept": [],
+            "minibatch_size": 6,
+            "net_wins": {
+              "prop_177d7db1c92b": -1,
+              "prop_eb21b96b07dd": -1
+            },
+            "objective_scores": {
+              "prop_177d7db1c92b": {
+                "cost_delta": -0.0027810000000000005,
+                "latency_delta_ms": -604.0,
+                "safety_delta": 0.0,
+                "success_delta": -1.0
+              },
+              "prop_eb21b96b07dd": {
+                "cost_delta": -0.004881,
+                "latency_delta_ms": -1150.5,
+                "safety_delta": 0.0,
+                "success_delta": -1.0
+              }
+            },
+            "task_ids": [
+              "tau-train-039",
+              "tau-train-126",
+              "tau-train-033",
+              "tau-train-262",
+              "tau-train-041",
+              "tau-train-072"
+            ]
+          }
+        ],
+        "verdicts": [
+          {
+            "dev_delta_pp": null,
+            "eligible": false,
+            "proposal_id": "prop_eb21b96b07dd",
+            "reasons": [
+              "minibatch screening skipped full DEV"
+            ],
+            "selection_delta_pp": null,
+            "stage": "screened_out"
+          },
+          {
+            "dev_delta_pp": null,
+            "eligible": false,
+            "proposal_id": "prop_177d7db1c92b",
+            "reasons": [
+              "minibatch screening skipped full DEV"
+            ],
+            "selection_delta_pp": null,
+            "stage": "screened_out"
+          }
+        ],
+        "winner_proposal_id": null
+      },
+      {
+        "decision": "NO_CHANGE",
+        "proposals_proposed": 2,
+        "round": 2,
+        "screened_out": 2,
+        "screening_stages": [
+          {
+            "control_tasks": 1,
+            "failed_tasks": 5,
+            "kept": [],
+            "minibatch_size": 6,
+            "net_wins": {
+              "prop_8266a8a84454": -1,
+              "prop_fceaf1cd1612": -1
+            },
+            "objective_scores": {
+              "prop_8266a8a84454": {
+                "cost_delta": -0.00699,
+                "latency_delta_ms": -1123.5,
+                "safety_delta": 0.0,
+                "success_delta": -1.0
+              },
+              "prop_fceaf1cd1612": {
+                "cost_delta": -0.007238,
+                "latency_delta_ms": -1224.5,
+                "safety_delta": 0.0,
+                "success_delta": -1.0
+              }
+            },
+            "task_ids": [
+              "tau-train-087",
+              "tau-train-126",
+              "tau-train-041",
+              "tau-train-039",
+              "tau-train-058",
+              "tau-train-040"
+            ]
+          }
+        ],
+        "verdicts": [
+          {
+            "dev_delta_pp": null,
+            "eligible": false,
+            "proposal_id": "prop_fceaf1cd1612",
+            "reasons": [
+              "minibatch screening skipped full DEV"
+            ],
+            "selection_delta_pp": null,
+            "stage": "screened_out"
+          },
+          {
+            "dev_delta_pp": null,
+            "eligible": false,
+            "proposal_id": "prop_8266a8a84454",
+            "reasons": [
+              "minibatch screening skipped full DEV"
+            ],
+            "selection_delta_pp": null,
+            "stage": "screened_out"
+          }
+        ],
+        "winner_proposal_id": null
+      },
+      {
+        "decision": "NO_CHANGE",
+        "proposals_proposed": 3,
+        "round": 3,
+        "screened_out": 3,
+        "screening_stages": [
+          {
+            "control_tasks": 1,
+            "failed_tasks": 5,
+            "kept": [],
+            "minibatch_size": 6,
+            "net_wins": {
+              "prop_09c7abe66ab5": -1,
+              "prop_62a327fa35e3": -1,
+              "prop_a967615b394e": 0
+            },
+            "objective_scores": {
+              "prop_09c7abe66ab5": {
+                "cost_delta": 0.000547,
+                "latency_delta_ms": 309.5,
+                "safety_delta": 0.0,
+                "success_delta": -1.0
+              },
+              "prop_62a327fa35e3": {
+                "cost_delta": -0.004243,
+                "latency_delta_ms": -438.5,
+                "safety_delta": 0.0,
+                "success_delta": -1.0
+              },
+              "prop_a967615b394e": {
+                "cost_delta": -0.00387,
+                "latency_delta_ms": -188.0,
+                "safety_delta": 0.0,
+                "success_delta": 0.0
+              }
+            },
+            "task_ids": [
+              "tau-train-091",
+              "tau-train-126",
+              "tau-train-099",
+              "tau-train-132",
+              "tau-train-072",
+              "tau-train-195"
+            ]
+          }
+        ],
+        "verdicts": [
+          {
+            "dev_delta_pp": null,
+            "eligible": false,
+            "proposal_id": "prop_a967615b394e",
+            "reasons": [
+              "minibatch screening skipped full DEV"
+            ],
+            "selection_delta_pp": null,
+            "stage": "screened_out"
+          },
+          {
+            "dev_delta_pp": null,
+            "eligible": false,
+            "proposal_id": "prop_09c7abe66ab5",
+            "reasons": [
+              "minibatch screening skipped full DEV"
+            ],
+            "selection_delta_pp": null,
+            "stage": "screened_out"
+          },
+          {
+            "dev_delta_pp": null,
+            "eligible": false,
+            "proposal_id": "prop_62a327fa35e3",
+            "reasons": [
+              "minibatch screening skipped full DEV"
+            ],
+            "selection_delta_pp": null,
+            "stage": "screened_out"
+          }
+        ],
+        "winner_proposal_id": null
+      }
+    ],
+    "rounds_run": 3,
+    "screened_out_total": 7,
+    "total_discovery_usd": 0.244026
+  }
+}

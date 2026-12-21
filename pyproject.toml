@@ -24,8 +24,9 @@ Releases = "https://github.com/KineticMate/harness-evolution-lab/releases"
 retail = ["claude-agent-sdk>=0.2.195,<0.3"]
 llm = ["anthropic>=2.8"]
 mcp = ["mcp>=2.3,<3"]
-# The MCP SDK is in dev so that CI type-checks and tests the server.
-dev = ["claude-agent-sdk>=0.2.195,<0.3", "pytest>=8", "ruff>=0.6", "mypy>=1.10", "types-PyYAML", "mcp>=2.3,<3"]
+pydantic-ai = ["pydantic-ai-slim>=1.0"]
+# The MCP SDK and PydanticAI are in dev so that CI type-checks and tests them.
+dev = ["claude-agent-sdk>=0.2.195,<0.3", "pytest>=8", "ruff>=0.6", "mypy>=1.10", "types-PyYAML", "mcp>=2.3,<3", "pydantic-ai-slim>=1.0"]
 
 [project.scripts]
 hel = "hel.cli:main"
@@ -66,5 +67,5 @@ plugins = ["pydantic.mypy"]
 testpaths = ["tests"]
 
 [[tool.mypy.overrides]]
-module = "anthropic"  # optional dependency (extra "llm")
+module = ["anthropic", "duckdb", "pydantic_ai", "pydantic_ai.*"]  # optional extras
 ignore_missing_imports = true

@@ -44,5 +44,13 @@ and [transfer to new wording](wands-intents/README.md).
 | P12 | Challenge candidates, public replay and freeze controls | [p12-challenges.md](p12-challenges.md), [p12-replay.md](p12-replay.md), [p12-review.md](p12-review.md) |
 | P13 | Python SDK surface | [p13-sdk.md](p13-sdk.md) |
 | P25 | Restricted Codex runner | [p25-codex-runner.md](p25-codex-runner.md) |
+| P37.3 | Unseen WDC `100un` product identity matching (5-arm study + dependence audit) | [p37-unseen-100un.md](p37-unseen-100un.md), [summary.json](p37-unseen/summary.json) |
+| P39 | Isolated DuckDB + `dbt-duckdb` SQL repair pilot (12 families) | [p39-dbt-duckdb.md](p39-dbt-duckdb.md), [summary.json](p39-dbt-duckdb/summary.json) |
+| P44-live | Live-model `PydanticAIHelpdeskAdapter` 4-arm evaluation | [p44-pydantic-ai-live.md](p44-pydantic-ai-live.md), [summary.json](p44-live/summary.json) |
+| P47 | `ROADMAP.md` 3-arm live evolution vs human repair on 30-family DuckDB+`dbt` | [p47-roadmap-live-evolution.md](p47-roadmap-live-evolution.md), [summary.json](p47-roadmap/summary.json) |
+| P48 | Zero-excuses SOTA showdown on `τ-bench Retail`: Baseline vs Human vs DSPy GEPA vs HEL | [p48-tau-bench-sota.md](p48-tau-bench-sota.md), [summary.json](p48-tau-bench-sota/summary.json) |
+| P49.1 | Naive (uncoupled) minibatch screening negative result on `τ-bench Retail` | [p49-minibatch-tau.md](p49-minibatch-tau.md), [summary.json](p49-minibatch-tau/summary.json) |
+| P49.2 | Coupled minibatch reflection fix + live `τ-bench Retail` verification (`19/62`, 300 calls) | [p49-coupled-minibatch-tau.md](p49-coupled-minibatch-tau.md), [summary.json](p49-coupled-minibatch/summary.json) |
+| P50 | NavSkill-inspired DEV-only `ResearchNotebook` A/B test on `τ-bench Retail` (`18/62`, 1 regression, 95% CI > 0) | [p50-navskill-notebook-tau.md](p50-navskill-notebook-tau.md), [summary.json](p50-navskill-notebook/summary.json) |
 
 The JSON files next to these records hold the archived inputs and outputs that the records cite.

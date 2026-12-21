@@ -19,20 +19,33 @@ from hel.evolution.patcher import Candidate
 
 @dataclass(frozen=True)
 class Screening:
-    strategy: Literal["full", "predicted", "random", "staged", "hybrid", "adaptive"] = "full"
+    strategy: Literal[
+        "full", "predicted", "random", "staged", "hybrid", "adaptive", "minibatch"
+    ] = "full"
     keep: int = 2
     seed: int = 0
     bridge_size: int | None = None
     objective: Objective = "quality"
+    minibatch_size: int = 6
 
     def __post_init__(self) -> None:
-        valid_strategy = ("full", "predicted", "random", "staged", "hybrid", "adaptive")
+        valid_strategy = (
+            "full",
+            "predicted",
+            "random",
+            "staged",
+            "hybrid",
+            "adaptive",
+            "minibatch",
+        )
         if self.strategy not in valid_strategy or self.keep < 1:
             raise ValueError("Invalid screening strategy or survivor count")
         if self.objective not in ("quality", "cost", "latency", "safety", "balanced"):
             raise ValueError("Invalid screening objective")
         if self.strategy == "adaptive" and self.objective != "quality":
             raise ValueError("Adaptive screening supports the quality objective only")
+        if self.strategy == "minibatch" and self.minibatch_size < 2:
+            raise ValueError("Minibatch screening requires minibatch_size >= 2")
 
 
 def _sample_order(baseline: list[ScoredRun], seed: int) -> list[ScoredRun]:
@@ -72,6 +85,28 @@ def _adaptive_sample_order(baseline: list[ScoredRun], seed: int) -> list[ScoredR
     failures = [row for row in order if not row.score.success]
     controls = [row for row in order if row.score.success]
     return [row for pair in zip_longest(failures, controls) for row in pair if row is not None]
+
+
+def minibatch_sample(
+    baseline: list[ScoredRun],
+    config: Screening,
+    *,
+    seed_offset: int = 0,
+) -> list[ScoredRun]:
+    """Select a deterministic, family-diverse DEV minibatch rotated by ``seed_offset``.
+
+    Prioritizes failed DEV tasks so coupled minibatch reflection diagnoses and screens
+    targeted repairs on the exact same tasks without a single brittle passing control
+    masking improvements. Passing controls fill remaining slots once few failures remain,
+    while full DEV and SELECTION still enforce HEL's regression gates on all survivors.
+    """
+
+    order = _sample_order(baseline, config.seed + seed_offset)
+    failures = [row for row in order if not row.score.success]
+    controls = [row for row in order if row.score.success]
+    ranked = failures + controls
+    size = min(config.minibatch_size, len(ranked))
+    return ranked[:size]
 
 
 def _profile(runs: list[ScoredRun], baseline: list[ScoredRun]) -> dict[str, float]:
@@ -281,6 +316,7 @@ def screen(
     replay: Callable[[str, list[str]], int | dict[str, float]] | None = None,
     bridge_size: int | None = None,
     extra_pairs: int = 0,
+    seed_offset: int = 0,
 ) -> tuple[set[str], dict[str, Any]]:
     if type(extra_pairs) is not int or extra_pairs < 0:
         raise ValueError("extra_pairs must be a nonnegative integer")
@@ -408,6 +444,38 @@ def screen(
         # The common return path adds a complete DEV evaluation for each finalist.
         # Add partial work for candidates that will not reach that gate.
         cells = sum(len(task_ids) for pid, task_ids in measured.items() if pid not in ids)
+    elif config.strategy == "minibatch" and len(dev.tasks) >= 2 and ids:
+        # Failure-focused DEV minibatch coupled with round reflection evidence.
+        # Drops candidates with non-positive minibatch delta before full DEV.
+        sample = minibatch_sample(baseline, config, seed_offset=seed_offset)
+        size = len(sample)
+        profiles = {}
+        for pid in ids:
+            if replay is not None:
+                value = replay(pid, [row.task.id for row in sample])
+                profiles[pid] = _replay_profile(value)
+                continue
+            harness = pool[pid].harness
+            assert harness is not None
+            runs = evaluate(harness, dev, [row.task for row in sample])
+            profiles[pid] = _profile(runs, sample)
+        positive = [pid for pid in ids if profiles[pid]["success_delta"] > 0.0]
+        kept_ids = _rank_ids(positive, profiles, config.objective)[: config.keep]
+        dropped_count = len(ids) - len(kept_ids)
+        cells = dropped_count * size
+        failures = sum(not row.score.success for row in sample)
+        stages.append(
+            {
+                "task_ids": [r.task.id for r in sample],
+                "net_wins": {pid: int(values["success_delta"]) for pid, values in profiles.items()},
+                "objective_scores": profiles,
+                "kept": kept_ids,
+                "failed_tasks": failures,
+                "control_tasks": len(sample) - failures,
+                "minibatch_size": size,
+            }
+        )
+        ids = kept_ids
     return set(ids), {
         "strategy": config.strategy,
         "objective": config.objective,
