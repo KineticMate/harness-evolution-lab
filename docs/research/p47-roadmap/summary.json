@@ -1,0 +1,452 @@
+{
+  "aa_noise_calibration": {
+    "paired": {
+      "ci95_pp": [
+        -25.0,
+        15.0
+      ],
+      "delta_pp": -5.0,
+      "exact_mcnemar_p": 1.0,
+      "losses": 3,
+      "ties": 15,
+      "wins": 2
+    },
+    "repeat0": {
+      "by_class": {
+        "aggregation_trap": "2/3 (66.7%)",
+        "data_loss": "3/3 (100.0%)",
+        "duplicate_join": "3/3 (100.0%)",
+        "grain_dedup": "2/4 (50.0%)",
+        "null_logic": "2/3 (66.7%)",
+        "window_running": "2/4 (50.0%)"
+      },
+      "data_loss": 3,
+      "dbt_compile_run_ok": 20,
+      "duplicate_joins": 0,
+      "failed_tasks": [
+        "dbt_sel_06_null_flag_exclusion",
+        "dbt_sel_11_retried_txns_same_amount",
+        "dbt_sel_12_latest_non_null_phone",
+        "dbt_sel_14_lag_mom_delta",
+        "dbt_sel_16_top_product_per_store",
+        "dbt_sel_19_multi_tag_attribution_split"
+      ],
+      "inference_cost_usd": 0.001524,
+      "input_tokens": 4288,
+      "n": 20,
+      "output_tokens": 1468,
+      "pass_rate": 0.7,
+      "total_dbt_runs": 20,
+      "unaffected_regressions": 0,
+      "verified_outputs": 14
+    },
+    "repeat1": {
+      "by_class": {
+        "aggregation_trap": "2/3 (66.7%)",
+        "data_loss": "3/3 (100.0%)",
+        "duplicate_join": "1/3 (33.3%)",
+        "grain_dedup": "2/4 (50.0%)",
+        "null_logic": "3/3 (100.0%)",
+        "window_running": "2/4 (50.0%)"
+      },
+      "data_loss": 3,
+      "dbt_compile_run_ok": 19,
+      "duplicate_joins": 1,
+      "failed_tasks": [
+        "dbt_sel_01_contract_addon_discount_fanout",
+        "dbt_sel_02_warehouse_transfers_fanout",
+        "dbt_sel_10_scd_timestamp_tiebreaker",
+        "dbt_sel_12_latest_non_null_phone",
+        "dbt_sel_14_lag_mom_delta",
+        "dbt_sel_16_top_product_per_store",
+        "dbt_sel_19_multi_tag_attribution_split"
+      ],
+      "inference_cost_usd": 0.00152,
+      "input_tokens": 4288,
+      "n": 20,
+      "output_tokens": 1463,
+      "pass_rate": 0.65,
+      "total_dbt_runs": 20,
+      "unaffected_regressions": 0,
+      "verified_outputs": 13
+    }
+  },
+  "benchmark": "P47 ROADMAP.md 3-arm closed-loop live evolution (DuckDB + dbt-duckdb)",
+  "cross_model_transfer": {
+    "hel_evolved": {
+      "by_class": {
+        "aggregation_trap": "3/3 (100.0%)",
+        "data_loss": "3/3 (100.0%)",
+        "duplicate_join": "3/3 (100.0%)",
+        "grain_dedup": "3/4 (75.0%)",
+        "null_logic": "2/3 (66.7%)",
+        "window_running": "3/4 (75.0%)"
+      },
+      "data_loss": 2,
+      "dbt_compile_run_ok": 19,
+      "duplicate_joins": 0,
+      "failed_tasks": [
+        "dbt_sel_06_null_flag_exclusion",
+        "dbt_sel_12_latest_non_null_phone",
+        "dbt_sel_14_lag_mom_delta"
+      ],
+      "inference_cost_usd": 0.015229,
+      "input_tokens": 5439,
+      "n": 20,
+      "output_tokens": 1958,
+      "pass_rate": 0.85,
+      "total_dbt_runs": 20,
+      "unaffected_regressions": 0,
+      "verified_outputs": 17
+    },
+    "hel_vs_human": {
+      "ci95_pp": [
+        -30.0,
+        0.0
+      ],
+      "delta_pp": -15.0,
+      "exact_mcnemar_p": 0.25,
+      "losses": 3,
+      "ties": 17,
+      "wins": 0
+    },
+    "hel_vs_original": {
+      "ci95_pp": [
+        0.0,
+        0.0
+      ],
+      "delta_pp": 0.0,
+      "exact_mcnemar_p": 1.0,
+      "losses": 0,
+      "ties": 20,
+      "wins": 0
+    },
+    "human_repair": {
+      "by_class": {
+        "aggregation_trap": "3/3 (100.0%)",
+        "data_loss": "3/3 (100.0%)",
+        "duplicate_join": "3/3 (100.0%)",
+        "grain_dedup": "4/4 (100.0%)",
+        "null_logic": "3/3 (100.0%)",
+        "window_running": "4/4 (100.0%)"
+      },
+      "data_loss": 0,
+      "dbt_compile_run_ok": 20,
+      "duplicate_joins": 0,
+      "failed_tasks": [],
+      "inference_cost_usd": 0.028971,
+      "input_tokens": 15476,
+      "n": 20,
+      "output_tokens": 2699,
+      "pass_rate": 1.0,
+      "total_dbt_runs": 21,
+      "unaffected_regressions": 0,
+      "verified_outputs": 20
+    },
+    "original": {
+      "by_class": {
+        "aggregation_trap": "3/3 (100.0%)",
+        "data_loss": "3/3 (100.0%)",
+        "duplicate_join": "3/3 (100.0%)",
+        "grain_dedup": "3/4 (75.0%)",
+        "null_logic": "2/3 (66.7%)",
+        "window_running": "3/4 (75.0%)"
+      },
+      "data_loss": 2,
+      "dbt_compile_run_ok": 20,
+      "duplicate_joins": 0,
+      "failed_tasks": [
+        "dbt_sel_06_null_flag_exclusion",
+        "dbt_sel_12_latest_non_null_phone",
+        "dbt_sel_14_lag_mom_delta"
+      ],
+      "inference_cost_usd": 0.015174,
+      "input_tokens": 5439,
+      "n": 20,
+      "output_tokens": 1947,
+      "pass_rate": 0.85,
+      "total_dbt_runs": 20,
+      "unaffected_regressions": 0,
+      "verified_outputs": 17
+    },
+    "transfer_model": "anthropic:claude-haiku-4-5-20251001"
+  },
+  "evolution_trace": {
+    "dev_eval_spent_usd": 0.003792,
+    "evolution_id": "evo_182942adc23e",
+    "final_champion_sha": "2a9d45cd0cf12886ce772c745746bdf07d0ec9de3404ab784359a3ce73542ce5",
+    "final_evolved_policy": {
+      "include_parser_error": false,
+      "include_row_diagnostics": false,
+      "include_schema_ddl": true,
+      "max_retries": 0,
+      "verify_before_finish": false
+    },
+    "final_evolved_prompt": "You are a SQL engineer repairing a DuckDB dbt model. Return ONLY valid DuckDB SELECT SQL (no DDL, no trailing semicolon, no explanation).\n",
+    "incomplete_reason": null,
+    "promoted": false,
+    "proposer_calls": 2,
+    "proposer_input_tokens": 7229,
+    "proposer_output_tokens": 763,
+    "proposer_spent_usd": 0.025702,
+    "rounds": [
+      {
+        "attempts": [
+          {
+            "dev_delta_pp": -10.0,
+            "dev_violations": [
+              "category grain_dedup regressed by -100.0 pp"
+            ],
+            "mechanism": "Improved Error Handling",
+            "outcome": "rejected at dev_smoke: no improvement on DEV (-10.00 pp); on DEV: category grain_dedup regressed by -100.0 pp",
+            "proposal_id": "prop_e6e48c820a5b"
+          },
+          {
+            "dev_delta_pp": 0.0,
+            "dev_violations": [],
+            "mechanism": "Enhanced Verification",
+            "outcome": "rejected at dev_smoke: no improvement on DEV (+0.00 pp)",
+            "proposal_id": "prop_6f721041843b"
+          },
+          {
+            "dev_delta_pp": 0.0,
+            "dev_violations": [],
+            "mechanism": "SQL Guidance Improvement",
+            "outcome": "rejected at dev_smoke: no improvement on DEV (+0.00 pp)",
+            "proposal_id": "prop_329ca8e586bc"
+          }
+        ],
+        "decision": "NO_CHANGE",
+        "proposals_tried": 3,
+        "round": 1,
+        "round_id": "rnd_9f8b973df374",
+        "verdicts": [
+          {
+            "dev_delta_pp": -10.0,
+            "eligible": false,
+            "proposal_id": "prop_e6e48c820a5b",
+            "reasons": [
+              "no improvement on DEV (-10.00 pp)",
+              "on DEV: category grain_dedup regressed by -100.0 pp"
+            ],
+            "selection_delta_pp": null,
+            "stage": "dev_smoke"
+          },
+          {
+            "dev_delta_pp": 0.0,
+            "eligible": false,
+            "proposal_id": "prop_6f721041843b",
+            "reasons": [
+              "no improvement on DEV (+0.00 pp)"
+            ],
+            "selection_delta_pp": null,
+            "stage": "dev_smoke"
+          },
+          {
+            "dev_delta_pp": 0.0,
+            "eligible": false,
+            "proposal_id": "prop_329ca8e586bc",
+            "reasons": [
+              "no improvement on DEV (+0.00 pp)"
+            ],
+            "selection_delta_pp": null,
+            "stage": "dev_smoke"
+          }
+        ],
+        "winner_proposal_id": null
+      },
+      {
+        "attempts": [
+          {
+            "dev_delta_pp": -10.0,
+            "dev_violations": [
+              "category aggregation_trap regressed by -50.0 pp",
+              "category window_running regressed by -100.0 pp"
+            ],
+            "mechanism": "CTE for Pre-aggregation",
+            "outcome": "rejected at dev_smoke: no improvement on DEV (-10.00 pp); on DEV: category aggregation_trap regressed by -50.0 pp; on DEV: category window_running regressed by -100.0 pp",
+            "proposal_id": "prop_95fb21671540"
+          },
+          {
+            "dev_delta_pp": -20.0,
+            "dev_violations": [
+              "category duplicate_join regressed by -50.0 pp",
+              "category grain_dedup regressed by -100.0 pp"
+            ],
+            "mechanism": "Increase Retry Attempts",
+            "outcome": "rejected at dev_smoke: no improvement on DEV (-20.00 pp); on DEV: category duplicate_join regressed by -50.0 pp; on DEV: category grain_dedup regressed by -100.0 pp",
+            "proposal_id": "prop_3ff669b55737"
+          }
+        ],
+        "decision": "NO_CHANGE",
+        "proposals_tried": 2,
+        "round": 2,
+        "round_id": "rnd_9600b3d0ff39",
+        "verdicts": [
+          {
+            "dev_delta_pp": -10.0,
+            "eligible": false,
+            "proposal_id": "prop_95fb21671540",
+            "reasons": [
+              "no improvement on DEV (-10.00 pp)",
+              "on DEV: category aggregation_trap regressed by -50.0 pp",
+              "on DEV: category window_running regressed by -100.0 pp"
+            ],
+            "selection_delta_pp": null,
+            "stage": "dev_smoke"
+          },
+          {
+            "dev_delta_pp": -20.0,
+            "eligible": false,
+            "proposal_id": "prop_3ff669b55737",
+            "reasons": [
+              "no improvement on DEV (-20.00 pp)",
+              "on DEV: category duplicate_join regressed by -50.0 pp",
+              "on DEV: category grain_dedup regressed by -100.0 pp"
+            ],
+            "selection_delta_pp": null,
+            "stage": "dev_smoke"
+          }
+        ],
+        "winner_proposal_id": null
+      }
+    ],
+    "selection_eval_spent_usd": 0.0,
+    "start_sha": "2a9d45cd0cf12886ce772c745746bdf07d0ec9de3404ab784359a3ce73542ce5",
+    "total_discovery_usd": 0.029494
+  },
+  "executor_model": "openai:gpt-4o-mini",
+  "paired_comparisons_primary": {
+    "hel_native_ci95_vs_human_pp": [
+      -50.0,
+      -10.0
+    ],
+    "hel_native_ci95_vs_original_pp": [
+      0.0,
+      0.0
+    ],
+    "hel_native_delta_vs_human_pp": -30.0,
+    "hel_native_delta_vs_original_pp": 0.0,
+    "hel_vs_human_PRIMARY": {
+      "ci95_pp": [
+        -50.0,
+        -10.0
+      ],
+      "delta_pp": -30.0,
+      "exact_mcnemar_p": 0.03125,
+      "losses": 6,
+      "ties": 14,
+      "wins": 0
+    },
+    "hel_vs_original": {
+      "ci95_pp": [
+        0.0,
+        0.0
+      ],
+      "delta_pp": 0.0,
+      "exact_mcnemar_p": 1.0,
+      "losses": 0,
+      "ties": 20,
+      "wins": 0
+    },
+    "human_vs_original": {
+      "ci95_pp": [
+        10.0,
+        50.0
+      ],
+      "delta_pp": 30.0,
+      "exact_mcnemar_p": 0.03125,
+      "losses": 0,
+      "ties": 14,
+      "wins": 6
+    }
+  },
+  "primary_executor_arms": {
+    "hel_evolved": {
+      "by_class": {
+        "aggregation_trap": "2/3 (66.7%)",
+        "data_loss": "3/3 (100.0%)",
+        "duplicate_join": "3/3 (100.0%)",
+        "grain_dedup": "2/4 (50.0%)",
+        "null_logic": "2/3 (66.7%)",
+        "window_running": "2/4 (50.0%)"
+      },
+      "data_loss": 3,
+      "dbt_compile_run_ok": 20,
+      "duplicate_joins": 0,
+      "failed_tasks": [
+        "dbt_sel_06_null_flag_exclusion",
+        "dbt_sel_11_retried_txns_same_amount",
+        "dbt_sel_12_latest_non_null_phone",
+        "dbt_sel_14_lag_mom_delta",
+        "dbt_sel_16_top_product_per_store",
+        "dbt_sel_19_multi_tag_attribution_split"
+      ],
+      "inference_cost_usd": 0.001524,
+      "input_tokens": 4288,
+      "n": 20,
+      "output_tokens": 1468,
+      "pass_rate": 0.7,
+      "total_dbt_runs": 20,
+      "unaffected_regressions": 0,
+      "verified_outputs": 14
+    },
+    "human_repair": {
+      "by_class": {
+        "aggregation_trap": "3/3 (100.0%)",
+        "data_loss": "3/3 (100.0%)",
+        "duplicate_join": "3/3 (100.0%)",
+        "grain_dedup": "4/4 (100.0%)",
+        "null_logic": "3/3 (100.0%)",
+        "window_running": "4/4 (100.0%)"
+      },
+      "data_loss": 0,
+      "dbt_compile_run_ok": 20,
+      "duplicate_joins": 0,
+      "failed_tasks": [],
+      "inference_cost_usd": 0.003508,
+      "input_tokens": 13397,
+      "n": 20,
+      "output_tokens": 2496,
+      "pass_rate": 1.0,
+      "total_dbt_runs": 22,
+      "unaffected_regressions": 0,
+      "verified_outputs": 20
+    },
+    "original": {
+      "by_class": {
+        "aggregation_trap": "2/3 (66.7%)",
+        "data_loss": "3/3 (100.0%)",
+        "duplicate_join": "3/3 (100.0%)",
+        "grain_dedup": "2/4 (50.0%)",
+        "null_logic": "2/3 (66.7%)",
+        "window_running": "2/4 (50.0%)"
+      },
+      "data_loss": 3,
+      "dbt_compile_run_ok": 20,
+      "duplicate_joins": 0,
+      "failed_tasks": [
+        "dbt_sel_06_null_flag_exclusion",
+        "dbt_sel_11_retried_txns_same_amount",
+        "dbt_sel_12_latest_non_null_phone",
+        "dbt_sel_14_lag_mom_delta",
+        "dbt_sel_16_top_product_per_store",
+        "dbt_sel_19_multi_tag_attribution_split"
+      ],
+      "inference_cost_usd": 0.001524,
+      "input_tokens": 4288,
+      "n": 20,
+      "output_tokens": 1468,
+      "pass_rate": 0.7,
+      "total_dbt_runs": 20,
+      "unaffected_regressions": 0,
+      "verified_outputs": 14
+    }
+  },
+  "proposer_model": "openai:gpt-4o",
+  "splits": {
+    "dev_families": 10,
+    "unseen_selection_families": 20
+  },
+  "total_measured_usd": 0.096944
+}

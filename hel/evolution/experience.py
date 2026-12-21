@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Sequence
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import TypeAdapter
 
@@ -302,3 +303,199 @@ def import_compatible_rounds(scope: ExperienceScope) -> dict[str, int]:
             continue
         summary["imported"] += record_experience(scope, attempts_path.parent.name, attempts)
     return summary
+
+
+LessonKind = Literal["anchor", "avoid"]
+
+
+@dataclass(frozen=True)
+class MemoryLesson:
+    """Atomic DEV-only lesson transferred across an explicit harness lineage."""
+
+    kind: LessonKind
+    mechanism: str
+    hypothesis: str
+    source_base_sha: str
+    generation_distance: int
+    dev_delta_pp: float
+    evidence_count: int
+    confidence: float
+    proposal_ids: tuple[str, ...]
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "kind": self.kind,
+            "mechanism": self.mechanism,
+            "hypothesis": self.hypothesis,
+            "source_base_sha": self.source_base_sha,
+            "generation_distance": self.generation_distance,
+            "dev_delta_pp": self.dev_delta_pp,
+            "evidence_count": self.evidence_count,
+            "confidence": self.confidence,
+            "proposal_ids": list(self.proposal_ids),
+        }
+
+
+@dataclass(frozen=True)
+class LineageExperienceLoad:
+    """DEV-only experience loaded across a champion and its ordered ancestors."""
+
+    lineage_shas: tuple[str, ...]
+    current_attempts: list[Attempt]
+    ancestor_attempts: list[Attempt]
+    lessons: list[MemoryLesson]
+    audit: dict[str, Any]
+
+
+def _normalize_lineage(lineage_shas: Sequence[str]) -> tuple[str, ...]:
+    ordered: list[str] = []
+    seen: set[str] = set()
+    for sha in lineage_shas:
+        if not isinstance(sha, str) or not sha.strip():
+            raise ValueError("lineage_shas entries must be non-empty strings")
+        if sha not in seen:
+            seen.add(sha)
+            ordered.append(sha)
+    if not ordered:
+        raise ValueError("lineage_shas must contain at least the current harness SHA")
+    return tuple(ordered)
+
+
+def _classify_attempt(attempt: Attempt, gate: GatePolicy) -> LessonKind | None:
+    if attempt.dev_delta_pp is None:
+        return None
+    limit = gate.selection.max_category_regression_pp
+    regressed_categories = any(
+        delta < -limit for delta in attempt.dev_delta_by_category_pp.values()
+    )
+    if attempt.dev_violations or regressed_categories:
+        return "avoid"
+    if gate.selection.objective != "quality":
+        gain = attempt.dev_objective_gain
+        return "anchor" if gain is not None and gain > 0 else "avoid"
+    return "anchor" if attempt.dev_delta_pp > 0 else "avoid"
+
+
+def extract_memory_lessons(
+    attempts: Sequence[Attempt],
+    lineage_shas: Sequence[str],
+    gate: GatePolicy,
+    *,
+    limit: int = 8,
+) -> list[MemoryLesson]:
+    """Distill bounded DEV-only ``anchor`` and ``avoid`` lessons along a lineage."""
+    if limit < 1:
+        raise ValueError("lesson limit must be at least 1")
+    ordered = _normalize_lineage(lineage_shas)
+    distances = {sha: idx for idx, sha in enumerate(ordered)}
+
+    grouped: dict[tuple[LessonKind, str], list[tuple[int, Attempt]]] = {}
+    for attempt in attempts:
+        dist = distances.get(attempt.base_harness_sha)
+        if dist is None:
+            continue
+        kind = _classify_attempt(attempt, gate)
+        if kind is None:
+            continue
+        grouped.setdefault((kind, attempt.mechanism), []).append((dist, attempt))
+
+    lessons: list[MemoryLesson] = []
+    for (kind, mechanism), items in grouped.items():
+        # Closest generation wins as the primary representative; ties break deterministically.
+        items_sorted = sorted(
+            items,
+            key=lambda pair: (
+                pair[0],
+                -abs(pair[1].dev_delta_pp or 0.0),
+                pair[1].proposal_id,
+            ),
+        )
+        best_dist, rep = items_sorted[0]
+        count = len(items_sorted)
+        raw_conf = 0.6 + 0.1 * (count - 1) - 0.08 * best_dist
+        confidence = round(min(0.9, max(0.3, raw_conf)), 3)
+        lessons.append(
+            MemoryLesson(
+                kind=kind,
+                mechanism=mechanism,
+                hypothesis=rep.hypothesis,
+                source_base_sha=rep.base_harness_sha,
+                generation_distance=best_dist,
+                dev_delta_pp=float(rep.dev_delta_pp or 0.0),
+                evidence_count=count,
+                confidence=confidence,
+                proposal_ids=tuple(a.proposal_id for _, a in items_sorted),
+            )
+        )
+
+    lessons.sort(
+        key=lambda lesson: (
+            0 if lesson.kind == "anchor" else 1,
+            lesson.generation_distance,
+            -lesson.confidence,
+            -abs(lesson.dev_delta_pp),
+            lesson.mechanism,
+        )
+    )
+    return lessons[:limit]
+
+
+def load_lineage_experience(
+    scope: ExperienceScope,
+    lineage_shas: Sequence[str],
+    gate: GatePolicy,
+    *,
+    lesson_limit: int = 8,
+) -> LineageExperienceLoad:
+    """Load DEV-only experience across ``[current_sha, parent_sha, ...]`` within one scope."""
+    ordered = _normalize_lineage(lineage_shas)
+    current_sha = ordered[0]
+    lineage_set = set(ordered)
+    path = _path(scope)
+    audit: dict[str, Any] = {
+        "scope": scope.describe(),
+        "path": str(path),
+        "lineage_shas": list(ordered),
+        "accepted_current": 0,
+        "accepted_ancestors": 0,
+        "lessons_extracted": 0,
+        "excluded": {"malformed": 0, "scope": 0, "outside_lineage": 0, "duplicate": 0},
+    }
+    if not path.is_file():
+        return LineageExperienceLoad(ordered, [], [], [], audit)
+
+    rows, malformed = _read_rows(path)
+    audit["excluded"]["malformed"] += malformed
+    current_attempts: list[Attempt] = []
+    ancestor_attempts: list[Attempt] = []
+    seen: set[str] = set()
+    for row in rows:
+        try:
+            entry = ExperienceEntry.from_dict(row)
+        except (TypeError, ValueError):
+            audit["excluded"]["malformed"] += 1
+            continue
+        if entry.schema_version != SCHEMA_VERSION or entry.scope_key != scope.key:
+            audit["excluded"]["scope"] += 1
+            continue
+        if entry.base_harness_sha not in lineage_set:
+            audit["excluded"]["outside_lineage"] += 1
+            continue
+        evidence_id = entry.evidence_id
+        if evidence_id in seen:
+            audit["excluded"]["duplicate"] += 1
+            continue
+        seen.add(evidence_id)
+        attempt = entry.to_attempt(gate)
+        if entry.base_harness_sha == current_sha:
+            current_attempts.append(attempt)
+        else:
+            ancestor_attempts.append(attempt)
+
+    lessons = extract_memory_lessons(
+        [*current_attempts, *ancestor_attempts], ordered, gate, limit=lesson_limit
+    )
+    audit["accepted_current"] = len(current_attempts)
+    audit["accepted_ancestors"] = len(ancestor_attempts)
+    audit["lessons_extracted"] = len(lessons)
+    return LineageExperienceLoad(ordered, current_attempts, ancestor_attempts, lessons, audit)

@@ -10,9 +10,12 @@ this version: the editable surface is declarative and schema-validated.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Protocol
+from typing import TYPE_CHECKING, Protocol
 
 from hel.core.types import Attempt, EvidencePack, HarnessManifest, Proposal
+
+if TYPE_CHECKING:
+    from hel.evolution.experience import MemoryLesson
 
 
 @dataclass(frozen=True)
@@ -24,6 +27,10 @@ class ProposerContext:
     # Earlier attempts and their measured outcome: case-level evidence from DEV only;
     # SELECTION and SEALED verdicts stay outside proposal history.
     history: list[Attempt] = field(default_factory=list)
+    # Optional cross-generation DEV-only lessons (anchor / avoid) from lineage memory.
+    lessons: list[MemoryLesson] = field(default_factory=list)
+    # Optional DEV-only evolving research notebook synthesized across rounds.
+    notebook: str = ""
 
 
 class Proposer(Protocol):

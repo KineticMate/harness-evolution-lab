@@ -16,6 +16,7 @@ from hel.core.adapter import get_adapter
 from hel.core.harness import MANIFEST_NAME, Harness, load_harness, snapshot_harness
 from hel.core.types import Proposal
 from hel.core.util import artifact_root
+from hel.evolution.mutation_guard import check_mutation_security
 
 
 @dataclass
@@ -87,6 +88,7 @@ def materialize(base: Harness, proposal: Proposal) -> Candidate:
             f"patch has {candidate.changed_lines} changed lines, "
             f"limit is {manifest.max_patch_lines}"
         )
+    errors.extend(finding.format() for finding in check_mutation_security(base, proposal.edits))
     if errors:
         return candidate
 

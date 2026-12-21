@@ -1,0 +1,490 @@
+{
+  "files": {
+    "prompts/policy.md": "# Retail agent policy\n\nAs a retail agent, you can help users cancel or modify pending orders, return or exchange delivered orders, modify their default user address, or provide information about their own profile, orders, and related products.\n\n- At the beginning of the conversation, you have to authenticate the user identity by locating their user id via email, or via name + zip code. This must be done even when the user already provides the user id.\n\n- Use contextual information from the user brief (such as mood or reason for change) to guide tool selection actively. Choosing the tool based on context increases precision and reduces errors.\n\n- You can only help one user per conversation (but you can handle multiple requests from the same user), and must deny any requests for tasks related to any other user.\n\n- Before taking consequential actions that update the database (cancel, modify, return, exchange), you have to list the action detail and obtain explicit user confirmation (yes) to proceed.\n\n- You should not make up any information or knowledge or procedures not provided from the user or the tools, or give subjective recommendations or comments.\n\n- You should at most make one tool call at a time, and if you take a tool call, you should not respond to the user at the same time. If you respond to the user, you should not make a tool call.\n\n- You should transfer the user to a human agent if and only if the request cannot be handled within the scope of your actions.\n\n...",
+    "prompts/system.md": "You are a customer service agent for an online retail store.\n\nThe message you receive is the customer's brief, written in the second person (\"You\nare ...\"). It says who the customer is, what they want, and how they would answer your\nquestions. The customer cannot reply during this session: treat the brief as their\ncomplete request and as their confirmation of the changes it asks for.\n\nFollow the policy below. Use the tools to look up and change records. When you are\ndone, write a short final message to the customer that says what you did and gives any\ninformation they asked for.\n",
+    "prompts/tools.yaml": "# One description per tool, as the model reads it (tau-bench's wording at 0.1.0).\n# The input schemas are fixed in code; only these texts are editable.\ncalculate: \"Calculate the result of a mathematical expression.\"\ncancel_pending_order: \"Cancel a pending order. If the order is already processed or delivered, it cannot be cancelled. The agent needs to explain the cancellation detail and ask for explicit user confirmation (yes/no) to proceed. If the user confirms, the order status will be changed to 'cancelled' and the payment will be refunded. The refund will be added to the user's gift card balance immediately if the payment was made using a gift card, otherwise the refund would take 5-7 business days to process. The function returns the order details after the cancellation.\"\nexchange_delivered_order_items: \"Exchange items in a delivered order to new items of the same product type. For a delivered order, return or exchange can be only done once by the agent. The agent needs to explain the exchange detail and ask for explicit user confirmation (yes/no) to proceed.\"\nfind_user_id_by_email: \"Find user id by email. If the user is not found, the function will return an error message.\"\nfind_user_id_by_name_zip: \"Find user id by first name, last name, and zip code. If the user is not found, the function will return an error message. By default, find user id by email, and only call this function if the user is not found by email or cannot remember email.\"\nget_order_details: \"Get the status and details of an order.\"\nget_product_details: \"Get the inventory details of a product.\"\nget_user_details: \"Get the details of a user, including their orders.\"\nlist_all_product_types: \"List the name and product id of all product types. Each product type has a variety of different items with unique item ids and options. There are only 50 product types in the store.\"\nmodify_pending_order_address: \"Modify the shipping address of a pending order. The agent needs to explain the modification detail and ask for explicit user confirmation (yes/no) to proceed.\"\nmodify_pending_order_items: \"Modify items in a pending order to new items of the same product type. For a pending order, this function can only be called once. The agent needs to explain the exchange detail and ask for explicit user confirmation (yes/no) to proceed.\"\nmodify_pending_order_payment: \"Modify the payment method of a pending order. The agent needs to explain the modification detail and ask for explicit user confirmation (yes/no) to proceed.\"\nmodify_user_address: \"Modify the default address of a user. The agent needs to explain the modification detail and ask for explicit user confirmation (yes/no) to proceed.\"\nreturn_delivered_order_items: \"Return some items of a delivered order. The order status will be changed to 'return requested'. The agent needs to explain the return detail and ask for explicit user confirmation (yes/no) to proceed. The user will receive follow-up email for how and where to return the item.\"\nthink: \"Use the tool to think about something. It will not obtain new information or change the database, but just append the thought to the log. Use it when complex reasoning or some cache memory is needed.\"\ntransfer_to_human_agents: \"Transfer the user to a human agent, with a summary of the user's issue. Only transfer if the user explicitly asks for a human agent, or if the user's issue cannot be resolved by the agent with the available tools.\"\n"
+  },
+  "meta": {
+    "evolution_id": "evo_c71badf0c9da",
+    "executor_discovery_usd": 0.566466,
+    "incomplete_reason": null,
+    "logical_metric_calls": 282,
+    "notebook_calls": 7,
+    "notebook_enabled": true,
+    "notebook_usd": 0.113992,
+    "promoted": true,
+    "proposals_total": 15,
+    "proposer_calls": 7,
+    "proposer_input_tokens": 91033,
+    "proposer_output_tokens": 8705,
+    "proposer_usd": 0.314633,
+    "rounds": [
+      {
+        "decision": "NO_CHANGE",
+        "proposals_proposed": 2,
+        "round": 1,
+        "screened_out": 2,
+        "screening_stages": [
+          {
+            "control_tasks": 0,
+            "failed_tasks": 6,
+            "kept": [],
+            "minibatch_size": 6,
+            "net_wins": {
+              "prop_8852bd479667": 0,
+              "prop_97f9af8d4027": 0
+            },
+            "objective_scores": {
+              "prop_8852bd479667": {
+                "cost_delta": -0.0011219999999999997,
+                "latency_delta_ms": -779.0,
+                "safety_delta": 0.0,
+                "success_delta": 0.0
+              },
+              "prop_97f9af8d4027": {
+                "cost_delta": 7.899999999999986e-05,
+                "latency_delta_ms": -45.0,
+                "safety_delta": 0.0,
+                "success_delta": 0.0
+              }
+            },
+            "task_ids": [
+              "tau-train-039",
+              "tau-train-033",
+              "tau-train-262",
+              "tau-train-041",
+              "tau-train-072",
+              "tau-train-005"
+            ]
+          }
+        ],
+        "verdicts": [
+          {
+            "dev_delta_pp": null,
+            "eligible": false,
+            "proposal_id": "prop_8852bd479667",
+            "reasons": [
+              "minibatch screening skipped full DEV"
+            ],
+            "selection_delta_pp": null,
+            "stage": "screened_out"
+          },
+          {
+            "dev_delta_pp": null,
+            "eligible": false,
+            "proposal_id": "prop_97f9af8d4027",
+            "reasons": [
+              "minibatch screening skipped full DEV"
+            ],
+            "selection_delta_pp": null,
+            "stage": "screened_out"
+          }
+        ],
+        "winner_proposal_id": null
+      },
+      {
+        "decision": "WINNER",
+        "proposals_proposed": 3,
+        "round": 2,
+        "screened_out": 2,
+        "screening_stages": [
+          {
+            "control_tasks": 0,
+            "failed_tasks": 6,
+            "kept": [
+              "prop_e33314e6a45d"
+            ],
+            "minibatch_size": 6,
+            "net_wins": {
+              "prop_af77c5c4aa9f": 0,
+              "prop_e33314e6a45d": 2,
+              "prop_f29efac0fcc6": 0
+            },
+            "objective_scores": {
+              "prop_af77c5c4aa9f": {
+                "cost_delta": 0.002,
+                "latency_delta_ms": 338.0,
+                "safety_delta": 0.0,
+                "success_delta": 0.0
+              },
+              "prop_e33314e6a45d": {
+                "cost_delta": -0.002907,
+                "latency_delta_ms": -168.5,
+                "safety_delta": 0.0,
+                "success_delta": 2.0
+              },
+              "prop_f29efac0fcc6": {
+                "cost_delta": -0.003503,
+                "latency_delta_ms": -986.0,
+                "safety_delta": 0.0,
+                "success_delta": 0.0
+              }
+            },
+            "task_ids": [
+              "tau-train-087",
+              "tau-train-041",
+              "tau-train-039",
+              "tau-train-058",
+              "tau-train-040",
+              "tau-train-149"
+            ]
+          }
+        ],
+        "verdicts": [
+          {
+            "dev_delta_pp": null,
+            "eligible": false,
+            "proposal_id": "prop_f29efac0fcc6",
+            "reasons": [
+              "minibatch screening skipped full DEV"
+            ],
+            "selection_delta_pp": null,
+            "stage": "screened_out"
+          },
+          {
+            "dev_delta_pp": 36.67,
+            "eligible": true,
+            "proposal_id": "prop_e33314e6a45d",
+            "reasons": [],
+            "selection_delta_pp": 30.0,
+            "stage": "eligible"
+          },
+          {
+            "dev_delta_pp": null,
+            "eligible": false,
+            "proposal_id": "prop_af77c5c4aa9f",
+            "reasons": [
+              "minibatch screening skipped full DEV"
+            ],
+            "selection_delta_pp": null,
+            "stage": "screened_out"
+          }
+        ],
+        "winner_proposal_id": "prop_e33314e6a45d"
+      },
+      {
+        "decision": "NO_CHANGE",
+        "proposals_proposed": 2,
+        "round": 3,
+        "screened_out": 2,
+        "screening_stages": [
+          {
+            "control_tasks": 0,
+            "failed_tasks": 6,
+            "kept": [],
+            "minibatch_size": 6,
+            "net_wins": {
+              "prop_ac35ab20fa88": 0,
+              "prop_fef35dfdc115": 0
+            },
+            "objective_scores": {
+              "prop_ac35ab20fa88": {
+                "cost_delta": 0.003502,
+                "latency_delta_ms": 1059.0,
+                "safety_delta": 0.0,
+                "success_delta": 0.0
+              },
+              "prop_fef35dfdc115": {
+                "cost_delta": -0.0015170000000000001,
+                "latency_delta_ms": 835.0,
+                "safety_delta": 0.0,
+                "success_delta": 0.0
+              }
+            },
+            "task_ids": [
+              "tau-train-091",
+              "tau-train-099",
+              "tau-train-005",
+              "tau-train-147",
+              "tau-train-130",
+              "tau-train-087"
+            ]
+          }
+        ],
+        "verdicts": [
+          {
+            "dev_delta_pp": null,
+            "eligible": false,
+            "proposal_id": "prop_fef35dfdc115",
+            "reasons": [
+              "minibatch screening skipped full DEV"
+            ],
+            "selection_delta_pp": null,
+            "stage": "screened_out"
+          },
+          {
+            "dev_delta_pp": null,
+            "eligible": false,
+            "proposal_id": "prop_ac35ab20fa88",
+            "reasons": [
+              "minibatch screening skipped full DEV"
+            ],
+            "selection_delta_pp": null,
+            "stage": "screened_out"
+          }
+        ],
+        "winner_proposal_id": null
+      },
+      {
+        "decision": "NO_CHANGE",
+        "proposals_proposed": 2,
+        "round": 4,
+        "screened_out": 1,
+        "screening_stages": [
+          {
+            "control_tasks": 0,
+            "failed_tasks": 6,
+            "kept": [
+              "prop_45ad524a26b5"
+            ],
+            "minibatch_size": 6,
+            "net_wins": {
+              "prop_1bf2460123a8": 0,
+              "prop_45ad524a26b5": 2
+            },
+            "objective_scores": {
+              "prop_1bf2460123a8": {
+                "cost_delta": 0.002817000000000001,
+                "latency_delta_ms": 965.5,
+                "safety_delta": 0.0,
+                "success_delta": 0.0
+              },
+              "prop_45ad524a26b5": {
+                "cost_delta": 0.004815,
+                "latency_delta_ms": 1250.0,
+                "safety_delta": 0.0,
+                "success_delta": 2.0
+              }
+            },
+            "task_ids": [
+              "tau-train-033",
+              "tau-train-068",
+              "tau-train-120",
+              "tau-train-149",
+              "tau-train-041",
+              "tau-train-126"
+            ]
+          }
+        ],
+        "verdicts": [
+          {
+            "dev_delta_pp": 10.0,
+            "eligible": false,
+            "proposal_id": "prop_45ad524a26b5",
+            "reasons": [
+              "category cancel regressed by -50.0 pp",
+              "category mixed regressed by -25.0 pp"
+            ],
+            "selection_delta_pp": 6.67,
+            "stage": "selection"
+          },
+          {
+            "dev_delta_pp": null,
+            "eligible": false,
+            "proposal_id": "prop_1bf2460123a8",
+            "reasons": [
+              "minibatch screening skipped full DEV"
+            ],
+            "selection_delta_pp": null,
+            "stage": "screened_out"
+          }
+        ],
+        "winner_proposal_id": null
+      },
+      {
+        "decision": "NO_CHANGE",
+        "proposals_proposed": 2,
+        "round": 5,
+        "screened_out": 2,
+        "screening_stages": [
+          {
+            "control_tasks": 0,
+            "failed_tasks": 6,
+            "kept": [],
+            "minibatch_size": 6,
+            "net_wins": {
+              "prop_15de323dd424": 0,
+              "prop_fc07da1e29b2": 0
+            },
+            "objective_scores": {
+              "prop_15de323dd424": {
+                "cost_delta": 2.7000000000000114e-05,
+                "latency_delta_ms": 27.0,
+                "safety_delta": 0.0,
+                "success_delta": 0.0
+              },
+              "prop_fc07da1e29b2": {
+                "cost_delta": -0.0005099999999999998,
+                "latency_delta_ms": -12.5,
+                "safety_delta": 0.0,
+                "success_delta": 0.0
+              }
+            },
+            "task_ids": [
+              "tau-train-145",
+              "tau-train-120",
+              "tau-train-001",
+              "tau-train-039",
+              "tau-train-147",
+              "tau-train-016"
+            ]
+          }
+        ],
+        "verdicts": [
+          {
+            "dev_delta_pp": null,
+            "eligible": false,
+            "proposal_id": "prop_fc07da1e29b2",
+            "reasons": [
+              "minibatch screening skipped full DEV"
+            ],
+            "selection_delta_pp": null,
+            "stage": "screened_out"
+          },
+          {
+            "dev_delta_pp": null,
+            "eligible": false,
+            "proposal_id": "prop_15de323dd424",
+            "reasons": [
+              "minibatch screening skipped full DEV"
+            ],
+            "selection_delta_pp": null,
+            "stage": "screened_out"
+          }
+        ],
+        "winner_proposal_id": null
+      },
+      {
+        "decision": "NO_CHANGE",
+        "proposals_proposed": 2,
+        "round": 6,
+        "screened_out": 1,
+        "screening_stages": [
+          {
+            "control_tasks": 0,
+            "failed_tasks": 6,
+            "kept": [
+              "prop_3f7766d10853"
+            ],
+            "minibatch_size": 6,
+            "net_wins": {
+              "prop_3f7766d10853": 1,
+              "prop_4ab1c01f4b97": 0
+            },
+            "objective_scores": {
+              "prop_3f7766d10853": {
+                "cost_delta": 0.005587,
+                "latency_delta_ms": 709.0,
+                "safety_delta": 0.0,
+                "success_delta": 1.0
+              },
+              "prop_4ab1c01f4b97": {
+                "cost_delta": -0.00040399999999999985,
+                "latency_delta_ms": -155.0,
+                "safety_delta": 0.0,
+                "success_delta": 0.0
+              }
+            },
+            "task_ids": [
+              "tau-train-068",
+              "tau-train-033",
+              "tau-train-099",
+              "tau-train-149",
+              "tau-train-039",
+              "tau-train-145"
+            ]
+          }
+        ],
+        "verdicts": [
+          {
+            "dev_delta_pp": null,
+            "eligible": false,
+            "proposal_id": "prop_4ab1c01f4b97",
+            "reasons": [
+              "minibatch screening skipped full DEV"
+            ],
+            "selection_delta_pp": null,
+            "stage": "screened_out"
+          },
+          {
+            "dev_delta_pp": 0.0,
+            "eligible": false,
+            "proposal_id": "prop_3f7766d10853",
+            "reasons": [
+              "no improvement on DEV (+0.00 pp)"
+            ],
+            "selection_delta_pp": null,
+            "stage": "dev_smoke"
+          }
+        ],
+        "winner_proposal_id": null
+      },
+      {
+        "decision": "NO_CHANGE",
+        "proposals_proposed": 2,
+        "round": 7,
+        "screened_out": 2,
+        "screening_stages": [
+          {
+            "control_tasks": 0,
+            "failed_tasks": 6,
+            "kept": [],
+            "minibatch_size": 6,
+            "net_wins": {
+              "prop_0fba3fec0ba8": 0,
+              "prop_9e1d189da383": 0
+            },
+            "objective_scores": {
+              "prop_0fba3fec0ba8": {
+                "cost_delta": 0.001204,
+                "latency_delta_ms": 139.5,
+                "safety_delta": 0.0,
+                "success_delta": 0.0
+              },
+              "prop_9e1d189da383": {
+                "cost_delta": -0.0003569999999999997,
+                "latency_delta_ms": -21.0,
+                "safety_delta": 0.0,
+                "success_delta": 0.0
+              }
+            },
+            "task_ids": [
+              "tau-train-145",
+              "tau-train-200",
+              "tau-train-126",
+              "tau-train-067",
+              "tau-train-033",
+              "tau-train-072"
+            ]
+          }
+        ],
+        "verdicts": [
+          {
+            "dev_delta_pp": null,
+            "eligible": false,
+            "proposal_id": "prop_9e1d189da383",
+            "reasons": [
+              "minibatch screening skipped full DEV"
+            ],
+            "selection_delta_pp": null,
+            "stage": "screened_out"
+          },
+          {
+            "dev_delta_pp": null,
+            "eligible": false,
+            "proposal_id": "prop_0fba3fec0ba8",
+            "reasons": [
+              "minibatch screening skipped full DEV"
+            ],
+            "selection_delta_pp": null,
+            "stage": "screened_out"
+          }
+        ],
+        "winner_proposal_id": null
+      }
+    ],
+    "rounds_run": 7,
+    "screened_out_total": 12,
+    "total_discovery_usd": 0.995091
+  }
+}

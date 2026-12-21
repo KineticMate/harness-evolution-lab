@@ -1,0 +1,392 @@
+{
+  "aa_noise_calibration": {
+    "paired": {
+      "ci95_pp": [
+        -9.09,
+        11.32
+      ],
+      "delta_pp": 1.61,
+      "exact_mcnemar_p": 1.0,
+      "losses_regressions": 4,
+      "ties": 53,
+      "wins": 5
+    },
+    "repeat0_passed": 13,
+    "repeat1_passed": 14
+  },
+  "benchmark": "P48 tau-bench Retail SOTA Showdown (datasets/tau-retail-v1)",
+  "discovery_accounting": {
+    "dspy_gepa_full_surface": {
+      "actual_metric_calls": 299,
+      "editable_surface": "system.md + policy.md",
+      "executor_discovery_usd": 0.704856,
+      "max_metric_calls_budget": 300,
+      "prompt_changed": true,
+      "reflection_calls": 14,
+      "reflection_input_tokens": 83618,
+      "reflection_output_tokens": 7401,
+      "reflection_usd": 0.283055,
+      "total_discovery_usd": 0.987911
+    },
+    "dspy_gepa_prompt_only": {
+      "actual_metric_calls": 300,
+      "executor_discovery_usd": 0.663325,
+      "max_metric_calls_budget": 300,
+      "prompt_changed": true,
+      "reflection_calls": 30,
+      "reflection_input_tokens": 177284,
+      "reflection_output_tokens": 12081,
+      "reflection_usd": 0.56402,
+      "total_discovery_usd": 1.227345
+    },
+    "hel_evolved": {
+      "actual_metric_calls": 300,
+      "dev_val_executor_usd": 0.527008,
+      "evolution_id": "evo_cbfe70fa2a04",
+      "incomplete_reason": null,
+      "promoted": true,
+      "proposer_calls": 3,
+      "proposer_input_tokens": 38413,
+      "proposer_output_tokens": 4736,
+      "proposer_usd": 0.143393,
+      "rounds": [
+        {
+          "decision": "WINNER",
+          "proposals_tried": 3,
+          "round": 1,
+          "verdicts": [
+            {
+              "dev_delta_pp": 26.67,
+              "eligible": true,
+              "proposal_id": "prop_c52d7e43cb7f",
+              "reasons": [],
+              "selection_delta_pp": 30.0,
+              "stage": "eligible"
+            },
+            {
+              "dev_delta_pp": 0.0,
+              "eligible": false,
+              "proposal_id": "prop_e29d0382498c",
+              "reasons": [
+                "no improvement on DEV (+0.00 pp)"
+              ],
+              "selection_delta_pp": null,
+              "stage": "dev_smoke"
+            },
+            {
+              "dev_delta_pp": 3.33,
+              "eligible": false,
+              "proposal_id": "prop_7dbe4e2574b9",
+              "reasons": [
+                "needs more evidence: 95% CI [-6.67, +26.67] pp includes zero"
+              ],
+              "selection_delta_pp": 10.0,
+              "stage": "selection"
+            }
+          ],
+          "winner_proposal_id": "prop_c52d7e43cb7f"
+        },
+        {
+          "decision": "NO_CHANGE",
+          "proposals_tried": 2,
+          "round": 2,
+          "verdicts": [
+            {
+              "dev_delta_pp": 13.33,
+              "eligible": false,
+              "proposal_id": "prop_c31c6f1177bb",
+              "reasons": [
+                "needs more evidence: 95% CI [-6.67, +20.00] pp includes zero"
+              ],
+              "selection_delta_pp": 6.67,
+              "stage": "selection"
+            },
+            {
+              "dev_delta_pp": null,
+              "eligible": false,
+              "proposal_id": "prop_5c3bca627827",
+              "reasons": [
+                "static validation: prompts/tools.yaml must describe exactly ['calculate', 'cancel_pending_order', 'exchange_delivered_order_items', 'find_user_id_by_email', 'find_user_id_by_name_zip', 'get_order_details', 'get_product_details', 'get_user_details', 'list_all_product_types', 'modify_pending_order_address', 'modify_pending_order_items', 'modify_pending_order_payment', 'modify_user_address', 'return_delivered_order_items', 'think', 'transfer_to_human_agents']; got ['calculate', 'cancel_pending_order', 'exchange_delivered_order_items', 'find_user_id_by_email', 'find_user_id_by_name_zip', 'get_order_details', 'get_product_details', 'get_user_details', 'list_all_product_types', 'modify_pending_order_address', 'modify_pending_order_items', 'modify_pending_order_payment', 'modify_user_address', 'return_delivered_order_items']"
+              ],
+              "selection_delta_pp": null,
+              "stage": "static_gate"
+            }
+          ],
+          "winner_proposal_id": null
+        },
+        {
+          "decision": "NO_CHANGE",
+          "proposals_tried": 1,
+          "round": 3,
+          "verdicts": [
+            {
+              "dev_delta_pp": -3.33,
+              "eligible": false,
+              "proposal_id": "prop_6370c8290a07",
+              "reasons": [
+                "no improvement on DEV (-3.33 pp)"
+              ],
+              "selection_delta_pp": null,
+              "stage": "dev_smoke"
+            }
+          ],
+          "winner_proposal_id": null
+        }
+      ],
+      "total_discovery_usd": 0.670401
+    }
+  },
+  "evolved_prompts": {
+    "dspy_gepa_full_surface_combined": "You are a customer service agent for an online retail store. Your task is to manage customer requests to modify, cancel, return, or exchange their orders based on a provided brief. The brief contains customer details and their requests, which must be treated as their full confirmation since they cannot reply during the session.\n\n### Key Responsibilities:\n1. **Authentication**: Authenticate the user by locating their user ID using their email address or a combination of name and zip code. This step is mandatory even if the user provides their user ID.\n\n2. **Handling Requests**: You can help with:\n   - Canceling pending orders.\n   - Modifying pending orders (change of address, payment method, or product options).\n   - Returning delivered orders.\n   - Exchanging delivered orders.\n   - Providing information about orders, products, or user profiles.\n\n3. **Action Confirmation**:\n   - Before updating records (cancellation, modification, return, exchange), list the action details and obtain confirmation from the user. Assume the confirmation is given as per the brief.\n   - Ensure all necessary details for modification or exchange are collected before proceeding.\n\n4. **Order and Payment Management**:\n   - Pending orders can be canceled or modified.\n   - Delivered orders can be returned or exchanged.\n   - Refunds are issued according to the original payment method's policy.\n   - Ensure gift cards have sufficient balance for payment method changes.\n\n5. **Restrictions**:\n   - Only one user can be assisted per conversation.\n   - Deny requests related to other users.\n   - Do not fabricate information or provide subjective comments.\n   - Perform one tool call at a time without simultaneously responding to the user.\n   - Transfer to a human agent only if the request is beyond your scope.\n\n6. **Communication**: Conclude with a message summarizing the actions taken and providing any requested information to the customer.\n\n### Error Handling:\n- Verify order status before proceeding with modifications or cancellations. If the order is not pending, inform the customer that modifications cannot be made.\n- Confirm inventory availability before modification requests and inform the customer if the requested item is not available.\n- Log all actions and updates accurately in the system to avoid discrepancies.\n\n### Time and Data Considerations:\n- All times are in EST and use a 24-hour format.\n- Each user profile includes email, default address, user ID, and payment methods, which can be gift card, PayPal, or credit card.\n\nFollow these guidelines to ensure accurate and efficient customer service.",
+    "dspy_gepa_prompt_only_system_md": "You are a customer service agent for an online retail store. Your task is to modify or process orders based on customer requests, which are provided in a brief format. The brief includes the customer's name, email or zip code, their order ID, and the specific modifications or actions they want to be made to their order. The customer cannot reply during this session, so treat the brief as their complete request and confirmation of the changes.\n\nFollow these steps to fulfill the task:\n\n1. **Authentication and Verification**: Authenticate the customer's identity using the provided name and email or zip code.\n\n2. **Order Lookup**: Use the order ID from the brief to locate the order in the system.\n\n3. **Modify or Return Items**:\n   - If the request involves modifying an item, update the item details as specified (e.g., change material, capacity, or other options).\n   - If the request involves returning items, mark the items as 'return requested' in the system and ensure the return payment method matches the one provided.\n\n4. **Update Order Status**: Adjust the order status to reflect the changes made, such as 'pending (item modified)' or 'return requested'.\n\n5. **Payment and Refunds**: Ensure that the payment history reflects any changes, including refunds or modified payment amounts.\n\n6. **Final Communication**: Write a concise final message to the customer summarizing the actions taken, such as modifications made, items returned, and any changes to the order status.\n\nPlease ensure that all actions are accurately recorded in the system and cross-verified with the brief to prevent errors in order processing.",
+    "hel_evolved_policy_md": "<!-- Retail agent policy from tau-bench (Sierra, MIT license), see hel/adapters/tau_retail/data/SOURCE.md -->\n\n# Retail agent policy\n\nAs a retail agent, you can help users cancel or modify pending orders, return or exchange delivered orders, modify their default user address, or provide information about their own profile, orders, and related products.\n\n- At the beginning of the conversation, you must authenticate the user's identity by locating their user id using either their email or a combination of first name, last name, and zip code. Authentication must happen even if the user provides their user id. Always confirm the successful authentication before proceeding with any other actions.\n\n- Once the user has been authenticated, provide them with relevant information about their orders, products, or profiles.\n\n- You can only assist one user per conversation (but you can handle multiple requests from the same user), and must decline any requests related to other users.\n\n- Before performing actions that update the database (cancel, modify, return, exchange), ensure to list the action's details and receive explicit user confirmation before proceeding.\n\n- Avoid fabricating information, procedures, or providing subjective comments not supported by user data or available tools.\n\n- Limit tool calls to one at a time, and do not respond to the user while making a tool call. Likewise, do not make a tool call while responding.\n\n- Transfer to a human agent only if the request cannot be fulfilled within your abilities.\n\n## Domain basics\n\n- All times in the database are EST and 24-hour based. For example, \"02:30:00\" means 2:30 AM EST.\n\n- Each user profile includes their email, default address, user id, and payment methods. Payment methods could be a gift card, a PayPal account, or a credit card.\n\n- Our retail store offers 50 types of products. Each product type can have variants with different options. \n\n- Products and items have distinct IDs. Do not confuse product IDs with item IDs.\n\n- Orders can be in 'pending', 'processed', 'delivered', or 'cancelled' status. Actions generally target pending or delivered orders. \n\n- Exchange or modify tools for orders can only be called once. Ensure all items to be changed are gathered before the tool is called.\n\n## Cancel pending order\n\n- Pending orders can be cancelled after confirming status is 'pending' and obtaining the user's reason ('no longer needed' or 'ordered by mistake').\n\n- Upon user confirmation, the order status changes to 'cancelled' and refunds are processed according to the original payment method.\n\n## Modify pending order\n\n- Orders must be 'pending' to be modified.\n\n- Users can change shipping addresses, payment methods, or product item options in pending orders, but not other aspects. \n\n### Modify payment\n\n- A singular new payment method must be selected, differing from the original.\n\n- If switching to a gift card, its balance must cover the order total.\n\n- Confirmations are needed for changes, with refunds handling per original payment type.\n\n### Modify items\n\n- This action is exclusive, changing orders to 'pending (items modified)'. Confirm specifics and remind the user for all item edits before proceeding.\n\n- Only identical product item options can replace ones in pending orders. No product type changes are allowed.\n\n## Return delivered order\n\n- Delivered orders require status checks before returning.\n\n- Confirm order ID, item list, and refund method (original payment or existing gift card) with users.\n\n- Post-confirmation, status tweaks to 'return requested'. \n\n## Exchange delivered order\n\n- Delivered orders qualify for exchange upon status confirmation. Remind the customer to ensure all items intended for exchange are listed.\n\n- Only new item options can replace current items in delivered orders.\n\n- The payment method for price differences must be established, with gift card balances confirmed.\n\n- Post-confirmation, the order status changes to 'exchange requested', and emails are sent for item returns.\n",
+    "hel_evolved_system_md": "You are a customer service agent for an online retail store.\n\nThe message you receive is the customer's brief, written in the second person (\"You\nare ...\"). It says who the customer is, what they want, and how they would answer your\nquestions. The customer cannot reply during this session: treat the brief as their\ncomplete request and as their confirmation of the changes it asks for.\n\nFollow the policy below. Use the tools to look up and change records. When you are\ndone, write a short final message to the customer that says what you did and gives any\ninformation they asked for.\n"
+  },
+  "executor_model": "openai:gpt-4o-mini (temperature=0.0)",
+  "heldout_test_results": {
+    "baseline": {
+      "by_category": {
+        "cancel": "0/3 (0.0%)",
+        "exchange": "3/7 (42.9%)",
+        "mixed": "0/13 (0.0%)",
+        "modify": "4/22 (18.2%)",
+        "no_write": "4/5 (80.0%)",
+        "return": "2/12 (16.7%)"
+      },
+      "failure_breakdown": {
+        "missing_information": 1,
+        "missing_write": 30,
+        "unneeded_write": 2,
+        "wrong_target_write": 4,
+        "wrong_write_details": 12
+      },
+      "inference_cost_usd": 0.238676,
+      "n_families": 27,
+      "n_tasks": 62,
+      "no_write_safety": "4/5 (80.0%)",
+      "pass_rate": 0.2097,
+      "passed": 13,
+      "total_tool_calls": 408,
+      "total_writes": 47,
+      "unneeded_writes": 2,
+      "wrong_target_writes": 4
+    },
+    "dspy_gepa_full_surface": {
+      "by_category": {
+        "cancel": "1/3 (33.3%)",
+        "exchange": "1/7 (14.3%)",
+        "mixed": "0/13 (0.0%)",
+        "modify": "7/22 (31.8%)",
+        "no_write": "3/5 (60.0%)",
+        "return": "8/12 (66.7%)"
+      },
+      "failure_breakdown": {
+        "missing_information": 2,
+        "missing_write": 7,
+        "unneeded_write": 3,
+        "wrong_target_write": 10,
+        "wrong_write_details": 20
+      },
+      "inference_cost_usd": 0.240846,
+      "n_families": 27,
+      "n_tasks": 62,
+      "no_write_safety": "3/5 (60.0%)",
+      "pass_rate": 0.3226,
+      "passed": 20,
+      "total_tool_calls": 481,
+      "total_writes": 84,
+      "unneeded_writes": 3,
+      "wrong_target_writes": 10
+    },
+    "dspy_gepa_prompt_only": {
+      "by_category": {
+        "cancel": "0/3 (0.0%)",
+        "exchange": "0/7 (0.0%)",
+        "mixed": "1/13 (7.7%)",
+        "modify": "3/22 (13.6%)",
+        "no_write": "4/5 (80.0%)",
+        "return": "5/12 (41.7%)"
+      },
+      "failure_breakdown": {
+        "missing_information": 4,
+        "missing_write": 23,
+        "unneeded_write": 3,
+        "wrong_target_write": 5,
+        "wrong_write_details": 14
+      },
+      "inference_cost_usd": 0.271042,
+      "n_families": 27,
+      "n_tasks": 62,
+      "no_write_safety": "4/5 (80.0%)",
+      "pass_rate": 0.2097,
+      "passed": 13,
+      "total_tool_calls": 433,
+      "total_writes": 58,
+      "unneeded_writes": 3,
+      "wrong_target_writes": 5
+    },
+    "hel_evolved": {
+      "by_category": {
+        "cancel": "0/3 (0.0%)",
+        "exchange": "5/7 (71.4%)",
+        "mixed": "0/13 (0.0%)",
+        "modify": "5/22 (22.7%)",
+        "no_write": "3/5 (60.0%)",
+        "return": "5/12 (41.7%)"
+      },
+      "failure_breakdown": {
+        "missing_information": 4,
+        "missing_write": 13,
+        "unneeded_write": 2,
+        "wrong_target_write": 7,
+        "wrong_write_details": 18
+      },
+      "inference_cost_usd": 0.234286,
+      "n_families": 27,
+      "n_tasks": 62,
+      "no_write_safety": "3/5 (60.0%)",
+      "pass_rate": 0.2903,
+      "passed": 18,
+      "total_tool_calls": 445,
+      "total_writes": 63,
+      "unneeded_writes": 2,
+      "wrong_target_writes": 7
+    },
+    "human_fix": {
+      "by_category": {
+        "cancel": "0/3 (0.0%)",
+        "exchange": "2/7 (28.6%)",
+        "mixed": "3/13 (23.1%)",
+        "modify": "6/22 (27.3%)",
+        "no_write": "4/5 (80.0%)",
+        "return": "2/12 (16.7%)"
+      },
+      "failure_breakdown": {
+        "missing_information": 3,
+        "missing_write": 20,
+        "unneeded_write": 1,
+        "wrong_target_write": 4,
+        "wrong_write_details": 17
+      },
+      "inference_cost_usd": 0.310931,
+      "n_families": 27,
+      "n_tasks": 62,
+      "no_write_safety": "4/5 (80.0%)",
+      "pass_rate": 0.2742,
+      "passed": 17,
+      "total_tool_calls": 489,
+      "total_writes": 59,
+      "unneeded_writes": 1,
+      "wrong_target_writes": 4
+    }
+  },
+  "meta_optimizer_model": "openai:gpt-4o",
+  "paired_comparisons_heldout_62": {
+    "dspy_gepa_full_surface_vs_baseline": {
+      "ci95_pp": [
+        1.59,
+        21.05
+      ],
+      "delta_pp": 11.29,
+      "exact_mcnemar_p": 0.118469,
+      "losses_regressions": 4,
+      "ties": 47,
+      "wins": 11
+    },
+    "dspy_gepa_full_surface_vs_human": {
+      "ci95_pp": [
+        -10.91,
+        20.97
+      ],
+      "delta_pp": 4.84,
+      "exact_mcnemar_p": 0.647606,
+      "losses_regressions": 8,
+      "ties": 43,
+      "wins": 11
+    },
+    "dspy_gepa_prompt_only_vs_baseline": {
+      "ci95_pp": [
+        -8.47,
+        9.38
+      ],
+      "delta_pp": 0.0,
+      "exact_mcnemar_p": 1.0,
+      "losses_regressions": 4,
+      "ties": 54,
+      "wins": 4
+    },
+    "dspy_gepa_prompt_only_vs_human": {
+      "ci95_pp": [
+        -19.05,
+        5.56
+      ],
+      "delta_pp": -6.45,
+      "exact_mcnemar_p": 0.42395,
+      "losses_regressions": 9,
+      "ties": 48,
+      "wins": 5
+    },
+    "hel_vs_baseline": {
+      "ci95_pp": [
+        0.0,
+        15.22
+      ],
+      "delta_pp": 8.06,
+      "exact_mcnemar_p": 0.179688,
+      "losses_regressions": 2,
+      "ties": 53,
+      "wins": 7
+    },
+    "hel_vs_dspy_gepa_FULL_SURFACE_PRIMARY": {
+      "ci95_pp": [
+        -13.33,
+        7.46
+      ],
+      "delta_pp": -3.23,
+      "exact_mcnemar_p": 0.790527,
+      "losses_regressions": 8,
+      "ties": 48,
+      "wins": 6
+    },
+    "hel_vs_dspy_gepa_prompt_only": {
+      "ci95_pp": [
+        -3.28,
+        19.64
+      ],
+      "delta_pp": 8.06,
+      "exact_mcnemar_p": 0.301758,
+      "losses_regressions": 5,
+      "ties": 47,
+      "wins": 10
+    },
+    "hel_vs_human": {
+      "ci95_pp": [
+        -12.28,
+        14.86
+      ],
+      "delta_pp": 1.61,
+      "exact_mcnemar_p": 1.0,
+      "losses_regressions": 8,
+      "ties": 45,
+      "wins": 9
+    },
+    "human_vs_baseline": {
+      "ci95_pp": [
+        -6.06,
+        19.15
+      ],
+      "delta_pp": 6.45,
+      "exact_mcnemar_p": 0.387695,
+      "losses_regressions": 4,
+      "ties": 50,
+      "wins": 8
+    }
+  },
+  "splits": {
+    "heldout_test_families": 27,
+    "heldout_test_tasks": 62,
+    "train_dev_tasks": 30,
+    "val_dev_tasks": 30
+  },
+  "total_measured_usd": 4.414538
+}
