@@ -65,11 +65,22 @@ def start(made: Project, *options: str) -> subprocess.Popen[str]:
 
 @pytest.mark.parametrize("sent", [["INT"], ["TERM"], ["HUP"], ["INT", "TERM"]], ids="+".join)
 def test_a_stopped_check_leaves_no_process_and_no_copy(project, tmp_path, sent) -> None:
-    """Four runs hang, each with a child process, when the user stops the check."""
-    agent = CHILD + "if question > 'q3': time.sleep(60)\n"
+    """Four runs hang, each with a child process, when the user stops the check. Before that a
+    service failure has repeated one pair."""
+    agent = (
+        CHILD
+        + """
+mark = os.environ["AGENT_LOG"] + "-failed"
+if question == "q0" and not os.path.exists(mark):
+    open(mark, "w").close()
+    sys.exit(75)
+if question > "q3":
+    time.sleep(60)
+"""
+    )
     made = project(old=same("1"), new=same("1"), agent=agent)
     hel = start(made, "--yes", "--json")
-    wait_until(lambda: len(made.starts()) == 8 + 4)
+    wait_until(lambda: len(made.starts()) == 10 + 4)
     assert len(copies(tmp_path)) == 1
 
     # A process that is paused gets all signals at once when it goes on.
@@ -80,21 +91,23 @@ def test_a_stopped_check_leaves_no_process_and_no_copy(project, tmp_path, sent) 
     assert hel.returncode == 2
     result = json.loads(output)
     assert result["verdict"] is None
-    assert result["reason"] == "Stopped after 8 of 16 runs. Cost: unknown."
+    assert result["reason"] == "Stopped after 10 of 18 runs. Cost: unknown."
     assert "Traceback" not in progress
-    # No scores, and nothing about the runs that HEL ended itself.
+    # Counts but no scores, and nothing about the runs that HEL ended itself.
     assert not {"tasks", "difference", "interval"} & set(result)
+    failures = [result[version].pop("service_failures") for version in ("old", "new")]
+    assert sorted(failures) == [0, 1]
     assert (set(result["old"]), result["new"]) == ({"commit"}, {})
     assert copies(tmp_path) == []
     for pid in made.starts():
         wait_until(lambda pid=pid: is_gone(pid))
     (saved,) = (made.root / ".hel").glob("*.jsonl")
-    assert len(saved.read_text().splitlines()) == 8
+    assert len(saved.read_text().splitlines()) == 10
 
 
 def test_a_signal_during_the_start_of_other_runs(project, tmp_path) -> None:
     """Every agent stops HEL as its first action, while HEL still starts the others."""
-    agent = "import os, signal, time\nos.kill(os.getppid(), signal.SIGINT)\ntime.sleep(60)\n"
+    agent = "import os, signal, time\nos.kill(os.getppid(), signal.SIGTERM)\ntime.sleep(60)\n"
     made = project(old=same("1"), new=same("1"), agent=agent)
     settings = (made.root / "hel.yaml").read_text()
     made.write("hel.yaml", settings.replace("agent.py", f"agent.py {tmp_path}"))

@@ -196,10 +196,10 @@ def test_a_results_folder_that_is_a_link_is_refused(project, tmp_path, capsys) -
 
 
 def test_progress_is_shown_in_a_terminal(project, monkeypatch) -> None:
-    project(old=same("1", tasks=1), new=same("1", tasks=1))
+    project(old=same("s1", tasks=1), new=same("11", tasks=1), runs=1)
     terminal = Terminal()
     monkeypatch.setattr(sys, "stderr", terminal)
 
     main(["check", "--yes"])
 
-    assert "2 of 2 runs finished" in terminal.getvalue()
+    assert "\r4 of 4 runs finished\n" in terminal.getvalue()

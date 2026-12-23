@@ -22,9 +22,12 @@ from typing import Any, Literal, NamedTuple
 from hel.check.settings import JSON, CheckError, Settings, Task
 from hel.check.versions import Versions, delete_tree, environment
 
-Status = Literal["answered", "crash", "timeout", "no_valid_answer", "reported_error"]
+Status = Literal[
+    "answered", "crash", "timeout", "no_valid_answer", "reported_error", "service_failure"
+]
 
 ORDER_SEED = 1729
+SERVICE_FAILURE = 75  # the exit code
 STDERR_READ = 65536
 
 # After a carriage return, as progress messages use it, a terminal starts the line again.
@@ -36,6 +39,7 @@ _REST_OF_LINE = re.compile(r"[ \t\r]*$", re.MULTILINE)
 class RunRecord:
     task: str
     repeat: int
+    attempt: int  # 1 when a service failure repeated the pair
     version: str
     status: Status
     passed: bool
@@ -170,18 +174,27 @@ class _Workers:
             return pair
 
     def _run_pair(self, pair: Pair) -> None:
-        for position, version in enumerate(pair.order):
-            place = self.versions.home / "runs" / str(2 * pair.number + position)
-            try:
-                source = getattr(self.versions, version)
-                shutil.copytree(source, place, symlinks=True, copy_function=self._copy)
-                outcome = self._run(place / self.versions.folder, pair.task)
-            finally:
-                delete_tree(place)
-            passed = outcome.status == "answered" and _equal(outcome.output, pair.task.expected)
-            self.finished.put(
-                RunRecord(pair.task.id, pair.repeat, version, passed=passed, **outcome._asdict())
-            )
+        """Run both versions, also when the first one reports a service failure. Then repeat both,
+        once."""
+        task = pair.task
+        for attempt in (0, 1):
+            service_failed = False
+            for position, version in enumerate(pair.order):
+                place = self.versions.home / "runs" / str(4 * pair.number + 2 * attempt + position)
+                try:
+                    source = getattr(self.versions, version)
+                    shutil.copytree(source, place, symlinks=True, copy_function=self._copy)
+                    outcome = self._run(place / self.versions.folder, task)
+                finally:
+                    delete_tree(place)
+                passed = outcome.status == "answered" and _equal(outcome.output, task.expected)
+                record = RunRecord(
+                    task.id, pair.repeat, attempt, version, passed=passed, **outcome._asdict()
+                )
+                self.finished.put(record)
+                service_failed |= outcome.status == "service_failure"
+            if not service_failed:
+                return
 
     def _copy(self, source: str, target: str) -> None:
         # The copy of a large project takes long, and Ctrl-C should not wait for it.
@@ -237,6 +250,9 @@ class _Workers:
                 end = end.partition("\n")[2]
         if timed_out:
             return _Outcome("timeout", error=f"no end within {self.timeout_s:g} s", stderr=end)
+        if process.returncode == SERVICE_FAILURE:
+            reason = f"exit code {SERVICE_FAILURE}, a service failure"
+            return _Outcome("service_failure", error=reason, stderr=end)
         if process.returncode != 0:
             return _Outcome("crash", error=f"exit code {process.returncode}", stderr=end)
         if answer is None:

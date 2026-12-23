@@ -70,8 +70,7 @@ def _check_and_print(report: dict[str, Any], *, yes: bool, as_json: bool) -> Non
     except KeyboardInterrupt:
         report["reason"] = "Nothing was run."
         if "results" in report:
-            done, planned = report["runs_finished"], report["runs_planned"]
-            report["reason"] = f"Stopped after {done} of {planned} runs. Cost: unknown."
+            report["reason"] = f"Stopped after {_runs_finished(report)}. Cost: unknown."
     except Exception as exc:
         # Python would end with 1, and here 1 means WORSE.
         traceback.print_exc()
@@ -108,14 +107,12 @@ def _check(report: dict[str, Any], *, yes: bool, approve: str) -> None:
             with closing(run_pairs(part, settings, versions)) as runs:
                 for record in runs:
                     records.append(store.save(record))
-                    report["runs_finished"] = len(records)
-                    if sys.stderr.isatty():
-                        end = "\n" if len(records) == report["runs_planned"] else ""
-                        progress = f"\r{len(records)} of {report['runs_planned']} runs finished"
-                        print(progress, end=end, file=sys.stderr, flush=True)
+                    _count(report, record)
             if problem := start_problem(records):
                 raise CheckError(problem)
-    _add_result(report, tasks, records, judge(tasks, records))
+        if sys.stderr.isatty():
+            _say("")
+    _add_result(report, tasks, judge(tasks, records))
 
 
 @contextmanager
@@ -163,14 +160,15 @@ def _add_plan(
     if missing := too_few_tasks(tasks):
         warnings.append(f"The verdict can only be NOT ENOUGH EVIDENCE. {missing}")
     report |= {
-        "old": {"commit": versions.commit},
-        "new": {},
+        "old": {"commit": versions.commit, "service_failures": 0},
+        "new": {"service_failures": 0},
         "changed_files": versions.changed,
         "untracked_files": versions.untracked,
         "left_out": versions.left_out,
         "groups": count_groups(tasks),
         "runs_planned": 2 * settings.runs * len(tasks),
         "runs_finished": 0,
+        "runs_repeated": 0,
         "cost_usd": None,
         "warnings": warnings,
     }
@@ -189,6 +187,8 @@ def _plan_text(report: dict[str, Any], settings: Settings, tasks: int, versions:
             f"Both versions start with: {settings.agent}",
             f"Runs: {tasks} tasks x {settings.runs} runs x 2 versions = {report['runs_planned']}, "
             f"at most {at_a_time} at a time, each run at most {settings.timeout_s:g} s",
+            "If a run ends with exit code 75, a service it needs was unavailable. HEL then repeats "
+            "it once, together with the same run of the other version.",
             "Cost: unknown",
             *(f"Warning: {warning}" for warning in report["warnings"]),
             "Ignored files such as .env are the same in both versions, so a change there is not "
@@ -198,6 +198,19 @@ def _plan_text(report: dict[str, Any], settings: Settings, tasks: int, versions:
     )
 
 
+def _count(report: dict[str, Any], record: RunRecord) -> None:
+    report["runs_finished"] += 1
+    report["runs_repeated"] += record.attempt
+    report[record.version]["service_failures"] += record.status == "service_failure"
+    if sys.stderr.isatty():
+        print(f"\r{_runs_finished(report)} finished", end="", file=sys.stderr, flush=True)
+
+
+def _runs_finished(report: dict[str, Any]) -> str:
+    total = report["runs_planned"] + report["runs_repeated"]
+    return f"{report['runs_finished']} of {total} runs"
+
+
 def _names(title: str, names: list[str]) -> str:
     # An odd name must not break the output or pass for a line of it.
     shown = [name if name.isprintable() else repr(name) for name in names[:NAMES_SHOWN]]
@@ -205,51 +218,59 @@ def _names(title: str, names: list[str]) -> str:
     return f"{title} ({len(names)}): {', '.join(shown) or 'none'}{more}"
 
 
-def _add_result(
-    report: dict[str, Any], tasks: list[Task], records: list[RunRecord], result: Judgement
-) -> None:
+def _add_result(report: dict[str, Any], tasks: list[Task], result: Judgement) -> None:
     changes = list(result.changes.values())
     report |= {
         "verdict": result.verdict,
         "reason": result.reason,
-        "difference": result.mean,
-        "interval": [result.low, result.high],
+        "difference": result.difference,
+        "interval": result.interval,
         "improved": sum(change > 0 for change in changes),
         "worse": sum(change < 0 for change in changes),
         "unchanged": changes.count(0),
+        "without_result": len(tasks) - len(changes),
+        "pairs": result.pairs,
+        "pairs_missing": result.missing,
     }
     for version in ("old", "new"):
-        runs = [record for record in records if record.version == version]
+        runs = [run for run in result.compared if run.version == version]
         report[version] |= {"runs": len(runs), "correct": sum(run.passed for run in runs)}
         for status, name in FAILURES.items():
             report[version][name] = sum(run.status == status for run in runs)
     correct = {(task.id, version): 0 for task in tasks for version in ("old", "new")}
-    for record in records:
-        correct[record.task, record.version] += record.passed
+    for run in result.compared:
+        correct[run.task, run.version] += run.passed
     report["tasks"] = [
         {
             "id": task.id,
             "input": task.input,
             "old_correct": correct[task.id, "old"],
             "new_correct": correct[task.id, "new"],
-            "change": ("unchanged", "improved", "worse")[
-                (result.changes[task.id] > 0) - (result.changes[task.id] < 0)
-            ],
+            "change": _change(result.changes.get(task.id)),
         }
         for task in tasks
     ]
 
 
+def _change(runs_won: int | None) -> str | None:
+    if runs_won is None:
+        return None
+    return "improved" if runs_won > 0 else "worse" if runs_won < 0 else "unchanged"
+
+
 def _result_text(report: dict[str, Any]) -> str:
-    low, high = report["interval"]
-    lines = [
-        report["verdict"],
-        report["reason"],
-        f"Difference in correct runs: {_points(report['difference'])} percentage points, "
-        f"95% interval from {_points(low)} to {_points(high)}.",
+    lines = [report["verdict"], report["reason"]]
+    if report["interval"]:
+        low, high = report["interval"]
+        lines.append(
+            f"Difference in correct runs: {_points(report['difference'])} percentage points, "
+            f"95% interval from {_points(low)} to {_points(high)}."
+        )
+    lines.append(
         f"Tasks: {report['improved']} improved, {report['worse']} worse, "
-        f"{report['unchanged']} unchanged.",
-    ]
+        f"{report['unchanged']} unchanged"
+        + (f", {report['without_result']} without a result." if report["without_result"] else ".")
+    )
     for change in ("improved", "worse"):
         names = [
             f"{task['id']} {json.dumps(task['input'], ensure_ascii=False)[:60]}"
@@ -258,11 +279,19 @@ def _result_text(report: dict[str, Any]) -> str:
         ]
         if names:
             lines.append(f"  {_names(change, names)}")
+    if report["pairs_missing"]:
+        lines.append(
+            "Pairs of runs (old and new) without a result because of service failures: "
+            f"{report['pairs_missing']} of {report['pairs']}."
+        )
     for version in ("old", "new"):
         counts = report[version]
         lines.append(
             f"The {version} version: {counts['correct']} of {counts['runs']} runs correct; "
-            + ", ".join(f"{name.replace('_', ' ')} {counts[name]}" for name in FAILURES.values())
+            + ", ".join(
+                f"{name.replace('_', ' ')} {counts[name]}"
+                for name in (*FAILURES.values(), "service_failures")
+            )
         )
     return "\n".join(
         [

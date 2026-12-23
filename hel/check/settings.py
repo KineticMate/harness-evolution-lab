@@ -23,7 +23,8 @@ and one task per line in tasks.jsonl:
   {"input": "What is 2 + 2?", "expected": "4"}
 
 For this task the agent gets {"input": "What is 2 + 2?", "metadata": {}} and prints
-{"output": "4"} on a line of its own. A verdict needs at least 8 different tasks.
+{"output": "4"} on a line of its own. With exit code 75 it says that a service it needs is
+unavailable. A verdict needs at least 8 different tasks.
 Commit the project, edit the agent and run `hel check` again."""
 
 # The operating system counts the wait in milliseconds, with 31 bits.

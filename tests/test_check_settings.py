@@ -105,6 +105,7 @@ def test_without_a_settings_file_hel_shows_an_example(tmp_path, monkeypatch, cap
     assert "agent: python agent.py" in message
     assert '"expected":' in message
     assert f"at least {MIN_GROUPS} different tasks" in message
+    assert "exit code 75" in message
 
 
 def test_windows_users_are_pointed_to_wsl(refused, monkeypatch) -> None:

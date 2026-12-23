@@ -30,7 +30,9 @@ def test_the_plan_comes_first_and_without_a_yes_nothing_runs(
         "Changed files (1): script.json",
         "Untracked files (2): notes.txt, 'odd\\nCost: none'",
         "8 tasks x 3 runs x 2 versions = 48",
-        "20 s",
+        "at most 4 tasks at a time, each run at most 20 s",
+        "exit code 75, a service it needs was unavailable. HEL then repeats it once, together "
+        "with the same run of the other version",
         "Cost: unknown",
         "tools are real",
         ".env are the same in both versions",

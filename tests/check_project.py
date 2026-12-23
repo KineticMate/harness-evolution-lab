@@ -23,6 +23,9 @@ with log.open("a") as out:
 step = script["steps"][task["input"]][repeat]
 if step == "c":
     sys.exit("the agent crashed")
+if step == "s":
+    print("the quota is used up", file=sys.stderr)
+    sys.exit(75)
 if step == "t":
     time.sleep(60)
 if step == "e":

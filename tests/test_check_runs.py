@@ -97,10 +97,12 @@ def test_failed_runs_count_the_same_way_in_both_versions(project, capsys) -> Non
     assert result["old"] | {"commit": ""} == {
         "commit": "", "runs": 8, "correct": 3,
         "crashes": 2, "timeouts": 1, "no_valid_answer": 1, "reported_errors": 1,
+        "service_failures": 0,
     }  # fmt: skip
     assert result["new"] == {
         "runs": 8, "correct": 7,
         "crashes": 0, "timeouts": 1, "no_valid_answer": 0, "reported_errors": 0,
+        "service_failures": 0,
     }  # fmt: skip
 
 
