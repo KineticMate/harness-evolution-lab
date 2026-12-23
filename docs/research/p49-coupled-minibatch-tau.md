@@ -1,5 +1,7 @@
 # P49.2 — Coupled Minibatch Reflection on `τ-bench Retail`
 
+> **Correction, 2026-12-23.** The scores and paired intervals below were recomputed and stand. The 62 tasks were not "untouched": P48 and P49.1 had already been scored on them, and this version was designed after those results. The optimizer itself never saw them. The differences from GEPA in `no_write` safety, unneeded writes and regressions are one task each, which one run cannot separate from noise. See the [P48 correction](p48-tau-bench-sota.md) for the limits of the benchmark variant.
+
 ## Context & Diagnosis of Naive Minibatch (`P49.1`)
 
 In `P49.1` ([p49-minibatch-tau.md](p49-minibatch-tau.md)), adding uncoupled `Screening(strategy="minibatch", minibatch_size=6)` to HEL resulted in `NO_CHANGE` (`0/7` proposals promoted across 3 rounds). Forensic comparison against `dspy.GEPA`'s `ReflectiveMutationProposer` and the `P49.1` screening audit identified three concrete root causes:
