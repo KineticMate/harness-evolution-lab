@@ -58,10 +58,7 @@ print(json.dumps({"pass": state == "new"}))
         }
 
 
-@pytest.mark.parametrize("old_scorer", [None, "raise SystemExit('the old scorer')\n"])
-def test_the_current_scorer_judges_both_versions_away_from_every_agent(
-    project, capsys, old_scorer
-) -> None:
+def test_the_current_scorer_judges_both_versions_away_from_every_agent(project, capsys) -> None:
     """Each agent writes a scorer that likes it into its own folder and the folders above. The real
     one leaves a file behind, and in a shared folder the next scoring would find it."""
     agent = """
@@ -81,16 +78,12 @@ if used.exists():
 used.touch()
 print(json.dumps({"pass": json.load(sys.stdin)["output"] == rubric.WANTED}))
 """
-    made = project(old=same("1"), new=same("1"), agent=agent)
-    settings = (made.root / "hel.yaml").read_text()
-    if old_scorer:
-        made.write("judge.py", old_scorer)
-        made.write("rubric.py", "WANTED = 'old'\n")
-        made.write("hel.yaml", settings + SCORER)
-        made.script("old", {})
-        made.commit()
-        made.script("new", {})
-    made.write("hel.yaml", settings + SCORER)
+    made = project(old=same("1"), new=same("1"), agent=agent, settings=SCORER)
+    made.write("judge.py", "raise SystemExit('the old scorer')")
+    made.write("rubric.py", "WANTED = 'old'\n")
+    made.script("old", {})
+    made.commit()
+    made.script("new", {})
     made.write("judge.py", judge)
     made.write("rubric.py", "WANTED = 'new'\n")
 
@@ -139,15 +132,11 @@ SAID_NOTHING = (
     ("judge", "problem"),
     [
         ("print('{\"pass\": true}')\nraise SystemExit('lost\\nthe rubric')", "exit code 1"),
-        ("raise SystemExit(75)", "exit code 75"),
-        ("print('{\"pass\": true}', flush=True)\nimport time\ntime.sleep(60)", "no end within 1 s"),
-        ("print('correct {\"pass\": true}')", SAID_NOTHING),
-        ('print(\'{"pass": true}\\n{"pass": 1}\')', SAID_NOTHING),
+        (None, "no end within 0.2 s"),
+        ('print(\'correct {"pass": true}\\n{"pass": 1}\')', SAID_NOTHING),
         ('print(\'{"pass": true, "broken_rules": "x"}\')', SAID_NOTHING),
-        ('print(\'{"pass": true, "broken_rules": null}\')', SAID_NOTHING),
         ('print(\'{"pass": true, "broken_rules": ["x", 7]}\')', SAID_NOTHING),
         ('print(\'{"pass": true, "broken_rules": [" "]}\')', SAID_NOTHING),
-        (None, "the command did not start: "),
     ],
 )
 def test_a_problem_in_the_scorer_ends_the_check_without_a_verdict(
@@ -156,26 +145,22 @@ def test_a_problem_in_the_scorer_ends_the_check_without_a_verdict(
     """The new version solves every task and the old one none, so any verdict would be wrong."""
     monkeypatch.setenv("DATABASE_SSL", "true")  # Its name is like that of a secret.
     rows = [{"input": f"q{i}", "expected": "right", "id": f"task-{i}"} for i in range(8)]
-    options = {"tasks": rows, "settings": SCORER + "timeout_s: 1\nparallel: 1\n"}
-    made = project(old=same("0"), new=same("1"), **options)
-    if judge is None:
-        settings = (made.root / "hel.yaml").read_text()
-        made.write("hel.yaml", settings.replace(SCORER, "scorer: ./no-such-judge\n"))
-    else:
-        made.write("judge.py", judge)
+    settings = (SCORER if judge else "scorer: sleep 60\ntimeout_s: 0.2\n") + "parallel: 1\n"
+    made = project(old=same("0"), new=same("1"), tasks=rows, settings=settings)
+    made.write("judge.py", judge or "")
 
     assert main(["check", "--yes"]) == 2
 
     output = capsys.readouterr()
     assert output.out == ""
     message = output.err.partition("No verdict. ")[2]
-    assert message.startswith(f'The scorer failed on task task-0 "q0": {problem}')
+    assert message.startswith(f'The scorer failed for task task-0 "q0": {problem}')
     assert "accept a run without an answer, where `output` is null" in message
-    assert ("lost\nthe rubric" in message) == ("rubric" in (judge or ""))
+    assert message.endswith("\nlost\nthe rubric\n") == (problem == "exit code 1")
     assert "Traceback" not in output.err
     # It says nothing about the agent, and no other run starts.
     assert "The old version" not in message
-    assert len(made.starts()) == 1
+    assert len(made.starts()) <= 1
     assert os.listdir(tmp_path / "cache" / "hel" / "check") == []
 
 

@@ -167,6 +167,57 @@ os.chmod(os.path.join(os.path.dirname(os.environ["AGENT_LOG"]), "project", ".hel
         wait_until(lambda pid=pid: is_gone(pid))
 
 
+# Logs its own process and a child, and hangs. For q0 it fails when three others hang.
+HANGING_SCRIPT = """
+import json, os, subprocess, sys, time
+child = subprocess.Popen(["sleep", "60"])
+with open(os.environ["AGENT_LOG"], "a") as log:
+    log.write(f"{os.getpid()}\\n{child.pid}\\n")
+while sys.argv[1:] or json.load(sys.stdin)["input"] != "q0":
+    time.sleep(60)
+while len(open(os.environ["AGENT_LOG"]).readlines()) < 8:
+    time.sleep(0.01)
+sys.exit("the rubric is missing")
+"""
+
+
+@pytest.mark.parametrize(("setting", "sent"), [("scorer", "INT"), ("reset", "TERM")])
+def test_a_scorer_or_a_reset_ends_with_a_stopped_check(project, tmp_path, setting, sent) -> None:
+    agent = """print('{"output": "right"}')"""
+    settings = f"{setting}: {sys.executable} -S script.py hang\nparallel: 4\n"
+    made = project(old=same("1"), new=same("1"), agent=agent, settings=settings)
+    made.write("script.py", HANGING_SCRIPT)
+    hel = start(made, "--yes", "--json")
+    wait_until(lambda: len(made.starts()) == 8)
+
+    hel.send_signal(signal.Signals[f"SIG{sent}"])
+    output, progress = hel.communicate(timeout=10)
+
+    assert hel.returncode == 2
+    assert json.loads(output)["reason"] == "Stopped after 0 of 16 runs. Cost: unknown."
+    assert "Traceback" not in progress
+    assert copies(tmp_path) == []
+    for pid in made.starts():
+        wait_until(lambda pid=pid: is_gone(pid))
+
+
+def test_a_failed_scorer_ends_those_of_other_tasks(project, tmp_path, capsys) -> None:
+    agent = """print('{"output": "right"}')"""
+    settings = f"scorer: {sys.executable} -S script.py\n"
+    made = project(old=same("1"), new=same("1"), agent=agent, settings=settings)
+    made.write("script.py", HANGING_SCRIPT)
+
+    assert main(["check", "--yes"]) == 2
+
+    message = capsys.readouterr().err
+    assert '"q0": exit code 1.' in message
+    assert message.endswith("\nthe rubric is missing\n")
+    assert copies(tmp_path) == []
+    assert len(made.starts()) == 8
+    for pid in made.starts():
+        wait_until(lambda pid=pid: is_gone(pid))
+
+
 def test_child_processes_end_with_their_run(project, tmp_path) -> None:
     """A run ends with its main process or at the time limit, and its children end with it."""
     agent = CHILD + "if question == 'q0': time.sleep(60)\n"

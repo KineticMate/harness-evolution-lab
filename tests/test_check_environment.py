@@ -340,6 +340,42 @@ def test_an_agent_in_a_subfolder_uses_the_environment_above_it(python_project, c
     assert ".venv/bin/python, and with PYTHONPATH set to its own copy of .agents/src" in output.err
 
 
+def test_scorer_and_reset_use_the_environment_of_the_current_files(python_project, capsys) -> None:
+    """Both load the edited package, also for a run of the old version. The installed one is older,
+    and the agent changes the one in its own folder."""
+    agent = """
+import json, os, pathlib
+pathlib.Path("src/demo_pkg/__init__.py").write_text("ANSWER = 'changed by the agent'")
+print(json.dumps({"output": os.getcwd()}))
+"""
+    judge = """
+import json, sys
+import demo_pkg
+run = json.load(sys.stdin)
+print(json.dumps({"pass": [demo_pkg.ANSWER, run["output"]] == ["right", run["folder"]]}))
+"""
+    made = python_project(agent, tasks=1)
+    (made.root / "bots").mkdir()
+    for name in ("hel.yaml", "tasks.jsonl", "agent.py", "src"):
+        (made.root / name).rename(made.root / "bots" / name)
+    made.write("bots/pyproject.toml", "[project]\nname = 'demo-pkg'\n")
+    made.write("bots/src/demo_pkg/__init__.py", "ANSWER = 'wrong'\n")
+    made.commit()
+    made.write("bots/src/demo_pkg/__init__.py", "ANSWER = 'right'\n")
+    made.write("bots/judge.py", judge)
+    made.write("bots/reset.py", "import demo_pkg, sys\nsys.exit(demo_pkg.ANSWER != 'right')\n")
+    with (made.root / "bots" / "hel.yaml").open("a") as settings:
+        settings.write("scorer: python judge.py\nreset: python reset.py\n")
+    older_build(make_environment(made.root / ".venv"))
+    os.chdir(made.root / "bots")
+
+    main(["check", "--yes"])
+
+    output = capsys.readouterr()
+    for version in ("old", "new"):
+        assert f"The {version} version: 1 of 1 runs correct" in output.out
+
+
 @pytest.mark.parametrize(
     ("command", "verified"), [("python src/agent.py", True), ("python -E src/agent.py", False)]
 )

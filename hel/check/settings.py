@@ -27,6 +27,13 @@ output. Write one task per line in tasks.jsonl:
 For this task the agent gets {"input": "What is 2 + 2?", "metadata": {}} and prints
 {"output": "4"} on a line of its own. With exit code 75 it says that a service it needs is
 unavailable. A verdict needs at least 8 different tasks.
+
+Two more settings are commands of your own. `scorer: python judge.py` decides instead of
+`expected`. For each run it gets JSON with id, input, expected, metadata, output, error and folder,
+the place where the run happened. It prints {"pass": true} or
+{"pass": false, "broken_rules": ["name"]}. After a failed run, output is null.
+`reset: python reset.py` restores the state outside the project before every run.
+
 Commit the project, edit the agent and run `hel check` again."""
 
 # The operating system counts the wait in milliseconds, with 31 bits.
@@ -44,6 +51,7 @@ class Settings:
     agent: str
     tasks: str
     scorer: str | None = None
+    reset: str | None = None
     runs: int = 3
     parallel: int = 4
     timeout_s: float = 300
@@ -90,7 +98,7 @@ def load_settings(folder: Path) -> Settings:
     for name in ("agent", "tasks"):
         if name not in values:
             fail(1, f"{name!r} is missing")
-    for name in ("agent", "tasks", "scorer"):
+    for name in ("agent", "tasks", "scorer", "reset"):
         if name in values and (not isinstance(values[name], str) or not values[name].strip()):
             fail(lines[name], f"{name!r} must be text")
     for name in ("runs", "parallel"):
@@ -100,7 +108,7 @@ def load_settings(folder: Path) -> Settings:
     if type(timeout_s) not in (int, float) or not 0 < timeout_s <= MAX_TIMEOUT_S:
         limits = f"above 0 and at most {MAX_TIMEOUT_S}"
         fail(lines["timeout_s"], f"'timeout_s' must be a number {limits}")
-    for name in ("agent", "scorer"):
+    for name in ("agent", "scorer", "reset"):
         try:
             function = function_of(values.get(name, ""))
         except ValueError as exc:
@@ -111,6 +119,9 @@ def load_settings(folder: Path) -> Settings:
             fail(lines[name], f"there is no file {function[0]}")
     if not (folder / values["tasks"]).is_file():
         fail(lines["tasks"], f"there is no task file {values['tasks']}")
+    if "reset" in values:
+        # Runs at the same time would erase each other's state.
+        values.setdefault("parallel", 1)
     return Settings(**values)
 
 

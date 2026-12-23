@@ -33,6 +33,10 @@ SCORER_RESULT = (
     'it must print a JSON object such as {"pass": true} or {"pass": false, "broken_rules": '
     '["name"]} on a line of its own'
 )
+SCRIPT_ADVICE = {
+    "scorer": "The script must also accept a run without an answer, where `output` is null.",
+    "reset command": "The next run would start from an unknown state, so the check ends here.",
+}
 
 # After a carriage return, as progress messages use it, a terminal starts the line again.
 _OBJECT_START = re.compile(r"(?:^|(?<=\r))[ \t]*(?=\{)", re.MULTILINE)
@@ -204,6 +208,8 @@ class _Workers:
             service_failed = False
             for position, version in enumerate(pair.order):
                 number = 4 * pair.number + 2 * attempt + position
+                if self.settings.reset:
+                    self._run_script("reset command", self.settings.reset, task, number, None)
                 environment = self.environments[version]
                 with self._folder("runs", number, environment) as place:
                     outcome = self._run_agent(environment, place, task)
@@ -259,7 +265,6 @@ class _Workers:
         answered = outcome.status == "answered"
         if self.settings.scorer is None:
             return answered and _equal(outcome.output, task.expected), []
-        environment = self.environments["new"]
         run = {
             "id": task.id,
             "input": task.input,
@@ -267,31 +272,42 @@ class _Workers:
             "metadata": task.metadata,
             "output": outcome.output,
             "error": outcome.error,
-            "folder": str(self._place("runs", number) / environment.folder),
+            "folder": str(self._place("runs", number) / self.environments["new"].folder),
         }
-        # A folder of its own for each scoring. What one leaves behind, also when several tasks
-        # run at the same time, would otherwise decide about another run.
-        with self._folder("scripts", number, environment) as place:
-            ended = self._start(self.settings.scorer, environment, place, run)
+        ended = self._run_script("scorer", self.settings.scorer, task, number, run)
         result = _last_object(ended.stdout, lambda value: "pass" in value) or {}
         passed, rules = result.get("pass"), result.get("broken_rules", [])
-        problem = ended.error
         if not (
             isinstance(passed, bool)
             and isinstance(rules, list)
             and all(isinstance(rule, str) and rule.strip() for rule in rules)
         ):
-            problem = problem or SCORER_RESULT
-        if problem:
-            named = f"{task.id} {json.dumps(task.input, ensure_ascii=False)[:60]}"
-            message = (
-                f"The scorer failed on task {named}: {problem}. This does not count against the "
-                "agent. The script must also accept a run without an answer, where `output` is "
-                "null."
-            )
-            lines = [message, *ended.stderr.splitlines()[-ERROR_LINES:]]
-            raise CheckError(self._as_original("\n".join(lines), number))
-        return answered and bool(passed), [self._as_original(rule, number) for rule in rules]
+            raise self._failure("scorer", task, number, ended._replace(error=SCORER_RESULT))
+        return answered and passed, [self._as_original(rule, number) for rule in rules]
+
+    def _run_script(
+        self, name: str, command: str, task: Task, number: int, request: dict[str, Any] | None
+    ) -> _Ended:
+        """Run the scorer or the reset command, always the current one, where no agent ever runs.
+
+        Each time in a fresh folder. What one of them leaves behind, also while other tasks run at
+        the same time, would otherwise decide about another run.
+        """
+        environment = self.environments["new"]
+        with self._folder("scripts", number, environment) as place:
+            ended = self._start(command, environment, place, request)
+        if ended.error:
+            raise self._failure(name, task, number, ended)
+        return ended
+
+    def _failure(self, name: str, task: Task, number: int, ended: _Ended) -> CheckError:
+        named = f"{task.id} {json.dumps(task.input, ensure_ascii=False)[:60]}"
+        message = (
+            f"The {name} failed for task {named}: {ended.error}. This does not count against the "
+            f"agent. {SCRIPT_ADVICE[name]}"
+        )
+        lines = [message, *ended.stderr.splitlines()[-ERROR_LINES:]]
+        return CheckError(self._as_original("\n".join(lines), number))
 
     def _run_agent(self, environment: CopyEnvironment, place: Path, task: Task) -> _Outcome:
         request = {"input": task.input, "metadata": task.metadata}
@@ -318,9 +334,14 @@ class _Workers:
         return _Outcome("answered", answer["output"])
 
     def _start(
-        self, command: str, environment: CopyEnvironment, place: Path, request: dict[str, Any]
+        self,
+        command: str,
+        environment: CopyEnvironment,
+        place: Path,
+        request: dict[str, Any] | None,
     ) -> _Ended:
         """Run one command and stop everything that it leaves in its process group."""
+        sent = b"" if request is None else json.dumps(request).encode()
         # Files, not pipes: a child process that keeps a pipe open would hide the end of the run.
         with tempfile.TemporaryFile() as stdout, tempfile.TemporaryFile() as stderr:
             try:
@@ -344,7 +365,7 @@ class _Workers:
             timed_out = False
             with process:
                 try:
-                    process.communicate(json.dumps(request).encode(), self.settings.timeout_s)
+                    process.communicate(sent, self.settings.timeout_s)
                 except subprocess.TimeoutExpired:
                     timed_out = True
                 finally:

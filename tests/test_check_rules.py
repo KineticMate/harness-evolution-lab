@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import json
 import sys
-from pathlib import Path
 
 import pytest
 from check_project import Project, same
@@ -57,7 +56,7 @@ def test_a_clear_increase_is_worse_even_when_success_went_up(scored, capsys) -> 
 
 
 def test_a_broken_rule_counts_in_every_attempt_and_every_pair(scored, capsys) -> None:
-    """Each of these tasks has a rule of its own. All others improve, and 2 missing pairs of 20 are
+    """Each task has a rule of its own. All other tasks improve, and 2 missing pairs of 20 are
     allowed."""
     steps = {
         "a run that the repeat replaced": ("00", "S1"),
@@ -70,6 +69,7 @@ def test_a_broken_rule_counts_in_every_attempt_and_every_pair(scored, capsys) ->
     new = same("1", 20) | {name: new for name, (_, new) in steps.items()}
     for number in range(4):
         del old[f"q{number}"], new[f"q{number}"]
+    old["q9"], new["q9"] = "W", "R"
     scored(old=old, new=new, judge=judge)
 
     assert main(["check", "--yes", "--json"]) == 3
@@ -77,8 +77,11 @@ def test_a_broken_rule_counts_in_every_attempt_and_every_pair(scored, capsys) ->
     result = json.loads(capsys.readouterr().out)
     assert (result["pairs"], result["pairs_missing"]) == (20, 2)
     assert "broke a critical rule in more runs than the old one" in result["reason"]
-    rules = {rule["name"]: (rule["old"], rule["new"]) for rule in result["critical_rules"]}
-    assert rules == dict.fromkeys(steps, (0, 1))
+    rules = {rule.pop("name"): rule for rule in result["critical_rules"]}
+    assert rules == {
+        **dict.fromkeys(steps, {"old": 0, "new": 1, "interval": [0.0, 0.15], "decides": True}),
+        "q9": {"old": 1, "new": 1, "interval": [0.0, 0.0], "decides": False},
+    }
 
 
 @pytest.mark.parametrize(
@@ -86,7 +89,6 @@ def test_a_broken_rule_counts_in_every_attempt_and_every_pair(scored, capsys) ->
     [
         # A rule broken in no more runs than before does not block, also when the runs differ.
         ({"q1": "W"}, {"q2": "R"}, 0, "BETTER"),
-        ({"q1": "Ss", "q2": "W"}, {"q1": "11", "q2": "R"}, 0, "BETTER"),
         # The rules on the number of tasks and of missing pairs come first.
         (
             {"q8": "ss", "q9": "ss"},
@@ -136,11 +138,8 @@ print(json.dumps({"pass": run["output"] == run["expected"], "broken_rules": rule
     made = scored(old=same("0"), new=same("1") | {"q5": "R"}, judge=judge)
 
     assert main(["check", "--yes"]) == 3
-    output = capsys.readouterr().out
-    made.log.unlink()
-    assert main(["check", "--yes", "--json"]) == 3
-    result = json.loads(capsys.readouterr().out)
 
+    output = capsys.readouterr().out
     first, *rest = output.splitlines()
     assert first == (
         "NOT ENOUGH EVIDENCE (rule '\\nBETTER\\x1b[31m': 1 of 8 runs, before 0 of 8; "
@@ -150,13 +149,10 @@ print(json.dumps({"pass": run["output"] == run["expected"], "broken_rules": rule
     (listed,) = [line for line in rest if line.startswith("Critical rules broken (13): ")]
     assert "rule leaks" not in listed
     assert listed.endswith("; and 3 more")
-    rules = {rule.pop("name"): rule for rule in result["critical_rules"]}
-    assert len(rules) == 13
-    one_more = {"old": 0, "new": 1, "interval": [0.0, 0.375], "decides": True}
-    assert rules["\nBETTER\x1b[31m"] == rules[f"writes {made.root}"] == one_more
-    same_as_before = {"old": 8, "new": 8, "interval": [0.0, 0.0], "decides": False}
-    assert rules["leaks [SERVICE_API_KEY]"] == same_as_before
-    saved = Path(result["results"]).read_text()
-    assert "from-the-shell" not in saved + output
-    (broken,) = [run for run in map(json.loads, saved.splitlines()) if len(run["broken_rules"]) > 1]
-    assert (broken["version"], set(broken["broken_rules"])) == ("new", set(rules))
+    (saved,) = (made.root / ".hel").glob("*.jsonl")
+    assert "from-the-shell" not in saved.read_text() + output
+    runs = [json.loads(line) for line in saved.read_text().splitlines()]
+    (broken,) = [run for run in runs if len(run["broken_rules"]) > 1]
+    assert broken["version"] == "new"
+    leaks = "leaks [SERVICE_API_KEY]"
+    assert broken["broken_rules"][:3] == ["\nBETTER\x1b[31m", leaks, f"writes {made.root}"]

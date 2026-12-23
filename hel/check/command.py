@@ -194,6 +194,11 @@ def _add_plan(
     ]
     if missing := too_few_tasks(tasks):
         warnings.append(f"The verdict can only be NOT ENOUGH EVIDENCE. {missing}")
+    if settings.reset and settings.parallel > 1:
+        warnings.append(
+            f"`parallel` is {settings.parallel} and `reset` is set, so runs at the same time can "
+            "erase each other's state. `parallel: 1` avoids this."
+        )
     others = {name for version in environments.values() for name in version.others}
     task_file = os.path.normpath(os.path.join(versions.folder, settings.tasks))
     if environments["new"].holds_path(versions.root / task_file):
@@ -207,6 +212,8 @@ def _add_plan(
     report |= {
         "old": {"commit": versions.commit, "service_failures": 0},
         "new": {"service_failures": 0},
+        "scorer": settings.scorer,
+        "reset": settings.reset,
         "changed_files": versions.changed,
         "untracked_files": versions.untracked,
         "left_out": versions.left_out,
@@ -241,6 +248,15 @@ def _plan_text(
             "the next one sees."
         )
     at_a_time = "1 task" if settings.parallel == 1 else f"{settings.parallel} tasks"
+    scripts = [
+        f"{title}: {command} (from the current files)"
+        for title, command in (
+            ("Before every run of both versions", settings.reset),
+            ("Both versions are judged by", settings.scorer),
+        )
+        if command
+    ]
+    each = "each run, reset or scoring" if scripts else "each run"
     return "\n".join(
         [
             PREVIEW,
@@ -250,9 +266,10 @@ def _plan_text(
             _names("Untracked files", versions.untracked),
             _names("Left out of both copies", versions.left_out),
             f"Both versions start with: {settings.agent}",
+            *scripts,
             f"Python virtual environment: {packages}",
             f"Runs: {tasks} tasks x {settings.runs} runs x 2 versions = {report['runs_planned']}, "
-            f"at most {at_a_time} at a time (`parallel` in hel.yaml), each run at most "
+            f"at most {at_a_time} at a time (`parallel` in hel.yaml), {each} at most "
             f"{settings.timeout_s:g} s",
             "If a run ends with exit code 75, a service it needs was unavailable. HEL then repeats "
             "it once, together with the same run of the other version.",

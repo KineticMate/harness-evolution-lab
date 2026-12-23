@@ -55,6 +55,7 @@ def refused(tmp_path, monkeypatch, capsys):
         ("tasks: tasks.jsonl\nagent: src/bot.py:ask\n", 2, "there is no file src/bot.py"),
         ("agent: python agent.py\ntasks: nowhere.jsonl\n", 2, "nowhere.jsonl"),
         (GOOD + "scorer: true\n", 3, "'scorer' must be text"),
+        (GOOD + "reset:\n", 3, "'reset' must be text"),
         (GOOD + "scorer: python 'judge.py\n", 3, "'scorer' is not a complete command"),
         (GOOD + "scorer: judge.py:score\n", 3, "only 'agent' can name a function"),
         ("agent: a\ntasks: [b\n", 3, "expected"),
@@ -111,6 +112,9 @@ def test_without_a_settings_file_hel_shows_an_example(tmp_path, monkeypatch, cap
     assert '"expected":' in message
     assert f"at least {MIN_GROUPS} different tasks" in message
     assert "exit code 75" in message
+    assert "`scorer: python judge.py`" in message
+    assert '{"pass": false, "broken_rules": ["name"]}' in message
+    assert "`reset: python reset.py`" in message
 
 
 def test_windows_users_are_pointed_to_wsl(refused, monkeypatch) -> None:
