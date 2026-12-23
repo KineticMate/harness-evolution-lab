@@ -33,6 +33,27 @@ Use these terms consistently in code, documentation and experiment reports.
 - **Release check** · the gated evaluation that happens before a human can approve a
   promotion. It is separate from deployment.
 
+## Checking your own agent
+
+- **Check** · one paired comparison of the old and the new version of a user's own agent,
+  ending in a verdict. It judges a finished edit. It does not search for edits, approve a
+  promotion or deploy. It is separate from the release check.
+- **Old version** · the agent as it stood before the edit under check. By default, the last commit.
+- **New version** · the agent with the edit under check. By default, the current files.
+- **Verdict** · the result of a check: `BETTER`, `WORSE` or `NOT ENOUGH EVIDENCE`. The first
+  two require the whole uncertainty interval on one side of zero.
+- **Critical rule** · a rule the user marks as never to be broken. If the new version breaks it in
+  more runs than the old one, `BETTER` is ruled out. A clear increase means `WORSE`, whatever the
+  average gain.
+- **Scorer** · what decides whether one answer is correct: an expected value written in the
+  task, or the user's own script. A script can also inspect the state left behind and report
+  a broken critical rule.
+- **Service failure** · a run the agent reports as impossible because a service it depends on
+  was unavailable. Any other crash or timeout is a failed run of that version.
+- **Task group** · tasks that are variants of one situation. A group counts once towards the
+  minimum for a verdict. Tasks without a group that have the same input form one group. Any other
+  task without a group is its own group.
+
 ## Studies
 
 - **Orders v1 and v2** · synthetic order-service studies with a model-backed agent.

@@ -1,0 +1,77 @@
+# ADR-0021 · A check has its own verdict, separate from the release gate
+
+Status — **accepted 2026-12-23, not implemented yet**.
+
+`hel check` tells the author of an agent whether one edit helped. The release gate decides
+whether a harness may be promoted. The two questions need different rules, so a check does not
+read `control/release_gate.yaml` and does not change it.
+
+A check returns `BETTER` only when the whole uncertainty interval of the paired difference is
+above zero, `WORSE` only when it is below zero, and `NOT ENOUGH EVIDENCE` otherwise. Critical
+rules can override the first of these, as described below. Cost, time and a drop in one category
+are shown as warnings and never decide the verdict.
+
+## When a verdict is allowed
+
+- `BETTER` and `WORSE` need at least 8 groups of tasks. Tasks without a group that have the same
+  input form one group, and any other task without a group is its own group. The default is 3 runs
+  per task and version, and the advice is 20 to 40 different situations.
+- If the old or the new version gives no valid answer on all of the first 4 tasks, the check
+  stops, shows the error and gives no verdict. A valid answer has the right format and does not
+  have to be correct. An old version that fails to start for reasons unrelated to the edit would
+  otherwise make a harmless edit look `BETTER`.
+- After that start, a crash or a timeout is a failed run, counted the same way for both versions.
+- Only a service failure repeats the pair, once and for both versions. If more than 10% of pairs
+  are still missing, the verdict is `NOT ENOUGH EVIDENCE`. Below that limit, `BETTER` and `WORSE`
+  must hold both without the missing pairs and with each remaining service failure counted
+  against the version that reported it.
+- A check that reaches its cost limit ends without a verdict.
+
+## Critical rules
+
+HEL compares the number of runs that broke each critical rule. If the new version broke a rule in
+more runs than the old one, `BETTER` is not possible. If the whole interval of that increase is
+above zero, the verdict is `WORSE`, even when the success rate went up.
+
+## Edits that change the test
+
+An edit to the agent often arrives together with an edit to its tasks or scorer. If an expected
+answer changed, or if the user has a scorer script, HEL scores the same runs with the current tests
+and with the tests from the old version. When the two verdicts differ, the result is
+`NOT ENOUGH EVIDENCE`. If the edit adds a task's input together with its expected answer to the
+agent, HEL names that task before consent and does not run it. It finds exact copies only.
+
+## Running a check again
+
+If nothing has changed, a second check continues from the saved runs. It finishes an interrupted
+check or adds runs to a finished one, and gives one verdict on all of them. HEL also counts checks
+made on the same tasks and warns when the number grows. It never blocks.
+
+## Where the numbers come from
+
+Simulations on synthetic pass/fail agents set these rules (3 runs per task, no model calls).
+
+- A true gain of 20 percentage points returned `BETTER` in 45% of checks with 8 tasks, 78% with
+  20 and 98% with 40 (2,000 trials).
+- Ten checks of edits that change nothing, on the same 20 tasks, returned at least one `BETTER`
+  in about 30% of 800 trials. That is why repeated checks need a visible count.
+- With no true gain and up to five attempts on 20 tasks, starting over returned a false `BETTER`
+  in 13.2% of 1,000 trials and adding runs in 8.7%. Adding runs reduces lucky results but does not
+  remove them.
+- With a true gain of 20 points on 20 tasks, a rule broken in 1 of 60 runs before and 5 of 60
+  after still allowed `BETTER` in 36.9% of 2,000 trials under a softer rule, which blocked only a
+  never-seen violation or a clear increase. The accepted rule allowed it in 3.8%. The price: when
+  both versions break a rule in 1 of 60 runs, chance lowers `BETTER` from 76.9% to 49.1%.
+
+## Why not reuse the gate
+
+The gate also limits cost to 1.15 times and p95 latency to 1.10 times the incumbent. Those are
+owner policy for a promotion. In a check they would hide a real gain behind a small extra cost,
+and ordinary jitter in response time would reject good edits. Loosening the gate instead would
+weaken every existing release decision.
+
+## Consequences
+
+`BETTER` is not permission to release. The two sets of rules can disagree about the same edit,
+and the output of a check must say which question it answers. An edit that repairs an agent that
+always crashed gets the start error, not `BETTER`.
