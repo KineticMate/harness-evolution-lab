@@ -18,9 +18,9 @@ from pathlib import Path
 from queue import SimpleQueue
 from typing import Any, Literal, NamedTuple
 
+from hel.check.copies import delete_tree
 from hel.check.environment import SYSTEM_LIMITS, CopyEnvironment, kill_group, last_lines
 from hel.check.settings import JSON, CheckError, Settings, Task
-from hel.check.versions import delete_tree
 
 Status = Literal[
     "answered", "crash", "timeout", "no_valid_answer", "reported_error", "service_failure"

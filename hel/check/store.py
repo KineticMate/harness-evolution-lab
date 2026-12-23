@@ -12,10 +12,10 @@ from pathlib import Path
 from urllib.parse import quote
 from uuid import uuid4
 
+from hel.check.copies import RESULTS_FOLDER
 from hel.check.environment import INSTALLED
 from hel.check.runner import RunRecord
 from hel.check.settings import CheckError
-from hel.check.versions import RESULTS_FOLDER
 
 STDERR_KEPT = 4096
 

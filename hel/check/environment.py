@@ -30,9 +30,9 @@ from pathlib import Path, PurePath
 from typing import Any, NamedTuple
 from urllib.parse import quote, unquote
 
+from hel.check.copies import delete_tree, terminal_variables
 from hel.check.project_side import ANSWER_MARK
 from hel.check.settings import SETTINGS_FILE, CheckError, function_of
-from hel.check.versions import delete_tree, terminal_variables
 
 ENVIRONMENT_NAMES = (".venv", "venv", "env")
 # Often thousands of folders, and no files of the user.
