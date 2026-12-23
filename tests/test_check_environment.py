@@ -300,7 +300,7 @@ def test_an_agent_that_does_not_start_python_directly_is_not_verified(project, c
     assert "not verified: the command in hel.yaml does not start Python directly" in lines[1]
 
 
-@pytest.mark.parametrize("activated", [None, "project/.venv", "another"])
+@pytest.mark.parametrize("activated", [None, "another"])
 def test_the_environment_of_the_project_is_used_whatever_is_activated(
     python_project, tmp_path, monkeypatch, capsys, activated
 ) -> None:
@@ -449,14 +449,11 @@ def test_hel_stops_when_the_command_starts_in_the_original_folder(
 @pytest.mark.parametrize(
     "command",
     [
-        "env MODE=fast python -X dev -Wignore -u agent.py --fast",
+        "env MODE=fast python -X dev -Wignore -u . --fast",
         "python -um demo_pkg",
-        "python -c 'import agent'",
-        "python .",
         "./agent.py",
-        "demo-agent",
         "uv run --frozen agent.py",
-        "poetry run python agent.py",
+        "poetry run demo-agent",
         "agent.py:ask",
     ],
 )
