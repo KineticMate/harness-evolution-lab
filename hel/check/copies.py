@@ -52,6 +52,8 @@ class Edit(NamedTuple):
     changed: list[str]
     untracked: list[str]
     renamed: dict[str, str]  # the old names of the files that git recognises
+    committed: set[str]  # every file of the old version in git
+    ignored: set[str]  # and what both versions have although it is not in git
 
 
 class GitError(CheckError):
@@ -141,19 +143,18 @@ def remove(copy: Path, path: Path) -> bool:
     return True
 
 
-def share_file(path: str, source: Path, target: Path) -> None:
-    """Copy one file from one copy to the other."""
-    place = target / path
+def share_file(source: Path, copy: Path, path: str, *, follow_symlinks: bool = True) -> None:
+    """Give a copy one more file."""
+    place = copy / path
     if place.parent.resolve() != place.parent:
         # What lies behind it belongs to the user.
-        raise OSError(f"{Path(path).parent} is a link")
+        raise FileExistsError(f"{Path(path).parent} is a link")
     place.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(source / path, place)
+    shutil.copy2(source, place, follow_symlinks=follow_symlinks)
 
 
-def same_file(path: str, one: Path, other: Path) -> bool:
-    """Whether two copies hold the same under this path, also when neither holds anything."""
-    first, second = one / path, other / path
+def same_file(first: Path, second: Path) -> bool:
+    """Whether two places hold the same, also when neither holds anything."""
     if first.is_symlink() or second.is_symlink():
         links = first.is_symlink() and second.is_symlink()
         return links and os.readlink(first) == os.readlink(second)
@@ -225,8 +226,9 @@ def git(cwd: Path, *args: str, stdin: bytes = b"", variables: dict[str, str] | N
         "diff.autoRefreshIndex=true",
     )
     command = ["git", *(part for setting in settings for part in ("-c", setting)), *args]
-    # Without the second one a partial clone would fetch missing files.
-    reads_only = {"GIT_OPTIONAL_LOCKS": "0", "GIT_NO_LAZY_FETCH": "1"}
+    # In a partial clone git would fetch missing files. The second one forbids every connection.
+    # GIT_NO_LAZY_FETCH does not do so in older versions of git.
+    reads_only = {"GIT_OPTIONAL_LOCKS": "0", "GIT_ALLOW_PROTOCOL": ""}
     env = terminal_variables() | reads_only | (variables or {})
     try:
         result = subprocess.run(command, cwd=cwd, env=env, input=stdin, capture_output=True)

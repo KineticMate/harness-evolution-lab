@@ -12,7 +12,7 @@ import shutil
 import sys
 import tempfile
 from collections import Counter
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
 from contextlib import contextmanager, suppress
 from dataclasses import asdict, dataclass
 from pathlib import Path, PurePath
@@ -31,7 +31,7 @@ from hel.check.copies import (
     share_file,
     start_repository,
 )
-from hel.check.entry import Place, files_named, find_entry, paths_of, with_entry
+from hel.check.entry import Entry, Place, files_named, find_entry, paths_of, with_entry
 from hel.check.revisions import (
     NO_OLD_VERSION,
     Project,
@@ -43,8 +43,10 @@ from hel.check.revisions import (
 from hel.check.settings import SETTINGS_FILE, CheckError, Settings, load_old_settings
 
 ANOTHER_OLD_VERSION = (
-    "Name another old version, for example hel check --old main or hel check --old HEAD~1, or "
-    "compare two versions of one file: hel check --old-file PATH --new-file PATH"
+    "Name another old version. If the edit is already committed, that is the commit before it: "
+    "hel check --old HEAD~1. For a branch, name the branch that it started from, for example "
+    "hel check --old main. Or compare two versions of one file: hel check --old-file PATH "
+    "--new-file PATH"
 )
 
 
@@ -129,12 +131,15 @@ def _prepare(
         edit = _put_old_file(source, old.copy)
 
     gone = _gone_settings(old, new, edit)
-    old, old_settings = _old_settings(old, new, settings, edit, gone)
+    old, old_settings = _old_start(old, new, settings, edit, gone)
     # The agent must not find the expected answers of either version.
-    for path in _task_files((new, asdict(settings)), (old, old_settings), *gone, edit=edit):
+    old_test = {"tasks": settings.tasks} | old_settings
+    for path in _task_files((new, asdict(settings)), (old, old_test), *gone, edit=edit):
         if [copy for copy in (old.copy, new.copy) if remove(copy, Path(path))]:
             left_out.add(path)
-    old_agent, warnings = _old_command(old, new, settings, old_settings, edit)
+    if old.folder != new.folder:
+        _move_ignored_files(old, new, edit)
+    old_agent, shared, warnings = _old_command(old, new, settings, old_settings, edit)
     versions = Versions(
         home=home,
         old=Version(old, old_agent),
@@ -146,11 +151,15 @@ def _prepare(
         others=_other_files(source, new.copy, edit),
         left_out=_summary(left_out),
     )
-    _require_two_agents(
-        versions, _test_files(old, old_settings) | _test_files(new, asdict(settings))
-    )
-    # The commit may not have the folder of the settings file, and the agent starts there.
-    (old.copy / old.folder).mkdir(parents=True, exist_ok=True)
+    warnings += _require_two_agents(versions, [old_settings, asdict(settings)], shared)
+    try:
+        # The commit may not have the folder of the settings file, and the agent starts there.
+        (old.copy / old.folder).mkdir(parents=True, exist_ok=True)
+    except (FileExistsError, NotADirectoryError):
+        raise CheckError(
+            f"The old version cannot start in {old.folder}, because it has a file in its place. "
+            f"{ANOTHER_OLD_VERSION}"
+        ) from None
     for copy in (old.copy, new.copy):
         repair_links(copy, project.root)
         start_repository(copy)
@@ -199,7 +208,7 @@ def _put_old_file(files: TwoFiles, old: Path) -> Edit:
     place.unlink()  # It can forbid changes.
     place.write_bytes(files.content)
     place.chmod(mode)
-    return Edit([files.new_path], [], {})
+    return Edit([files.new_path], [], {}, set(), set())
 
 
 def _other_files(source: Revision | TwoFiles, new: Path, edit: Edit) -> list[str]:
@@ -227,26 +236,74 @@ def _gone_settings(old: Place, new: Place, edit: Edit) -> list[_PlacedSettings]:
     return found
 
 
-def _old_settings(
+def _old_start(
     old: Place, new: Place, settings: Settings, edit: Edit, gone: list[_PlacedSettings]
 ) -> _PlacedSettings:
-    """The settings of the old version and where it starts. The edit can have moved both. Without
-    old settings the old version starts where the new one does."""
+    """Where the old version starts, and its settings if it has any. The edit can have moved the
+    agent, its settings or both."""
     path = os.path.join(new.folder, SETTINGS_FILE)
     if (old.copy / path).exists():
         return old, load_old_settings(old.copy / path)
+
+    def first_file(command: str, place: Place) -> str:
+        """The entry file, or else the first file of the project that the command names."""
+        named = (entry.path for entry in files_named(command, place))
+        return next((name for name in named if name not in edit.ignored), "")
+
+    entry = first_file(settings.agent, new)
+    starts = [(first_file(found[1].get("agent", ""), found[0]), found) for found in gone]
+    if entry and (stayed := dict(starts).get(entry)):
+        return stayed
+    if entry in edit.committed:
+        return old, {}
+
+    def files_from(place: Place) -> int:
+        """How many files next to the agent come from this folder."""
+        names = [name for name in edit.changed + edit.untracked if new.holds(name)]
+        pairs = [(name, new.path_in(place, name)) for name in names if name != entry]
+        return sum(
+            edit.renamed.get(name) == before
+            or (before in edit.committed and same_file(old.copy / before, new.copy / name))
+            for name, before in pairs
+        )
+
+    def owner(before: str, files: list[tuple[str, _PlacedSettings]]) -> _PlacedSettings | None:
+        """Agents in one repository can have equal files, and git then takes any of them for the
+        old name. The agent with most of the other files is the right one."""
+        before_edit = old.copy / before
+        same = [found for file, found in files if file and same_file(old.copy / file, before_edit)]
+        return max(same, key=lambda found: files_from(found[0]), default=None)
+
+    if before := edit.renamed.get(entry):
+        if known := owner(before, starts):
+            return known
+        # Without old settings. In a folder that stays, the entry file can have moved alone.
+        inside = os.path.dirname(os.path.relpath(entry, new.folder or "."))
+        place = old._replace(folder=os.path.dirname(before).removesuffix(inside).rstrip("/"))
+        fits = os.path.dirname(new.path_in(place, entry)) == os.path.dirname(before)
+        if fits and (not _has_folder(edit, new) or files_from(place)):
+            return place, {}
+        return old, {}
     before = edit.renamed.get(path, "")
     if os.path.basename(before) == SETTINGS_FILE:
+        texts = [(os.path.join(found[0].folder, SETTINGS_FILE), found) for found in gone]
         place = old._replace(folder=os.path.dirname(before))
-        return place, load_old_settings(old.copy / before)
-    # Settings are short, so git often does not recognise them. Those that start the same file
-    # belong to the same agent.
-    entry = find_entry(settings.agent, new)
-    for place, values in gone:
-        start = find_entry(values.get("agent", ""), place)
-        if start and entry and start.path in (entry.path, edit.renamed.get(entry.path)):
-            return place, values
+        return owner(before, texts) or (place, load_old_settings(old.copy / before))
     return old, {}
+
+
+def _has_folder(edit: Edit, place: Place) -> bool:
+    return any(map(place.holds, edit.committed))
+
+
+def _move_ignored_files(old: Place, new: Place, edit: Edit) -> None:
+    """Files such as `.env` moved with the agent, and git does not know where they were."""
+    for path in filter(new.holds, edit.ignored):
+        source, target = old.copy / path, new.path_in(old, path)
+        if os.path.lexists(source) and not os.path.lexists(old.copy / target):
+            # The old version can have a file or a link in place of the folder.
+            with suppress(FileExistsError, NotADirectoryError):
+                share_file(source, old.copy, target, follow_symlinks=False)
 
 
 def _task_files(*settings: _PlacedSettings, edit: Edit) -> set[str]:
@@ -263,65 +320,103 @@ def _task_files(*settings: _PlacedSettings, edit: Edit) -> set[str]:
 
 def _old_command(
     old: Place, new: Place, settings: Settings, old_settings: dict[str, Any], edit: Edit
-) -> tuple[str, list[str]]:
-    """How the old version starts, and what the user must know about it."""
-    command, warnings = old_settings.get("agent", settings.agent), []
+) -> tuple[str, list[str], list[str]]:
+    """How the old version starts, the current files that it needs for that, and what the user
+    must know about it."""
+    command, shared, warnings = old_settings.get("agent", settings.agent), [], []
     if old_settings and "agent" not in old_settings:
         warnings.append(
             f"The {SETTINGS_FILE} of the old version has no `agent`, so the old version starts "
             "with the current command."
         )
-    entry = find_entry(command, old._replace(copy=new.copy))
-    if entry is None or find_entry(command, old):
-        return command, warnings
-    before = edit.renamed.get(entry.path)
-    if before and (
-        earlier := with_entry(command, entry, os.path.relpath(before, old.folder or "."))
-    ):
-        said = f"{entry.path} is {before} in the old version, which starts from there."
-        return earlier, [*warnings, said]
-    try:
-        share_file(entry.path, new.copy, old.copy)
-    except OSError as exc:
-        raise CheckError(
-            f"The old version has no {entry.path}, and HEL cannot copy the current one into it: "
-            f"{exc}. {ANOTHER_OLD_VERSION}"
-        ) from None
-    said = (
-        f"The old version has no {entry.path}, so HEL copies the current one into it. Both "
-        "versions share this file, and changes in it are not measured."
-    )
-    return command, [*warnings, said]
-
-
-def _test_files(place: Place, settings: dict[str, Any]) -> set[str]:
-    """The settings, and the files that the scorer and the reset command name."""
-    files = set(paths_of(SETTINGS_FILE, place))
-    for command in filter(None, (settings.get("scorer"), settings.get("reset"))):
-        files |= files_named(command, place)
-    return files
-
-
-def _require_two_agents(versions: Versions, test: set[str]) -> None:
-    """Nobody should pay to compare an agent with itself. What the agent command names always
-    belongs to the agent, also when it is a part of the test."""
-    old, new = versions.old, versions.new
-    test = test - files_named(old.agent, old.place) - files_named(new.agent, new.place)
-    names = sorted(versions.changed + versions.untracked)
-    if (
-        shlex.split(old.agent) == shlex.split(new.agent)
-        and old.place.folder == new.place.folder
-        and all(name in test or same_file(name, old.place.copy, new.place.copy) for name in names)
-    ):
-        what = list_names("What changed does not belong to the agent", names)
-        advice = ANOTHER_OLD_VERSION
-        if isinstance(versions.source, TwoFiles):
-            advice = "Name two versions of a file that the agent uses."
-        raise CheckError(
-            "Nothing to compare: the current files are the same agent as the old version, "
-            f"{versions.source.text}. {what if names else 'No file changed'}. "
-            f"{advice}"
+    if old.folder != new.folder:
+        warnings.append(
+            f"The old version starts in {old.folder or 'the project folder'}, where HEL found the "
+            "agent before the edit."
         )
+    elif new.folder and not old_settings and not _has_folder(edit, new):
+        warnings.append(
+            f"The old version has no folder {new.folder}, where the agent starts. HEL creates it."
+        )
+    current = old._replace(copy=new.copy) if "agent" in old_settings else new
+    present = {entry.word for entry in files_named(command, old)}
+    for entry in files_named(command, current):
+        if entry.word in present:
+            continue
+        before = edit.renamed.get(entry.path)
+        if before and (
+            earlier := with_entry(command, entry, os.path.relpath(before, old.folder or "."))
+        ):
+            command = earlier
+            warnings.append(
+                f"{entry.path} is {before} in the old version, so its command names that file."
+            )
+            continue
+        try:
+            share_file(new.copy / entry.path, old.copy, current.path_in(old, entry.path))
+        except OSError as exc:
+            raise CheckError(
+                f"The old version has no {entry.path}, and HEL cannot copy the current one into "
+                f"it: {exc}. {ANOTHER_OLD_VERSION}"
+            ) from None
+        shared.append(entry.path)
+        warnings.append(
+            f"The old version has no {entry.path}, so HEL copies the current one into it. Both "
+            "versions share this file, and changes in it are not measured."
+        )
+    return command, shared, warnings
+
+
+def _require_two_agents(
+    versions: Versions, settings: list[dict[str, Any]], shared: list[str]
+) -> list[str]:
+    """Nobody should pay to compare an agent with itself. Return a warning when HEL cannot tell."""
+    old, new = versions.old, versions.new
+    if shlex.split(old.agent) != shlex.split(new.agent) or old.place.folder != new.place.folder:
+        return []
+
+    def paths(entries: Iterable[Entry], place: Place) -> set[str]:
+        return {path for e in entries for path in paths_of(e.path, place._replace(folder=""))}
+
+    agent, scripts, named = set(), set(), set()
+    for version, values in zip((old, new), settings, strict=True):
+        agent |= paths(files_named(version.agent, version.place), version.place)
+        for command in filter(None, (values.get("scorer"), values.get("reset"))):
+            named |= paths(files_named(command, version.place), version.place)
+            if script := find_entry(command, version.place):
+                scripts |= paths([script], version.place)
+    settings_files = paths_of(SETTINGS_FILE, old.place) + paths_of(SETTINGS_FILE, new.place)
+    # What the agent command names always belongs to the agent.
+    test = scripts.union(settings_files) - agent
+    names = sorted(versions.changed + versions.untracked)
+    edited = [
+        name
+        for name in names
+        if name not in test and not same_file(old.place.copy / name, new.place.copy / name)
+    ]
+    if any(name in agent or name not in named for name in edited):
+        return []
+    if edited:
+        what = list_names("The edit changed only files that `scorer` or `reset` names", edited)
+        return [f"{what}. This check says something about the agent only if it reads them too."]
+    if shared:
+        raise CheckError(
+            f"There is no old agent to compare with: the old version, {versions.source.text}, has "
+            f"no {shared[0]}, which the agent command names. {NO_OLD_VERSION}"
+        )
+    what = list_names("What changed does not belong to the agent", names)
+    if scripts.intersection(names):
+        what += (
+            ". HEL takes the scripts of `scorer` and `reset` for a part of the test. If the agent "
+            "uses one of them too, move what both need to a file of its own"
+        )
+    advice = ANOTHER_OLD_VERSION
+    if isinstance(versions.source, TwoFiles):
+        advice = "Name two versions of a file that the agent uses."
+    raise CheckError(
+        "Nothing to compare: the current files are the same agent as the old version, "
+        f"{versions.source.text}. {what if names else 'No file changed'}. {advice}"
+    )
 
 
 def _summary(left_out: set[str]) -> list[str]:

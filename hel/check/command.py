@@ -228,10 +228,15 @@ def _add_plan(
     report |= {
         "old": {
             "agent": versions.old.agent,
+            "folder": versions.old.place.folder or ".",
             **{name: source.get(name) for name in ("commit", "branch", "branch_commit", "file")},
             "service_failures": 0,
         },
-        "new": {"agent": versions.new.agent, "service_failures": 0},
+        "new": {
+            "agent": versions.new.agent,
+            "folder": versions.new.place.folder or ".",
+            "service_failures": 0,
+        },
         "scorer": settings.scorer,
         "reset": settings.reset,
         "changed_files": versions.changed,

@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import json
 import os
+import re
+import shlex
 import shutil
 import sys
 from collections.abc import Callable
@@ -36,6 +38,16 @@ def plan(capsys, *options: str) -> dict:
     return json.loads(capsys.readouterr().out)
 
 
+def move(made: Project, before: str, after: str) -> None:
+    (made.root / after).parent.mkdir(parents=True, exist_ok=True)
+    (made.root / before).rename(made.root / after)
+
+
+def lines(name: str) -> str:
+    """Enough text for git to recognise the file under another name."""
+    return "".join(f"# line {number} of {name}\n" for number in range(20))
+
+
 def test_an_edit_of_a_flag_in_the_agent_command_is_measured(project, capsys) -> None:
     made = project(old=same("0"), new=same("0"), agent=FLAG_AGENT)
     undo_edit(made)
@@ -49,6 +61,8 @@ def test_an_edit_of_a_flag_in_the_agent_command_is_measured(project, capsys) -> 
     result = json.loads(output.out)
     assert result["verdict"] == "BETTER"
     assert result["changed_files"] == ["hel.yaml"]
+    assert result["old"]["branch"] is None
+    assert f'Old version: {result["old"]["commit"][:7]} "work"\n' in output.err
     assert result["old"]["agent"] == f"{PYTHON} agent.py --model old"
     assert result["new"]["agent"] == f"{PYTHON} agent.py --model new"
     assert f"The old version starts with: {PYTHON} agent.py --model old\n" in output.err
@@ -172,24 +186,44 @@ def test_a_name_that_does_not_lead_to_one_commit_gets_the_fix(project, capsys) -
     assert "no terminal" in plan(capsys, "--old", "refs/heads/prompt")["reason"]
 
 
-@pytest.mark.parametrize("name", ["HEAD~1", "origin/main"])
-def test_a_shallow_clone_without_the_old_commit(
-    project, tmp_path, monkeypatch, capsys, name
-) -> None:
+def test_the_current_branch_is_not_a_place_that_the_work_has_left(project, capsys) -> None:
+    """The usual reason is an edit that is already committed on main."""
+    made = project(old=same("0"), new=same("1"))
+    made.commit()
+
+    reason = plan(capsys, "--old", "main")["reason"]
+
+    head = made.git("rev-parse", "HEAD")[:7]
+    assert f'{head} "work", your current commit, which is also in main (now at {head})' in reason
+    assert "If the edit is already committed, that is the commit before it: hel check" in reason
+    assert reason.index("--old HEAD~1") < reason.index("--old main")
+
+
+@pytest.mark.parametrize("depth", [["--depth=1"], ["--single-branch"]])
+def test_a_clone_without_the_old_commit(project, tmp_path, monkeypatch, capsys, depth) -> None:
+    """The message names one command that brings every commit and every branch."""
     made = project(old=same("0"), new=same("1"))
     made.git("checkout", "-q", "-b", "edit")
     made.commit()
     made.git("checkout", "-q", "main")
     made.git("commit", "-q", "--allow-empty", "-m", "later")
-    source, depth = f"file://{made.root}", ("--depth=1", "--no-single-branch")
-    made.git("clone", "-q", *depth, "--branch=edit", source, str(tmp_path / "clone"))
-    monkeypatch.chdir(tmp_path / "clone")
+    clone = Project(tmp_path / "clone", made.log)
+    source = f"file://{made.root}"
+    made.git("clone", "-q", *depth, "--branch=edit", source, str(clone.root))
+    monkeypatch.chdir(clone.root)
 
-    reason = plan(capsys, "--old", name)["reason"]
+    reasons = [plan(capsys, "--old", name)["reason"] for name in ("main", "origin/main", "HEAD~7")]
 
-    assert "shallow clone" in reason
-    assert "git fetch --unshallow" in reason
-    assert "fetch-depth: 0" in reason
+    for reason in reasons:
+        assert ("shallow clone" if depth == ["--depth=1"] else "only some branches") in reason
+        assert ("fetch-depth: 0" in reason) == (depth == ["--depth=1"])
+    (fix,) = {re.search("`(git remote .*?)`", reason)[1] for reason in reasons}
+    for command in fix.split(" && "):
+        clone.git(*shlex.split(command)[1:])
+    for name in ("HEAD~1", "origin/main"):
+        assert "no terminal" in plan(capsys, "--old", name)["reason"]
+    assert "--old origin/main" in plan(capsys, "--old", "main")["reason"]
+    assert "git branch --all" in plan(capsys, "--old", "HEAD~7")["reason"]
 
 
 def without_git(made: Project) -> None:
@@ -228,9 +262,8 @@ JUDGED = "scorer: python tests/judge.py --rubric=tests/rubric.md .\nreset: pytho
 def edit_the_test(made: Project) -> None:
     """Tasks, scorer, reset and settings, and the scorer of the old version under its old name."""
     settings(made, "python agent.py", JUDGED + "timeout_s: 7\n")
-    (made.root / "tests" / "old_judge.py").rename(made.root / "tests" / "judge.py")
-    for name in ("tests/rubric.md", "tests/reset.py"):
-        made.write(name, "changed")
+    move(made, "tests/old_judge.py", "tests/judge.py")
+    made.write("tests/reset.py", "changed")
     made.write("tasks.jsonl", '{"input": "new", "expected": "new"}\n')
 
 
@@ -247,7 +280,7 @@ def delete_a_committed_cache(made: Project) -> None:
             edit_the_test,
             [
                 "linked.yaml", "tasks.jsonl", "tests/judge.py", "tests/old_judge.py",
-                "tests/reset.py", "tests/rubric.md",
+                "tests/reset.py",
             ],
             id="only the test",
         ),
@@ -274,8 +307,67 @@ def test_hel_does_not_compare_an_agent_with_itself(
     said = capsys.readouterr().err
     assert "Nothing to compare" in said
     assert (f"({len(names)}): {', '.join(names)}" in said) if names else "No file changed" in said
+    assert ("move what both need to a file of its own" in said) == bool(names)
     assert "hel check --old main" in said
     assert made.starts() == []
+
+
+@pytest.mark.parametrize(
+    "more", ["scorer: python judge.py --policy=prompt.txt\n", "reset: test -f prompt.txt\n"]
+)
+def test_a_file_that_the_scorer_names_can_belong_to_the_agent(project, capsys, more: str) -> None:
+    """The agent opens its prompt itself, so its command does not name it."""
+    made = project(old=same("0"), new=same("0"))
+    undo_edit(made)
+    settings(made, "python agent.py", more)
+    for name in ("judge.py", "prompt.txt", "other.txt"):
+        made.write(name, "old")
+    made.commit()
+    made.write("prompt.txt", "new")
+    said = "The edit changed only files that `scorer` or `reset` names (1): prompt.txt."
+
+    for options in ([], ["--old-file", "other.txt", "--new-file", "prompt.txt"]):
+        result = plan(capsys, *options)
+        assert "no terminal" in result["reason"]
+        assert said in result["warnings"][1]
+    made.write("other.txt", "new")
+    assert len(plan(capsys)["warnings"]) == 1
+    settings(made, "python agent.py prompt.txt", more)
+    made.commit()
+    made.write("prompt.txt", "newer")
+    assert len(plan(capsys)["warnings"]) == 1
+
+
+def test_a_file_that_can_be_executed_now_is_another_file(project, capsys) -> None:
+    made = project(old=same("0"), new=same("0"))
+    undo_edit(made)
+    made.write("tool.sh", "")
+    made.commit()
+    (made.root / "tool.sh").chmod(0o755)
+
+    assert "no terminal" in plan(capsys)["reason"]
+
+
+@pytest.mark.parametrize("command", ["python agent.py", "npx tsx agent.py"])
+def test_a_commit_without_the_agent_is_no_old_version(project, capsys, command: str) -> None:
+    """The usual first check: the repository has a commit, and the agent is not in it."""
+    made = project(old=same("0"), new=same("0"))
+    settings(made, command)
+    made.git("rm", "-q", "--cached", "agent.py", "hel.yaml", "tasks.jsonl", "script.json")
+    made.write("README.md", "")
+    made.git("add", "README.md")
+    made.git("commit", "-q", "--amend", "-m", "init")
+    made.git("rm", "-q", "--cached", "README.md")
+    made.git("commit", "-q", "-m", "work")
+    (made.root / "script.json").unlink()
+    (made.root / "README.md").unlink()
+
+    reason = plan(capsys)["reason"]
+
+    assert "There is no old agent to compare with" in reason
+    assert '"work", has no agent.py, which the agent command names. HEL needs' in reason
+    assert "Commit the agent, edit it after that" in reason
+    assert "does not belong" not in reason
 
 
 def test_the_entry_file_counts_also_when_it_is_the_scorer(project, capsys) -> None:
@@ -301,15 +393,18 @@ def test_a_renamed_entry_file_starts_from_its_old_file(project, capsys) -> None:
         ("ask.js", "src/bot.js", "node -r ./agent.py src/bot.js", "node -r ./agent.py ./ask.js"),
         ("ask.sh", "bot.sh", "./bot.sh", "./ask.sh"),
         ("call.py", "answer.py", "answer.py:run", "call.py:run"),
-    )
+        ("ask.ts", "bot.ts", "npx tsx bot.ts", "npx tsx ask.ts"),
+        ("ask.md", "bot.md", "make agent RULES=./bot.md", "make agent RULES=./ask.md"),
+        ("src/a/ask.py", "src/a/bot.py", "python -m a.bot", "python -m a.ask"),
+        ("lib/b/c.py", "lib/b/d.py", "env PYTHONPATH=lib python -m b.d",
+         "env PYTHONPATH=lib python -m b.c"),
+    )  # fmt: skip
     for before, *_ in cases:
-        made.write(before, "".join(f"# line {number} of {before}\n" for number in range(20)))
+        made.write(before, lines(before))
     made.commit()
     for before, after, *_ in cases:
-        (made.root / after).parent.mkdir(exist_ok=True)
-        text = (made.root / before).read_text()
-        (made.root / before).unlink()
-        made.write(after, text + "# edited\n")
+        move(made, before, after)
+        made.write(after, lines(before) + "# edited\n")
     for before, after, current, expected in cases:
         settings(made, current)
 
@@ -364,13 +459,24 @@ def test_hel_does_not_guess_an_entry_file(project, capsys) -> None:
     (made.root / "hel.yaml").unlink()
     made.commit()
     made.write("new.py", "")
-    for command in ("make agent", "bash -c 'python new.py'", "python -c new.py"):
+    for command in ("make agent", "bash -c 'python new.py'", "python -c 'import new'"):
         settings(made, command)
 
         result = plan(capsys)
 
         assert result["old"]["agent"] == command
         assert len(result["warnings"]) == 1
+
+
+def test_a_command_can_hold_a_whole_prompt(project, capsys) -> None:
+    """No file has such a long name, and asking for one is an error of the system."""
+    prompt = "You are a careful assistant. " * 100
+    made = project(old=same("0"), new=same("0"))
+    settings(made, f"python agent.py --system '{prompt}'", f"scorer: python -c '{prompt}'\n")
+    made.commit()
+    made.script("newer", same("0"))
+
+    assert "no terminal" in plan(capsys)["reason"]
 
 
 @pytest.mark.parametrize("before", ["a file", "a link"])
@@ -391,6 +497,18 @@ def test_a_shared_entry_file_never_goes_through_a_link(project, tmp_path, capsys
 
     assert "has no src/bot.py, and HEL cannot copy" in plan(capsys)["reason"]
     assert list(outside.iterdir()) == []
+
+
+def test_the_folder_of_the_agent_was_a_file(project, monkeypatch, capsys) -> None:
+    made = project(old=same("0"), new=same("0"))
+    made.write("bot", "a program")
+    made.commit()
+    (made.root / "bot").unlink()
+    settings(made, "make agent", path="bot/hel.yaml")
+    made.write("bot/tasks.jsonl", (made.root / "tasks.jsonl").read_text())
+    monkeypatch.chdir(made.root / "bot")
+
+    assert "cannot start in bot, because it has a file in its place" in plan(capsys)["reason"]
 
 
 # Notes where it starts and which files it can find in its repository.
@@ -451,6 +569,177 @@ print(json.dumps({"pass": there and run["output"] == "right"}))
     assert f"The new version starts with: {PYTHON} agent.py --fast (in agents/first)\n" in said
 
 
+# Right only with its prompt, with settings that git ignores and with its own old settings.
+MOVED_AGENT = """
+import json, pathlib
+found = [pathlib.Path(name).is_file() and pathlib.Path(name).read_text() for name in
+         ("prompt.txt", ".env", "data/links/key", "local.txt")]
+right = found == ["good", "ignored", "ignored", "committed"]
+print(json.dumps({"output": "right" if right else "wrong"}))
+"""
+
+
+@pytest.mark.parametrize("committed", ["with settings", "without settings"])
+@pytest.mark.parametrize(
+    ("before", "after"), [("bot", "agents/bot"), ("", "bot"), ("bot", ""), ("bot", "other")]
+)
+def test_the_old_version_has_all_its_files_after_a_move(
+    project, monkeypatch, capsys, before: str, after: str, committed: str
+) -> None:
+    """Without them it would look worse than it was, and the edit of the prompt broke the agent."""
+    made = project(old=same("0", tasks=1), new=same("0", tasks=1))
+    for path in made.root.iterdir():
+        if path.name != ".git":
+            path.unlink()
+    files = {
+        "agent.py": lines("agent.py") + MOVED_AGENT,
+        "rules.txt": lines("rules.txt"),
+        "prompt.txt": "good",
+        "local.txt": "committed",
+        "state": "a file, and later a folder",
+        "tasks.jsonl": '{"input": "before", "expected": "the edit"}\n',
+    }
+    if committed == "with settings":
+        files["hel.yaml"] = f"agent: {PYTHON} agent.py\ntasks: tasks.jsonl\n"
+    for name, text in files.items():
+        made.write(os.path.join(before, name), text)
+    made.write("other/README.md", "This folder stays.")
+    made.commit()
+    for name in files:
+        move(made, os.path.join(before, name), os.path.join(after, name))
+    (made.root / after / "state").unlink()
+    made.write(".gitignore", ".env\ndata\nlocal.txt\nstate\ntasks.jsonl\n")
+    for name in (".env", "data/key", "local.txt", "state/file"):
+        made.write(os.path.join(after, name), "ignored")
+    (made.root / after / "data" / "links").symlink_to(".")
+    made.write(os.path.join(after, "prompt.txt"), "bad")
+    made.write(os.path.join(after, "tasks.jsonl"), '{"input": "q", "expected": "right"}\n')
+    settings(made, f"{PYTHON} agent.py", path=os.path.join(after, "hel.yaml"))
+    monkeypatch.chdir(made.root / after)
+
+    assert main(["check", "--yes", "--json"]) == 3
+
+    result = json.loads(capsys.readouterr().out)
+    assert (result["old"]["correct"], result["new"]["correct"]) == (1, 0)
+    assert (result["old"]["folder"], result["new"]["folder"]) == (before or ".", after or ".")
+    said = f"The old version starts in {before or 'the project folder'}, where HEL found the agent"
+    assert said in result["warnings"][1]
+    answers = {os.path.join(folder, "tasks.jsonl") for folder in (before, after)}
+    assert answers <= set(result["left_out"])
+
+
+def test_a_program_that_git_ignores_is_not_the_entry_file(project, monkeypatch, capsys) -> None:
+    made = project(old=same("0"), new=same("0"))
+    (made.root / "hel.yaml").unlink()
+    made.write(".gitignore", "node_modules\n")
+    made.write("ask/src/ask.ts", lines("ask.ts"))
+    made.commit()
+    made.write("ask/node_modules/.bin/run", "")
+    move(made, "ask", "bot")
+    move(made, "bot/src/ask.ts", "bot/src/bot.ts")
+    move(made, "tasks.jsonl", "bot/tasks.jsonl")
+    settings(made, "./node_modules/.bin/run src/bot.ts", path="bot/hel.yaml")
+    monkeypatch.chdir(made.root / "bot")
+
+    old = plan(capsys)["old"]
+
+    assert (old["agent"], old["folder"]) == ("./node_modules/.bin/run src/ask.ts", "ask")
+
+
+def test_an_entry_file_that_moved_alone_starts_where_the_agent_does(project, capsys) -> None:
+    made = project(old=same("0"), new=same("0"))
+    (made.root / "hel.yaml").unlink()
+    made.write("src/bot.py", lines("bot.py"))
+    made.write("prompt.txt", "It stays where it is.")
+    made.commit()
+    move(made, "src/bot.py", "bot.py")
+    settings(made, "python bot.py")
+
+    old = plan(capsys)["old"]
+
+    assert (old["agent"], old["folder"]) == ("python src/bot.py", ".")
+
+
+def test_a_start_folder_that_the_old_version_lacks_is_named(project, monkeypatch, capsys) -> None:
+    made = project(old=same("0"), new=same("0"))
+    (made.root / "hel.yaml").unlink()
+    made.commit()
+    move(made, "tasks.jsonl", "evals/tasks.jsonl")
+    move(made, "agent.py", "bot.py")
+    settings(made, "python ../bot.py", path="evals/hel.yaml")
+    monkeypatch.chdir(made.root / "evals")
+
+    result = plan(capsys)
+
+    assert (result["old"]["agent"], result["old"]["folder"]) == ("python ../agent.py", "evals")
+    assert "The old version has no folder evals, where the agent starts" in result["warnings"][1]
+
+
+@pytest.mark.parametrize(
+    ("moves", "place", "expected"),
+    [
+        ({"a/sales": None, "a/support": "a/help"}, "a/help", "a/support"),
+        ({"a/sales": "a/y", "a/support": "a/x"}, "a/x", "a/support"),
+        ({"a": "b"}, "b/support", "a/support"),
+    ],
+)
+@pytest.mark.parametrize("command", ["python agent.py", "make agent"])
+def test_equal_agents_do_not_take_the_place_of_each_other(
+    project, monkeypatch, capsys, moves, place: str, expected: str, command: str
+) -> None:
+    """Two agents differ only in their prompt and tasks. Git pairs equal files in any order."""
+    made = project(old=same("0"), new=same("0"))
+    for name in ("sales", "support"):
+        settings(made, command, path=f"a/{name}/hel.yaml")
+        made.write(f"a/{name}/agent.py", lines("agent.py"))
+        made.write(f"a/{name}/prompt.txt", lines(f"the prompt of {name}"))
+        made.write(f"a/{name}/tasks.jsonl", (made.root / "tasks.jsonl").read_text())
+    made.commit()
+    for before, after in moves.items():
+        if after:
+            move(made, before, after)
+        else:
+            shutil.rmtree(made.root / before)
+    made.write(f"{place}/prompt.txt", lines("the prompt of support") + "edited")
+    monkeypatch.chdir(made.root / place)
+
+    assert plan(capsys)["old"]["folder"] == expected
+
+
+def test_settings_of_a_deleted_agent_do_not_move_another_one(project, monkeypatch, capsys) -> None:
+    """Git takes the new settings of one agent for those of the other one."""
+    made = project(old=same("0"), new=same("0"))
+    settings(made, "python agent.py", path="other/hel.yaml")
+    (made.root / "hel.yaml").unlink()
+    made.write("other/agent.py", "")
+    made.write("bot/agent.py", lines("agent.py"))
+    made.commit()
+    shutil.rmtree(made.root / "other")
+    settings(made, "python agent.py")
+    made.script("newer", same("0"))
+
+    assert plan(capsys)["old"]["folder"] == "."
+    move(made, "bot", "helper")
+    for name in ("hel.yaml", "tasks.jsonl"):
+        move(made, name, f"helper/{name}")
+    monkeypatch.chdir(made.root / "helper")
+    assert plan(capsys)["old"]["folder"] == "bot"
+
+
+def test_settings_that_moved_without_the_agent(project, monkeypatch, capsys) -> None:
+    made = project(old=same("0"), new=same("0"))
+    settings(made, "python agent.py", f"# {lines('settings')}")
+    made.commit()
+    (made.root / "hel.yaml").unlink()
+    move(made, "tasks.jsonl", "evals/tasks.jsonl")
+    settings(made, "python ../agent.py --fast", path="evals/hel.yaml")
+    monkeypatch.chdir(made.root / "evals")
+
+    old = plan(capsys)["old"]
+
+    assert (old["agent"], old["folder"]) == ("python agent.py", ".")
+
+
 def test_a_task_file_that_moved_stays_out_of_the_old_version(project, capsys) -> None:
     """The commit has no settings that name it."""
     made = project(old=same("0"), new=same("0"), agent=LISTING_AGENT)
@@ -469,6 +758,52 @@ def test_a_task_file_that_moved_stays_out_of_the_old_version(project, capsys) ->
     assert files["old"] == (".", {"agent.py", "script.json"})
     assert files["new"] == (".", {"agent.py", "script.json", "hel.yaml"})
     assert ".git, evals/questions.jsonl, tasks.jsonl\n" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("link", ["file", "folder", "folder with a link"])
+def test_answers_behind_a_link_with_a_full_path_are_left_out(
+    project, tmp_path, capsys, link: str
+) -> None:
+    """Such a link leads out of the copy. In a run it leads to the working folder, so the agent
+    would find the answers at their usual path."""
+    made = project(old=same("0"), new=same("0"))
+    text = (made.root / "tasks.jsonl").read_text()
+    (made.root / "tasks.jsonl").unlink()
+    if link == "file":
+        made.write("data/tasks.jsonl", text)
+        (made.root / "tasks.jsonl").symlink_to(made.root / "data" / "tasks.jsonl")
+        expected = {"tasks.jsonl", "data/tasks.jsonl"}
+    else:
+        made.write("data/tasks.jsonl", text)
+        (made.root / "evals").symlink_to(made.root / "data")
+        settings(made, "python agent.py")
+        settings_text = (made.root / "hel.yaml").read_text()
+        made.write("hel.yaml", settings_text.replace("tasks.jsonl", "evals/tasks.jsonl"))
+        expected = {"data/tasks.jsonl"}
+        if link == "folder with a link":
+            move(made, "data/tasks.jsonl", "../answers.jsonl")
+            (made.root / "data" / "tasks.jsonl").symlink_to(tmp_path / "answers.jsonl")
+    made.commit()
+    made.script("newer", same("0"))
+
+    assert set(plan(capsys)["left_out"]) == {".git", *expected}
+
+
+def test_a_task_file_that_was_a_link_to_another_one(project, capsys) -> None:
+    """The commit has no settings, and in it the link leads to other answers."""
+    made = project(old=same("0"), new=same("0"))
+    (made.root / "hel.yaml").unlink()
+    for name in ("v1.jsonl", "v2.jsonl"):
+        made.write(name, (made.root / "tasks.jsonl").read_text())
+    (made.root / "tasks.jsonl").unlink()
+    (made.root / "tasks.jsonl").symlink_to("v1.jsonl")
+    made.commit()
+    (made.root / "tasks.jsonl").unlink()
+    (made.root / "tasks.jsonl").symlink_to("v2.jsonl")
+    settings(made, "python agent.py")
+    made.script("newer", same("0"))
+
+    assert plan(capsys)["left_out"] == [".git", "tasks.jsonl", "v1.jsonl", "v2.jsonl"]
 
 
 def test_the_same_command_in_another_folder_is_another_agent(project, monkeypatch, capsys) -> None:
@@ -530,10 +865,17 @@ def test_a_changed_submodule_ends_the_check(project, tmp_path, monkeypatch, caps
 
     assert snapshot(made.root) == before
     assert "(1): libs/tool" in plan(capsys, "--old", "HEAD~1")["reason"]  # It was not there.
+    # The submodule does not ignore them, and HEL leaves them out of both copies.
+    inside.write("a/__pycache__/tool.pyc", "")
+    assert "no terminal" in plan(capsys)["reason"]
+    inside.write("notes.txt", "")
+    said = plan(capsys)["reason"]
+    assert "(1): libs/tool. New files in them (1): libs/tool/notes.txt. Delete those" in said
+    (inside.root / "notes.txt").unlink()
     inside.write("tool.py", "second")
     said = plan(capsys)["reason"]
     assert "cannot bring back the old files of a submodule" in said
-    assert "(1): libs/tool" in said
+    assert "(1): libs/tool. Commit the change" in said
     inside.commit()
     assert "(1): libs/tool" in plan(capsys)["reason"]
     made.commit()
@@ -581,6 +923,18 @@ def test_two_versions_of_one_file(project, tmp_path, capsys, git: bool, place: s
     assert ("v1.txt also stays where it is, in both copies" in said) == (place == "inside")
 
 
+def test_the_old_version_of_a_program_can_be_started(project, capsys) -> None:
+    made = project(old=same("0", tasks=1), new=same("0", tasks=1))
+    settings(made, "./agent.sh")
+    for name, answer in (("v1.sh", "wrong"), ("agent.sh", "right")):
+        made.write(name, f'#!/bin/sh\necho \'{{"output": "{answer}"}}\'\n')
+    (made.root / "agent.sh").chmod(0o755)
+
+    assert main(["check", "--yes", "--old-file", "v1.sh", "--new-file", "agent.sh"]) == 3
+
+    assert "The old version: 0 of 1 runs correct; crashes 0" in capsys.readouterr().out
+
+
 def test_two_versions_of_one_file_in_json(project, capsys) -> None:
     made = project(old=same("0"), new=same("0"))
     (made.root / "current").symlink_to("prompts")
@@ -622,8 +976,7 @@ def test_two_files_that_hel_cannot_compare(project, tmp_path, capsys) -> None:
         # In a folder without git, --old would not help.
         (
             [old, "v1.json", new, "judge.py"],
-            "does not belong to the agent (1): judge.py. Name two versions of a file that the "
-            "agent uses.",
+            "to a file of its own. Name two versions of a file that the agent uses.",
         ),
     ):
         assert reason in plan(capsys, *options)["reason"]
@@ -643,8 +996,9 @@ def test_two_versions_of_the_settings_can_differ_in_the_command(project, capsys)
     assert "does not belong to the agent (1): hel.yaml" in said
 
 
+@pytest.mark.parametrize("missing", ["blob:none", "tree:0"])
 def test_a_clone_without_old_files_is_not_filled_by_hel(
-    project, tmp_path, monkeypatch, capsys
+    project, tmp_path, monkeypatch, capsys, missing: str
 ) -> None:
     """In a partial clone git would fetch what is missing, and HEL only reads."""
     made = project(old=same("0"), new=same("0"))
@@ -654,7 +1008,7 @@ def test_a_clone_without_old_files_is_not_filled_by_hel(
         made.commit()
     made.git("config", "uploadpack.allowFilter", "true")
     clone = tmp_path / "clone"
-    made.git("clone", "-q", "--filter=blob:none", f"file://{made.root}", str(clone))
+    made.git("clone", "-q", f"--filter={missing}", f"file://{made.root}", str(clone))
     monkeypatch.chdir(clone)
     before = snapshot(clone)
 

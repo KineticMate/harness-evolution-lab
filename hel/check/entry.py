@@ -1,6 +1,6 @@
 """Which files of the project a command names, and above all the one that it starts.
 
-HEL does not guess. For a command such as ``make agent`` there is no entry file.
+For a command such as ``make agent`` there is no entry file.
 """
 
 from __future__ import annotations
@@ -34,11 +34,22 @@ class Place(NamedTuple):
     folder: str  # from the root of the project
     root: Path  # the project itself
 
+    def holds(self, path: str) -> bool:
+        """Whether this path from the root lies in the folder."""
+        return not self.folder or path.startswith(f"{self.folder}/")
+
+    def path_in(self, other: Place, path: str) -> str:
+        """The path that a command with the same words means when it starts in the other place."""
+        words = os.path.relpath(path, self.folder or ".")
+        return os.path.normpath(os.path.join(other.folder, words))
+
 
 class Entry(NamedTuple):
+    """A file that a command names."""
+
     path: str  # from the root of the project
     word: int  # the word of the command that names it
-    is_module: bool = False
+    modules: str | None = None  # for `-m`, where Python looks, from the folder of the command
 
 
 def split_runner(words: list[str]) -> tuple[list[str], list[str]]:
@@ -62,9 +73,9 @@ def python_option(option: str) -> tuple[str, str, str]:
 def find_entry(command: str, place: Place) -> Entry | None:
     """The file of this copy that the command starts, if the command names one and it is there."""
 
-    def entry(name: str, word: int, is_module: bool = False) -> Entry | None:
-        found = [path for path in paths_of(name, place) if (place.copy / path).is_file()]
-        return Entry(found[0], word, is_module) if found else None
+    def entry(name: str, word: int, modules: str | None = None) -> Entry | None:
+        found = _files_of(os.path.join(modules or "", name), place)
+        return Entry(found[0], word, modules) if found else None
 
     if function := function_of(command):
         return entry(function[0], 0)
@@ -89,9 +100,12 @@ def find_entry(command: str, place: Place) -> Entry | None:
             if kind == "m" and not value:
                 number, module = next(rest, (0, ""))
                 path = module.replace(".", "/")
-                return entry(f"{path}.py", number, True) or entry(
-                    f"{path}/__main__.py", number, True
-                )
+                set_here = dict(word.partition("=")[::2] for word in before)
+                # An installed project often has its packages in `src`.
+                folders = ["", *set_here.get("PYTHONPATH", "").split(os.pathsep), "src"]
+                names = (f"{path}.py", f"{path}/__main__.py")
+                found = (entry(name, number, folder) for folder in folders for name in names)
+                return next(filter(None, found), None)
             if kind in ("m", "c"):
                 return None
             takes_next = bool(kind) and not value
@@ -101,33 +115,43 @@ def find_entry(command: str, place: Place) -> Entry | None:
 
 
 def with_entry(command: str, entry: Entry, path: str) -> str | None:
-    """The command with this file, from the folder where it starts, in place of its entry file.
-    None if the command cannot name it."""
+    """The command with this file, from the folder where it starts, in place of the one that it
+    names. None if the command cannot name it."""
     words = shlex.split(command)
+    word = words[entry.word]
     function = function_of(command)
-    if (function or entry.is_module) and not path.endswith(".py"):
+    if (function or entry.modules is not None) and not path.endswith(".py"):
         return None
     if function:
         name = f"{path}:{function[1]}"
-    elif entry.is_module:
+    elif entry.modules is not None:
+        path = os.path.relpath(path, entry.modules or ".")
         name = path.removesuffix(".py").removesuffix("/__main__").replace("/", ".")
         if not all(part.isidentifier() for part in name.split(".")):
             return None
     else:
+        option = word[: word.find("=") + 1]
         # Without a slash the system would look for a program in PATH.
-        name = f"./{path}" if "/" in words[entry.word] and "/" not in path else path
+        name = option + (f"./{path}" if "/" in word and "/" not in path else path)
     words[entry.word] = name
     return shlex.join(words)
 
 
-def files_named(command: str, place: Place) -> set[str]:
-    """Every file of this copy that a word of the command names, such as `--rules=rules.md`."""
-    words = shlex.split(command)
-    names = words + [word.partition("=")[2] for word in words if "=" in word]
-    found = {path for name in names for path in paths_of(name, place)}
-    if entry := find_entry(command, place):
-        found.add(entry.path)
-    return {path for path in found if (place.copy / path).is_file()}
+def files_named(command: str, place: Place) -> list[Entry]:
+    """Every file of this copy that the command names: first its entry file, and then words such
+    as `rules.md` and `--rules=rules.md`."""
+    entry = find_entry(command, place)
+    found = [entry] if entry else []
+    for number, word in enumerate(shlex.split(command)):
+        if entry is None or number != entry.word:
+            names = (word, word.partition("=")[2])
+            found += [Entry(path, number) for name in names for path in _files_of(name, place)[:1]]
+    return found
+
+
+def _files_of(name: str, place: Place) -> list[str]:
+    # Not Path.is_file(), which fails for a word with a whole prompt.
+    return [path for path in paths_of(name, place) if os.path.isfile(place.copy / path)]
 
 
 def paths_of(name: str, place: Place) -> list[str]:
@@ -138,5 +162,11 @@ def paths_of(name: str, place: Place) -> list[str]:
         path = copy / os.path.relpath(os.path.realpath(name), root)
     else:
         path = copy / folder / name
-    targets = dict.fromkeys((path.parent.resolve() / path.name, path.resolve()))
+
+    def real(path: Path) -> Path:
+        path = path.resolve()
+        # A link with a full path leads out of the copy, to the user's own file.
+        return (copy / path.relative_to(root)).resolve() if path.is_relative_to(root) else path
+
+    targets = dict.fromkeys((real(path.parent) / path.name, real(path)))
     return [str(target.relative_to(copy)) for target in targets if target.is_relative_to(copy)]

@@ -88,13 +88,14 @@ def test_an_edit_that_git_was_told_not_to_report_is_an_edit(
     """The old version would keep the edit, and HEL would compare the new version with itself."""
     made = project(old=same("0"), new=same("1"))
     made.git("checkout", "-q", "--", ".")
-    made.write("notes.txt", "committed")
-    made.write("outside-the-sparse-checkout.txt", "committed")
+    for name in ("deleted.txt", "notes.txt", "outside-the-sparse-checkout.txt"):
+        made.write(name, "committed")
     made.commit()
     made.script("new", same("1"))
     made.write("notes.txt", "edited")
-    (made.root / "outside-the-sparse-checkout.txt").unlink()
-    made.git("update-index", "--assume-unchanged", "notes.txt")
+    for name in ("deleted.txt", "outside-the-sparse-checkout.txt"):
+        (made.root / name).unlink()
+    made.git("update-index", "--assume-unchanged", "deleted.txt", "notes.txt")
     made.git("update-index", "--skip-worktree", "script.json", "outside-the-sparse-checkout.txt")
     # With this setting git writes a part of every index into the user's repository.
     (tmp_path / "gitconfig").write_text("[core]\n\tsplitIndex = true\n")
@@ -103,8 +104,53 @@ def test_an_edit_that_git_was_told_not_to_report_is_an_edit(
 
     assert main(["check", "--yes"]) == 0
 
-    assert "Changed files (2): notes.txt, script.json\n" in capsys.readouterr().err
+    assert "Changed files (3): deleted.txt, notes.txt, script.json\n" in capsys.readouterr().err
     assert snapshot(made.root) == before
+
+
+def test_a_sparse_checkout(project, monkeypatch, capsys) -> None:
+    """A commit changed a file that the user does not have, so neither version gets it. To read
+    such an index git writes new objects, also in a check."""
+    made = project(old=same("0"), new=same("0"))
+    made.git("checkout", "-q", "--", ".")
+    names = ("agent.py", "hel.yaml", "script.json", "tasks.jsonl")
+    (made.root / "bot").mkdir()
+    made.git("mv", *names, "bot")
+    made.write("backend/server.py", "old")
+    made.commit()
+    made.write("backend/server.py", "new")
+    made.commit()
+    made.git("sparse-checkout", "set", "--cone", "--sparse-index", "bot")
+    monkeypatch.chdir(made.root / "bot")
+
+    assert main(["check", "--old", "HEAD~1"]) == 2
+    assert "No file changed" in capsys.readouterr().err
+
+    made.write("bot/script.json", "{}")
+    made.git("add", "-A")
+    objects = {path: path.read_bytes() for path in made.root.glob(".git/objects/*/*")}
+    assert main(["check", "--old", "HEAD~1"]) == 2
+    assert "Changed files (1): bot/script.json\n" in capsys.readouterr().err
+    assert {path: path.read_bytes() for path in made.root.glob(".git/objects/*/*")} == objects
+
+
+def test_old_files_get_the_line_ends_of_the_old_attributes(project, capsys) -> None:
+    agent = """
+import json, pathlib
+found = [path.read_bytes() for path in pathlib.Path().glob("*.md")]
+print(json.dumps({"output": "right" if found == [b"old\\n"] * 9 else "wrong"}))
+"""
+    made = project(old=same("1", tasks=1), new=same("1", tasks=1), agent=agent)
+    for version, ends in (("old", "lf"), ("new", "crlf")):
+        made.write(".gitattributes", f"*.md text eol={ends}\n")
+        for number in range(9):
+            made.write(f"{number}.md", f"{version}\n")
+        if version == "old":
+            made.commit()
+
+    assert main(["check", "--yes"]) == 3
+
+    assert "The old version: 1 of 1 runs correct" in capsys.readouterr().out
 
 
 def test_what_could_leak_or_mislead_is_left_out_and_listed(project, capsys) -> None:
