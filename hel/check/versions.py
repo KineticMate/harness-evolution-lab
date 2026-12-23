@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import os
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
@@ -88,7 +89,11 @@ def prepared_copies(folder: Path, task_file: str) -> Iterator[Versions]:
 
 
 def delete_tree(folder: Path) -> None:
-    """Delete as much as possible. A run can leave folders that forbid changes."""
+    """Delete as much as possible. A run can leave files and folders that forbid changes."""
+    if folder.is_symlink():
+        # A run put a link in place of its folder. What lies behind it belongs to the user.
+        folder.unlink()
+        return
     try:
         shutil.rmtree(folder)
     except OSError:
@@ -96,11 +101,19 @@ def delete_tree(folder: Path) -> None:
             return
         with suppress(OSError):
             os.chmod(folder, 0o700)
-            for parent, names, _ in os.walk(folder):
-                for path in (os.path.join(parent, name) for name in names):
-                    if not os.path.islink(path):
+            for parent, names, files in os.walk(folder):
+                for path in (os.path.join(parent, name) for name in names + files):
+                    _unlock(path)
+                    if os.path.isdir(path) and not os.path.islink(path):
                         os.chmod(path, 0o700)
         shutil.rmtree(folder, ignore_errors=True)
+
+
+def _unlock(path: str) -> None:
+    """Remove the lock that Finder sets on a file or folder. On macOS shutil copies it."""
+    if sys.platform == "darwin":
+        if os.lstat(path).st_flags & (stat.UF_IMMUTABLE | stat.UF_APPEND):
+            os.chflags(path, 0, follow_symlinks=False)
 
 
 def _prepare(root: Path, folder: Path, commit: str, home: Path, task_file: str) -> Versions:
@@ -114,6 +127,8 @@ def _prepare(root: Path, folder: Path, commit: str, home: Path, task_file: str) 
     for name in {task_file, task_file_of(old / prefix / SETTINGS_FILE) or task_file}:
         for copy in (old, new):
             left_out |= _remove_task_file(copy, root, prefix, name)
+    # The commit may not have the folder of the settings file, and the agent starts there.
+    (old / prefix).mkdir(parents=True, exist_ok=True)
     for copy in (old, new):
         _start_repository(copy)
     subject = _git(root, "-c", "log.showSignature=false", "show", "-s", "--format=%s", commit)
@@ -144,6 +159,7 @@ def _restore_commit(
     index = root / _git(root, "rev-parse", "--git-path", "index").rstrip("\n")
     if index.exists():
         shutil.copyfile(index, home / "index")
+    _show_every_edit(new, view)
     committed = _paths(_git(root, "ls-tree", "-r", "--full-tree", "--name-only", "-z", commit))
     changed = _paths(_git(new, "diff", "--name-only", "--no-renames", "-z", commit, variables=view))
     changed -= {path for path in changed if _is_under(path, left_out)}
@@ -159,9 +175,19 @@ def _restore_commit(
     return sorted(changed), sorted(untracked)
 
 
+def _show_every_edit(new: Path, view: dict[str, str]) -> None:
+    """Clear the flags with which a user tells git not to report edits, in the copied index only."""
+    listed = _git(new, "ls-files", "-v", "-z", variables=view)
+    flagged = [entry[2:] for entry in listed.split("\0") if entry and entry[0] not in "HM"]
+    # A sparse checkout flags the files that it leaves out. They are not deleted.
+    present = os.fsencode("\0".join(path for path in flagged if os.path.lexists(new / path)))
+    # In one call git would use only one of the two.
+    for flag in ("--no-assume-unchanged", "--no-skip-worktree") if present else ():
+        _git(new, "update-index", flag, "-z", "--stdin", stdin=present, variables=view)
+
+
 def _copy_project(root: Path, target: Path) -> set[str]:
-    listed = _git(root, "worktree", "list", "--porcelain").splitlines()
-    worktrees = {os.path.realpath(line[9:]) for line in listed if line.startswith("worktree ")}
+    worktrees = root / _git(root, "rev-parse", "--git-common-dir").rstrip("\n") / "worktrees"
     left_out: set[str] = set()
 
     def leave_out(folder: str, names: list[str]) -> list[str]:
@@ -171,7 +197,8 @@ def _copy_project(root: Path, target: Path) -> set[str]:
             is_folder = os.path.isdir(path)
             if (
                 name == ".git"
-                or (is_folder and (name in CACHES or name == RESULTS_FOLDER or path in worktrees))
+                or (is_folder and (name in CACHES or name == RESULTS_FOLDER))
+                or (is_folder and _is_worktree(path, worktrees))
                 # A socket or a pipe cannot be copied.
                 or not (is_folder or os.path.isfile(path) or os.path.islink(path))
             ):
@@ -180,7 +207,19 @@ def _copy_project(root: Path, target: Path) -> set[str]:
         return found
 
     shutil.copytree(root, target, symlinks=True, ignore=leave_out)
+    for folder, names, files in os.walk(target):
+        for name in ("", *names, *files):
+            _unlock(os.path.join(folder, name))
     return left_out
+
+
+def _is_worktree(path: str, worktrees: Path) -> bool:
+    """Ask the folder itself. The list of git has old paths, or the same path in other letters."""
+    try:
+        link = Path(path, ".git").read_text().removeprefix("gitdir: ").rstrip("\n")
+        return Path(path, link).parent.samefile(worktrees)
+    except (OSError, ValueError):
+        return False
 
 
 def _remove(copy: Path, path: Path) -> bool:
@@ -237,9 +276,16 @@ def _cache_folder(root: Path) -> Path:
 
 
 def _git(cwd: Path, *args: str, stdin: bytes = b"", variables: dict[str, str] | None = None) -> str:
-    # No helper process, no file next to the user's index, and no file listed as changed when
-    # only its times differ.
-    settings = ("core.fsmonitor=false", "core.splitIndex=false", "diff.autoRefreshIndex=true")
+    settings = (
+        # No program of the user: no hook, no monitor and no signing.
+        "core.hooksPath=/dev/null",
+        "core.fsmonitor=false",
+        "commit.gpgSign=false",
+        # No file next to the user's index.
+        "core.splitIndex=false",
+        # No file listed as changed when only its times differ.
+        "diff.autoRefreshIndex=true",
+    )
     command = ["git", *(part for setting in settings for part in ("-c", setting)), *args]
     env = environment() | {"GIT_OPTIONAL_LOCKS": "0"} | (variables or {})
     try:

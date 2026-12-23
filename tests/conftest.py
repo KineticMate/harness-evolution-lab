@@ -113,6 +113,8 @@ def project(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path / "cache"))
     monkeypatch.setenv("AGENT_LOG", str(tmp_path / "agent.log"))
     monkeypatch.setenv("PROJECT", str(tmp_path / "project"))
+    # The developer's own settings, such as signed commits, must not reach the test repository.
+    monkeypatch.setenv("GIT_CONFIG_GLOBAL", os.devnull)
 
     def make(old: dict[str, str], new: dict[str, str], **options):
         made = make_project(tmp_path / "project", old, new, **options)

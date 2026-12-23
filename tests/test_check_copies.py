@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import json
 import os
+import stat
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -33,6 +35,7 @@ seen = {
     "folder": str(here), "PWD": os.environ["PWD"], "files": files,
     "commits": git("rev-list", "--all", "--count").strip(), "remote": git("remote"),
     "status": git("status", "--porcelain"), "top": git("rev-parse", "--show-toplevel").strip(),
+    "own commit": git("-c", "user.name=a", "-c", "user.email=a", "commit", "--allow-empty", "-mx"),
 }
 with open(os.environ["AGENT_LOG"], "a") as log:
     log.write(json.dumps(seen) + "\\n")
@@ -80,6 +83,31 @@ def test_the_old_version_is_the_commit_and_the_new_one_the_current_files(project
     assert old["files"][".env"] == new["files"][".env"] == "ignored"
 
 
+def test_an_edit_that_git_was_told_not_to_report_is_an_edit(
+    project, tmp_path, monkeypatch, capsys
+) -> None:
+    """The old version would keep the edit, and HEL would compare the new version with itself."""
+    made = project(old=same("0"), new=same("1"))
+    made.git("checkout", "-q", "--", ".")
+    made.write("notes.txt", "committed")
+    made.write("outside-the-sparse-checkout.txt", "committed")
+    made.commit()
+    made.script("new", same("1"))
+    made.write("notes.txt", "edited")
+    (made.root / "outside-the-sparse-checkout.txt").unlink()
+    made.git("update-index", "--assume-unchanged", "notes.txt")
+    made.git("update-index", "--skip-worktree", "script.json", "outside-the-sparse-checkout.txt")
+    # With this setting git writes a part of every index into the user's repository.
+    (tmp_path / "gitconfig").write_text("[core]\n\tsplitIndex = true\n")
+    monkeypatch.setenv("GIT_CONFIG_GLOBAL", str(tmp_path / "gitconfig"))
+    before = snapshot(made.root)
+
+    assert main(["check", "--yes"]) == 0
+
+    assert "Changed files (2): notes.txt, script.json\n" in capsys.readouterr().err
+    assert snapshot(made.root) == before
+
+
 def test_what_could_leak_or_mislead_is_left_out_and_listed(project, capsys) -> None:
     made = project(old=same("1", tasks=1), new=same("1", tasks=1), agent=EXPLORER)
     # The commit names another task file, and the current one is a link to a third file.
@@ -92,7 +120,12 @@ def test_what_could_leak_or_mislead_is_left_out_and_listed(project, capsys) -> N
     made.write(".gitignore", ".env\n.claude\n__pycache__\n")
     made.write(".cache/committed", "cached")
     made.commit()
-    made.git("worktree", "add", "-q", str(made.root / ".claude" / "worktrees" / "other"))
+    # Git keeps the path of a worktree as it was typed, also when the folder has moved.
+    typed = made.root.with_name("PROJECT")
+    trees = Path(".claude", "worktrees")
+    made.git("worktree", "add", "-q", str((typed if typed.exists() else made.root) / trees / "a"))
+    made.git("worktree", "add", "-q", str(made.root / trees / "b"))
+    (made.root / trees / "b").rename(made.root / trees / "moved")
     made.write("hel.yaml", settings)
     made.script("new", same("1", tasks=1))
     for name in ("pkg/__pycache__/a.pyc", "__pycache__/b.pyc", ".cache/c", ".pytest_cache/d"):
@@ -106,8 +139,8 @@ def test_what_could_leak_or_mislead_is_left_out_and_listed(project, capsys) -> N
     listed = capsys.readouterr().err
     assert "committed" not in listed
     for name in (
-        ".git", "tasks.jsonl", "real.jsonl", "tests/earlier.jsonl", ".claude/worktrees/other",
-        "__pycache__ (2 folders)", ".cache", ".pytest_cache", "sub/.hel",
+        ".git", "tasks.jsonl", "real.jsonl", "tests/earlier.jsonl", ".claude/worktrees/a",
+        ".claude/worktrees/moved", "__pycache__ (2 folders)", ".cache", ".pytest_cache", "sub/.hel",
     ):  # fmt: skip
         assert name in listed
 
@@ -130,18 +163,22 @@ def test_a_folder_replaced_by_a_link_does_not_lose_files_behind_the_link(project
 
 
 def test_each_copy_is_a_repository_with_one_commit_and_nothing_of_the_user(
-    project, tmp_path, monkeypatch
+    project, tmp_path, monkeypatch, capsys
 ) -> None:
-    """The user signs commits, has global hooks and starts the check from a git hook."""
+    """The user signs commits, has global hooks and starts the check from a git hook. The agent
+    makes a commit of its own."""
     made = project(old=same("1", tasks=1), new=same("1", tasks=1), agent=EXPLORER)
     made.git("remote", "add", "origin", "https://example.invalid/agent.git")
     hooks = tmp_path / "hooks"
     hooks.mkdir()
-    (hooks / "pre-commit").write_text(f"#!/bin/sh\ntouch {tmp_path}/hook-ran\nexit 1\n")
-    (hooks / "pre-commit").chmod(0o755)
+    for name in ("pre-commit", "post-index-change", "reference-transaction", "fsmonitor"):
+        (hooks / name).write_text(f"#!/bin/sh\necho {name} >> {tmp_path}/hooks-ran\nexit 1\n")
+        (hooks / name).chmod(0o755)
     config = tmp_path / "gitconfig"
     config.write_text(
-        f"[core]\n\thooksPath = {hooks}\n[commit]\n\tgpgSign = true\n[gpg]\n\tprogram = false\n"
+        f"[core]\n\thooksPath = {hooks}\n\tfsmonitor = {hooks}/fsmonitor\n"
+        "[commit]\n\tgpgSign = true\n[gpg]\n\tprogram = false\n"
+        "[diff]\n\tautoRefreshIndex = false\n"
     )
     monkeypatch.setenv("GIT_CONFIG_GLOBAL", str(config))
     monkeypatch.setenv("GIT_DIR", str(made.root / ".git"))
@@ -151,7 +188,18 @@ def test_each_copy_is_a_repository_with_one_commit_and_nothing_of_the_user(
         assert run["top"] == run["folder"] == run["PWD"]
         assert run["top"].startswith(str(tmp_path / "cache" / "hel" / "check"))
         assert (run["commits"], run["remote"], run["status"]) == ("1", "", "")
-    assert not (tmp_path / "hook-ran").exists()
+        assert "] x" in run["own commit"]
+    assert not (tmp_path / "hooks-ran").exists()
+    # Without a refresh git lists every file, because the times of a copy are different.
+    assert "Changed files (1): script.json\n" in capsys.readouterr().err
+
+
+def test_a_check_started_by_a_git_command_with_its_own_settings(project, monkeypatch) -> None:
+    """Git passes the settings of `git -c` on, and they are stronger than those of a repository."""
+    project(old=same("1", tasks=1), new=same("1", tasks=1))
+    monkeypatch.setenv("GIT_CONFIG_PARAMETERS", "'commit.gpgSign'='true' 'gpg.program'='false'")
+
+    assert main(["check", "--yes"]) == 3
 
 
 def snapshot(folder: Path) -> dict[str, tuple]:
@@ -210,6 +258,29 @@ def test_the_agent_starts_in_the_folder_of_the_settings_file(project, monkeypatc
         assert set(run["files"]) == {"hel.yaml", "agent.py", "script.json"}
 
 
+@pytest.mark.parametrize("tasks_committed", [False, True])
+def test_settings_in_a_new_folder_do_not_break_the_old_version(
+    project, monkeypatch, capsys, tasks_committed
+) -> None:
+    """The commit has no such folder, and an agent that cannot start there would look worse."""
+    agent = 'print(\'{"output": "right"}\')'
+    made = project(old=same("1"), new=same("1"), agent=agent)
+    settings = (made.root / "hel.yaml").read_text().replace("agent.py", "../agent.py")
+    tasks = (made.root / "tasks.jsonl").read_text()
+    (made.root / "hel.yaml").unlink()
+    (made.root / "tasks.jsonl").unlink()
+    if tasks_committed:
+        made.write("evals/tasks.jsonl", tasks)
+    made.commit()
+    made.write("evals/tasks.jsonl", tasks)
+    made.write("evals/hel.yaml", settings)
+    monkeypatch.chdir(made.root / "evals")
+
+    assert main(["check", "--yes"]) == 3
+
+    assert "The old version: 8 of 8 runs correct" in capsys.readouterr().out
+
+
 def test_copies_are_private_and_gone_after_the_check(project, tmp_path) -> None:
     """The agent leaves a folder behind that cannot be deleted without a change of its mode."""
     agent = """
@@ -226,6 +297,61 @@ os.chmod("locked", 0o500)
 
     assert set(made.starts()) == {"40700 40700"}
     assert os.listdir(tmp_path / "cache" / "hel" / "check") == []
+
+
+@pytest.mark.skipif(sys.platform != "darwin", reason="only macOS has this lock")
+def test_files_locked_in_finder_do_not_keep_the_copies(project, tmp_path) -> None:
+    """One is untracked, so the old version must lose it. The agent locks another one itself."""
+    agent = (
+        "import os\nopen('own.txt', 'w').close()\nos.chflags('own.txt', 2)\nos.chflags('.', 2)\n"
+    )
+    made = project(old=same("1", tasks=1), new=same("1", tasks=1), agent=agent)
+    made.write("locked/file.txt", "untracked")
+    locked = (made.root / "locked" / "file.txt", made.root / "locked")
+    for path in locked:
+        os.chflags(path, stat.UF_IMMUTABLE)
+
+    try:
+        assert main(["check", "--yes"]) == 3
+        assert [path.stat().st_flags for path in locked] == [stat.UF_IMMUTABLE] * 2
+    finally:
+        for path in reversed(locked):
+            os.chflags(path, 0)
+
+    assert os.listdir(tmp_path / "cache" / "hel" / "check") == []
+
+
+def test_a_run_that_puts_a_link_in_place_of_its_folder(project, tmp_path) -> None:
+    """HEL deletes the link and does not touch the folder behind it."""
+    agent = """
+import os, pathlib
+here = pathlib.Path.cwd()
+here.rename(here.with_name("renamed-" + here.name))
+here.symlink_to(pathlib.Path(os.environ["PROJECT"]).with_name("shared"))
+"""
+    project(old=same("1", tasks=1), new=same("1", tasks=1), agent=agent)
+    shared = tmp_path / "shared"
+    (shared / "inside").mkdir(parents=True)
+    for folder in (shared, shared / "inside"):
+        folder.chmod(0o755)
+
+    assert main(["check", "--yes"]) == 3
+
+    assert [f.stat().st_mode & 0o777 for f in (shared, shared / "inside")] == [0o755, 0o755]
+    assert os.listdir(tmp_path / "cache" / "hel" / "check") == []
+
+
+def test_copies_that_cannot_be_deleted_are_named(project, tmp_path, capsys) -> None:
+    """The agent forbids changes in the folder that holds the copies of all checks."""
+    agent = "import os, pathlib\nos.chmod(pathlib.Path.cwd().parents[2], 0o500)\n"
+    project(old=same("1", tasks=1), new=same("1", tasks=1), agent=agent)
+
+    assert main(["check", "--yes"]) == 3
+
+    place = tmp_path / "cache" / "hel" / "check"
+    place.chmod(0o700)
+    (left,) = place.iterdir()
+    assert f"some copies are still in {left}" in capsys.readouterr().err
 
 
 def test_copies_go_to_the_home_folder_by_default(project, tmp_path, monkeypatch) -> None:
