@@ -195,6 +195,10 @@ class _Workers:
                     environment = self.environments[version]
                     environment.make_working_folder(place, self._copy)
                     outcome = self._run(environment, place, task)
+                    outcome = outcome._replace(
+                        error=outcome.error and environment.as_original(outcome.error, place),
+                        stderr=environment.as_original(outcome.stderr, place),
+                    )
                 finally:
                     delete_tree(place.parent)
                 passed = outcome.status == "answered" and _equal(outcome.output, task.expected)

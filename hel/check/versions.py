@@ -131,7 +131,7 @@ def _prepare(root: Path, folder: Path, commit: str, home: Path, task_file: str) 
     # The commit may not have the folder of the settings file, and the agent starts there.
     (old / prefix).mkdir(parents=True, exist_ok=True)
     for copy in (old, new):
-        _keep_links_to_the_outside(copy, root)
+        _repair_links(copy, root)
         _start_repository(copy)
     subject = _git(root, "-c", "log.showSignature=false", "show", "-s", "--format=%s", commit)
     return Versions(
@@ -255,15 +255,26 @@ def _remove_task_file(copy: Path, root: Path, prefix: str, name: str) -> set[str
     return {str(target) for target in inside if _remove(copy, target)}
 
 
-def _keep_links_to_the_outside(copy: Path, root: Path) -> None:
-    """From a copy a link such as `../data` would lead into a folder of HEL."""
+def _repair_links(copy: Path, root: Path) -> None:
     for folder, names, files in os.walk(copy):
         for path in (Path(folder, name) for name in (*names, *files)):
-            if path.is_symlink():
-                target = os.path.normpath(path.parent.relative_to(copy) / os.readlink(path))
-                if PurePath(target).parts[0] == "..":
-                    path.unlink()
-                    path.symlink_to(os.path.normpath(root / target))
+            if not path.is_symlink():
+                continue
+            place = path.parent.relative_to(copy)
+            target = os.path.normpath(place / os.readlink(path))
+            if PurePath(target).parts[:1] == ("..",):
+                # From a copy a link such as `../data` would lead into a folder of HEL.
+                target = os.path.normpath(root / target)
+                path.unlink()
+                path.symlink_to(target)
+            if (
+                "site-packages" in place.parts
+                and os.path.isfile(target)
+                and not Path(target).resolve().is_relative_to(root)
+            ):
+                # uv can link installed files to its cache. All runs and projects would share them.
+                path.unlink()
+                shutil.copy2(target, path)
 
 
 def _start_repository(copy: Path) -> None:

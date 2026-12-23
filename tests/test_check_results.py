@@ -165,6 +165,31 @@ sys.exit(1)
         assert secret not in stderr
 
 
+def test_a_secret_that_holds_the_path_of_the_project(project, monkeypatch, capsys) -> None:
+    """The agent gets it with the path of its working folder, and prints that."""
+    agent = """
+import json, os, pathlib, sys
+said = " ".join([os.getcwd(), pathlib.Path(".env").read_text(), os.environ["REPORT_DSN"]])
+print(json.dumps({"error": said}))
+sys.exit(said)
+"""
+    made = project(old=same("1"), new=same("1"), agent=agent)
+    (made.root.parent / "link").symlink_to(made.root)
+    monkeypatch.setenv("PWD", str(made.root.parent / "link"))
+    for name, root in (("FILE", made.root), ("TYPED", made.root.parent / "link")):
+        with (made.root / ".env").open("a") as file:
+            file.write(f"{name}_DSN=password={name.lower()}-hunter2 cert={root}/ca.pem\n")
+    monkeypatch.setenv("REPORT_DSN", f"password=shell-hunter2 cert={made.root}/ca.pem")
+
+    main(["check", "--yes", "--json"])
+
+    result = json.loads(capsys.readouterr().out)
+    for text in (result["reason"], Path(result["results"]).read_text()):
+        assert "hunter2" not in text
+        assert "[FILE_DSN]" in text and "[TYPED_DSN]" in text and "[REPORT_DSN]" in text
+        assert f"exit code 1: {made.root} FILE_DSN=" in text
+
+
 def test_the_end_of_a_long_secret_is_not_saved(project, monkeypatch) -> None:
     """HEL reads only the end of a long error output, and it can begin inside a secret."""
     agent = """

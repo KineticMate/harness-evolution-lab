@@ -17,7 +17,12 @@ from contextlib import closing, contextmanager, suppress
 from pathlib import Path
 from typing import Any
 
-from hel.check.environment import SYSTEM_LIMITS, CopyEnvironment, check_own_files
+from hel.check.environment import (
+    SYSTEM_LIMITS,
+    CopyEnvironment,
+    check_own_files,
+    folder_names,
+)
 from hel.check.judge import (
     START_TASKS,
     Judgement,
@@ -113,7 +118,8 @@ def _check(report: dict[str, Any], *, yes: bool, approve: str) -> dict[str, Any]
         _say(_plan_text(report, settings, len(tasks), versions, environments["new"]))
         if not yes:
             _ask(approve)
-        store = Store(folder, (versions.old, versions.new))
+        as_original = environments["new"].repair_to(versions.root)
+        store = Store(folder, (versions.old, versions.new), as_original)
         try:
             report["own_files"] = check_own_files(environments, settings.agent, versions.home)
         except CheckError as exc:
@@ -202,6 +208,7 @@ def _add_plan(
         "left_out": versions.left_out,
         "files_with_original_path": sorted(others),
         "environment": environments["new"].virtual,
+        "runs_share_packages": environments["new"].shares_packages,
         "groups": count_groups(tasks),
         "runs_planned": 2 * settings.runs * len(tasks),
         "runs_finished": 0,
@@ -219,14 +226,15 @@ def _plan_text(
     environment: CopyEnvironment,
 ) -> str:
     if not environment.shares_packages:
-        packages = f"{environment.virtual}, for each run its own copy"
+        packages = f"{folder_names([str(environment.virtual)])}, for each run its own copy"
     else:
         packages = (
             "none in the project"
             if environment.virtual is None
             else f"{environment.virtual}, a link to a folder outside the project"
         ) + (
-            ". All runs share the installed packages: what one run writes there, the next one sees."
+            ". All runs share the Python packages installed outside it: what one run writes there, "
+            "the next one sees."
         )
     at_a_time = "1 task" if settings.parallel == 1 else f"{settings.parallel} tasks"
     return "\n".join(
@@ -238,7 +246,7 @@ def _plan_text(
             _names("Untracked files", versions.untracked),
             _names("Left out of both copies", versions.left_out),
             f"Both versions start with: {settings.agent}",
-            f"Virtual environment: {packages}",
+            f"Python virtual environment: {packages}",
             f"Runs: {tasks} tasks x {settings.runs} runs x 2 versions = {report['runs_planned']}, "
             f"at most {at_a_time} at a time (`parallel` in hel.yaml), each run at most "
             f"{settings.timeout_s:g} s",
@@ -257,17 +265,17 @@ def _own_files_text(own_files: dict[str, Any]) -> str:
     lines = []
     for version in ("old", "new"):
         if python := own_files.get(version):
-            folders = ", ".join(python["pythonpath"])
+            folders = folder_names(python["pythonpath"])
             lines.append(
                 f"The {version} version starts with Python {python['version']}, {python['python']}"
-                + (f", and with PYTHONPATH set to its own {folders}" if folders else "")
+                + (f", and with PYTHONPATH set to its own copy of {folders}" if folders else "")
             )
     return "\n".join([*lines, _verified_text(own_files)])
 
 
 def _verified_text(own_files: dict[str, Any]) -> str:
     if own_files["verified"]:
-        return "Each version loads its own files."
+        return " ".join(filter(None, ["Each version loads its own files.", own_files["note"]]))
     return f"That each version runs its own files is not verified: {own_files['reason']}."
 
 
@@ -345,6 +353,8 @@ def _result_text(report: dict[str, Any]) -> str:
     lines = [report["verdict"], report["reason"]]
     if not report["own_files"]["verified"]:
         lines.insert(1, _verified_text(report["own_files"]))
+    elif report["own_files"]["note"]:
+        lines.append(_verified_text(report["own_files"]))
     if report["interval"]:
         low, high = report["interval"]
         lines.append(

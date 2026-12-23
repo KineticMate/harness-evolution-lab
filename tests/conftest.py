@@ -115,8 +115,8 @@ def project(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     # The developer's own settings, such as signed commits, must not reach the test repository.
     monkeypatch.setenv("GIT_CONFIG_GLOBAL", os.devnull)
 
-    def make(old: dict[str, str], new: dict[str, str], **options):
-        made = make_project(tmp_path / "project", old, new, **options)
+    def make(old: dict[str, str], new: dict[str, str], *, folder: str = "project", **options):
+        made = make_project(tmp_path / folder, old, new, **options)
         monkeypatch.chdir(made.root)
         return made
 

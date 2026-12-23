@@ -6,7 +6,7 @@ import json
 import os
 import re
 import time
-from collections.abc import Iterable, Iterator
+from collections.abc import Callable, Iterable, Iterator
 from dataclasses import asdict, replace
 from pathlib import Path
 from urllib.parse import quote
@@ -39,7 +39,9 @@ ENV_LINE = re.compile(
 class Store:
     """The saved runs of one check: one JSON object per line, in the order they finished in."""
 
-    def __init__(self, folder: Path, copies: Iterable[Path]) -> None:
+    def __init__(
+        self, folder: Path, copies: Iterable[Path], as_original: Callable[[str], str]
+    ) -> None:
         home = folder / RESULTS_FOLDER
         if home.is_symlink():
             raise CheckError(
@@ -50,7 +52,7 @@ class Store:
         # Keeps the folder out of git without a change to the user's own ignore file.
         (home / ".gitignore").write_text("*\n")
         self.path = home / f"{time.strftime('%Y%m%d-%H%M%S')}-{uuid4().hex[:6]}.jsonl"
-        self._secrets = _secret_values(copies)
+        self._secrets = _secret_values(copies, as_original)
 
     def save(self, record: RunRecord) -> RunRecord:
         """Return the record as it was saved, for everything that HEL shows."""
@@ -69,8 +71,11 @@ class Store:
         return SECRET_SHAPE.sub("[secret]", text)
 
 
-def _secret_values(copies: Iterable[Path]) -> list[tuple[str, str]]:
-    """Values of secret variables with their names, the longest first."""
+def _secret_values(
+    copies: Iterable[Path], as_original: Callable[[str], str]
+) -> list[tuple[str, str]]:
+    """Values of secret variables with their names, the longest first. If a value holds the path of
+    the project, a run prints it with the spelling that ``as_original`` gives."""
     named = [pair for pair in os.environ.items() if SECRET_NAME.search(pair[0])]
     for path in (path for copy in copies for path in _env_files(copy)):
         text = path.read_text(encoding="utf-8-sig", errors="replace")
@@ -80,7 +85,7 @@ def _secret_values(copies: Iterable[Path]) -> list[tuple[str, str]]:
     secrets = {
         form: name
         for name, value in named
-        for form in _forms(value)
+        for form in (*_forms(value), *_forms(as_original(value)))
         if len(form) >= (4 if SECRET_NAME.search(name) else 8)
     }
     return sorted(secrets.items(), key=lambda pair: -len(pair[0]))
