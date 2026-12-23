@@ -130,12 +130,16 @@ def test_a_command_that_does_not_exist_is_named(project, capsys) -> None:
 
 
 def test_a_file_left_by_one_run_is_not_visible_to_the_next(project, capsys) -> None:
-    """In a shared folder every run after the first would find the file and look correct. The
-    folders of finished runs are gone too, because each one is a full copy of the project."""
+    """In a shared folder every run after the first would find a file and look correct. The
+    folder above, which a link of the project can lead to, is not shared either. The folders of
+    finished runs are gone, because each one is a full copy of the project."""
     agent = """
 import json, pathlib
-found = pathlib.Path("memory.txt").exists() or len(list(pathlib.Path.cwd().parent.iterdir())) > 1
-pathlib.Path("memory.txt").write_text("x")
+files = [pathlib.Path("memory.txt"), pathlib.Path("../memory.txt")]
+runs = list(pathlib.Path.cwd().parents[1].iterdir())
+found = len(runs) > 1 or any(file.exists() for file in files)
+for file in files:
+    file.write_text("x")
 print(json.dumps({"output": "right" if found else "wrong"}))
 """
     made = project(old=same("11", tasks=1), new=same("11", tasks=1), agent=agent)

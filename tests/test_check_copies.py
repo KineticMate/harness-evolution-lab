@@ -285,7 +285,7 @@ def test_copies_are_private_and_gone_after_the_check(project, tmp_path) -> None:
     """The agent leaves a folder behind that cannot be deleted without a change of its mode."""
     agent = """
 import os, pathlib
-home = pathlib.Path.cwd().parents[1]
+home = pathlib.Path.cwd().parents[2]
 with open(os.environ["AGENT_LOG"], "a") as log:
     log.write(f"{home.stat().st_mode:o} {home.parent.stat().st_mode:o}\\n")
 os.makedirs("locked/inside")
@@ -330,7 +330,7 @@ def test_a_run_that_puts_a_link_in_place_of_its_folder(project, tmp_path) -> Non
     """HEL deletes the link and does not touch the folder behind it."""
     agent = """
 import os, pathlib
-here = pathlib.Path.cwd()
+here = pathlib.Path.cwd().parent
 here.rename(here.with_name("renamed-" + here.name))
 here.symlink_to(pathlib.Path(os.environ["PROJECT"]).with_name("shared"))
 print('{"output": "right"}')
@@ -351,7 +351,7 @@ def test_copies_that_cannot_be_deleted_are_named(project, tmp_path, capsys) -> N
     """The agent forbids changes in the folder that holds the copies of all checks."""
     agent = """
 import os, pathlib
-os.chmod(pathlib.Path.cwd().parents[2], 0o500)
+os.chmod(pathlib.Path.cwd().parents[3], 0o500)
 print('{"output": "right"}')
 """
     project(old=same("1", tasks=1), new=same("1", tasks=1), agent=agent)

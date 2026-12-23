@@ -30,6 +30,7 @@ def test_an_old_version_that_reports_its_own_start_error_is_not_better(project, 
         ("t", "no end within 1 s"),
         ("n", "no valid answer"),
         ("e", "the agent gave up"),
+        ("x", "exit code 1: the agent gave up\nthe agent crashed\n"),
     ],
 )
 def test_a_new_version_without_a_valid_answer_ends_the_check(project, capsys, step, error) -> None:

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import _thread
+import errno
 import json
 import os
 import random
@@ -20,7 +21,7 @@ from pathlib import Path
 from queue import SimpleQueue
 from typing import Any, Literal, NamedTuple
 
-from hel.check.settings import JSON, CheckError, Settings, Task
+from hel.check.settings import JSON, Settings, Task
 from hel.check.versions import Versions, delete_tree, environment
 
 Status = Literal[
@@ -30,6 +31,8 @@ Status = Literal[
 ORDER_SEED = 1729
 SERVICE_FAILURE = 75  # the exit code
 STDERR_READ = 65536
+# No more processes, open files or memory. That says nothing about the agent.
+SYSTEM_LIMITS = (errno.EAGAIN, errno.EMFILE, errno.ENFILE, errno.ENOMEM)
 
 # After a carriage return, as progress messages use it, a terminal starts the line again.
 _OBJECT_START = re.compile(r"(?:^|(?<=\r))[ \t]*(?=\{)", re.MULTILINE)
@@ -183,13 +186,15 @@ class _Workers:
         for attempt in (0, 1):
             service_failed = False
             for position, version in enumerate(pair.order):
-                place = self.versions.home / "runs" / str(4 * pair.number + 2 * attempt + position)
+                number = 4 * pair.number + 2 * attempt + position
+                # One level deeper, because all runs would share the folder that `..` leads to.
+                place = self.versions.home / "runs" / str(number) / "project"
                 try:
                     source = getattr(self.versions, version)
                     shutil.copytree(source, place, symlinks=True, copy_function=self._copy)
                     outcome = self._run(place / self.versions.folder, task)
                 finally:
-                    delete_tree(place)
+                    delete_tree(place.parent)
                 passed = outcome.status == "answered" and _equal(outcome.output, task.expected)
                 record = RunRecord(
                     task.id, pair.repeat, attempt, version, passed=passed, **outcome._asdict()
@@ -225,11 +230,8 @@ class _Workers:
                     )
                     self.groups.add(process.pid)
             except OSError as exc:
-                if exc.filename is None:
-                    # Not the command, but a limit of the system on processes or open files.
-                    raise CheckError(
-                        f"A run could not start: {exc.strerror}. A lower `parallel` can help."
-                    ) from None
+                if exc.errno in SYSTEM_LIMITS:
+                    raise
                 return _Outcome("crash", error=f"the command did not start: {exc}")
             timed_out = False
             with process:
@@ -253,16 +255,18 @@ class _Workers:
                 end = end.partition("\n")[2]
         if timed_out:
             return _Outcome("timeout", error=f"no end within {self.timeout_s:g} s", stderr=end)
+        error = answer and answer.get("error")
+        text = error if isinstance(error, str) else json.dumps(error)
+        said = "" if error is None else f": {text}"
         if process.returncode == SERVICE_FAILURE:
-            reason = f"exit code {SERVICE_FAILURE}, a service failure"
+            reason = f"exit code {SERVICE_FAILURE}, a service failure{said}"
             return _Outcome("service_failure", error=reason, stderr=end)
         if process.returncode != 0:
-            return _Outcome("crash", error=f"exit code {process.returncode}", stderr=end)
+            return _Outcome("crash", error=f"exit code {process.returncode}{said}", stderr=end)
         if answer is None:
             reason = 'no valid answer: no JSON object with "output" or "error" on a line of its own'
             return _Outcome("no_valid_answer", error=reason, stderr=end)
-        if (error := answer.get("error")) is not None:
-            text = error if isinstance(error, str) else json.dumps(error)
+        if error is not None:
             return _Outcome("reported_error", error=text, stderr=end)
         return _Outcome("answered", answer["output"])
 

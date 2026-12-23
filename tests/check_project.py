@@ -28,8 +28,10 @@ if step == "s":
     sys.exit(75)
 if step == "t":
     time.sleep(60)
-if step == "e":
+if step in "ex":
     print(json.dumps({"error": "the agent gave up"}))
+    if step == "x":
+        sys.exit("the agent crashed")
 elif step != "n":
     print(json.dumps({"output": "right" if step == "1" else "wrong"}))
 """

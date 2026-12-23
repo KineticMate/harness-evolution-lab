@@ -38,7 +38,7 @@ INSTALLED = (".git", "node_modules", "site-packages")
 
 
 class Store:
-    """The saved runs of one check: one JSON object per line, in the order of the runs."""
+    """The saved runs of one check: one JSON object per line, in the order they finished in."""
 
     def __init__(self, folder: Path, copies: Iterable[Path]) -> None:
         home = folder / RESULTS_FOLDER

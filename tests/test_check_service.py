@@ -131,6 +131,29 @@ def test_an_unavailable_service_is_not_called_a_version_that_does_not_start(
     assert len(made.starts()) == 16
 
 
+@pytest.mark.parametrize(
+    ("printed", "shown"),
+    [
+        ({"output": "right"}, ""),
+        ({"error": "0 of 100 requests left"}, ": 0 of 100 requests left"),
+        ({"error": {"status": 429}}, ': {"status": 429}'),
+    ],
+)
+def test_exit_code_75_is_a_service_failure_whatever_the_agent_printed(
+    project, capsys, printed, shown
+) -> None:
+    agent = f"import json, sys\nprint(json.dumps({printed}))\nsys.exit(75)\n"
+    project(old=same("1"), new=same("1"), agent=agent)
+
+    assert main(["check", "--yes", "--json"]) == 2
+
+    result = json.loads(capsys.readouterr().out)
+    assert "A service that the old version needs is unavailable" in result["reason"]
+    error = f"Its last error: exit code 75, a service failure{shown}\n"
+    assert result["reason"].count(error.rstrip()) == 2
+    assert [result[version]["service_failures"] for version in ("old", "new")] == [8, 8]
+
+
 def test_a_service_that_comes_back_does_not_stop_the_check(project) -> None:
     made = project(old=same("01"), new=same("s1"), runs=1)
 

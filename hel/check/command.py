@@ -25,7 +25,7 @@ from hel.check.judge import (
     start_problem,
     too_few_tasks,
 )
-from hel.check.runner import RunRecord, plan_pairs, run_pairs
+from hel.check.runner import SYSTEM_LIMITS, RunRecord, plan_pairs, run_pairs
 from hel.check.settings import CheckError, Settings, Task, load_settings, load_tasks
 from hel.check.store import Store
 from hel.check.versions import Versions, prepared_copies
@@ -74,8 +74,15 @@ def _check_and_print(report: dict[str, Any], *, yes: bool, as_json: bool) -> Non
             report["reason"] = f"Stopped after {_runs_finished(report)}. Cost: unknown."
     except Exception as exc:
         # Python would end with 1, and here 1 means WORSE.
-        traceback.print_exc()
         report["reason"] = f"Unexpected error inside HEL: {type(exc).__name__}: {exc}"
+        # An error from the copy of a folder has the numbers in its text only.
+        limits = [os.strerror(n) for n in SYSTEM_LIMITS if f"[Errno {n}]" in str(exc)]
+        if limits:
+            report["reason"] = (
+                f"The system reached a limit: {limits[0]}. A lower `parallel` in hel.yaml can help."
+            )
+        else:
+            traceback.print_exc()
     else:
         # In one step at the end. A stopped check has no verdict and shows no scores.
         report |= result
@@ -190,7 +197,8 @@ def _plan_text(report: dict[str, Any], settings: Settings, tasks: int, versions:
             _names("Left out of both copies", versions.left_out),
             f"Both versions start with: {settings.agent}",
             f"Runs: {tasks} tasks x {settings.runs} runs x 2 versions = {report['runs_planned']}, "
-            f"at most {at_a_time} at a time, each run at most {settings.timeout_s:g} s",
+            f"at most {at_a_time} at a time (`parallel` in hel.yaml), each run at most "
+            f"{settings.timeout_s:g} s",
             "If a run ends with exit code 75, a service it needs was unavailable. HEL then repeats "
             "it once, together with the same run of the other version.",
             "Cost: unknown",

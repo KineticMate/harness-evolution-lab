@@ -4,7 +4,10 @@ from __future__ import annotations
 
 import errno
 import json
+import os
+import shutil
 import subprocess
+import tempfile
 from pathlib import Path
 
 import pytest
@@ -27,7 +30,7 @@ pathlib.Path(question).touch()
 (met / question).touch()
 while len(list(met.iterdir())) < {limit}:
     time.sleep(0.01)
-crowded = len(list(pathlib.Path.cwd().parent.iterdir())) > {limit}
+crowded = len(list(pathlib.Path.cwd().parents[1].iterdir())) > {limit}
 print(json.dumps({{"output": [path.name for path in pathlib.Path().glob("q*")] + [crowded]}}))
 """
     (tmp_path / "met").mkdir()
@@ -128,24 +131,35 @@ if done.exists():
     assert results[0] == results[1]
 
 
-def test_a_run_that_the_system_refuses_to_start_is_not_a_crash(
-    project, monkeypatch, capsys
+@pytest.mark.parametrize(
+    ("module", "function", "number"),
+    [
+        (subprocess, "Popen", errno.EAGAIN),
+        (shutil, "copy2", errno.EMFILE),
+        (tempfile, "TemporaryFile", errno.EMFILE),
+    ],
+)
+def test_a_limit_of_the_system_does_not_count_against_the_agent(
+    project, monkeypatch, capsys, module, function, number
 ) -> None:
-    """With many tasks at a time a check can reach the limit of processes or open files."""
-    start = subprocess.Popen
+    """With many tasks at a time a check can reach the limit of processes or of open files."""
+    original = getattr(module, function)
     runs = []
 
     def limited(*args, **options):
-        if options.get("start_new_session"):
+        # HEL also starts git, but only the agent gets a session of its own.
+        if module is not subprocess or options.get("start_new_session"):
             runs.append(args)
-            if len(runs) > 8:
-                raise BlockingIOError(errno.EAGAIN, "Resource temporarily unavailable")
-        return start(*args, **options)
+            if len(runs) > 40:
+                raise OSError(number, os.strerror(number))
+        return original(*args, **options)
 
-    project(old=same("1"), new=same("1"))
-    monkeypatch.setattr(subprocess, "Popen", limited)
+    project(old=same("111"), new=same("111"))
+    monkeypatch.setattr(module, function, limited)
 
     assert main(["check", "--yes"]) == 2
 
     message = capsys.readouterr().err
-    assert "Resource temporarily unavailable. A lower `parallel` can help." in message
+    assert f"No verdict. The system reached a limit: {os.strerror(number)}. " in message
+    assert "A lower `parallel` in hel.yaml can help." in message
+    assert "Traceback" not in message
