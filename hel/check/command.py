@@ -10,6 +10,7 @@ import io
 import json
 import os
 import re
+import shlex
 import signal
 import sys
 import traceback
@@ -36,7 +37,7 @@ from hel.check.judge import (
 from hel.check.runner import RunRecord, plan_pairs, run_pairs
 from hel.check.settings import CheckError, Settings, Task, load_settings, load_tasks
 from hel.check.store import Store
-from hel.check.versions import Versions, prepared_copies
+from hel.check.versions import NAMES_SHOWN, Versions, list_names, prepared_copies, shown_name
 
 EXIT_CODES = {"BETTER": 0, "WORSE": 1, "NOT ENOUGH EVIDENCE": 3, None: 2}
 FAILURES = {
@@ -47,16 +48,15 @@ FAILURES = {
 }
 SCRIPTS = {"scorer": "scorer", "reset": "reset command"}  # the setting and its name for the user
 PREVIEW = "This is an unreleased preview of hel check. Some protections are still missing."
-NAMES_SHOWN = 10
 RULES_IN_FIRST_LINE = 3
 NAME_LENGTH = 100
 CONTROL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f-\x9f]")  # all but the end of a line and the tab
 
 
-def check(*, yes: bool, as_json: bool) -> int:
+def check(*, yes: bool, as_json: bool, old: str | None = None) -> int:
     report: dict[str, Any] = {"verdict": None, "reason": "", "preview": PREVIEW}
     try:
-        _check_and_print(report, yes=yes, as_json=as_json)
+        _check_and_print(report, yes=yes, as_json=as_json, old=old)
     except OSError as exc:
         # The disk is full, or the reader of a pipe is gone. Python writes what is left once more
         # at its end, and another failure there would change the exit code.
@@ -71,11 +71,12 @@ def check(*, yes: bool, as_json: bool) -> int:
     return EXIT_CODES[report["verdict"]]
 
 
-def _check_and_print(report: dict[str, Any], *, yes: bool, as_json: bool) -> None:
+def _check_and_print(report: dict[str, Any], *, yes: bool, as_json: bool, old: str | None) -> None:
     text = ""
     try:
-        approve = "hel check --yes --json" if as_json else "hel check --yes"
-        result = _check(report, yes=yes, approve=approve)
+        words = ["hel", "check", *(["--old", old] if old else []), "--yes"]
+        approve = shlex.join(words + ["--json"] * as_json)
+        result = _check(report, yes=yes, approve=approve, old=old)
         if not as_json:
             text = _result_text(report | result)
     except CheckError as exc:
@@ -111,30 +112,32 @@ def _check_and_print(report: dict[str, Any], *, yes: bool, as_json: bool) -> Non
         print(text, flush=True)
 
 
-def _check(report: dict[str, Any], *, yes: bool, approve: str) -> dict[str, Any]:
+def _check(report: dict[str, Any], *, yes: bool, approve: str, old: str | None) -> dict[str, Any]:
     if sys.platform == "win32":
         raise CheckError("hel check needs macOS or Linux. On Windows, run it inside WSL.")
     folder = Path.cwd()
     settings = load_settings(folder)
     tasks = load_tasks(folder / settings.tasks, settings.scorer)
-    with _stop_signals(), prepared_copies(folder, settings.tasks) as versions:
+    with _stop_signals(), prepared_copies(folder, settings, old) as versions:
         environments = {
-            version: CopyEnvironment(f"{version} version", versions.root, copy, versions.folder)
-            for version, copy in (("old", versions.old), ("new", versions.new))
+            name: CopyEnvironment(
+                f"{name} version", version.agent, versions.root, version.copy, version.folder
+            )
+            for name, version in (("old", versions.old), ("new", versions.new))
         }
         _add_plan(report, settings, tasks, versions, environments)
         _say(_plan_text(report, settings, len(tasks), versions, environments["new"]))
         if not yes:
             _ask(approve)
         as_original = environments["new"].repair_to(versions.root)
-        store = Store(folder, (versions.old, versions.new), as_original)
+        store = Store(folder, (versions.old.copy, versions.new.copy), as_original)
         records: list[RunRecord] = []
-        own_files = check_own_files(environments, settings.agent, versions.home, store.clean)
+        own_files = check_own_files(environments, versions.home, store.clean)
         for name, user in SCRIPTS.items():
             if script := getattr(settings, name):
-                environments[name] = environments["new"].for_script(user)
+                environments[name] = environments["new"].for_script(user, script)
                 only = {name: environments[name]}
-                found = check_own_files(only, script, versions.home, store.clean)
+                found = check_own_files(only, versions.home, store.clean)
                 own_files[name] = {key: found[key] for key in ("verified", "reason")}
         report["own_files"] = own_files
         _say(_own_files_text(own_files))
@@ -200,7 +203,8 @@ def _add_plan(
     environments: dict[str, CopyEnvironment],
 ) -> None:
     warnings = [
-        "Your agent's tools are real. Each run can send messages, change data and cost money."
+        "Your agent's tools are real. Each run can send messages, change data and cost money.",
+        *versions.warnings,
     ]
     if missing := too_few_tasks(tasks):
         warnings.append(f"The verdict can only be NOT ENOUGH EVIDENCE. {missing}")
@@ -210,18 +214,18 @@ def _add_plan(
             "erase each other's state. `parallel: 1` avoids this."
         )
     others = {name for version in environments.values() for name in version.others}
-    task_file = os.path.normpath(os.path.join(versions.folder, settings.tasks))
+    task_file = os.path.normpath(os.path.join(versions.new.folder, settings.tasks))
     if environments["new"].holds_path(versions.root / task_file):
         others.add(task_file)
     if others:
-        named = _names("Files with a full path into your project folder", sorted(others))
+        named = list_names("Files with a full path into your project folder", sorted(others))
         warnings.append(
             f"{named}. HEL leaves them as they are, so both versions can use what lies there and "
             "not their own copy."
         )
     report |= {
-        "old": {"commit": versions.commit, "service_failures": 0},
-        "new": {"service_failures": 0},
+        "old": {"agent": versions.old.agent, **versions.source, "service_failures": 0},
+        "new": {"agent": versions.new.agent, "service_failures": 0},
         "scorer": settings.scorer,
         "reset": settings.reset,
         "changed_files": versions.changed,
@@ -270,12 +274,12 @@ def _plan_text(
     return "\n".join(
         [
             PREVIEW,
-            f'Old version: {versions.commit[:7]} "{versions.subject}"',
+            f"Old version: {versions.source_text}",
             "New version: the current files",
-            _names("Changed files", versions.changed),
-            _names("Untracked files", versions.untracked),
-            _names("Left out of both copies", versions.left_out),
-            f"Both versions start with: {settings.agent}",
+            list_names("Changed files", versions.changed),
+            list_names("Untracked files", versions.untracked),
+            list_names("Left out of both copies", versions.left_out),
+            *_starts(versions),
             *scripts,
             f"Python virtual environment: {packages}",
             f"Runs: {tasks} tasks x {settings.runs} runs x 2 versions = {report['runs_planned']}, "
@@ -290,6 +294,16 @@ def _plan_text(
             "The agent will not find the project's git history.",
         ]
     )
+
+
+def _starts(versions: Versions) -> list[str]:
+    old, new = versions.old, versions.new
+    if old.agent == new.agent:
+        return [f"Both versions start with: {new.agent}"]
+    return [
+        f"The old version starts with: {old.agent}",
+        f"The new version starts with: {new.agent}",
+    ]
 
 
 def _own_files_text(own_files: dict[str, Any]) -> str:
@@ -331,17 +345,6 @@ def _count(report: dict[str, Any], record: RunRecord, repeated: set[tuple[str, i
 def _runs_finished(report: dict[str, Any]) -> str:
     total = report["runs_planned"] + report["runs_repeated"]
     return f"{report['runs_finished']} of {total} runs"
-
-
-def _names(title: str, names: list[str]) -> str:
-    shown = map(_shown, names[:NAMES_SHOWN])
-    more = f" and {len(names) - NAMES_SHOWN} more" if len(names) > NAMES_SHOWN else ""
-    return f"{title} ({len(names)}): {', '.join(shown) or 'none'}{more}"
-
-
-def _shown(name: str) -> str:
-    """An odd name must not break the output or pass for a line of it."""
-    return name if name.isprintable() else repr(name)
 
 
 def _result(
@@ -424,7 +427,7 @@ def _result_text(report: dict[str, Any]) -> str:
             if task["change"] == change
         ]
         if names:
-            lines.append(f"  {_names(change, names)}")
+            lines.append(f"  {list_names(change, names)}")
     if rules:
         text = _rules_text(rules, report["pairs"])
         lines.append(f"Critical rules broken ({len(rules)}): {text}")
@@ -455,7 +458,7 @@ def _result_text(report: dict[str, Any]) -> str:
 
 def _rules_text(rules: list[dict[str, Any]], runs: int, limit: int = NAMES_SHOWN) -> str:
     shown = [
-        f"rule {_shown(rule['name'][:NAME_LENGTH])}: {rule['new']} of {runs} runs, "
+        f"rule {shown_name(rule['name'][:NAME_LENGTH])}: {rule['new']} of {runs} runs, "
         f"before {rule['old']} of {runs}"
         for rule in rules[:limit]
     ]

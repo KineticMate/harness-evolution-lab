@@ -157,6 +157,8 @@ print(json.dumps({"output": [place.replace(here, "<here>") for place in places]}
     command = f"python agent.py --data='{root}/data' -c'{root}/data'"
     made.write("hel.yaml", f"agent: {command}\ntasks: tasks.jsonl\n")
     made.write(".gitignore", ".venv\n.env\nsub\n")
+    made.commit()
+    made.write("prompt.txt", "the edit")
     # Not the folder of the project, although each one contains its path.
     others = f"{root}-old:{root}2:{root}.bak:{root} copy:/backup{root}/x"
     Path(f"{root} copy").mkdir()

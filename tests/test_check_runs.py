@@ -94,16 +94,16 @@ def test_failed_runs_count_the_same_way_in_both_versions(project, capsys) -> Non
 
     result = result_of(capsys)
 
-    assert result["old"] | {"commit": ""} == {
-        "commit": "", "runs": 8, "correct": 3,
+    assert result["old"].items() >= {
+        "runs": 8, "correct": 3,
         "crashes": 2, "timeouts": 1, "no_valid_answer": 1, "reported_errors": 1,
         "service_failures": 0,
-    }  # fmt: skip
-    assert result["new"] == {
+    }.items()  # fmt: skip
+    assert result["new"].items() >= {
         "runs": 8, "correct": 7,
         "crashes": 0, "timeouts": 1, "no_valid_answer": 0, "reported_errors": 0,
         "service_failures": 0,
-    }  # fmt: skip
+    }.items()  # fmt: skip
 
 
 def test_an_answer_does_not_save_a_run_that_ends_with_an_error_code(project, capsys) -> None:
@@ -161,6 +161,7 @@ print(json.dumps({"output": answer.read_text()}))
     made = project(old=same("1", tasks=2), new=same("1", tasks=2), agent=agent)
     made.write("answer.txt", "wrong")
     made.commit()
+    made.write("prompt.txt", "the edit")
 
     result = result_of(capsys)
 

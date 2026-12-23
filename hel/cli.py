@@ -776,7 +776,7 @@ def cmd_init(args: argparse.Namespace) -> int:
 def cmd_check(args: argparse.Namespace) -> int:
     from hel.check.command import check
 
-    return check(yes=args.yes, as_json=args.json)
+    return check(yes=args.yes, as_json=args.json, old=args.old)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -801,6 +801,12 @@ def build_parser() -> argparse.ArgumentParser:
     init.add_argument("directory", nargs="?", default=".")
 
     own = add(sub, "check", cmd_check, "did the last edit to your own agent help? (preview)")
+    own.add_argument(
+        "--old",
+        metavar="REVISION",
+        help="the old version: a commit, a tag, or a branch, which means the commit where your "
+        "work left it (default: the last commit)",
+    )
     own.add_argument("--yes", action="store_true", help="start without asking")
     own.add_argument("--json", action="store_true", help="print one JSON object")
 

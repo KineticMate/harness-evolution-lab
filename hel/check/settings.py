@@ -6,6 +6,7 @@ import hashlib
 import json
 import re
 import shlex
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, NoReturn
@@ -73,34 +74,16 @@ def load_settings(folder: Path) -> Settings:
         raise CheckError(f"{path}, line {line}: {reason}")
 
     try:
-        text = path.read_text(encoding="utf-8")
-        node = yaml.compose(text, Loader=yaml.SafeLoader)
-        values = yaml.safe_load(text)
+        values, lines = _read_settings(path, fail)
     except FileNotFoundError:
         raise CheckError(f"There is no {SETTINGS_FILE} in {folder}.\n\n{EXAMPLE}") from None
-    except UnicodeDecodeError:
-        fail(1, "the file is not UTF-8 text")
-    except yaml.YAMLError as exc:
-        mark = getattr(exc, "problem_mark", None)
-        fail(mark.line + 1 if mark else 1, getattr(exc, "problem", None) or str(exc))
-    if not isinstance(node, yaml.MappingNode):
-        fail(1, "the file must hold settings, such as `agent: python agent.py`")
-
     known = Settings.__dataclass_fields__
-    lines: dict[str, int] = {}
-    for key, _ in node.value:
-        line = key.start_mark.line + 1
-        if key.value not in known:
-            fail(line, f"unknown setting {key.value!r}. The settings are: {', '.join(known)}")
-        if key.value in lines:
-            fail(line, f"{key.value!r} is set twice")
-        lines[key.value] = line
+    for name, line in lines.items():
+        if name not in known:
+            fail(line, f"unknown setting {name!r}. The settings are: {', '.join(known)}")
     for name in ("agent", "tasks"):
         if name not in values:
             fail(1, f"{name!r} is missing")
-    for name in ("agent", "tasks", "scorer", "reset"):
-        if name in values and (not isinstance(values[name], str) or not values[name].strip()):
-            fail(lines[name], f"{name!r} must be text")
     for name in ("runs", "parallel"):
         if name in values and (type(values[name]) is not int or values[name] < 1):
             fail(lines[name], f"{name!r} must be a whole number of at least 1")
@@ -109,10 +92,7 @@ def load_settings(folder: Path) -> Settings:
         limits = f"above 0 and at most {MAX_TIMEOUT_S}"
         fail(lines["timeout_s"], f"'timeout_s' must be a number {limits}")
     for name in ("agent", "scorer", "reset"):
-        try:
-            function = function_of(values.get(name, ""))
-        except ValueError as exc:
-            fail(lines[name], f"{name!r} is not a complete command: {exc}")
+        function = function_of(values.get(name, ""))
         if function and name != "agent":
             fail(lines[name], f"only 'agent' can name a function. Write `python {function[0]}`")
         if function and not (folder / function[0]).is_file():
@@ -125,21 +105,60 @@ def load_settings(folder: Path) -> Settings:
     return Settings(**values)
 
 
+def load_old_settings(path: Path) -> dict[str, Any]:
+    """The settings of the old version. They can come from another version of HEL, so only the
+    texts must be valid. Empty without a settings file."""
+
+    def fail(line: int, reason: str) -> NoReturn:
+        raise CheckError(
+            f"The {SETTINGS_FILE} of the old version, line {line}: {reason}. HEL cannot tell how "
+            "the old version starts and which file holds its expected answers. Name another old "
+            "version with --old."
+        )
+
+    try:
+        return _read_settings(path, fail)[0]
+    except FileNotFoundError:
+        return {}
+
+
+def _read_settings(
+    path: Path, fail: Callable[[int, str], NoReturn]
+) -> tuple[dict[str, Any], dict[str, int]]:
+    """The settings and the line of each one."""
+    try:
+        text = path.read_text(encoding="utf-8")
+        node = yaml.compose(text, Loader=yaml.SafeLoader)
+        values = yaml.safe_load(text)
+    except UnicodeDecodeError:
+        fail(1, "the file is not UTF-8 text")
+    except yaml.YAMLError as exc:
+        mark = getattr(exc, "problem_mark", None)
+        fail(mark.line + 1 if mark else 1, getattr(exc, "problem", None) or str(exc))
+    if not isinstance(node, yaml.MappingNode):
+        fail(1, "the file must hold settings, such as `agent: python agent.py`")
+    lines: dict[str, int] = {}
+    for key, _ in node.value:
+        line = key.start_mark.line + 1
+        if key.value in lines:
+            fail(line, f"{key.value!r} is set twice")
+        lines[key.value] = line
+    for name in ("agent", "tasks", "scorer", "reset"):
+        if name in values and (not isinstance(values[name], str) or not values[name].strip()):
+            fail(lines[name], f"{name!r} must be text")
+    for name in ("agent", "scorer", "reset"):
+        try:
+            shlex.split(values.get(name, ""))
+        except ValueError as exc:
+            fail(lines[name], f"{name!r} is not a complete command: {exc}")
+    return values, lines
+
+
 def function_of(agent: str) -> tuple[str, str] | None:
     """The file and the name in `agent.py:ask`. None for a command."""
     words = shlex.split(agent)
     named = re.fullmatch(r"(.+\.py):(\w+)", words[0]) if len(words) == 1 else None
     return (named[1], named[2]) if named else None
-
-
-def task_file_of(path: Path) -> str | None:
-    """The task file named in the settings of the old version, if they can be read."""
-    try:
-        values = yaml.safe_load(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError, yaml.YAMLError):
-        return None
-    name = values.get("tasks") if isinstance(values, dict) else None
-    return name if isinstance(name, str) else None
 
 
 def _no_constant(name: str) -> NoReturn:

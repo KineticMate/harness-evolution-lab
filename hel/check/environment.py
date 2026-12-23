@@ -31,6 +31,7 @@ from typing import Any, NamedTuple
 from urllib.parse import quote, unquote
 
 from hel.check.copies import delete_tree, terminal_variables
+from hel.check.entry import PYTHON, python_option, split_runner
 from hel.check.project_side import ANSWER_MARK
 from hel.check.settings import SETTINGS_FILE, CheckError, function_of
 
@@ -49,14 +50,6 @@ SYSTEM_LIMITS = (errno.EAGAIN, errno.EMFILE, errno.ENFILE, errno.ENOMEM)
 PROJECT_SIDE = Path(__file__).with_name("project_side.py")
 ANSWER_TIMEOUT_S = 60
 ERROR_LINES = 10
-PYTHON = re.compile(r"python[\d.]*")
-# Programs that start a command in the environment of the project: `uv run python agent.py`.
-PROJECT_RUNNERS = ("uv", "poetry", "pipenv", "pdm")
-# Options of `uv run`, with the number of words that each one takes.
-UV_OPTIONS = {
-    **dict.fromkeys(("--no-sync", "--frozen", "--locked", "--offline", "--active", "--quiet"), 1),
-    **dict.fromkeys(("--with", "--extra", "--group", "--python", "-p", "--env-file"), 2),
-}
 INLINE_PACKAGES = re.compile(rb"^# /// script\s*$", re.MULTILINE)
 # The files in which a project names the package that it installs.
 PACKAGE_FILES = ("pyproject.toml", "setup.cfg", "setup.py")
@@ -78,13 +71,14 @@ WAYS: tuple[Callable[[str], str], ...] = (str, quote, lambda path: json.dumps(pa
 
 
 class CopyEnvironment:
-    """Working folders of one version, and what a command needs to start in one of them."""
+    """Working folders of one version, and what its command needs to start in one of them."""
 
-    def __init__(self, user: str, original: Path, copy: Path, folder: str) -> None:
-        self.user = user  # whose commands start here, for messages
+    def __init__(self, user: str, command: str, original: Path, copy: Path, folder: str) -> None:
+        self.user = user  # whose command starts here, for messages
+        self.command = command
         self.original = original
         self.copy = copy
-        self.folder = folder  # where commands start, from the root of the project
+        self.folder = folder  # where the command starts, from the root of the project
         self.virtual = _virtual_environment(copy, folder)
         self._spellings = _spellings(original, copy / (self.virtual or "") / "bin")
         self._written = tuple(self._forms(original))
@@ -102,11 +96,11 @@ class CopyEnvironment:
         # First in PYTHONPATH, from the root of the project. See check_own_files.
         self.source_folders: list[str] = []
 
-    def for_script(self, user: str) -> CopyEnvironment:
+    def for_script(self, user: str, command: str) -> CopyEnvironment:
         """The same files for the scorer or the reset command. It can start another Python than the
         agent, so it has source folders of its own."""
         script = copy.copy(self)
-        script.user, script.source_folders = user, []
+        script.user, script.command, script.source_folders = user, command, []
         return script
 
     def make_working_folder(
@@ -125,14 +119,15 @@ class CopyEnvironment:
             path.write_bytes(os.fsencode(repair(text)))
             path.chmod(mode)
 
-    def command(self, command: str, place: Path) -> list[str]:
+    def words(self, place: Path) -> list[str]:
+        """The command as it must be in this working folder."""
         repair = self.repair_to(place)
-        if function := function_of(command):
+        if function := function_of(self.command):
             file = Path(place, self.folder, repair(function[0])).resolve()
             folder, package = _import_place(file, place)
             python = self._python(place)
             return [python, str(PROJECT_SIDE), "call", str(folder), package, str(file), function[1]]
-        return list(map(repair, shlex.split(command)))
+        return list(map(repair, shlex.split(self.command)))
 
     def _python(self, place: Path) -> str:
         """The interpreter for a function."""
@@ -165,18 +160,16 @@ class CopyEnvironment:
             )
         return found
 
-    def python_start(self, command: str, place: Path) -> _PythonStart:
-        if function_of(command):
-            python, _, _, folder, *_ = self.command(command, place)
+    def python_start(self, place: Path) -> _PythonStart:
+        if function_of(self.command):
+            python, _, _, folder, *_ = self.words(place)
             return _PythonStart([python], Path(folder), True)
         search_path = self.variables(place)["PATH"]
-        return _python_start(self.command(command, place), place / self.folder, search_path)
+        return _python_start(self.words(place), place / self.folder, search_path)
 
-    def ask(
-        self, command: str, place: Path, names: list[str], clean: Callable[[str], str]
-    ) -> _Answer:
-        """Where the Python of this command loads these modules from, in one working folder."""
-        start = self.python_start(command, place)
+    def ask(self, place: Path, names: list[str], clean: Callable[[str], str]) -> _Answer:
+        """Where the Python of the command loads these modules from, in one working folder."""
+        start = self.python_start(place)
         question = [str(PROJECT_SIDE), "modules", str(start.first), str(start.always)]
         failure = f"The {self.user} does not start:"
         try:
@@ -445,21 +438,21 @@ class _Answer:
 
 
 def check_own_files(
-    environments: dict[str, CopyEnvironment], command: str, home: Path, clean: Callable[[str], str]
+    environments: dict[str, CopyEnvironment], home: Path, clean: Callable[[str], str]
 ) -> dict[str, Any]:
-    """Make sure that this command loads its own files in each environment, before the first run
+    """Make sure that the command of each environment loads its own files, before the first run
     costs anything."""
     places = {version: home / "runs" / version / "project" for version in environments}
 
     def ask() -> dict[str, _Answer]:
         return {
-            version: environment.ask(command, places[version], names, clean)
+            version: environment.ask(places[version], names, clean)
             for version, environment in environments.items()
         }
 
     try:
         for environment in environments.values():
-            environment.python_start(command, environment.copy)  # Before the time for the copies.
+            environment.python_start(environment.copy)  # Before the time for the copies.
         for version, environment in environments.items():
             environment.make_working_folder(places[version])
         names = sorted({name for version in environments.values() for name in version.modules})
@@ -628,19 +621,11 @@ class _PythonStart(NamedTuple):
 
 def _python_start(words: list[str], folder: Path, path: str) -> _PythonStart:
     """How a command starts Python. HEL must never start the agent to find out."""
-    before: list[str] = []
-    if words[0] == "env":
-        count = next((n for n, word in enumerate(words[1:], 1) if "=" not in word), len(words))
-        before, words = words[:count], words[count:]
-    if words[1:2] == ["run"] and words[0] in PROJECT_RUNNERS:
-        runner, count = words[0], 2
-        while runner == "uv" and words[count:] and words[count] in UV_OPTIONS:
-            count += UV_OPTIONS[words[count]]
-        before, words = before + words[:count], words[count:]
-        if runner == "uv" and words and words[0].endswith(".py"):
-            if INLINE_PACKAGES.search(_first_bytes(folder / words[0])):
-                raise _NotVerified("uv starts this script with packages of its own")
-            words = ["python", *words]
+    before, words = split_runner(words)
+    if "uv" in before and words and words[0].endswith(".py"):
+        if INLINE_PACKAGES.search(_first_bytes(folder / words[0])):
+            raise _NotVerified("uv starts this script with packages of its own")
+        words = ["python", *words]
     if words and not PYTHON.fullmatch(os.path.basename(words[0])):
         script = folder / words[0] if os.sep in words[0] else shutil.which(words[0], path=path)
         words = [*_interpreter(script), str(script)] if script else []
@@ -650,7 +635,7 @@ def _python_start(words: list[str], folder: Path, path: str) -> _PythonStart:
     start, rest = [*before, words[0]], words[1:]
     while rest and rest[0].startswith("-") and rest[0] != "-":
         option = rest.pop(0)
-        flags, kind, value = re.findall(r"(?s)^(--.*|-[^mcWX]*)([mcWX]?)(.*)", option)[0]
+        flags, kind, value = python_option(option)
         if kind in ("m", "c"):
             return _PythonStart(start + ([flags] if flags != "-" else []), folder, False)
         start.append(option)

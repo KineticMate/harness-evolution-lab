@@ -310,8 +310,7 @@ class _Workers:
 
     def _run_script(self, name: str, number: int, request: dict[str, Any] | None) -> _Ended:
         """The reset or the scorer, always the current one, also for a run of the old version."""
-        command, place = getattr(self.settings, name), self._place("scripts", number)
-        return self._start(command, self.environments[name], place, request)
+        return self._start(self.environments[name], self._place("scripts", number), request)
 
     def _failure(
         self, name: str, task: Task, number: int, ended: _Ended, *details: str
@@ -344,7 +343,7 @@ class _Workers:
 
     def _run_agent(self, environment: CopyEnvironment, place: Path, task: Task) -> _Outcome:
         request = {"input": task.input, "metadata": task.metadata}
-        ended = self._start(self.settings.agent, environment, place, request)
+        ended = self._start(environment, place, request)
         if ended.code is None:
             status: Status = "timeout" if ended.timed_out else "crash"
             return _Outcome(status, error=ended.error, stderr=ended.stderr)
@@ -367,13 +366,9 @@ class _Workers:
         return _Outcome("answered", answer["output"])
 
     def _start(
-        self,
-        command: str,
-        environment: CopyEnvironment,
-        place: Path,
-        request: dict[str, Any] | None,
+        self, environment: CopyEnvironment, place: Path, request: dict[str, Any] | None
     ) -> _Ended:
-        """Run one command and stop everything that it leaves in its process group."""
+        """Run the command and stop everything that it leaves in its process group."""
         sent = b"" if request is None else json.dumps(request).encode()
         # Files, not pipes: a child process that keeps a pipe open would hide the end of the run.
         with tempfile.TemporaryFile() as stdout, tempfile.TemporaryFile() as stderr:
@@ -382,7 +377,7 @@ class _Workers:
                     if self.stopped:
                         raise _Stopped
                     process = subprocess.Popen(
-                        environment.command(command, place),
+                        environment.words(place),
                         cwd=place / environment.folder,
                         env=environment.variables(place),
                         stdin=subprocess.PIPE,

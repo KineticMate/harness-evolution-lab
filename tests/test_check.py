@@ -66,6 +66,8 @@ def test_40_tasks_do_not_get_the_advice_to_have_20_to_40(project, capsys) -> Non
     # Without Python in the agent, because it runs 80 times.
     settings = """agent: echo '{"output":1}'\ntasks: tasks.jsonl\nruns: 1\n"""
     made.write("hel.yaml", settings)
+    made.commit()
+    made.write("prompt.txt", "the edit")
 
     assert main(["check", "--yes"]) == 3
 

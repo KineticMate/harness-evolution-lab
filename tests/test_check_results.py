@@ -257,7 +257,7 @@ def test_ctrl_c_while_the_result_is_put_together(
         result = json.loads(output.out)
         assert (result["verdict"], result["reason"]) == (None, reason)
         assert not {"tasks", "difference", "interval", "improved"} & set(result)
-        assert set(result["new"]) == {"service_failures"}
+        assert set(result["new"]) == {"agent", "service_failures"}
     else:
         assert output.out == ""
         assert output.err.endswith(f"No verdict. {reason}\n")

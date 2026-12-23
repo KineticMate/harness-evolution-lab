@@ -5,7 +5,6 @@ from __future__ import annotations
 import json
 import os
 import stat
-import subprocess
 import sys
 from pathlib import Path
 
@@ -274,6 +273,7 @@ def test_settings_in_a_new_folder_do_not_break_the_old_version(
     made.commit()
     made.write("evals/tasks.jsonl", tasks)
     made.write("evals/hel.yaml", settings)
+    made.write("prompt.txt", "the edit")
     monkeypatch.chdir(made.root / "evals")
 
     assert main(["check", "--yes"]) == 3
@@ -384,21 +384,3 @@ def test_a_cache_folder_inside_the_project_is_refused(project, monkeypatch, caps
 
     assert "XDG_CACHE_HOME" in capsys.readouterr().err
     assert not (made.root / "tmp").exists()
-
-
-@pytest.mark.parametrize("commits", [False, True])
-def test_a_folder_without_a_commit_gets_an_explanation(
-    project, tmp_path, monkeypatch, capsys, commits
-) -> None:
-    made = project(old=same("1", tasks=1), new=same("1", tasks=1))
-    folder = tmp_path / "fresh"
-    folder.mkdir()
-    for name in ("hel.yaml", "tasks.jsonl", "agent.py"):
-        (folder / name).write_bytes((made.root / name).read_bytes())
-    if commits:
-        subprocess.run(["git", "init", "-q"], cwd=folder, check=True)
-    monkeypatch.chdir(folder)
-
-    assert main(["check", "--yes"]) == 2
-
-    assert "Commit the agent first" in capsys.readouterr().err

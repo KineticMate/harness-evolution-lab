@@ -5,6 +5,7 @@ In the user's repository git only reads.
 
 from __future__ import annotations
 
+import filecmp
 import os
 import shutil
 import stat
@@ -41,6 +42,10 @@ REPOSITORY_CONFIG = """
 [maintenance]
 	auto = false
 """
+
+
+class GitError(CheckError):
+    """A git command failed."""
 
 
 def terminal_variables() -> dict[str, str]:
@@ -125,6 +130,18 @@ def remove(copy: Path, path: Path) -> bool:
     return True
 
 
+def same_file(path: str, one: Path, other: Path) -> bool:
+    """Whether two copies hold the same under this path, also when neither holds anything."""
+    first, second = one / path, other / path
+    if first.is_symlink() or second.is_symlink():
+        links = first.is_symlink() and second.is_symlink()
+        return links and os.readlink(first) == os.readlink(second)
+    if not (first.is_file() and second.is_file()):
+        return first.is_file() == second.is_file()
+    starts = os.access(first, os.X_OK) == os.access(second, os.X_OK)
+    return starts and filecmp.cmp(first, second, shallow=False)
+
+
 def repair_links(copy: Path, root: Path) -> None:
     for folder, names, files in os.walk(copy):
         for path in (Path(folder, name) for name in (*names, *files)):
@@ -191,7 +208,7 @@ def git(cwd: Path, *args: str, stdin: bytes = b"", variables: dict[str, str] | N
     try:
         result = subprocess.run(command, cwd=cwd, env=env, input=stdin, capture_output=True)
     except FileNotFoundError:
-        raise CheckError("git is not installed") from None
+        raise CheckError("git is not installed, and hel check needs it.") from None
     if result.returncode:
-        raise CheckError(f"git: {result.stderr.decode('utf-8', 'replace').strip()}")
+        raise GitError(f"git: {result.stderr.decode('utf-8', 'replace').strip()}")
     return os.fsdecode(result.stdout)

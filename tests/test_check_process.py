@@ -101,7 +101,7 @@ if question > "q3":
     assert not {"tasks", "difference", "interval"} & set(result)
     failures = [result[version].pop("service_failures") for version in ("old", "new")]
     assert sorted(failures) == [0, 1]
-    assert (set(result["old"]), result["new"]) == ({"commit"}, {})
+    assert not {"runs", "correct", "crashes"} & (set(result["old"]) | set(result["new"]))
     assert copies(tmp_path) == []
     for pid in made.starts():
         wait_until(lambda pid=pid: is_gone(pid))
