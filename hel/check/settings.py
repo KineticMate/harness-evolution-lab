@@ -41,6 +41,7 @@ class Settings:
     agent: str
     tasks: str
     runs: int = 3
+    parallel: int = 4
     timeout_s: float = 300
 
 
@@ -87,9 +88,10 @@ def load_settings(folder: Path) -> Settings:
             fail(1, f"{name!r} is missing")
         if not isinstance(values[name], str) or not values[name].strip():
             fail(lines[name], f"{name!r} must be text")
-    runs, timeout_s = values.get("runs", Settings.runs), values.get("timeout_s", Settings.timeout_s)
-    if type(runs) is not int or runs < 1:
-        fail(lines["runs"], "'runs' must be a whole number of at least 1")
+    for name in ("runs", "parallel"):
+        if name in values and (type(values[name]) is not int or values[name] < 1):
+            fail(lines[name], f"{name!r} must be a whole number of at least 1")
+    timeout_s = values.get("timeout_s", Settings.timeout_s)
     if type(timeout_s) not in (int, float) or not 0 < timeout_s <= MAX_TIMEOUT_S:
         limits = f"above 0 and at most {MAX_TIMEOUT_S}"
         fail(lines["timeout_s"], f"'timeout_s' must be a number {limits}")

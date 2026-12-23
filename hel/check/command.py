@@ -13,7 +13,7 @@ import signal
 import sys
 import traceback
 from collections.abc import Iterator
-from contextlib import contextmanager, suppress
+from contextlib import closing, contextmanager, suppress
 from pathlib import Path
 from typing import Any
 
@@ -105,13 +105,14 @@ def _check(report: dict[str, Any], *, yes: bool, approve: str) -> None:
         pairs = plan_pairs(settings.runs, tasks)
         first = min(START_TASKS, len(tasks))
         for part in (pairs[:first], pairs[first:]):
-            for record in run_pairs(part, settings, versions):
-                records.append(store.save(record))
-                report["runs_finished"] = len(records)
-                if sys.stderr.isatty():
-                    end = "\n" if len(records) == report["runs_planned"] else ""
-                    progress = f"\r{len(records)} of {report['runs_planned']} runs finished"
-                    print(progress, end=end, file=sys.stderr, flush=True)
+            with closing(run_pairs(part, settings, versions)) as runs:
+                for record in runs:
+                    records.append(store.save(record))
+                    report["runs_finished"] = len(records)
+                    if sys.stderr.isatty():
+                        end = "\n" if len(records) == report["runs_planned"] else ""
+                        progress = f"\r{len(records)} of {report['runs_planned']} runs finished"
+                        print(progress, end=end, file=sys.stderr, flush=True)
             if problem := start_problem(records):
                 raise CheckError(problem)
     _add_result(report, tasks, records, judge(tasks, records))
@@ -129,8 +130,9 @@ def _stop_signals() -> Iterator[None]:
     previous = {s: signal.getsignal(s) for s in signals if signal.getsignal(s) != signal.SIG_IGN}
 
     def stop(*_: object) -> None:
+        # Not SIG_IGN: Python shows an error for a second signal that came at the same moment.
         for number in previous:
-            signal.signal(number, signal.SIG_IGN)
+            signal.signal(number, lambda *_: None)
         raise KeyboardInterrupt
 
     for number in previous:
@@ -175,6 +177,7 @@ def _add_plan(
 
 
 def _plan_text(report: dict[str, Any], settings: Settings, tasks: int, versions: Versions) -> str:
+    at_a_time = "1 task" if settings.parallel == 1 else f"{settings.parallel} tasks"
     return "\n".join(
         [
             PREVIEW,
@@ -185,7 +188,7 @@ def _plan_text(report: dict[str, Any], settings: Settings, tasks: int, versions:
             _names("Left out of both copies", versions.left_out),
             f"Both versions start with: {settings.agent}",
             f"Runs: {tasks} tasks x {settings.runs} runs x 2 versions = {report['runs_planned']}, "
-            f"one at a time, each at most {settings.timeout_s:g} s",
+            f"at most {at_a_time} at a time, each run at most {settings.timeout_s:g} s",
             "Cost: unknown",
             *(f"Warning: {warning}" for warning in report["warnings"]),
             "Ignored files such as .env are the same in both versions, so a change there is not "

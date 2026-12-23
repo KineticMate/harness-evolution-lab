@@ -18,25 +18,34 @@ def saved_runs(made: Project) -> list[dict]:
 
 
 def test_each_run_is_saved_as_soon_as_it_has_finished(project, capsys) -> None:
-    """Every run writes down how many runs lie in the user's .hel folder at its start."""
+    """The runs of one task wait until every other finished run lies in the user's .hel folder."""
     agent = """
-import json, os, pathlib
-results = pathlib.Path(os.environ["PROJECT"], ".hel").glob("*.jsonl")
-saved = sum(len(path.read_text().splitlines()) for path in results)
-with open(os.environ["AGENT_LOG"], "a") as log:
-    log.write(f"{saved}\\n")
+import json, os, pathlib, sys, time
+
+def saved():
+    results = pathlib.Path(os.environ["PROJECT"], ".hel").glob("*.jsonl")
+    return sum(len(path.read_text().splitlines()) for path in results)
+
+if json.load(sys.stdin)["input"] == "q0":
+    log = pathlib.Path(os.environ["AGENT_LOG"])
+    expected = 7 if log.exists() else 6
+    log.touch()
+    while saved() < expected:
+        time.sleep(0.01)
 print(json.dumps({"output": "right"}))
 """
-    made = project(old=same("1", tasks=3), new=same("1", tasks=3), agent=agent)
+    options = {"agent": agent, "settings": "timeout_s: 30\n"}
+    made = project(old=same("1", tasks=4), new=same("1", tasks=4), **options)
 
     main(["check", "--yes", "--json"])
 
-    assert made.starts() == ["0", "1", "2", "3", "4", "5"]
     result = json.loads(capsys.readouterr().out)
-    assert Path(result["results"]).read_text().count("\n") == 6
+    assert (result["old"]["correct"], result["new"]["correct"]) == (4, 4)
+    assert Path(result["results"]).read_text().count("\n") == 8
     run = saved_runs(made)[0]
     assert (run["repeat"], run["status"], run["passed"]) == (0, "answered", True)
-    assert (run["output"], run["task"]) == ("right", result["tasks"][0]["id"])
+    assert run["output"] == "right"
+    assert run["task"] in [task["id"] for task in result["tasks"][1:]]
     assert run["version"] in ("old", "new")
 
 

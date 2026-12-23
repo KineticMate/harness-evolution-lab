@@ -1,4 +1,4 @@
-"""Run both versions of the agent on every task, one run at a time (ADR-0022)."""
+"""Run both versions of the agent on every task (ADR-0022)."""
 
 from __future__ import annotations
 
@@ -11,13 +11,15 @@ import shutil
 import signal
 import subprocess
 import tempfile
-from collections.abc import Iterator
+import threading
+from collections.abc import Generator
 from contextlib import suppress
 from dataclasses import dataclass
 from pathlib import Path
+from queue import SimpleQueue
 from typing import Any, Literal, NamedTuple
 
-from hel.check.settings import JSON, Settings, Task
+from hel.check.settings import JSON, CheckError, Settings, Task
 from hel.check.versions import Versions, delete_tree, environment
 
 Status = Literal["answered", "crash", "timeout", "no_valid_answer", "reported_error"]
@@ -78,64 +80,178 @@ def plan_pairs(runs: int, tasks: list[Task]) -> list[Pair]:
     ]
 
 
-def run_pairs(pairs: list[Pair], settings: Settings, versions: Versions) -> Iterator[RunRecord]:
-    command = shlex.split(settings.agent)
-    for pair in pairs:
-        for position, version in enumerate(pair.order):
-            place = versions.home / "runs" / str(2 * pair.number + position)
-            shutil.copytree(getattr(versions, version), place, symlinks=True)
-            outcome = _run(command, place / versions.folder, pair.task, settings.timeout_s)
-            delete_tree(place)
-            passed = outcome.status == "answered" and _equal(outcome.output, pair.task.expected)
-            yield RunRecord(pair.task.id, pair.repeat, version, passed=passed, **outcome._asdict())
+def run_pairs(
+    pairs: list[Pair], settings: Settings, versions: Versions
+) -> Generator[RunRecord, None, None]:
+    """Run ``parallel`` tasks at a time and return each run as soon as it has finished.
 
-
-def _run(command: list[str], folder: Path, task: Task, timeout_s: float) -> _Outcome:
-    request = json.dumps({"input": task.input, "metadata": task.metadata}).encode()
-    # Files, not pipes: a child process that keeps a pipe open would hide the end of the run.
-    with tempfile.TemporaryFile() as stdout, tempfile.TemporaryFile() as stderr:
+    Close the generator when something else goes wrong. That ends the runs in progress.
+    """
+    workers = _Workers(pairs, settings, versions)
+    count = min(settings.parallel, len({pair.task.id for pair in pairs}))
+    try:
+        for _ in range(count):
+            threading.Thread(target=workers.work).start()
+        while count:
+            finished = workers.finished.get()
+            if isinstance(finished, RunRecord):
+                yield finished
+            elif finished is None:
+                count -= 1
+            else:
+                raise finished
+    finally:
         try:
-            process = subprocess.Popen(
-                command,
-                cwd=folder,
-                # A program that trusts PWD would load the user's own files.
-                env=environment() | {"PWD": str(folder)},
-                stdin=subprocess.PIPE,
-                stdout=stdout,
-                stderr=stderr,
-                start_new_session=True,
-            )
-        except OSError as exc:
-            return _Outcome("crash", error=f"the command did not start: {exc}")
-        timed_out = False
-        with process:
+            workers.stop()
+        except KeyboardInterrupt:
+            workers.stop()
+            raise
+
+
+class _Stopped(Exception):
+    """HEL ended this run itself, so it is not a result."""
+
+
+class _Workers:
+    """Threads that take pairs from one list.
+
+    Python gives every signal to the main thread, so Ctrl-C never interrupts the start of a run.
+    A run starts and is noted under one lock, and ``stop`` takes the same lock. After that no run
+    can start, and every started one is known.
+    """
+
+    def __init__(self, pairs: list[Pair], settings: Settings, versions: Versions) -> None:
+        self.command = shlex.split(settings.agent)
+        self.timeout_s = settings.timeout_s
+        self.versions = versions
+        self.waiting = list(pairs)
+        self.tasks: set[str] = set()  # in progress
+        self.groups: set[int] = set()  # process groups in progress
+        self.stopped = False
+        self.changed = threading.Condition()
+        # At its end each thread adds None.
+        self.finished: SimpleQueue[RunRecord | Exception | None] = SimpleQueue()
+
+    def work(self) -> None:
+        try:
+            while pair := self._take():
+                try:
+                    self._run_pair(pair)
+                finally:
+                    with self.changed:
+                        self.tasks.remove(pair.task.id)
+                        self.changed.notify()
+        except _Stopped:
+            pass
+        except Exception as exc:
+            self.finished.put(exc)
+        finally:
+            self.finished.put(None)
+
+    def stop(self) -> None:
+        """End every run in progress and wait until its folder is deleted."""
+        with self.changed:
+            self.stopped = True
+            for group in self.groups:
+                _kill(group)
+            self.changed.wait_for(lambda: not self.tasks)
+
+    def _take(self) -> Pair | None:
+        """The next pair. Two runs of one task never happen at the same time.
+
+        When only tasks in progress are left, the threads that run them also do the rest.
+        """
+        with self.changed:
+            free = (pair for pair in self.waiting if pair.task.id not in self.tasks)
+            pair = None if self.stopped else next(free, None)
+            if pair:
+                self.waiting.remove(pair)
+                self.tasks.add(pair.task.id)
+            return pair
+
+    def _run_pair(self, pair: Pair) -> None:
+        for position, version in enumerate(pair.order):
+            place = self.versions.home / "runs" / str(2 * pair.number + position)
             try:
-                process.communicate(request, timeout=timeout_s)
-            except subprocess.TimeoutExpired:
-                timed_out = True
+                source = getattr(self.versions, version)
+                shutil.copytree(source, place, symlinks=True, copy_function=self._copy)
+                outcome = self._run(place / self.versions.folder, pair.task)
             finally:
-                # The group outlives its first process. macOS answers EPERM for a dead group.
-                with suppress(ProcessLookupError, PermissionError):
-                    os.killpg(process.pid, signal.SIGKILL)
-        stdout.seek(0)
-        answer = _find_answer(_Text(stdout.read(), "utf-8", "replace"))
-        skipped = max(0, stderr.seek(0, os.SEEK_END) - STDERR_READ)
-        stderr.seek(skipped)
-        end = stderr.read().decode("utf-8", "replace")
-        if skipped:
-            # The rest of the first line can be the end of a secret that nobody would recognise.
-            end = end.partition("\n")[2]
-    if timed_out:
-        return _Outcome("timeout", error=f"no end within {timeout_s:g} s", stderr=end)
-    if process.returncode != 0:
-        return _Outcome("crash", error=f"exit code {process.returncode}", stderr=end)
-    if answer is None:
-        reason = 'no valid answer: no JSON object with "output" or "error" on a line of its own'
-        return _Outcome("no_valid_answer", error=reason, stderr=end)
-    if (error := answer.get("error")) is not None:
-        text = error if isinstance(error, str) else json.dumps(error)
-        return _Outcome("reported_error", error=text, stderr=end)
-    return _Outcome("answered", answer["output"])
+                delete_tree(place)
+            passed = outcome.status == "answered" and _equal(outcome.output, pair.task.expected)
+            self.finished.put(
+                RunRecord(pair.task.id, pair.repeat, version, passed=passed, **outcome._asdict())
+            )
+
+    def _copy(self, source: str, target: str) -> None:
+        # The copy of a large project takes long, and Ctrl-C should not wait for it.
+        if self.stopped:
+            raise _Stopped
+        shutil.copy2(source, target)
+
+    def _run(self, folder: Path, task: Task) -> _Outcome:
+        request = json.dumps({"input": task.input, "metadata": task.metadata}).encode()
+        # Files, not pipes: a child process that keeps a pipe open would hide the end of the run.
+        with tempfile.TemporaryFile() as stdout, tempfile.TemporaryFile() as stderr:
+            try:
+                with self.changed:
+                    if self.stopped:
+                        raise _Stopped
+                    process = subprocess.Popen(
+                        self.command,
+                        cwd=folder,
+                        # A program that trusts PWD would load the user's own files.
+                        env=environment() | {"PWD": str(folder)},
+                        stdin=subprocess.PIPE,
+                        stdout=stdout,
+                        stderr=stderr,
+                        start_new_session=True,
+                    )
+                    self.groups.add(process.pid)
+            except OSError as exc:
+                if exc.filename is None:
+                    # Not the command, but a limit of the system on processes or open files.
+                    raise CheckError(
+                        f"A run could not start: {exc.strerror}. A lower `parallel` can help."
+                    ) from None
+                return _Outcome("crash", error=f"the command did not start: {exc}")
+            timed_out = False
+            with process:
+                try:
+                    process.communicate(request, timeout=self.timeout_s)
+                except subprocess.TimeoutExpired:
+                    timed_out = True
+                finally:
+                    with self.changed:
+                        self.groups.remove(process.pid)
+                        _kill(process.pid)
+            if self.stopped:
+                raise _Stopped
+            stdout.seek(0)
+            answer = _find_answer(_Text(stdout.read(), "utf-8", "replace"))
+            skipped = max(0, stderr.seek(0, os.SEEK_END) - STDERR_READ)
+            stderr.seek(skipped)
+            end = stderr.read().decode("utf-8", "replace")
+            if skipped:
+                # The rest of the first line can be the end of a secret that nobody would recognise.
+                end = end.partition("\n")[2]
+        if timed_out:
+            return _Outcome("timeout", error=f"no end within {self.timeout_s:g} s", stderr=end)
+        if process.returncode != 0:
+            return _Outcome("crash", error=f"exit code {process.returncode}", stderr=end)
+        if answer is None:
+            reason = 'no valid answer: no JSON object with "output" or "error" on a line of its own'
+            return _Outcome("no_valid_answer", error=reason, stderr=end)
+        if (error := answer.get("error")) is not None:
+            text = error if isinstance(error, str) else json.dumps(error)
+            return _Outcome("reported_error", error=text, stderr=end)
+        return _Outcome("answered", answer["output"])
+
+
+def _kill(group: int) -> None:
+    # The group outlives its first process. macOS answers EPERM for a dead group.
+    with suppress(ProcessLookupError, PermissionError):
+        os.killpg(group, signal.SIGKILL)
 
 
 def _find_answer(text: str) -> dict[str, Any] | None:

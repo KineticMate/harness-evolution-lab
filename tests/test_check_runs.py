@@ -28,7 +28,7 @@ def test_the_agent_gets_only_input_and_metadata(project, capsys) -> None:
         {"input": {"text": "zażółć\u2028"}, "expected": "right", "id": "a", "group": "g"},
         {"input": "q1", "expected": "right", "category": "c", "metadata": {"user": 7}},
     ]
-    made = project(old=same("1"), new=same("1"), agent=LISTENER)
+    made = project(old=same("1"), new=same("1"), agent=LISTENER, settings="parallel: 1\n")
     lines = [json.dumps(row, ensure_ascii=False) for row in rows]
     made.write("tasks.jsonl", "\ufeff" + "\n".join(lines))
 
@@ -125,25 +125,6 @@ def test_a_command_that_does_not_exist_is_named(project, capsys) -> None:
 
     assert "the command did not start: " in result_of(capsys)["reason"]
     assert "./no-such-agent" in result_of(capsys)["reason"]
-
-
-def test_the_runs_of_a_pair_are_neighbours_and_take_turns_to_go_first(project, capsys) -> None:
-    made = project(old=same("11", tasks=4), new=same("11", tasks=4))
-
-    result_of(capsys)
-
-    first_check = made.starts()
-    pairs = [
-        [line.split() for line in pair]
-        for pair in zip(first_check[::2], first_check[1::2], strict=True)
-    ]
-    assert all(a[1] == b[1] and {a[0], b[0]} == {"old", "new"} for a, b in pairs)
-    assert [a[0] for a, _ in pairs].count("old") == 4
-    # Not simply every second pair, and the same order in the next check.
-    assert len({a[0] for a, _ in pairs[::2]}) == 2
-    made.log.unlink()
-    result_of(capsys)
-    assert made.starts() == first_check
 
 
 def test_a_file_left_by_one_run_is_not_visible_to_the_next(project, capsys) -> None:

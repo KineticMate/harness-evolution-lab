@@ -42,6 +42,8 @@ def refused(tmp_path, monkeypatch, capsys):
         (GOOD + "scorre: judge.py\n", 3, "unknown setting 'scorre'"),
         (GOOD + "runs: 0\n", 3, "'runs' must be a whole number of at least 1"),
         (GOOD + "runs: yes\n", 3, "'runs' must be a whole number of at least 1"),
+        (GOOD + "parallel: 0\n", 3, "'parallel' must be a whole number of at least 1"),
+        (GOOD + "parallel: 1.5\n", 3, "'parallel' must be a whole number of at least 1"),
         (GOOD + "timeout_s: -1\n", 3, "'timeout_s' must be a number above 0"),
         (GOOD + "timeout_s: .inf\n", 3, "'timeout_s' must be a number above 0"),
         (GOOD + "timeout_s: 2147484\n", 3, "'timeout_s' must be a number above 0 and at most"),

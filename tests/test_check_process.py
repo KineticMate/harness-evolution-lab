@@ -14,6 +14,8 @@ from pathlib import Path
 import pytest
 from check_project import Project, same
 
+from hel.cli import main
+
 HEL = [sys.executable, "-m", "hel.cli", "check"]
 
 # Starts a child that keeps standard output open, and writes down its process id.
@@ -61,28 +63,73 @@ def start(made: Project, *options: str) -> subprocess.Popen[str]:
     )
 
 
-@pytest.mark.parametrize("sent", [signal.SIGINT, signal.SIGTERM, signal.SIGHUP])
+@pytest.mark.parametrize("sent", [["INT"], ["TERM"], ["HUP"], ["INT", "TERM"]], ids="+".join)
 def test_a_stopped_check_leaves_no_process_and_no_copy(project, tmp_path, sent) -> None:
-    """The third run hangs with a child process when the user stops the check."""
-    agent = CHILD + "if len(open(os.environ['AGENT_LOG']).readlines()) == 3: time.sleep(60)\n"
-    made = project(old=same("1", tasks=2), new=same("1", tasks=2), agent=agent)
+    """Four runs hang, each with a child process, when the user stops the check."""
+    agent = CHILD + "if question > 'q3': time.sleep(60)\n"
+    made = project(old=same("1"), new=same("1"), agent=agent)
     hel = start(made, "--yes", "--json")
-    wait_until(lambda: len(made.starts()) == 3)
+    wait_until(lambda: len(made.starts()) == 8 + 4)
     assert len(copies(tmp_path)) == 1
 
-    hel.send_signal(sent)
-    output, _ = hel.communicate(timeout=10)
+    # A process that is paused gets all signals at once when it goes on.
+    for name in ("STOP", *sent, "CONT"):
+        hel.send_signal(signal.Signals[f"SIG{name}"])
+    output, progress = hel.communicate(timeout=10)
 
     assert hel.returncode == 2
     result = json.loads(output)
     assert result["verdict"] is None
-    assert "2 of 4 runs" in result["reason"]
-    assert "tasks" not in result
+    assert result["reason"] == "Stopped after 8 of 16 runs. Cost: unknown."
+    assert "Traceback" not in progress
+    # No scores, and nothing about the runs that HEL ended itself.
+    assert not {"tasks", "difference", "interval"} & set(result)
+    assert (set(result["old"]), result["new"]) == ({"commit"}, {})
     assert copies(tmp_path) == []
     for pid in made.starts():
         wait_until(lambda pid=pid: is_gone(pid))
     (saved,) = (made.root / ".hel").glob("*.jsonl")
-    assert len(saved.read_text().splitlines()) == 2
+    assert len(saved.read_text().splitlines()) == 8
+
+
+def test_a_signal_during_the_start_of_other_runs(project, tmp_path) -> None:
+    """Every agent stops HEL as its first action, while HEL still starts the others."""
+    agent = "import os, signal, time\nos.kill(os.getppid(), signal.SIGINT)\ntime.sleep(60)\n"
+    made = project(old=same("1"), new=same("1"), agent=agent)
+    settings = (made.root / "hel.yaml").read_text()
+    made.write("hel.yaml", settings.replace("agent.py", f"agent.py {tmp_path}"))
+    hel = start(made, "--yes", "--json")
+
+    output, _ = hel.communicate(timeout=20)
+
+    assert json.loads(output)["reason"] == "Stopped after 0 of 16 runs. Cost: unknown."
+    assert copies(tmp_path) == []
+    everything = subprocess.run(["ps", "-axww", "-o", "command="], capture_output=True, text=True)
+    assert f"agent.py {tmp_path}" not in everything.stdout
+
+
+def test_runs_end_when_a_result_cannot_be_saved(project, tmp_path, monkeypatch, capsys) -> None:
+    """The first agent forbids new files in .hel after the three others have started."""
+    agent = (
+        CHILD
+        + """
+while question == "q0" and len(open(os.environ["AGENT_LOG"]).readlines()) < 4:
+    time.sleep(0.01)
+if question != "q0":
+    time.sleep(60)
+os.chmod(os.path.join(os.environ["PROJECT"], ".hel"), 0o500)
+"""
+    )
+    made = project(old=same("1"), new=same("1"), agent=agent)
+
+    assert main(["check", "--yes"]) == 2
+
+    (made.root / ".hel").chmod(0o700)
+    assert "PermissionError" in capsys.readouterr().err
+    assert copies(tmp_path) == []
+    assert len(made.starts()) == 4
+    for pid in made.starts():
+        wait_until(lambda pid=pid: is_gone(pid))
 
 
 def test_child_processes_end_with_their_run(project, tmp_path) -> None:
