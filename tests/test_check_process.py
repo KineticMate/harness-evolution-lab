@@ -125,6 +125,24 @@ def test_a_signal_during_the_start_of_other_runs(project, tmp_path) -> None:
     assert f"agent.py {tmp_path}" not in everything.stdout
 
 
+def test_a_signal_while_hel_asks_a_python_where_modules_load_from(project, tmp_path) -> None:
+    """The first action of this Python is to stop HEL."""
+    made = project(old=same("1"), new=same("1"))
+    made.write("hel.yaml", "agent: python agent.py\ntasks: tasks.jsonl\n")
+    made.write(".venv/pyvenv.cfg", "")
+    program = '#!/bin/sh\necho $$ >> "$AGENT_LOG"\nkill -TERM $PPID\nsleep 60\n'
+    made.write(".venv/bin/python", program)
+    (made.root / ".venv" / "bin" / "python").chmod(0o755)
+
+    output, progress = start(made, "--yes", "--json").communicate(timeout=20)
+
+    assert json.loads(output)["reason"] == "Nothing was run."
+    assert "Traceback" not in progress
+    assert copies(tmp_path) == []
+    (pid,) = made.starts()
+    wait_until(lambda: is_gone(pid))
+
+
 def test_runs_end_when_a_result_cannot_be_saved(project, tmp_path, monkeypatch, capsys) -> None:
     """The first agent forbids new files in .hel after the three others have started."""
     agent = (
@@ -134,7 +152,7 @@ while question == "q0" and len(open(os.environ["AGENT_LOG"]).readlines()) < 4:
     time.sleep(0.01)
 if question != "q0":
     time.sleep(60)
-os.chmod(os.path.join(os.environ["PROJECT"], ".hel"), 0o500)
+os.chmod(os.path.join(os.path.dirname(os.environ["AGENT_LOG"]), "project", ".hel"), 0o500)
 """
     )
     made = project(old=same("1"), new=same("1"), agent=agent)

@@ -332,7 +332,7 @@ def test_a_run_that_puts_a_link_in_place_of_its_folder(project, tmp_path) -> Non
 import os, pathlib
 here = pathlib.Path.cwd().parent
 here.rename(here.with_name("renamed-" + here.name))
-here.symlink_to(pathlib.Path(os.environ["PROJECT"]).with_name("shared"))
+here.symlink_to(pathlib.Path(os.environ["AGENT_LOG"]).with_name("shared"))
 print('{"output": "right"}')
 """
     project(old=same("1", tasks=1), new=same("1", tasks=1), agent=agent)

@@ -155,7 +155,7 @@ def test_edits_during_a_check_do_not_change_the_result(project, capsys) -> None:
     agent = """
 import json, os, pathlib
 answer = pathlib.Path("answer.txt")
-pathlib.Path(os.environ["PROJECT"], "answer.txt").write_text("right")
+pathlib.Path(os.environ["AGENT_LOG"]).with_name("project").joinpath("answer.txt").write_text("right")
 print(json.dumps({"output": answer.read_text()}))
 """
     made = project(old=same("1", tasks=2), new=same("1", tasks=2), agent=agent)

@@ -25,7 +25,7 @@ def test_tasks_run_at_the_same_time_and_never_share_a_folder(
     agent = f"""
 import json, os, pathlib, sys, time
 question = json.load(sys.stdin)["input"]
-met = pathlib.Path(os.environ["PROJECT"]).with_name("met")
+met = pathlib.Path(os.environ["AGENT_LOG"]).with_name("met")
 pathlib.Path(question).touch()
 (met / question).touch()
 while len(list(met.iterdir())) < {limit}:

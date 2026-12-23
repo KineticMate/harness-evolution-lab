@@ -3,26 +3,23 @@
 from __future__ import annotations
 
 import _thread
-import errno
 import json
 import os
 import random
 import re
-import shlex
 import shutil
-import signal
 import subprocess
 import tempfile
 import threading
 from collections.abc import Generator
-from contextlib import suppress
 from dataclasses import dataclass
 from pathlib import Path
 from queue import SimpleQueue
 from typing import Any, Literal, NamedTuple
 
+from hel.check.environment import SYSTEM_LIMITS, CopyEnvironment, kill_group
 from hel.check.settings import JSON, Settings, Task
-from hel.check.versions import Versions, delete_tree, environment
+from hel.check.versions import delete_tree
 
 Status = Literal[
     "answered", "crash", "timeout", "no_valid_answer", "reported_error", "service_failure"
@@ -31,8 +28,6 @@ Status = Literal[
 ORDER_SEED = 1729
 SERVICE_FAILURE = 75  # the exit code
 STDERR_READ = 65536
-# No more processes, open files or memory. That says nothing about the agent.
-SYSTEM_LIMITS = (errno.EAGAIN, errno.EMFILE, errno.ENFILE, errno.ENOMEM)
 
 # After a carriage return, as progress messages use it, a terminal starts the line again.
 _OBJECT_START = re.compile(r"(?:^|(?<=\r))[ \t]*(?=\{)", re.MULTILINE)
@@ -89,13 +84,13 @@ def plan_pairs(runs: int, tasks: list[Task]) -> list[Pair]:
 
 
 def run_pairs(
-    pairs: list[Pair], settings: Settings, versions: Versions
+    pairs: list[Pair], settings: Settings, home: Path, environments: dict[str, CopyEnvironment]
 ) -> Generator[RunRecord, None, None]:
     """Run ``parallel`` tasks at a time and return each run as soon as it has finished.
 
     Close the generator when something else goes wrong. That ends the runs in progress.
     """
-    workers = _Workers(pairs, settings, versions)
+    workers = _Workers(pairs, settings, home, environments)
     count = min(settings.parallel, len({pair.task.id for pair in pairs}))
     try:
         for _ in range(count):
@@ -130,10 +125,17 @@ class _Workers:
     can start, and every started one is known.
     """
 
-    def __init__(self, pairs: list[Pair], settings: Settings, versions: Versions) -> None:
-        self.command = shlex.split(settings.agent)
+    def __init__(
+        self,
+        pairs: list[Pair],
+        settings: Settings,
+        home: Path,
+        environments: dict[str, CopyEnvironment],
+    ) -> None:
+        self.agent = settings.agent
         self.timeout_s = settings.timeout_s
-        self.versions = versions
+        self.home = home
+        self.environments = environments
         self.waiting = list(pairs)
         self.tasks: set[str] = set()  # in progress
         self.groups: set[int] = set()  # process groups in progress
@@ -163,7 +165,7 @@ class _Workers:
         with self.changed:
             self.stopped = True
             for group in self.groups:
-                _kill(group)
+                kill_group(group)
             self.changed.wait_for(lambda: not self.tasks)
 
     def _take(self) -> Pair | None:
@@ -188,11 +190,11 @@ class _Workers:
             for position, version in enumerate(pair.order):
                 number = 4 * pair.number + 2 * attempt + position
                 # One level deeper, because all runs would share the folder that `..` leads to.
-                place = self.versions.home / "runs" / str(number) / "project"
+                place = self.home / "runs" / str(number) / "project"
                 try:
-                    source = getattr(self.versions, version)
-                    shutil.copytree(source, place, symlinks=True, copy_function=self._copy)
-                    outcome = self._run(place / self.versions.folder, task)
+                    environment = self.environments[version]
+                    environment.make_working_folder(place, self._copy)
+                    outcome = self._run(environment, place, task)
                 finally:
                     delete_tree(place.parent)
                 passed = outcome.status == "answered" and _equal(outcome.output, task.expected)
@@ -210,7 +212,7 @@ class _Workers:
             raise _Stopped
         shutil.copy2(source, target)
 
-    def _run(self, folder: Path, task: Task) -> _Outcome:
+    def _run(self, environment: CopyEnvironment, place: Path, task: Task) -> _Outcome:
         request = json.dumps({"input": task.input, "metadata": task.metadata}).encode()
         # Files, not pipes: a child process that keeps a pipe open would hide the end of the run.
         with tempfile.TemporaryFile() as stdout, tempfile.TemporaryFile() as stderr:
@@ -219,10 +221,9 @@ class _Workers:
                     if self.stopped:
                         raise _Stopped
                     process = subprocess.Popen(
-                        self.command,
-                        cwd=folder,
-                        # A program that trusts PWD would load the user's own files.
-                        env=environment() | {"PWD": str(folder)},
+                        environment.command(self.agent, place),
+                        cwd=place / environment.folder,
+                        env=environment.variables(place),
                         stdin=subprocess.PIPE,
                         stdout=stdout,
                         stderr=stderr,
@@ -242,7 +243,7 @@ class _Workers:
                 finally:
                     with self.changed:
                         self.groups.remove(process.pid)
-                        _kill(process.pid)
+                        kill_group(process.pid)
             if self.stopped:
                 raise _Stopped
             stdout.seek(0)
@@ -269,12 +270,6 @@ class _Workers:
         if error is not None:
             return _Outcome("reported_error", error=text, stderr=end)
         return _Outcome("answered", answer["output"])
-
-
-def _kill(group: int) -> None:
-    # The group outlives its first process. macOS answers EPERM for a dead group.
-    with suppress(ProcessLookupError, PermissionError):
-        os.killpg(group, signal.SIGKILL)
 
 
 def _find_answer(text: str) -> dict[str, Any] | None:

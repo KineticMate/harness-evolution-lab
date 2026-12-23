@@ -17,6 +17,7 @@ from contextlib import closing, contextmanager, suppress
 from pathlib import Path
 from typing import Any
 
+from hel.check.environment import SYSTEM_LIMITS, CopyEnvironment, check_own_files
 from hel.check.judge import (
     START_TASKS,
     Judgement,
@@ -25,7 +26,7 @@ from hel.check.judge import (
     start_problem,
     too_few_tasks,
 )
-from hel.check.runner import SYSTEM_LIMITS, RunRecord, plan_pairs, run_pairs
+from hel.check.runner import RunRecord, plan_pairs, run_pairs
 from hel.check.settings import CheckError, Settings, Task, load_settings, load_tasks
 from hel.check.store import Store
 from hel.check.versions import Versions, prepared_copies
@@ -104,18 +105,27 @@ def _check(report: dict[str, Any], *, yes: bool, approve: str) -> dict[str, Any]
     settings = load_settings(folder)
     tasks = load_tasks(folder / settings.tasks)
     with _stop_signals(), prepared_copies(folder, settings.tasks) as versions:
-        _add_plan(report, settings, tasks, versions)
-        _say(_plan_text(report, settings, len(tasks), versions))
+        environments = {
+            version: CopyEnvironment(version, versions.root, copy, versions.folder)
+            for version, copy in (("old", versions.old), ("new", versions.new))
+        }
+        _add_plan(report, settings, tasks, versions, environments)
+        _say(_plan_text(report, settings, len(tasks), versions, environments["new"]))
         if not yes:
             _ask(approve)
         store = Store(folder, (versions.old, versions.new))
+        try:
+            report["own_files"] = check_own_files(environments, settings.agent, versions.home)
+        except CheckError as exc:
+            raise CheckError(store.clean(str(exc))) from None
+        _say(_own_files_text(report["own_files"]))
         report["results"] = str(store.path)
         records: list[RunRecord] = []
         repeated: set[tuple[str, int]] = set()
         pairs = plan_pairs(settings.runs, tasks)
         first = min(START_TASKS, len(tasks))
         for part in (pairs[:first], pairs[first:]):
-            with closing(run_pairs(part, settings, versions)) as runs:
+            with closing(run_pairs(part, settings, versions.home, environments)) as runs:
                 for record in runs:
                     records.append(store.save(record))
                     _count(report, record, repeated)
@@ -163,19 +173,35 @@ def _ask(approve: str) -> None:
 
 
 def _add_plan(
-    report: dict[str, Any], settings: Settings, tasks: list[Task], versions: Versions
+    report: dict[str, Any],
+    settings: Settings,
+    tasks: list[Task],
+    versions: Versions,
+    environments: dict[str, CopyEnvironment],
 ) -> None:
     warnings = [
         "Your agent's tools are real. Each run can send messages, change data and cost money."
     ]
     if missing := too_few_tasks(tasks):
         warnings.append(f"The verdict can only be NOT ENOUGH EVIDENCE. {missing}")
+    others = {name for version in environments.values() for name in version.others}
+    task_file = os.path.normpath(os.path.join(versions.folder, settings.tasks))
+    if environments["new"].holds_path(versions.root / task_file):
+        others.add(task_file)
+    if others:
+        named = _names("Files with a full path into your project folder", sorted(others))
+        warnings.append(
+            f"{named}. HEL leaves them as they are, so both versions can use what lies there and "
+            "not their own copy."
+        )
     report |= {
         "old": {"commit": versions.commit, "service_failures": 0},
         "new": {"service_failures": 0},
         "changed_files": versions.changed,
         "untracked_files": versions.untracked,
         "left_out": versions.left_out,
+        "files_with_original_path": sorted(others),
+        "environment": environments["new"].virtual,
         "groups": count_groups(tasks),
         "runs_planned": 2 * settings.runs * len(tasks),
         "runs_finished": 0,
@@ -185,7 +211,23 @@ def _add_plan(
     }
 
 
-def _plan_text(report: dict[str, Any], settings: Settings, tasks: int, versions: Versions) -> str:
+def _plan_text(
+    report: dict[str, Any],
+    settings: Settings,
+    tasks: int,
+    versions: Versions,
+    environment: CopyEnvironment,
+) -> str:
+    if not environment.shares_packages:
+        packages = f"{environment.virtual}, for each run its own copy"
+    else:
+        packages = (
+            "none in the project"
+            if environment.virtual is None
+            else f"{environment.virtual}, a link to a folder outside the project"
+        ) + (
+            ". All runs share the installed packages: what one run writes there, the next one sees."
+        )
     at_a_time = "1 task" if settings.parallel == 1 else f"{settings.parallel} tasks"
     return "\n".join(
         [
@@ -196,6 +238,7 @@ def _plan_text(report: dict[str, Any], settings: Settings, tasks: int, versions:
             _names("Untracked files", versions.untracked),
             _names("Left out of both copies", versions.left_out),
             f"Both versions start with: {settings.agent}",
+            f"Virtual environment: {packages}",
             f"Runs: {tasks} tasks x {settings.runs} runs x 2 versions = {report['runs_planned']}, "
             f"at most {at_a_time} at a time (`parallel` in hel.yaml), each run at most "
             f"{settings.timeout_s:g} s",
@@ -208,6 +251,24 @@ def _plan_text(report: dict[str, Any], settings: Settings, tasks: int, versions:
             "The agent will not find the project's git history.",
         ]
     )
+
+
+def _own_files_text(own_files: dict[str, Any]) -> str:
+    lines = []
+    for version in ("old", "new"):
+        if python := own_files.get(version):
+            folders = ", ".join(python["pythonpath"])
+            lines.append(
+                f"The {version} version starts with Python {python['version']}, {python['python']}"
+                + (f", and with PYTHONPATH set to its own {folders}" if folders else "")
+            )
+    return "\n".join([*lines, _verified_text(own_files)])
+
+
+def _verified_text(own_files: dict[str, Any]) -> str:
+    if own_files["verified"]:
+        return "Each version loads its own files."
+    return f"That each version runs its own files is not verified: {own_files['reason']}."
 
 
 def _count(report: dict[str, Any], record: RunRecord, repeated: set[tuple[str, int]]) -> None:
@@ -282,6 +343,8 @@ def _change(runs_won: int | None) -> str | None:
 
 def _result_text(report: dict[str, Any]) -> str:
     lines = [report["verdict"], report["reason"]]
+    if not report["own_files"]["verified"]:
+        lines.insert(1, _verified_text(report["own_files"]))
     if report["interval"]:
         low, high = report["interval"]
         lines.append(

@@ -25,7 +25,7 @@ def test_each_run_is_saved_as_soon_as_it_has_finished(project, capsys) -> None:
 import json, os, pathlib, sys, time
 
 def saved():
-    results = pathlib.Path(os.environ["PROJECT"], ".hel").glob("*.jsonl")
+    results = pathlib.Path(os.environ["AGENT_LOG"]).parent.glob("project/.hel/*.jsonl")
     return sum(len(path.read_text().splitlines()) for path in results)
 
 if json.load(sys.stdin)["input"] == "q0":

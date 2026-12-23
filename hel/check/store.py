@@ -12,6 +12,7 @@ from pathlib import Path
 from urllib.parse import quote
 from uuid import uuid4
 
+from hel.check.environment import INSTALLED
 from hel.check.runner import RunRecord
 from hel.check.settings import CheckError
 from hel.check.versions import RESULTS_FOLDER
@@ -33,8 +34,6 @@ ENV_LINE = re.compile(
     r"""(?:"((?:[^"\\]|\\.)*)"|'([^']*)'|(.*?))[ \t]*(?:[ \t]\#.*)?$""",
     re.MULTILINE,
 )
-# Often thousands of folders, and no settings of the user.
-INSTALLED = (".git", "node_modules", "site-packages")
 
 
 class Store:
@@ -56,15 +55,15 @@ class Store:
     def save(self, record: RunRecord) -> RunRecord:
         """Return the record as it was saved, for everything that HEL shows."""
         # Cut after cleaning. The other way round, the end of a cut secret would stay.
-        end = self._clean(record.stderr).encode()[-STDERR_KEPT:].decode(errors="ignore")
-        error = None if record.error is None else self._clean(record.error)
+        end = self.clean(record.stderr).encode()[-STDERR_KEPT:].decode(errors="ignore")
+        error = None if record.error is None else self.clean(record.error)
         record = replace(record, error=error, stderr=end)
         opened = os.open(self.path, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
         with os.fdopen(opened, "a") as file:
             file.write(json.dumps(asdict(record)) + "\n")
         return record
 
-    def _clean(self, text: str) -> str:
+    def clean(self, text: str) -> str:
         for value, name in self._secrets:
             text = text.replace(value, f"[{name}]")
         return SECRET_SHAPE.sub("[secret]", text)

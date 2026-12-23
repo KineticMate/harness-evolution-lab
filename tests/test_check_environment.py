@@ -1,0 +1,562 @@
+"""Each version of a Python project loads its own files, whatever is installed."""
+
+from __future__ import annotations
+
+import json
+import os
+import sys
+import zipfile
+from pathlib import Path
+
+import pytest
+from check_project import Project, same
+
+from hel.cli import main
+
+AGENT = """
+import json
+import demo_pkg
+print(json.dumps({"output": demo_pkg.ANSWER}))
+"""
+
+
+def make_environment(at: Path) -> Path:
+    """A virtual environment as `python -m venv` makes it, but faster. Return its packages."""
+    python = Path(sys.executable).resolve()
+    packages = at / "lib" / f"python3.{sys.version_info.minor}" / "site-packages"
+    packages.mkdir(parents=True)
+    (at / "bin").mkdir()
+    for name in ("python", "python3"):
+        (at / "bin" / name).symlink_to(python)
+    (at / "pyvenv.cfg").write_text(f"home = {python.parent}\n")
+    return packages
+
+
+# Like `uv run`: it uses this environment, and without the first variable it installs the project
+# there, in every working folder or in an environment of the user.
+RUNNER = """#!/bin/sh
+if [ -z "$UV_NO_SYNC" ]; then echo "installs the project" >&2; exit 1; fi
+PATH="${UV_PROJECT_ENVIRONMENT:-.venv}/bin:$PATH"
+shift
+if [ "$1" = --frozen ]; then shift; fi
+case "$1" in *.py) exec python "$@";; esac
+exec "$@"
+"""
+
+
+def program(path: Path, text: str) -> None:
+    path.write_text(text)
+    path.chmod(0o755)
+
+
+@pytest.fixture
+def python_project(project):
+    """The edit repairs a package in `src`, which the agent imports."""
+
+    def make(
+        agent: str = AGENT, command: str = "python agent.py", tasks: int = 8, **files: str
+    ) -> Project:
+        made = project(old=same("1", tasks), new=same("1", tasks), agent=agent)
+        made.write("hel.yaml", f"agent: {command}\ntasks: tasks.jsonl\nruns: 1\n")
+        made.write("src/demo_pkg/__init__.py", "ANSWER = 'wrong'\n")
+        made.write(".gitignore", ".venv\n")
+        for name, text in files.items():
+            made.write(name, text)
+        (made.root / "agent.py").chmod(0o755)
+        made.commit()
+        made.write("src/demo_pkg/__init__.py", "ANSWER = 'right'\n")
+        return made
+
+    return make
+
+
+def editable_path(packages: Path, source: Path) -> None:
+    (packages / "_demo_pkg.pth").write_text(f"{source}\n")
+
+
+# As setuptools writes it for a package that does not lie in `src`.
+FINDER = """
+import sys
+from importlib.util import spec_from_file_location
+
+MAPPING = {mapping!r}
+
+class Finder:
+    @classmethod
+    def find_spec(cls, name, path=None, target=None):
+        if name in MAPPING:
+            return spec_from_file_location(name, MAPPING[name] + "/__init__.py")
+
+def install():
+    sys.meta_path.append(Finder)
+"""
+
+
+def editable_finder(packages: Path, source: Path) -> None:
+    mapping = {"demo_pkg": str(source / "demo_pkg")}
+    (packages / "__editable___demo_finder.py").write_text(FINDER.format(mapping=mapping))
+    (packages / "__editable__.demo.pth").write_text(
+        "import __editable___demo_finder; __editable___demo_finder.install()\n"
+    )
+
+
+@pytest.mark.parametrize("install", [editable_path, editable_finder])
+def test_each_version_runs_its_own_code_after_an_editable_install(
+    python_project, monkeypatch, capsys, install
+) -> None:
+    """The installation leads to the original folder, so both versions would run the new code."""
+    made = python_project()
+    packages = make_environment(made.root / ".venv")
+    install(packages, made.root / "src")
+    monkeypatch.setenv("PATH", f"{made.root}/.venv/bin", prepend=os.pathsep)
+
+    code = main(["check", "--yes", "--json"])
+
+    result = json.loads(capsys.readouterr().out)
+    assert (result["old"]["correct"], result["new"]["correct"]) == (0, 8)
+    assert (code, result["verdict"]) == (0, "BETTER")
+
+
+def test_repaired_paths_lead_to_the_folder_of_each_run(
+    python_project, tmp_path, monkeypatch, capsys
+) -> None:
+    """Never to the original folder, to a prepared copy or to another run."""
+    agent = """
+import json, os, pathlib, sys
+here = os.getcwd()
+places = [
+    pathlib.Path(".env").read_text(),
+    pathlib.Path("sub/.env.local").read_text(),
+    os.readlink("sub/link"),
+    os.readlink("sub/shared"),
+    os.readlink("sub/around"),
+    pathlib.Path(".venv/bin/tool").read_text(),
+    pathlib.Path(".venv/plain.cfg").read_text(),
+    pathlib.Path(".venv/from-the-cache.cfg").read_text(),
+    pathlib.Path(".venv/file-url.json").read_text(),
+    os.environ["DATA"],
+    sys.argv[1],
+    os.access(".venv/bin/tool", os.X_OK) and "can run",
+]
+with open(os.environ["AGENT_LOG"], "a") as log:
+    log.write(here + "\\n")
+print(json.dumps({"output": [place.replace(here, "<here>") for place in places]}))
+"""
+    made = python_project(agent)
+    root = str(made.root)
+    made.write("hel.yaml", f"agent: python agent.py --data={root}/data\ntasks: tasks.jsonl\n")
+    made.write(".gitignore", ".venv\n.env\nsub\n")
+    # Not the folder of the project, although each one contains its path.
+    others = f"{root}-old:{root}2:{root}.bak:{root} copy:/backup{root}/x"
+    Path(f"{root} copy").mkdir()
+    made.write(".env", f"DATA={root}/data\nOTHER={others}\nNEXT={root} --fast\n")
+    made.write("sub/.env.local", f'DATABASE="sqlite:///{root}/a.db"\n')
+    (made.root / "sub" / "link").symlink_to(made.root / "data")
+    (made.root / "sub" / "shared").symlink_to("../../shared")
+    (made.root / "sub" / "around").symlink_to("../../project/data")
+    make_environment(made.root / ".venv")
+    made.write(".venv/bin/tool", f"#!{root}/.venv/bin/python\n")
+    (made.root / ".venv" / "bin" / "tool").chmod(0o755)
+    # uv links installed files to its cache, in one of these two ways.
+    for name, link in (("plain.cfg", os.link), ("from-the-cache.cfg", os.symlink)):
+        (tmp_path / name).write_text(f"[{root}]")
+        link(tmp_path / name, made.root / ".venv" / name)
+    made.write(".venv/file-url.json", f'{{"url": "file://{root}"}}')
+    monkeypatch.setenv("DATA", f"{root}/data")
+    expected = [
+        f"DATA=<here>/data\nOTHER={others}\nNEXT=<here> --fast\n",
+        'DATABASE="sqlite:///<here>/a.db"\n',
+        "<here>/data",
+        f"{tmp_path}/shared",
+        "<here>/data",
+        "#!<here>/.venv/bin/python\n",
+        "[<here>]",
+        "[<here>]",
+        '{"url": "file://<here>"}',
+        "<here>/data",
+        "--data=<here>/data",
+        "can run",
+    ]
+    made.write("tasks.jsonl", json.dumps({"input": 1, "expected": expected}) + "\n")
+
+    main(["check", "--yes", "--json"])
+
+    result = json.loads(capsys.readouterr().out)
+    assert (result["old"]["correct"], result["new"]["correct"]) == (3, 3)
+    assert len(set(made.starts())) == 6
+    for name in ("plain.cfg", "from-the-cache.cfg"):
+        assert (tmp_path / name).read_text() == f"[{root}]"
+
+
+def test_other_text_files_with_such_a_path_are_named_before_consent(python_project, capsys) -> None:
+    """HEL does not know what they are for, so it leaves them as they are."""
+    made = python_project()
+    root = str(made.root)
+    made.write("hel.yaml", f"agent: python agent.py {root}\ntasks: tasks.jsonl\n")
+    made.write("config/data.json", f'{{"folder": "{root}/data"}}')
+    made.write("only-in-the-commit.txt", root)
+    made.write("neighbour.txt", f"{root}-old")
+    made.write("tasks.jsonl", json.dumps({"input": f"{root}/a.txt", "expected": 1}) + "\n")
+    (made.root / "image.bin").write_bytes(b"\1\0" + root.encode())
+    made.write("node_modules/tool/package.json", f'"{root}"')
+    made.commit()
+    (made.root / "only-in-the-commit.txt").unlink()
+
+    assert main(["check", "--json"]) == 2
+
+    output = capsys.readouterr()
+    result = json.loads(output.out)
+    names = ["config/data.json", "only-in-the-commit.txt", "tasks.jsonl"]
+    assert result["files_with_original_path"] == names
+    named = f"Files with a full path into your project folder (3): {', '.join(names)}. HEL leaves"
+    assert named in output.err
+
+
+def older_build(packages: Path, name: str = "demo-pkg") -> None:
+    """What `pip install .` left there before the last commit."""
+    (packages / "demo_pkg").mkdir()
+    (packages / "demo_pkg" / "__init__.py").write_text("ANSWER = 'from an older build'\n")
+    info = packages / f"{name.replace('-', '_')}-0.1.dist-info"
+    info.mkdir()
+    (info / "METADATA").write_text(f"Metadata-Version: 2.1\nName: {name}\nVersion: 0.1\n")
+    (info / "RECORD").write_text("demo_pkg/__init__.py,,\n")
+
+
+@pytest.mark.parametrize(
+    ("place", "build", "command"),
+    [
+        ("outside", "editable", "python agent.py"),
+        ("outside", "older", "python agent.py"),
+        ("project/.venv", "older", "python agent.py"),
+        ("project/.venv", "copied by hand", "python agent.py"),
+        # With -P the package next to the script is not on the search path.
+        ("project/.venv", "older", "python -P src/agent.py"),
+    ],
+)
+def test_modules_that_load_from_elsewhere_get_their_own_source_folder(
+    python_project, tmp_path, monkeypatch, capsys, place, build, command
+) -> None:
+    """A repair of paths does not help here. HEL asks Python where the modules load from."""
+    made = python_project(command=command, tasks=1, **{"src/agent.py": AGENT})
+    made.write("pyproject.toml", '[project]\nname = "Demo.Pkg"\n')
+    made.git("add", "pyproject.toml")
+    made.git("commit", "-q", "-m", "name", "pyproject.toml")
+    packages = make_environment(tmp_path / place)
+    if build == "editable":
+        editable_path(packages, made.root / "src")
+    else:
+        older_build(packages)
+    if build == "copied by hand":
+        (packages / "demo_pkg-0.1.dist-info" / "RECORD").unlink()
+    monkeypatch.setenv("PATH", f"{tmp_path / place}/bin", prepend=os.pathsep)
+
+    main(["check", "--yes", "--json"])
+
+    result = json.loads(capsys.readouterr().out)
+    assert (result["old"]["correct"], result["new"]["correct"]) == (0, 1)
+    assert result["own_files"]["verified"] is True
+    for version in ("old", "new"):
+        assert result["own_files"][version]["pythonpath"] == ["src"]
+
+
+def test_hel_stops_before_the_first_run_when_a_version_cannot_load_its_own_files(
+    python_project, tmp_path, monkeypatch, capsys
+) -> None:
+    """With the option -I Python ignores PYTHONPATH, and the environment is not HEL's to change."""
+    agent = "import os\nopen(os.environ['AGENT_LOG'], 'a').write('started')\n" + AGENT
+    made = python_project(agent, command="python -I agent.py")
+    packages = make_environment(tmp_path / "outside")
+    editable_path(packages, made.root / "src")
+    monkeypatch.setenv("PATH", f"{tmp_path}/outside/bin", prepend=os.pathsep)
+
+    assert main(["check", "--yes"]) == 2
+
+    output = capsys.readouterr()
+    assert output.out == ""
+    assert "No verdict. The old version would not load the right files: demo_pkg loads from " in (
+        output.err
+    )
+    assert f"{made.root}/src/demo_pkg and not from src/demo_pkg" in output.err
+    assert made.starts() == []
+    assert os.listdir(tmp_path / "cache" / "hel" / "check") == []
+    assert (packages / "_demo_pkg.pth").read_text() == f"{made.root}/src\n"
+
+
+def test_an_agent_that_does_not_start_python_directly_is_not_verified(project, capsys) -> None:
+    """HEL knows how to ask Python only."""
+    made = project(old=same("0"), new=same("1"))
+    made.write("start.sh", f"exec '{sys.executable}' -S agent.py\n")
+    made.write("hel.yaml", "agent: sh start.sh\ntasks: tasks.jsonl\nruns: 1\n")
+    made.git("checkout", "-q", "--", "script.json")
+    made.commit()
+    made.script("new", same("1"))
+
+    assert main(["check", "--yes"]) == 0
+
+    lines = capsys.readouterr().out.splitlines()
+    assert lines[0] == "BETTER"
+    assert "not verified: the command in hel.yaml does not start Python directly" in lines[1]
+
+
+@pytest.mark.parametrize("activated", [None, "project/.venv", "another"])
+def test_the_environment_of_the_project_is_used_whatever_is_activated(
+    python_project, tmp_path, monkeypatch, capsys, activated
+) -> None:
+    made = python_project(command="uv run agent.py", tasks=1)
+    editable_path(make_environment(made.root / ".venv"), made.root / "src")
+    program(made.root / ".venv" / "bin" / "uv", RUNNER)
+    older_build(make_environment(tmp_path / "another"))
+    if activated:
+        monkeypatch.setenv("PATH", f"{tmp_path}/{activated}/bin", prepend=os.pathsep)
+        for name in ("VIRTUAL_ENV", "UV_PROJECT_ENVIRONMENT"):
+            monkeypatch.setenv(name, f"{tmp_path}/{activated}")
+    if activated == "another":
+        # Both belong to one Python and stop or mislead another one.
+        monkeypatch.setenv("PYTHONHOME", "/nowhere")
+        monkeypatch.setenv("__PYVENV_LAUNCHER__", f"{tmp_path}/another/bin/python")
+
+    main(["check", "--yes", "--json"])
+
+    output = capsys.readouterr()
+    result = json.loads(output.out)
+    assert (result["old"]["correct"], result["new"]["correct"]) == (0, 1)
+    assert result["environment"] == ".venv"
+    assert "Virtual environment: .venv, for each run its own copy" in output.err
+    version = ".".join(map(str, sys.version_info[:3]))
+    for name in ("old", "new"):
+        assert result["own_files"][name] == {
+            "python": ".venv/bin/python", "version": version, "pythonpath": [],
+        }  # fmt: skip
+        python = f"Python {version}, .venv/bin/python"
+        assert f"The {name} version starts with {python}\n" in output.err
+
+
+@pytest.mark.parametrize("linked", [False, True])
+def test_the_plan_says_when_all_runs_share_an_environment(
+    python_project, tmp_path, capsys, linked
+) -> None:
+    made = python_project()
+    make_environment(tmp_path / "outside")
+    if linked:
+        (made.root / ".venv").symlink_to("../outside")
+
+    assert main(["check", "--json"]) == 2
+
+    output = capsys.readouterr()
+    assert json.loads(output.out)["environment"] == (".venv" if linked else None)
+    where = ".venv, a link to a folder outside the project" if linked else "none in the project"
+    assert f"Virtual environment: {where}. All runs share" in output.err
+    assert "what one run writes there, the next one sees" in output.err
+
+
+def test_a_file_written_next_to_an_installed_module_is_gone_in_the_next_run(
+    python_project, capsys
+) -> None:
+    agent = """
+import json, pathlib
+import library
+memory = pathlib.Path(library.__file__).with_name("memory.txt")
+print(json.dumps({"output": "right" if memory.exists() else "wrong"}))
+memory.write_text("x")
+"""
+    made = python_project(agent)
+    packages = make_environment(made.root / ".venv")
+    (packages / "library.py").write_text("")
+
+    main(["check", "--yes", "--json"])
+
+    result = json.loads(capsys.readouterr().out)
+    assert (result["old"]["correct"], result["new"]["correct"]) == (0, 0)
+    assert not (packages / "memory.txt").exists()
+
+
+def test_another_package_with_the_same_name_is_not_a_mistake(python_project, capsys) -> None:
+    """With `tests/data` first on the search path the agent would load the wrong `yaml`."""
+    agent = 'import json, yaml\nprint(json.dumps({"output": yaml.NAME}))\n'
+    made = python_project(agent, command="python -P agent.py", tasks=1)
+    made.write("tests/data/yaml/__init__.py", "NAME = 'a file for a test'\n")
+    made.write("pyproject.toml", "[project]\nname = 'demo-pkg'\n")
+    made.commit()
+    packages = make_environment(made.root / ".venv")
+    (packages / "yaml").mkdir()
+    (packages / "yaml" / "__init__.py").write_text("NAME = 'right'\n")
+    (packages / "PyYAML-6.0.dist-info").mkdir()
+    (packages / "PyYAML-6.0.dist-info" / "METADATA").write_text("Name: PyYAML\nVersion: 6.0\n")
+    (packages / "PyYAML-6.0.dist-info" / "RECORD").write_text("yaml/__init__.py,,\n")
+
+    main(["check", "--yes", "--json"])
+
+    result = json.loads(capsys.readouterr().out)
+    assert (result["old"]["correct"], result["new"]["correct"]) == (1, 1)
+    assert result["own_files"]["new"]["pythonpath"] == []
+
+
+def test_hel_stops_when_the_repair_would_hide_a_module_of_python(
+    python_project, tmp_path, monkeypatch, capsys
+) -> None:
+    """In the user's own environment `import email` loads the module of Python."""
+    made = python_project(tasks=1)
+    made.write("src/email/__init__.py", "")
+    packages = make_environment(tmp_path / "outside")
+    editable_path(packages, made.root / "src")
+    monkeypatch.setenv("PATH", f"{tmp_path}/outside/bin", prepend=os.pathsep)
+
+    assert main(["check", "--yes"]) == 2
+
+    message = capsys.readouterr().err
+    assert "new version would not load the right files: email loads from src/email and" in message
+
+
+def test_a_package_that_the_edit_moved_is_found_in_both_versions(
+    python_project, monkeypatch, capsys
+) -> None:
+    """The installation names only the new place. Without help the old version would crash."""
+    made = python_project(command="python run/agent.py")
+    made.write("run/agent.py", AGENT)
+    made.git("checkout", "-q", "--", ".")
+    made.git("mv", "src/demo_pkg", "demo_pkg")
+    made.commit()
+    made.git("mv", "demo_pkg", "src/demo_pkg")
+    made.write("src/demo_pkg/__init__.py", "ANSWER = 'right'\n")
+    editable_path(make_environment(made.root / ".venv"), made.root / "src")
+
+    assert main(["check", "--yes", "--json"]) == 0
+
+    result = json.loads(capsys.readouterr().out)
+    assert (result["old"]["correct"], result["old"]["crashes"]) == (0, 0)
+    assert [result["own_files"][name]["pythonpath"] for name in ("old", "new")] == [["."], []]
+
+
+@pytest.mark.parametrize("command", ["{link}/.venv/bin/python agent.py", "python {link}/agent.py"])
+def test_hel_stops_when_the_command_starts_in_the_original_folder(
+    python_project, tmp_path, capsys, command
+) -> None:
+    """HEL cannot repair a path that leads there through a link it does not know."""
+    link = tmp_path / "link"
+    made = python_project(command=command.format(link=link), tasks=1)
+    link.symlink_to(made.root)
+    make_environment(made.root / ".venv")
+
+    assert main(["check", "--yes"]) == 2
+
+    message = capsys.readouterr().err
+    assert "The old version starts in your project folder and not in its own copy: " in message
+    assert "Write a relative path in hel.yaml." in message
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        "env MODE=fast python -X dev -Wignore -u agent.py --fast",
+        "python -um demo_pkg",
+        "python -c 'import agent'",
+        "python .",
+        "./agent.py",
+        "demo-agent",
+        "uv run --frozen agent.py",
+        "poetry run python agent.py",
+    ],
+)
+def test_every_usual_way_to_start_python_is_checked(
+    python_project, tmp_path, monkeypatch, capsys, command
+) -> None:
+    """HEL asks the same interpreter with the same options. The agent itself does not start."""
+    files = {"__main__.py": AGENT, "src/demo_pkg/__main__.py": AGENT}
+    made = python_project("#!/usr/bin/env python3" + AGENT, command, tasks=1, **files)
+    outside = tmp_path / "outside"
+    editable_path(make_environment(outside), made.root / "src")
+    # What pip writes when the path is too long for the first line or has a space in it.
+    start = f"""#!/bin/sh\n'''exec' "{outside}/bin/python" "$0" "$@"\n' '''\n"""
+    program(outside / "bin" / "demo-agent", start + AGENT)
+    for name in ("uv", "poetry"):
+        program(outside / "bin" / name, RUNNER)
+    monkeypatch.setenv("PATH", f"{outside}/bin", prepend=os.pathsep)
+
+    main(["check", "--yes", "--json"])
+
+    result = json.loads(capsys.readouterr().out)
+    assert result["own_files"]["verified"] is True
+    assert result["own_files"]["old"]["python"].startswith(f"{outside}/bin/python")
+    assert (result["old"]["correct"], result["new"]["correct"]) == (0, 1)
+
+
+UV_SCRIPT = "# /// script\n# dependencies = []\n# ///\n"
+
+
+@pytest.mark.parametrize(
+    ("command", "agent", "reason"),
+    [
+        ("uv run agent.py", UV_SCRIPT, "packages of its own"),
+        ("uv run --unknown agent.py", "", "does not start Python directly"),
+        ("python agent.pyz", "", "an archive with its own copy"),
+        ("python agent.py", "import sys\nsys.path.insert(0, 'ROOT/src')\n", "agent.py"),
+    ],
+)
+def test_what_hel_cannot_verify_is_not_called_verified(
+    python_project, tmp_path, capsys, command, agent, reason
+) -> None:
+    made = python_project(agent.replace("ROOT", str(tmp_path / "project")), command, tasks=1)
+    make_environment(made.root / ".venv")
+    program(made.root / ".venv" / "bin" / "uv", RUNNER)
+    with zipfile.ZipFile(made.root / "agent.pyz", "w") as archive:
+        archive.writestr("__main__.py", AGENT)
+    made.git("add", "agent.pyz")
+
+    main(["check", "--yes", "--json"])
+
+    result = json.loads(capsys.readouterr().out)
+    assert result["own_files"]["verified"] is False
+    assert reason in result["own_files"]["reason"]
+
+
+def test_a_module_of_the_original_folder_that_only_one_version_has_is_named(
+    python_project, tmp_path, monkeypatch, capsys
+) -> None:
+    """An old version that looks for extra tools would find the one that the edit adds."""
+    made = python_project(tasks=1)
+    made.write("src/extra.py", "")
+    editable_path(make_environment(tmp_path / "outside"), made.root / "src")
+    monkeypatch.setenv("PATH", f"{tmp_path}/outside/bin", prepend=os.pathsep)
+
+    main(["check", "--yes", "--json"])
+
+    result = json.loads(capsys.readouterr().out)
+    assert result["own_files"]["verified"] is False
+    assert result["own_files"]["reason"] == (
+        f"the old version has no extra, but Python finds it in {made.root}/src/extra.py"
+    )
+
+
+def test_an_environment_that_git_does_not_ignore_belongs_to_both_versions(
+    python_project, capsys
+) -> None:
+    """As a set of new files it would be missing in the old version."""
+    made = python_project(tasks=1, **{".gitignore": ""})
+    editable_path(make_environment(made.root / ".venv"), made.root / "src")
+
+    main(["check", "--yes", "--json"])
+
+    result = json.loads(capsys.readouterr().out)
+    assert result["untracked_files"] == []
+    assert (result["old"]["correct"], result["new"]["correct"]) == (0, 1)
+    assert result["own_files"]["old"]["python"] == ".venv/bin/python"
+
+
+@pytest.mark.parametrize("broken", [False, True])
+def test_a_python_that_gives_no_answer_ends_the_check(
+    python_project, monkeypatch, capsys, broken
+) -> None:
+    made = python_project(command="python agent.py" if broken else "python3.0 agent.py", tasks=1)
+    monkeypatch.setenv("SERVICE_API_KEY", "from-the-shell-1234")
+    make_environment(made.root / ".venv")
+    if broken:
+        (made.root / ".venv" / "bin" / "python").unlink()
+        text = "#!/bin/sh\necho no memory for $SERVICE_API_KEY >&2\nexit 1\n"
+        program(made.root / ".venv" / "bin" / "python", text)
+
+    assert main(["check", "--yes"]) == 2
+
+    message = capsys.readouterr().err
+    assert "No verdict. The old version does not start: " in message
+    assert ("no memory for [SERVICE_API_KEY]" if broken else "python3.0") in message
+    assert "Traceback" not in message

@@ -50,6 +50,7 @@ REPOSITORY_CONFIG = """
 
 @dataclass(frozen=True)
 class Versions:
+    root: Path  # the user's project
     home: Path  # the private folder of this check
     old: Path
     new: Path
@@ -61,7 +62,7 @@ class Versions:
     left_out: list[str]
 
 
-def environment() -> dict[str, str]:
+def terminal_variables() -> dict[str, str]:
     return {name: value for name, value in os.environ.items() if name not in REPOSITORY_VARIABLES}
 
 
@@ -130,9 +131,11 @@ def _prepare(root: Path, folder: Path, commit: str, home: Path, task_file: str) 
     # The commit may not have the folder of the settings file, and the agent starts there.
     (old / prefix).mkdir(parents=True, exist_ok=True)
     for copy in (old, new):
+        _keep_links_to_the_outside(copy, root)
         _start_repository(copy)
     subject = _git(root, "-c", "log.showSignature=false", "show", "-s", "--format=%s", commit)
     return Versions(
+        root=root,
         home=home,
         old=old,
         new=new,
@@ -165,6 +168,11 @@ def _restore_commit(
     changed -= {path for path in changed if _is_under(path, left_out)}
     others = _git(new, "ls-files", "--others", "--exclude-standard", "-z", variables=view)
     untracked = _paths(others) - committed
+    # Installed packages belong to both versions, also when no ignore file names them. The
+    # environment can also be a link.
+    installed = {str(PurePath(path).parent) for path in untracked if path.endswith("/pyvenv.cfg")}
+    installed |= {path for path in untracked if (new / path / "pyvenv.cfg").exists()}
+    untracked -= {path for path in untracked if _is_under(path, installed)}
 
     for path in (changed | untracked) - committed:
         _remove(old, Path(path))
@@ -247,6 +255,17 @@ def _remove_task_file(copy: Path, root: Path, prefix: str, name: str) -> set[str
     return {str(target) for target in inside if _remove(copy, target)}
 
 
+def _keep_links_to_the_outside(copy: Path, root: Path) -> None:
+    """From a copy a link such as `../data` would lead into a folder of HEL."""
+    for folder, names, files in os.walk(copy):
+        for path in (Path(folder, name) for name in (*names, *files)):
+            if path.is_symlink():
+                target = os.path.normpath(path.parent.relative_to(copy) / os.readlink(path))
+                if PurePath(target).parts[0] == "..":
+                    path.unlink()
+                    path.symlink_to(os.path.normpath(root / target))
+
+
 def _start_repository(copy: Path) -> None:
     _git(copy, "init", "-q", "-b", "main", "--template=")
     with (copy / ".git" / "config").open("a") as config:
@@ -287,7 +306,7 @@ def _git(cwd: Path, *args: str, stdin: bytes = b"", variables: dict[str, str] | 
         "diff.autoRefreshIndex=true",
     )
     command = ["git", *(part for setting in settings for part in ("-c", setting)), *args]
-    env = environment() | {"GIT_OPTIONAL_LOCKS": "0"} | (variables or {})
+    env = terminal_variables() | {"GIT_OPTIONAL_LOCKS": "0"} | (variables or {})
     try:
         result = subprocess.run(command, cwd=cwd, env=env, input=stdin, capture_output=True)
     except FileNotFoundError:
