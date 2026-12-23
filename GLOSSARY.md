@@ -39,7 +39,10 @@ Use these terms consistently in code, documentation and experiment reports.
   ending in a verdict. It judges a finished edit. It does not search for edits, approve a
   promotion or deploy. It is separate from the release check.
 - **Old version** · the agent as it stood before the edit under check. By default, the last commit.
-- **New version** · the agent with the edit under check. By default, the current files.
+  It can also be another commit, the commit where the current work left a branch, or the current
+  files with one file in an older version.
+- **New version** · the agent with the edit under check. Always the current files.
+- **Entry file** · the file that the agent command starts. It always counts as a part of the agent.
 - **Verdict** · the result of a check: `BETTER`, `WORSE` or `NOT ENOUGH EVIDENCE`. The first
   two require the whole uncertainty interval on one side of zero.
 - **Critical rule** · a rule that must never be broken. The user's own scorer script names each
