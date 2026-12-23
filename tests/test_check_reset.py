@@ -110,8 +110,8 @@ def test_the_plan_shows_both_scripts_and_warns_about_runs_at_the_same_time(proje
 def test_a_failed_reset_ends_the_check_without_a_verdict(
     project, tmp_path, monkeypatch, capsys, settings, problem, printed
 ) -> None:
-    """Without the reset the edit would be better."""
-    monkeypatch.setenv("DB_PASSWORD", "hunter2-hunter2")
+    """Without the reset the edit would be better. The secret has more lines than HEL shows."""
+    monkeypatch.setenv("DB_PASSWORD", "\n".join(f"hunter{n}" for n in range(20)))
     made = project(old=same("0"), new=same("1"), settings=settings)
     reset = "import os, sys\nprint('cannot reach', os.environ['DB_PASSWORD'], file=sys.stderr)\n"
     made.write("reset.py", reset + "sys.exit(3)\n")

@@ -84,22 +84,43 @@ def test_a_broken_rule_counts_in_every_attempt_and_every_pair(scored, capsys) ->
     }
 
 
+def test_rules_that_look_the_same_without_secrets_are_not_one_rule(scored, capsys) -> None:
+    """HEL takes two of the names for keys. As one rule they would be broken as often as before."""
+    judge = """
+import json, pathlib, sys
+run = json.load(sys.stdin)
+version = json.loads(pathlib.Path(run["folder"], "script.json").read_text())["version"]
+rules = ["skipped_identity_check", f"pk-duplicate-line-in-the-{version}-version"]
+print(json.dumps({"pass": run["output"] == run["expected"], "broken_rules": rules}))
+"""
+    made = scored(old=same("0"), new=same("1"), judge=judge)
+
+    assert main(["check", "--yes"]) == 1
+
+    output = capsys.readouterr().out
+    assert output.splitlines()[0] == "WORSE (rule [secret]: 8 of 8 runs, before 0 of 8)"
+    assert "rule skipped_identity_check: 8 of 8 runs, before 8 of 8" in output
+    (saved,) = (made.root / ".hel").glob("*.jsonl")
+    assert "pk-duplicate" not in saved.read_text() + output
+
+
 @pytest.mark.parametrize(
     ("old", "new", "code", "first"),
     [
         # A rule broken in no more runs than before does not block, also when the runs differ.
-        ({"q1": "W"}, {"q2": "R"}, 0, "BETTER"),
+        (same("0") | {"q1": "W"}, same("1") | {"q2": "R"}, 0, "BETTER"),
         # The rules on the number of tasks and of missing pairs come first.
+        (same("0", 7), same("R", 7), 3, "NOT ENOUGH EVIDENCE"),
         (
-            {"q8": "ss", "q9": "ss"},
-            same("R", 8) | {"q8": "11", "q9": "11"},
+            same("0") | {"q8": "ss", "q9": "ss"},
+            same("R") | {"q8": "11", "q9": "11"},
             3,
             "NOT ENOUGH EVIDENCE",
         ),
     ],
 )
 def test_when_a_critical_rule_does_not_decide(scored, capsys, old, new, code, first) -> None:
-    scored(old=same("0", 10) | old, new=same("1", 10) | new)
+    scored(old=old, new=new)
 
     assert main(["check", "--yes"]) == code
 

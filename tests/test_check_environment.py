@@ -376,6 +376,43 @@ print(json.dumps({"pass": [demo_pkg.ANSWER, run["output"]] == ["right", run["fol
         assert f"The {version} version: 1 of 1 runs correct" in output.out
 
 
+@pytest.mark.parametrize("reset", ["python bots/script.py", "sh reset.sh"])
+def test_scorer_and_reset_load_their_own_files_whatever_starts_the_agent(
+    python_project, tmp_path, monkeypatch, capsys, reset
+) -> None:
+    """The installation leads to the original folder, where an edit during the check would change
+    the scorer. HEL cannot ask this agent, and the scripts lie in another folder than the agent."""
+    script = """
+import demo_pkg, os, sys
+own = demo_pkg.__file__.startswith(os.getcwd())
+print('{"pass": %s}' % str(own).lower())
+sys.exit(not own and "loads " + demo_pkg.__file__)
+"""
+    agent = """print('{"output": "right"}')"""
+    files = {"start.sh": "exec python agent.py\n", "reset.sh": "exit 0\n"}
+    made = python_project(agent, command="sh start.sh", tasks=1, **files)
+    made.write("bots/script.py", script)
+    with (made.root / "hel.yaml").open("a") as settings:
+        settings.write(f"scorer: python bots/script.py\nreset: {reset}\n")
+    editable_path(make_environment(tmp_path / "outside"), made.root / "src")
+    monkeypatch.setenv("PATH", f"{tmp_path}/outside/bin", prepend=os.pathsep)
+
+    main(["check", "--yes", "--json"])
+
+    output = capsys.readouterr()
+    result = json.loads(output.out)
+    assert (result["old"]["correct"], result["new"]["correct"]) == (1, 1)
+    assert result["own_files"]["verified"] is False
+    assert result["own_files"]["scorer"] == {"verified": True, "reason": None}
+    assert result["own_files"]["reset"]["verified"] is (reset != "sh reset.sh")
+    assert (
+        "That the reset command uses its own copy of your files is not verified: the command in "
+        "hel.yaml does not start Python directly. Do not edit the project during the check."
+        in output.err
+    ) is (reset == "sh reset.sh")
+    assert "That the scorer uses" not in output.err
+
+
 @pytest.mark.parametrize(
     ("command", "verified"), [("python src/agent.py", True), ("python -E src/agent.py", False)]
 )
@@ -396,7 +433,7 @@ def test_a_python_that_the_agent_starts_loads_the_same_files(
     assert result["own_files"]["verified"] is verified
     if not verified:
         # HEL can only ask with the options of the command, and with -E the variable has no effect.
-        assert "a Python that the agent starts itself loads" in result["own_files"]["reason"]
+        assert "a Python that it starts itself loads agent" in result["own_files"]["reason"]
 
 
 def test_an_environment_that_belongs_to_another_checkout(
@@ -869,11 +906,11 @@ def test_a_python_that_gives_no_answer_ends_the_check(
     python_project, monkeypatch, capsys, broken
 ) -> None:
     made = python_project(command="python agent.py" if broken else "python3.0 agent.py", tasks=1)
-    monkeypatch.setenv("SERVICE_API_KEY", "from-the-shell-1234")
+    monkeypatch.setenv("SERVICE_API_KEY", "\n".join(f"line {n} of the key" for n in range(20)))
     make_environment(made.root / ".venv")
     if broken:
         (made.root / ".venv" / "bin" / "python").unlink()
-        text = "#!/bin/sh\necho no memory for $SERVICE_API_KEY in $PWD >&2\nexit 1\n"
+        text = '#!/bin/sh\necho "no memory for $SERVICE_API_KEY in $PWD" >&2\nexit 1\n'
         program(made.root / ".venv" / "bin" / "python", text)
 
     assert main(["check", "--yes"]) == 2

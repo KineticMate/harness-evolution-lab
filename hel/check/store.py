@@ -25,12 +25,10 @@ SECRET_NAME = re.compile(
 # Secrets that no variable names: common key formats, bearer tokens, passwords in addresses and
 # private keys.
 SECRET_SHAPE = re.compile(
-    r"\b(?:sk|pk|rk|ghp|gho|ghs|github_pat|xox[a-z]|AKIA)[-_A-Za-z0-9]{12,}"
+    r"\b(?:(?:sk|pk|rk|gh[ops])[-_]|github_pat|xox[a-z]|AKIA)[-_A-Za-z0-9]{12,}"
     r"|(?<=Bearer )\S+|(?<=://)[^/\s:@]*:[^/\s@]+(?=@)"
     r"|(?s:-----BEGIN [A-Z ]*PRIVATE KEY.*?-----END [A-Z ]*PRIVATE KEY)"
 )
-# Values such as those of DATABASE_SSL. They are no secret, and messages of HEL hold them too.
-SWITCHES = ("true", "false")
 ENV_LINE = re.compile(
     r"""^[ \t]*(?:export[ \t]+)?([\w.-]+)[ \t]*=[ \t]*"""
     r"""(?:"((?:[^"\\]|\\.)*)"|'([^']*)'|(.*?))[ \t]*(?:[ \t]\#.*)?$""",
@@ -57,15 +55,16 @@ class Store:
         self._secrets = _secret_values(copies, as_original)
 
     def save(self, record: RunRecord) -> RunRecord:
-        """Return the record as it was saved, for everything that HEL shows."""
+        """Return the record without secrets, except in the names of the broken rules. Two rules can
+        have the same name without them, and each one counts for itself."""
         # Cut after cleaning. The other way round, the end of a cut secret would stay.
         end = self.clean(record.stderr).encode()[-STDERR_KEPT:].decode(errors="ignore")
         error = None if record.error is None else self.clean(record.error)
-        rules = list(map(self.clean, record.broken_rules))
-        record = replace(record, error=error, stderr=end, broken_rules=rules)
+        record = replace(record, error=error, stderr=end)
+        saved = asdict(record) | {"broken_rules": list(map(self.clean, record.broken_rules))}
         opened = os.open(self.path, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
         with os.fdopen(opened, "a") as file:
-            file.write(json.dumps(asdict(record)) + "\n")
+            file.write(json.dumps(saved) + "\n")
         return record
 
     def clean(self, text: str) -> str:
@@ -89,7 +88,7 @@ def _secret_values(
         form: name
         for name, value in named
         for form in (*_forms(value), *_forms(as_original(value)))
-        if len(form) >= (4 if SECRET_NAME.search(name) else 8) and form.lower() not in SWITCHES
+        if len(form) >= (4 if SECRET_NAME.search(name) else 8)
     }
     return sorted(secrets.items(), key=lambda pair: -len(pair[0]))
 

@@ -30,7 +30,7 @@ unavailable. A verdict needs at least 8 different tasks.
 
 Two more settings are commands of your own. `scorer: python judge.py` decides instead of
 `expected`. For each run it gets JSON with id, input, expected, metadata, output, error and folder,
-the place where the run happened. It prints {"pass": true} or
+the place where the run happened. At its end it prints {"pass": true} or
 {"pass": false, "broken_rules": ["name"]}. After a failed run, output is null.
 `reset: python reset.py` restores the state outside the project before every run.
 

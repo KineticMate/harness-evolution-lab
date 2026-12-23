@@ -10,6 +10,7 @@ working folder.
 from __future__ import annotations
 
 import ast
+import copy
 import errno
 import json
 import mmap
@@ -79,8 +80,8 @@ WAYS: tuple[Callable[[str], str], ...] = (str, quote, lambda path: json.dumps(pa
 class CopyEnvironment:
     """Working folders of one version, and what a command needs to start in one of them."""
 
-    def __init__(self, version: str, original: Path, copy: Path, folder: str) -> None:
-        self.version = version
+    def __init__(self, user: str, original: Path, copy: Path, folder: str) -> None:
+        self.user = user  # whose commands start here, for messages
         self.original = original
         self.copy = copy
         self.folder = folder  # where commands start, from the root of the project
@@ -100,6 +101,13 @@ class CopyEnvironment:
         )
         # First in PYTHONPATH, from the root of the project. See check_own_files.
         self.source_folders: list[str] = []
+
+    def for_script(self, user: str) -> CopyEnvironment:
+        """The same files for the scorer or the reset command. It can start another Python than the
+        agent, so it has source folders of its own."""
+        script = copy.copy(self)
+        script.user, script.source_folders = user, []
+        return script
 
     def make_working_folder(
         self, place: Path, copy_function: Callable[[str, str], object] = shutil.copy2
@@ -157,21 +165,23 @@ class CopyEnvironment:
             )
         return found
 
-    def python_start(self, agent: str, place: Path) -> _PythonStart:
-        if function_of(agent):
-            python, _, _, folder, *_ = self.command(agent, place)
+    def python_start(self, command: str, place: Path) -> _PythonStart:
+        if function_of(command):
+            python, _, _, folder, *_ = self.command(command, place)
             return _PythonStart([python], Path(folder), True)
         search_path = self.variables(place)["PATH"]
-        return _python_start(self.command(agent, place), place / self.folder, search_path)
+        return _python_start(self.command(command, place), place / self.folder, search_path)
 
-    def ask(self, agent: str, place: Path, names: list[str]) -> _Answer:
-        """Where the Python of the agent loads these modules from, in one working folder."""
-        start = self.python_start(agent, place)
-        command = [*start.python, str(PROJECT_SIDE), "modules", str(start.first), str(start.always)]
-        failure = f"The {self.version} version does not start:"
+    def ask(
+        self, command: str, place: Path, names: list[str], clean: Callable[[str], str]
+    ) -> _Answer:
+        """Where the Python of this command loads these modules from, in one working folder."""
+        start = self.python_start(command, place)
+        question = [str(PROJECT_SIDE), "modules", str(start.first), str(start.always)]
+        failure = f"The {self.user} does not start:"
         try:
             with subprocess.Popen(
-                command,
+                [*start.python, *question],
                 cwd=place / self.folder,
                 env=self.variables(place),
                 stdin=subprocess.PIPE,
@@ -193,16 +203,15 @@ class CopyEnvironment:
             raise CheckError(f"{failure} {exc}") from None
         _, mark, text = output.decode("utf-8", "replace").rpartition(ANSWER_MARK)
         if not mark:
-            text = self.as_original(errors.decode("utf-8", "replace"), place)
-            last = "\n".join(text.splitlines()[-ERROR_LINES:])
-            raise CheckError(f"{failure} exit code {process.returncode}\n{last}")
+            text = clean(self.as_original(errors.decode("utf-8", "replace"), place))
+            raise CheckError(f"{failure} exit code {process.returncode}\n{last_lines(text)}")
         answer = _Answer(place=place, **ast.literal_eval(text))
         for path in (Path(answer.prefix), start.first):
             real = path.resolve()
             if any(p.exists() and p.samefile(self.original) for p in (real, *real.parents)):
                 raise CheckError(
-                    f"The {self.version} version starts in your project folder and not in its own "
-                    f"copy: {path}. Write a relative path in hel.yaml."
+                    f"The {self.user} starts in your project folder and not in its own copy: "
+                    f"{path}. Write a relative path in hel.yaml."
                 )
         return answer
 
@@ -436,20 +445,21 @@ class _Answer:
 
 
 def check_own_files(
-    environments: dict[str, CopyEnvironment], agent: str, home: Path
+    environments: dict[str, CopyEnvironment], command: str, home: Path, clean: Callable[[str], str]
 ) -> dict[str, Any]:
-    """Make sure that each version loads its own files, before the first run costs anything."""
+    """Make sure that this command loads its own files in each environment, before the first run
+    costs anything."""
     places = {version: home / "runs" / version / "project" for version in environments}
 
     def ask() -> dict[str, _Answer]:
         return {
-            version: environment.ask(agent, places[version], names)
+            version: environment.ask(command, places[version], names, clean)
             for version, environment in environments.items()
         }
 
     try:
         for environment in environments.values():
-            environment.python_start(agent, environment.copy)  # Before the time for the copies.
+            environment.python_start(command, environment.copy)  # Before the time for the copies.
         for version, environment in environments.items():
             environment.make_working_folder(places[version])
         names = sorted({name for version in environments.values() for name in version.modules})
@@ -498,6 +508,8 @@ def _wrong(
     for version, answer in answers.items():
         strays = environments[version].strays(answer, getattr(answer, view))
         wrong[version] = {name: stray for name, stray in strays.items() if stray.right}
+    if "old" not in environments:
+        return wrong
     # The installation fits the current files. If the edit moved a package, it leads to nothing in
     # the old version. What the new version finds without an installation says nothing.
     old, new = environments["old"], environments["new"]
@@ -523,11 +535,12 @@ def _require_own_files(
     """Stop unless the source folders corrected what was wrong before, and nothing else moved."""
     still_wrong = _wrong(environments, answers, "found")
     for version, answer in answers.items():
+        user = environments[version].user
         for name, stray in still_wrong[version].items():
             right = folder_names(stray.right or [])
             options = "Your command starts Python with -I or -E, so HEL cannot correct this. "
             raise CheckError(
-                f"The {version} version would not load the right files: {name} loads from "
+                f"The {user} would not load the right files: {name} loads from "
                 f"{answer.shown(stray.place)} and not from {right}. Nothing was run. "
                 f"{options if answer.ignores_variables else ''}{ADVICE}"
             )
@@ -543,7 +556,7 @@ def _require_own_files(
                 in_python = earlier[0].startswith(answer.library + os.sep)
                 there = f"Python's own {name}" if in_python else answer.shown(earlier[0])
                 raise CheckError(
-                    f"The {version} version would not load the right files. To load its own files "
+                    f"The {user} would not load the right files. To load its own files "
                     f"it needs {folder_names(environments[version].source_folders)} first on the "
                     f"search path of Python, and there {answer.shown((now or ['nothing'])[0])} "
                     f"would replace {there}. Nothing was run. {ADVICE}"
@@ -551,7 +564,7 @@ def _require_own_files(
 
 
 def _doubt(environments: dict[str, CopyEnvironment], answers: dict[str, _Answer]) -> str | None:
-    """Why the answers do not show that each version runs its own files only."""
+    """Why the answers do not show that only its own files run in each environment."""
     named = {name for environment in environments.values() for name in environment.others}
     for name in sorted(named):
         if name.endswith(".py"):
@@ -566,9 +579,10 @@ def _doubt(environments: dict[str, CopyEnvironment], answers: dict[str, _Answer]
                         "of your project"
                     )
                 if not stray.right:
-                    return f"the {version} version has no {name}, but Python finds it in {place}"
+                    user = environments[version].user
+                    return f"the {user} has no {name}, but Python finds it in {place}"
                 if view is answer.child:
-                    return f"a Python that the agent starts itself loads {name} from {place}"
+                    return f"a Python that it starts itself loads {name} from {place}"
     return None
 
 
@@ -679,6 +693,12 @@ def _import_place(file: Path, place: Path) -> tuple[Path, str]:
         package = f"{folder.name}.{package}".rstrip(".")
         folder = folder.parent
     return folder, package
+
+
+def last_lines(text: str) -> str:
+    """The end of what a program printed. Replace its secrets first: nobody would recognise the
+    rest of a private key that was cut."""
+    return "\n".join(text.splitlines()[-ERROR_LINES:])
 
 
 def kill_group(group: int) -> None:

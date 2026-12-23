@@ -124,8 +124,13 @@ print('{"pass": true}')
 
 SAID_NOTHING = (
     'it must print a JSON object such as {"pass": true} or {"pass": false, "broken_rules": '
-    '["name"]} on a line of its own'
+    '["name"]} as the last thing, on a line of its own'
 )
+# A scorer that lists its single checks. Here the only one is fine and the whole is not.
+CHECKS = """
+import json
+result = {"pass": False, "broken_rules": ["pays twice"], "checks": [{"pass": True}]}
+"""
 
 
 @pytest.mark.parametrize(
@@ -137,13 +142,16 @@ SAID_NOTHING = (
         ('print(\'{"pass": true, "broken_rules": "x"}\')', SAID_NOTHING),
         ('print(\'{"pass": true, "broken_rules": ["x", 7]}\')', SAID_NOTHING),
         ('print(\'{"pass": true, "broken_rules": [" "]}\')', SAID_NOTHING),
+        (CHECKS + "print('Result:', json.dumps(result, indent=0))", SAID_NOTHING),
+        (CHECKS + "print(json.dumps(result | {'mean': float('nan')}, indent=2))", SAID_NOTHING),
+        (CHECKS + "print(json.dumps(result['checks'][0]))\nprint(result)", SAID_NOTHING),
     ],
 )
 def test_a_problem_in_the_scorer_ends_the_check_without_a_verdict(
     project, tmp_path, monkeypatch, capsys, judge, problem
 ) -> None:
     """The new version solves every task and the old one none, so any verdict would be wrong."""
-    monkeypatch.setenv("DATABASE_SSL", "true")  # Its name is like that of a secret.
+    monkeypatch.setenv("DB_PASSWORD", "must")  # HEL's own words are no secret.
     rows = [{"input": f"q{i}", "expected": "right", "id": f"task-{i}"} for i in range(8)]
     settings = (SCORER if judge else "scorer: sleep 60\ntimeout_s: 0.2\n") + "parallel: 1\n"
     made = project(old=same("0"), new=same("1"), tasks=rows, settings=settings)
@@ -156,7 +164,8 @@ def test_a_problem_in_the_scorer_ends_the_check_without_a_verdict(
     message = output.err.partition("No verdict. ")[2]
     assert message.startswith(f'The scorer failed for task task-0 "q0": {problem}')
     assert "accept a run without an answer, where `output` is null" in message
-    assert message.endswith("\nlost\nthe rubric\n") == (problem == "exit code 1")
+    assert ("\nlost\nthe rubric\nIt judged" in message) == (problem == "exit code 1")
+    assert ("'pass': False" in message) == ("print(result)" in (judge or ""))
     assert "Traceback" not in output.err
     # It says nothing about the agent, and no other run starts.
     assert "The old version" not in message
@@ -164,10 +173,44 @@ def test_a_problem_in_the_scorer_ends_the_check_without_a_verdict(
     assert os.listdir(tmp_path / "cache" / "hel" / "check") == []
 
 
+@pytest.mark.parametrize(
+    ("step", "judged"),
+    [
+        ("c", "without an answer: exit code 1\nthe agent crashed\n"),
+        ("e", "without an answer: the agent gave up\n"),
+        ("0", 'with the output "wrong"\n'),
+    ],
+)
+def test_a_failed_scorer_does_not_hide_the_run_that_it_judged(
+    project, capsys, step, judged
+) -> None:
+    """Most often the script reads `output` of an agent that does not start. The error that it
+    prints would clear the screen of the user."""
+    judge = """
+import json, sys
+if json.load(sys.stdin)["output"] != "right":
+    sys.exit("\\x1b[2J\\x1b]0;title\\x07BETTER")
+print('{"pass": true}')
+"""
+    made = project(old=same("1"), new=same(step), settings=SCORER)
+    made.write("judge.py", judge)
+
+    assert main(["check", "--yes"]) == 2
+
+    message = capsys.readouterr().err.partition("No verdict. ")[2]
+    printed = "\\x1b[2J\\x1b]0;title\\x07BETTER"
+    assert message.endswith(f"\n{printed}\nIt judged a run of the new version {judged}")
+
+
 def test_what_a_failed_scorer_prints_is_shown_with_the_paths_that_the_user_knows(
     project, tmp_path, monkeypatch, capsys
 ) -> None:
-    """Its error output holds a secret, its own folder and the folder of the run."""
+    """Its error output holds a secret with many lines, its own folder and the folder of the run.
+    The output that it judged holds the secret and a path too."""
+    agent = """
+import json, os
+print(json.dumps({"output": [os.environ["SERVICE_API_KEY"], os.getcwd()]}))
+"""
     judge = """
 import json, os, sys
 print("start of the log\\n" * 20, file=sys.stderr)
@@ -175,13 +218,16 @@ print("key", os.environ["SERVICE_API_KEY"], file=sys.stderr)
 print("own", os.getcwd(), file=sys.stderr)
 sys.exit("run " + json.load(sys.stdin)["folder"])
 """
-    made = project(old=same("1", tasks=1), new=same("1", tasks=1), settings=SCORER)
+    made = project(old=same("1", tasks=1), new=same("1", tasks=1), agent=agent, settings=SCORER)
     made.write("judge.py", judge)
-    monkeypatch.setenv("SERVICE_API_KEY", "from-the-shell-1234")
+    monkeypatch.setenv("SERVICE_API_KEY", "\n".join(f"line {n} of the key" for n in range(20)))
 
     assert main(["check", "--yes", "--json"]) == 2
 
     reason = json.loads(capsys.readouterr().out)["reason"]
-    assert reason.endswith(f"\nkey [SERVICE_API_KEY]\nown {made.root}\nrun {made.root}")
-    assert reason.count("start of the log") < 10
+    printed = f"\nkey [SERVICE_API_KEY]\nown {made.root}\nrun {made.root}\n"
+    before, _, judged = reason.partition(printed)
+    assert judged.endswith(f' version with the output ["[SERVICE_API_KEY]", "{made.root}"]')
+    assert "of the key" not in reason
+    assert before.count("start of the log") == 6
     assert str(tmp_path / "cache") not in reason

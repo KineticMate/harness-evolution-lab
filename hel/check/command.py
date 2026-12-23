@@ -9,10 +9,11 @@ from __future__ import annotations
 import io
 import json
 import os
+import re
 import signal
 import sys
 import traceback
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import closing, contextmanager, suppress
 from dataclasses import asdict
 from pathlib import Path
@@ -44,10 +45,12 @@ FAILURES = {
     "no_valid_answer": "no_valid_answer",
     "reported_error": "reported_errors",
 }
+SCRIPTS = {"scorer": "scorer", "reset": "reset command"}  # the setting and its name for the user
 PREVIEW = "This is an unreleased preview of hel check. Some protections are still missing."
 NAMES_SHOWN = 10
 RULES_IN_FIRST_LINE = 3
 NAME_LENGTH = 100
+CONTROL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f-\x9f]")  # all but the end of a line and the tab
 
 
 def check(*, yes: bool, as_json: bool) -> int:
@@ -98,7 +101,9 @@ def _check_and_print(report: dict[str, Any], *, yes: bool, as_json: bool) -> Non
     if as_json:
         print(json.dumps(report), flush=True)
     elif report["verdict"] is None:
-        _say(f"\nNo verdict. {report['reason']}")
+        # It can show what a program printed, and that must not clear the screen or change colours.
+        reason = CONTROL.sub(lambda found: repr(found[0])[1:-1], report["reason"])
+        _say(f"\nNo verdict. {reason}")
     else:
         if isinstance(sys.stdout, io.TextIOWrapper):
             # A letter that the terminal cannot show must not cost the user the verdict.
@@ -114,7 +119,7 @@ def _check(report: dict[str, Any], *, yes: bool, approve: str) -> dict[str, Any]
     tasks = load_tasks(folder / settings.tasks, settings.scorer)
     with _stop_signals(), prepared_copies(folder, settings.tasks) as versions:
         environments = {
-            version: CopyEnvironment(version, versions.root, copy, versions.folder)
+            version: CopyEnvironment(f"{version} version", versions.root, copy, versions.folder)
             for version, copy in (("old", versions.old), ("new", versions.new))
         }
         _add_plan(report, settings, tasks, versions, environments)
@@ -124,26 +129,31 @@ def _check(report: dict[str, Any], *, yes: bool, approve: str) -> dict[str, Any]
         as_original = environments["new"].repair_to(versions.root)
         store = Store(folder, (versions.old, versions.new), as_original)
         records: list[RunRecord] = []
-        try:
-            report["own_files"] = check_own_files(environments, settings.agent, versions.home)
-            _say(_own_files_text(report["own_files"]))
-            report["results"] = str(store.path)
-            repeated: set[tuple[str, int]] = set()
-            pairs = plan_pairs(settings.runs, tasks)
-            first = min(START_TASKS, len(tasks))
-            for part in (pairs[:first], pairs[first:]):
-                with closing(run_pairs(part, settings, versions.home, environments)) as runs:
-                    for record in runs:
-                        records.append(store.save(record))
-                        _count(report, record, repeated)
-                if problem := start_problem(records):
-                    raise CheckError(problem)
-        except CheckError as exc:
-            # It can show what a program of the user printed.
-            raise CheckError(store.clean(str(exc))) from None
+        own_files = check_own_files(environments, settings.agent, versions.home, store.clean)
+        for name, user in SCRIPTS.items():
+            if script := getattr(settings, name):
+                environments[name] = environments["new"].for_script(user)
+                only = {name: environments[name]}
+                found = check_own_files(only, script, versions.home, store.clean)
+                own_files[name] = {key: found[key] for key in ("verified", "reason")}
+        report["own_files"] = own_files
+        _say(_own_files_text(own_files))
+        report["results"] = str(store.path)
+        repeated: set[tuple[str, int]] = set()
+        pairs = plan_pairs(settings.runs, tasks)
+        first = min(START_TASKS, len(tasks))
+        for part in (pairs[:first], pairs[first:]):
+            with closing(
+                run_pairs(part, settings, versions.home, environments, store.clean)
+            ) as runs:
+                for record in runs:
+                    records.append(store.save(record))
+                    _count(report, record, repeated)
+            if problem := start_problem(records):
+                raise CheckError(problem)
         if sys.stderr.isatty():
             _say("")
-    return _result(report, tasks, judge(tasks, records))
+    return _result(report, tasks, judge(tasks, records), store.clean)
 
 
 @contextmanager
@@ -291,7 +301,14 @@ def _own_files_text(own_files: dict[str, Any]) -> str:
                 f"The {version} version starts with Python {python['version']}, {python['python']}"
                 + (f", and with PYTHONPATH set to its own copy of {folders}" if folders else "")
             )
-    return "\n".join([*lines, _verified_text(own_files)])
+    lines.append(_verified_text(own_files))
+    for name, user in SCRIPTS.items():
+        if name in own_files and not own_files[name]["verified"]:
+            lines.append(
+                f"That the {user} uses its own copy of your files is not verified: "
+                f"{own_files[name]['reason']}. Do not edit the project during the check."
+            )
+    return "\n".join(lines)
 
 
 def _verified_text(own_files: dict[str, Any]) -> str:
@@ -327,7 +344,9 @@ def _shown(name: str) -> str:
     return name if name.isprintable() else repr(name)
 
 
-def _result(report: dict[str, Any], tasks: list[Task], result: Judgement) -> dict[str, Any]:
+def _result(
+    report: dict[str, Any], tasks: list[Task], result: Judgement, clean: Callable[[str], str]
+) -> dict[str, Any]:
     """What a finished check adds to the report."""
     changes = list(result.changes.values())
     correct = {(task.id, version): 0 for task in tasks for version in ("old", "new")}
@@ -356,7 +375,8 @@ def _result(report: dict[str, Any], tasks: list[Task], result: Judgement) -> dic
         "pairs": result.pairs,
         "pairs_missing": result.missing,
         "critical_rules": [
-            asdict(rule) | {"decides": rule in result.deciding_rules} for rule in result.rules
+            asdict(rule) | {"name": clean(rule.name), "decides": rule in result.deciding_rules}
+            for rule in result.rules
         ],
         "tasks": [
             {

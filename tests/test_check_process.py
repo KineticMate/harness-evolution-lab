@@ -211,7 +211,7 @@ def test_a_failed_scorer_ends_those_of_other_tasks(project, tmp_path, capsys) ->
 
     message = capsys.readouterr().err
     assert '"q0": exit code 1.' in message
-    assert message.endswith("\nthe rubric is missing\n")
+    assert "\nthe rubric is missing\nIt judged a run of the " in message
     assert copies(tmp_path) == []
     assert len(made.starts()) == 8
     for pid in made.starts():

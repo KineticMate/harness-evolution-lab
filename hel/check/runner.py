@@ -12,13 +12,13 @@ import subprocess
 import tempfile
 import threading
 from collections.abc import Callable, Generator, Iterator
-from contextlib import contextmanager
+from contextlib import AbstractContextManager, contextmanager, nullcontext
 from dataclasses import dataclass
 from pathlib import Path
 from queue import SimpleQueue
 from typing import Any, Literal, NamedTuple
 
-from hel.check.environment import ERROR_LINES, SYSTEM_LIMITS, CopyEnvironment, kill_group
+from hel.check.environment import SYSTEM_LIMITS, CopyEnvironment, kill_group, last_lines
 from hel.check.settings import JSON, CheckError, Settings, Task
 from hel.check.versions import delete_tree
 
@@ -29,18 +29,20 @@ Status = Literal[
 ORDER_SEED = 1729
 SERVICE_FAILURE = 75  # the exit code
 STDERR_READ = 65536
+OUTPUT_SHOWN = 200
 SCORER_RESULT = (
     'it must print a JSON object such as {"pass": true} or {"pass": false, "broken_rules": '
-    '["name"]} on a line of its own'
+    '["name"]} as the last thing, on a line of its own'
 )
 SCRIPT_ADVICE = {
     "scorer": "The script must also accept a run without an answer, where `output` is null.",
-    "reset command": "The next run would start from an unknown state, so the check ends here.",
+    "reset": "The next run would start from an unknown state, so the check ends here.",
 }
 
 # After a carriage return, as progress messages use it, a terminal starts the line again.
 _OBJECT_START = re.compile(r"(?:^|(?<=\r))[ \t]*(?=\{)", re.MULTILINE)
 _REST_OF_LINE = re.compile(r"[ \t\r]*$", re.MULTILINE)
+_REST_OF_TEXT = re.compile(r"\s*\Z")
 
 
 @dataclass(frozen=True)
@@ -85,6 +87,9 @@ class _Ended(NamedTuple):
     stderr: str = ""
 
 
+_Score = tuple[bool, list[str]]  # whether the run passed, and the critical rules that it broke
+
+
 class _Outcome(NamedTuple):
     status: Status
     output: Any = None
@@ -104,13 +109,18 @@ def plan_pairs(runs: int, tasks: list[Task]) -> list[Pair]:
 
 
 def run_pairs(
-    pairs: list[Pair], settings: Settings, home: Path, environments: dict[str, CopyEnvironment]
+    pairs: list[Pair],
+    settings: Settings,
+    home: Path,
+    environments: dict[str, CopyEnvironment],
+    clean: Callable[[str], str],
 ) -> Generator[RunRecord, None, None]:
-    """Run ``parallel`` tasks at a time and return each run as soon as it has finished.
+    """Run ``parallel`` tasks at a time and return each run as soon as it has finished. ``clean``
+    replaces secrets in what an error message shows.
 
     Close the generator when something else goes wrong. That ends the runs in progress.
     """
-    workers = _Workers(pairs, settings, home, environments)
+    workers = _Workers(pairs, settings, home, environments, clean)
     count = min(settings.parallel, len({pair.task.id for pair in pairs}))
     try:
         for _ in range(count):
@@ -151,10 +161,12 @@ class _Workers:
         settings: Settings,
         home: Path,
         environments: dict[str, CopyEnvironment],
+        clean: Callable[[str], str],
     ) -> None:
         self.settings = settings
         self.home = home
         self.environments = environments
+        self.clean = clean
         self.waiting = list(pairs)
         self.tasks: set[str] = set()  # in progress
         self.groups: set[int] = set()  # process groups in progress
@@ -208,12 +220,7 @@ class _Workers:
             service_failed = False
             for position, version in enumerate(pair.order):
                 number = 4 * pair.number + 2 * attempt + position
-                if self.settings.reset:
-                    self._run_script("reset command", self.settings.reset, task, number, None)
-                environment = self.environments[version]
-                with self._folder("runs", number, environment) as place:
-                    outcome = self._run_agent(environment, place, task)
-                    passed, broken_rules = self._score(task, outcome, number)
+                outcome, (passed, broken_rules) = self._run(task, version, number)
                 outcome = outcome._replace(
                     error=outcome.error and self._as_original(outcome.error, number),
                     stderr=self._as_original(outcome.stderr, number),
@@ -231,6 +238,23 @@ class _Workers:
                 service_failed |= outcome.status == "service_failure"
             if not service_failed:
                 return
+
+    def _run(self, task: Task, version: str, number: int) -> tuple[_Outcome, _Score]:
+        """One run with its reset and its scoring. These two share a folder where no agent ever
+        runs. It is fresh for each run, because a file left there could decide about the next one.
+        """
+        scripts: AbstractContextManager[object] = nullcontext()
+        if self.settings.reset or self.settings.scorer:
+            scripts = self._folder("scripts", number, self.environments["new"])
+        with scripts:
+            if self.settings.reset:
+                ended = self._run_script("reset", number, None)
+                if ended.error:
+                    raise self._failure("reset", task, number, ended)
+            environment = self.environments[version]
+            with self._folder("runs", number, environment) as place:
+                outcome = self._run_agent(environment, place, task)
+                return outcome, self._score(task, version, outcome, number)
 
     def _place(self, kind: Literal["runs", "scripts"], number: int) -> Path:
         # One level deeper, because all runs would share the folder that `..` leads to.
@@ -260,8 +284,7 @@ class _Workers:
             text = self.environments["new"].as_original(text, place)
         return text
 
-    def _score(self, task: Task, outcome: _Outcome, number: int) -> tuple[bool, list[str]]:
-        """Whether the run passed, and the critical rules that it broke."""
+    def _score(self, task: Task, version: str, outcome: _Outcome, number: int) -> _Score:
         answered = outcome.status == "answered"
         if self.settings.scorer is None:
             return answered and _equal(outcome.output, task.expected), []
@@ -274,40 +297,50 @@ class _Workers:
             "error": outcome.error,
             "folder": str(self._place("runs", number) / self.environments["new"].folder),
         }
-        ended = self._run_script("scorer", self.settings.scorer, task, number, run)
-        result = _last_object(ended.stdout, lambda value: "pass" in value) or {}
-        passed, rules = result.get("pass"), result.get("broken_rules", [])
-        if not (
-            isinstance(passed, bool)
-            and isinstance(rules, list)
-            and all(isinstance(rule, str) and rule.strip() for rule in rules)
-        ):
-            raise self._failure("scorer", task, number, ended._replace(error=SCORER_RESULT))
+        ended = self._run_script("scorer", number, run)
+        score = None if ended.error else _read_score(ended.stdout)
+        if score is None:
+            if not ended.error:
+                printed = f"{ended.stderr}\n{ended.stdout}"
+                ended = ended._replace(error=SCORER_RESULT, stderr=printed)
+            judged = self._judged(version, outcome, number)
+            raise self._failure("scorer", task, number, ended, *judged)
+        passed, rules = score
         return answered and passed, [self._as_original(rule, number) for rule in rules]
 
-    def _run_script(
-        self, name: str, command: str, task: Task, number: int, request: dict[str, Any] | None
-    ) -> _Ended:
-        """Run the scorer or the reset command, always the current one, where no agent ever runs.
+    def _run_script(self, name: str, number: int, request: dict[str, Any] | None) -> _Ended:
+        """The reset or the scorer, always the current one, also for a run of the old version."""
+        command, place = getattr(self.settings, name), self._place("scripts", number)
+        return self._start(command, self.environments[name], place, request)
 
-        Each time in a fresh folder. What one of them leaves behind, also while other tasks run at
-        the same time, would otherwise decide about another run.
-        """
-        environment = self.environments["new"]
-        with self._folder("scripts", number, environment) as place:
-            ended = self._start(command, environment, place, request)
-        if ended.error:
-            raise self._failure(name, task, number, ended)
-        return ended
-
-    def _failure(self, name: str, task: Task, number: int, ended: _Ended) -> CheckError:
+    def _failure(
+        self, name: str, task: Task, number: int, ended: _Ended, *details: str
+    ) -> CheckError:
         named = f"{task.id} {json.dumps(task.input, ensure_ascii=False)[:60]}"
         message = (
-            f"The {name} failed for task {named}: {ended.error}. This does not count against the "
-            f"agent. {SCRIPT_ADVICE[name]}"
+            f"The {self.environments[name].user} failed for task {named}: {ended.error}. This does "
+            f"not count against the agent. {SCRIPT_ADVICE[name]}"
         )
-        lines = [message, *ended.stderr.splitlines()[-ERROR_LINES:]]
-        return CheckError(self._as_original("\n".join(lines), number))
+        printed = last_lines(self._shown(ended.stderr, number))
+        lines = [self._as_original(message, number), printed, *details]
+        return CheckError("\n".join(filter(None, lines)))
+
+    def _judged(self, version: str, outcome: _Outcome, number: int) -> list[str]:
+        """What the scorer failed on. Often that is the first run of an agent that does not start,
+        and then the error of the agent is the one to correct."""
+        run = f"It judged a run of the {version} version"
+        if outcome.status == "answered":
+            output = self._shown(json.dumps(outcome.output, ensure_ascii=False), number)
+            return [f"{run} with the output {output[:OUTPUT_SHOWN]}"]
+        error = self._shown(outcome.error or "", number)
+        return [
+            f"{run} without an answer: {error}",
+            last_lines(self._shown(outcome.stderr, number)),
+        ]
+
+    def _shown(self, text: str, number: int) -> str:
+        """The same without secrets, for a message. Cut it only after that."""
+        return self.clean(self._as_original(text, number))
 
     def _run_agent(self, environment: CopyEnvironment, place: Path, task: Task) -> _Outcome:
         request = {"input": task.input, "metadata": task.metadata}
@@ -388,8 +421,28 @@ class _Workers:
         return _Ended(error, process.returncode, False, printed, end)
 
 
-def _last_object(text: str, is_wanted: Callable[[dict[str, Any]], bool]) -> dict[str, Any] | None:
-    """The last JSON object of the wanted kind. It starts on its own line and can span lines."""
+def _read_score(printed: str) -> _Score | None:
+    """The result that the scorer printed, or None if there is no valid one.
+
+    It must be the last thing. When the result itself is not readable, an object before the end can
+    be a part of it, such as one of several checks, and pass where the whole does not.
+    """
+    result = _last_object(printed, lambda value: "pass" in value, _REST_OF_TEXT) or {}
+    passed, rules = result.get("pass"), result.get("broken_rules", [])
+    if (
+        isinstance(passed, bool)
+        and isinstance(rules, list)
+        and all(isinstance(rule, str) and rule.strip() for rule in rules)
+    ):
+        return passed, rules
+    return None
+
+
+def _last_object(
+    text: str, is_wanted: Callable[[dict[str, Any]], bool], rest: re.Pattern[str] = _REST_OF_LINE
+) -> dict[str, Any] | None:
+    """The last JSON object of the wanted kind. It starts on its own line and can span lines.
+    ``rest`` is what can follow it."""
     found, position = None, 0
     while match := _OBJECT_START.search(text, position):
         try:
@@ -397,7 +450,7 @@ def _last_object(text: str, is_wanted: Callable[[dict[str, Any]], bool]) -> dict
         except (ValueError, RecursionError):
             position = match.end() + 1
             continue
-        if _REST_OF_LINE.match(text, position) and is_wanted(value):
+        if rest.match(text, position) and is_wanted(value):
             found = value
     return found
 
