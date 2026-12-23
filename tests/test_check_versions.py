@@ -619,7 +619,12 @@ def test_two_files_that_hel_cannot_compare(project, tmp_path, capsys) -> None:
         ([old, "v1.json", new, ".cache/prompt.txt"], "leaves .cache/prompt.txt out of both"),
         ([old, "same-script.json", new, "script.json"], "Nothing to compare: both files hold"),
         ([old, "v1.json", new, "tasks.jsonl"], "does not belong to the agent (1): tasks.jsonl"),
-        ([old, "v1.json", new, "judge.py"], "does not belong to the agent (1): judge.py"),
+        # In a folder without git, --old would not help.
+        (
+            [old, "v1.json", new, "judge.py"],
+            "does not belong to the agent (1): judge.py. Name two versions of a file that the "
+            "agent uses.",
+        ),
     ):
         assert reason in plan(capsys, *options)["reason"]
     assert "no terminal" in plan(capsys, old, "v1.json", new, "agent.py")["reason"]

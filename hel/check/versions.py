@@ -314,10 +314,13 @@ def _require_two_agents(versions: Versions, test: set[str]) -> None:
         and all(name in test or same_file(name, old.place.copy, new.place.copy) for name in names)
     ):
         what = list_names("What changed does not belong to the agent", names)
+        advice = ANOTHER_OLD_VERSION
+        if isinstance(versions.source, TwoFiles):
+            advice = "Name two versions of a file that the agent uses."
         raise CheckError(
             "Nothing to compare: the current files are the same agent as the old version, "
             f"{versions.source.text}. {what if names else 'No file changed'}. "
-            f"{ANOTHER_OLD_VERSION}"
+            f"{advice}"
         )
 
 
