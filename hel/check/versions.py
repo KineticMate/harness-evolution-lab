@@ -13,7 +13,7 @@ import sys
 import tempfile
 from collections import Counter
 from collections.abc import Iterator
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from dataclasses import dataclass
 from pathlib import Path, PurePath
 
@@ -54,13 +54,14 @@ class Versions:
     new: Path
     folder: str  # where hel.yaml lies, from the root of the project
     commit: str
+    subject: str
     changed: list[str]
     untracked: list[str]
     left_out: list[str]
 
 
 def environment() -> dict[str, str]:
-    return {name: os.environ[name] for name in os.environ if name not in REPOSITORY_VARIABLES}
+    return {name: value for name, value in os.environ.items() if name not in REPOSITORY_VARIABLES}
 
 
 @contextmanager
@@ -77,7 +78,11 @@ def prepared_copies(folder: Path, task_file: str) -> Iterator[Versions]:
     try:
         yield _prepare(root, folder, commit, home, task_file)
     finally:
-        delete_tree(home)
+        try:
+            delete_tree(home)
+        except KeyboardInterrupt:
+            delete_tree(home)
+            raise
         if home.exists():
             print(f"Warning: some copies are still in {home}. Delete them.", file=sys.stderr)
 
@@ -87,11 +92,14 @@ def delete_tree(folder: Path) -> None:
     try:
         shutil.rmtree(folder)
     except OSError:
-        os.chmod(folder, 0o700)
-        for parent, names, _ in os.walk(folder):
-            for path in (os.path.join(parent, name) for name in names):
-                if not os.path.islink(path):
-                    os.chmod(path, 0o700)
+        if not folder.exists():
+            return
+        with suppress(OSError):
+            os.chmod(folder, 0o700)
+            for parent, names, _ in os.walk(folder):
+                for path in (os.path.join(parent, name) for name in names):
+                    if not os.path.islink(path):
+                        os.chmod(path, 0o700)
         shutil.rmtree(folder, ignore_errors=True)
 
 
@@ -99,30 +107,7 @@ def _prepare(root: Path, folder: Path, commit: str, home: Path, task_file: str) 
     old, new = home / "old", home / "new"
     left_out = _copy_project(root, new)
     shutil.copytree(new, old, symlinks=True)
-
-    # The user's git folder with the copy as the working files and a copy of the index.
-    view = {
-        "GIT_DIR": _git(root, "rev-parse", "--absolute-git-dir").rstrip("\n"),
-        "GIT_WORK_TREE": str(new),
-        "GIT_INDEX_FILE": str(home / "index"),
-    }
-    index = root / _git(root, "rev-parse", "--git-path", "index").rstrip("\n")
-    if index.exists():
-        shutil.copyfile(index, home / "index")
-    changed = _paths(_git(new, "diff", "--name-only", "--no-renames", "-z", commit, variables=view))
-    changed = [path for path in changed if not _is_under(path, left_out)]
-    untracked = _paths(
-        _git(new, "ls-files", "--others", "--exclude-standard", "-z", variables=view)
-    )
-
-    committed = set(_paths(_git(root, "ls-tree", "-r", "--full-tree", "--name-only", "-z", commit)))
-    for path in changed + untracked:
-        if path not in committed:
-            _remove(old, Path(path))
-    view |= {"GIT_WORK_TREE": str(old), "GIT_INDEX_FILE": str(home / "old-index")}
-    _git(old, "read-tree", commit, variables=view)
-    restored = "\0".join(path for path in changed if path in committed)
-    _git(old, "checkout-index", "-f", "-z", "--stdin", stdin=os.fsencode(restored), variables=view)
+    changed, untracked = _restore_commit(root, commit, home, old, new, left_out)
 
     # The agent must not find the expected answers of either version.
     prefix = _git(folder, "rev-parse", "--show-prefix").rstrip("\n")
@@ -131,7 +116,47 @@ def _prepare(root: Path, folder: Path, commit: str, home: Path, task_file: str) 
             left_out |= _remove_task_file(copy, root, prefix, name)
     for copy in (old, new):
         _start_repository(copy)
-    return Versions(home, old, new, prefix, commit, changed, untracked, _summary(left_out))
+    subject = _git(root, "-c", "log.showSignature=false", "show", "-s", "--format=%s", commit)
+    return Versions(
+        home=home,
+        old=old,
+        new=new,
+        folder=prefix,
+        commit=commit,
+        subject=subject.strip(),
+        changed=changed,
+        untracked=untracked,
+        left_out=_summary(left_out),
+    )
+
+
+def _restore_commit(
+    root: Path, commit: str, home: Path, old: Path, new: Path, left_out: set[str]
+) -> tuple[list[str], list[str]]:
+    """Bring ``old`` back to the commit. Return the changed and the untracked files of ``new``."""
+    # Git reads the user's repository, but sees the copy as the working files, and reads and
+    # writes a copy of the index.
+    view = {
+        "GIT_DIR": _git(root, "rev-parse", "--absolute-git-dir").rstrip("\n"),
+        "GIT_WORK_TREE": str(new),
+        "GIT_INDEX_FILE": str(home / "index"),
+    }
+    index = root / _git(root, "rev-parse", "--git-path", "index").rstrip("\n")
+    if index.exists():
+        shutil.copyfile(index, home / "index")
+    committed = _paths(_git(root, "ls-tree", "-r", "--full-tree", "--name-only", "-z", commit))
+    changed = _paths(_git(new, "diff", "--name-only", "--no-renames", "-z", commit, variables=view))
+    changed -= {path for path in changed if _is_under(path, left_out)}
+    others = _git(new, "ls-files", "--others", "--exclude-standard", "-z", variables=view)
+    untracked = _paths(others) - committed
+
+    for path in (changed | untracked) - committed:
+        _remove(old, Path(path))
+    view |= {"GIT_WORK_TREE": str(old), "GIT_INDEX_FILE": str(home / "old-index")}
+    _git(old, "read-tree", commit, variables=view)
+    restored = os.fsencode("\0".join(changed & committed))
+    _git(old, "checkout-index", "-f", "-z", "--stdin", stdin=restored, variables=view)
+    return sorted(changed), sorted(untracked)
 
 
 def _copy_project(root: Path, target: Path) -> set[str]:
@@ -189,7 +214,9 @@ def _start_repository(copy: Path) -> None:
         config.write(REPOSITORY_CONFIG)
     # Store the files as they are, without the filters of .gitattributes.
     (copy / ".git" / "info").mkdir(exist_ok=True)
-    (copy / ".git" / "info" / "attributes").write_text("* -text -filter -ident\n")
+    (copy / ".git" / "info" / "attributes").write_text(
+        "* -text -filter -ident -working-tree-encoding\n"
+    )
     _git(copy, "add", "-A")
     identity = ("-c", "user.name=hel", "-c", "user.email=hel@localhost")
     _git(copy, *identity, "commit", "-q", "--allow-empty", "-m", "Project files")
@@ -210,7 +237,8 @@ def _cache_folder(root: Path) -> Path:
 
 
 def _git(cwd: Path, *args: str, stdin: bytes = b"", variables: dict[str, str] | None = None) -> str:
-    # The settings keep git from starting a process or writing next to the user's index.
+    # No helper process, no file next to the user's index, and no file listed as changed when
+    # only its times differ.
     settings = ("core.fsmonitor=false", "core.splitIndex=false", "diff.autoRefreshIndex=true")
     command = ["git", *(part for setting in settings for part in ("-c", setting)), *args]
     env = environment() | {"GIT_OPTIONAL_LOCKS": "0"} | (variables or {})
@@ -223,8 +251,8 @@ def _git(cwd: Path, *args: str, stdin: bytes = b"", variables: dict[str, str] | 
     return os.fsdecode(result.stdout)
 
 
-def _paths(output: str) -> list[str]:
-    return sorted({path for path in output.split("\0") if path})
+def _paths(output: str) -> set[str]:
+    return {path for path in output.split("\0") if path}
 
 
 def _is_under(path: str, folders: set[str]) -> bool:

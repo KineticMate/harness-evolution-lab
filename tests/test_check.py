@@ -53,7 +53,7 @@ def test_seven_tasks_cannot_give_better(project, capsys) -> None:
     assert output.out.splitlines()[0] == "NOT ENOUGH EVIDENCE"
     assert "7 groups of tasks" in output.out
     assert "at least 8" in output.out
-    # Said before anything runs, too.
+    # The plan says it before anything runs.
     assert "can only be NOT ENOUGH EVIDENCE" in output.err
 
 
@@ -122,3 +122,34 @@ def test_json_without_a_verdict_gives_the_reason(project, capsys, command) -> No
     result = json.loads(capsys.readouterr().out)
     assert result["verdict"] is None
     assert "tasks.jsonl, line 1" in result["reason"]
+
+
+@pytest.mark.parametrize("options", [[], ["--json"]])
+def test_an_unexpected_error_inside_hel_is_no_verdict(
+    project, tmp_path, monkeypatch, capsys, options
+) -> None:
+    """Python itself would end with 1, which means WORSE."""
+    project(old=same("0"), new=same("1"))
+    (tmp_path / "file").write_text("not a folder")
+    monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path / "file"))
+
+    assert main(["check", "--yes", *options]) == 2
+
+    output = capsys.readouterr()
+    assert "Traceback" in output.err
+    reason = json.loads(output.out)["reason"] if options else output.err
+    assert "Unexpected error inside HEL: NotADirectoryError" in reason
+
+
+def test_text_that_cannot_be_printed_does_not_change_the_exit_code(project, capsys) -> None:
+    """A lone surrogate is valid JSON, but no terminal can show it."""
+    agent = """
+import json, pathlib
+print(json.dumps({"output": pathlib.Path("script.json").read_text()[13:16]}))
+"""
+    rows = [{"input": f"\ud800 {i}", "expected": "new"} for i in range(8)]
+    project(old=same("0"), new=same("0"), tasks=rows, agent=agent)
+
+    assert main(["check", "--yes"]) == 0
+
+    assert "\\ud800 7" in capsys.readouterr().out

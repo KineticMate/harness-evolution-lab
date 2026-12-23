@@ -71,7 +71,7 @@ def test_the_last_json_object_with_an_answer_counts(project, capsys) -> None:
 
 def test_failed_runs_count_the_same_way_in_both_versions(project, capsys) -> None:
     steps = dict(q0="c", q1="c", q2="t", q3="n", q4="e", q5="1", q6="1", q7="1")
-    project(old=steps, new=same("1") | {"q0": "t"}, settings="timeout_s: 0.4\n")
+    project(old=steps, new=same("1") | {"q0": "t"}, settings="timeout_s: 1\n")
 
     result = result_of(capsys)
 
@@ -87,24 +87,26 @@ def test_failed_runs_count_the_same_way_in_both_versions(project, capsys) -> Non
 
 def test_an_answer_does_not_save_a_run_that_ends_with_an_error_code(project, capsys) -> None:
     agent = 'import sys\nprint(\'{"output": "right"}\')\nsys.exit(75)\n'
-    project(old=same("1"), new=same("1"), agent=agent)
+    project(old=same("1", tasks=1), new=same("1", tasks=1), agent=agent)
 
-    result = result_of(capsys)
+    main(["check", "--yes"])
 
-    assert (result["new"]["correct"], result["new"]["crashes"]) == (0, 8)
+    output = capsys.readouterr().out
+    for version in ("old", "new"):
+        assert f"The {version} version: 0 of 1 runs correct; crashes 1, timeouts 0" in output
 
 
 def test_a_command_that_does_not_exist_is_a_crash(project, capsys) -> None:
-    made = project(old=same("1"), new=same("1"))
+    made = project(old=same("1", tasks=1), new=same("1", tasks=1))
     made.write("hel.yaml", "agent: ./no-such-agent\ntasks: tasks.jsonl\nruns: 1\n")
 
     result = result_of(capsys)
 
-    assert (result["old"]["crashes"], result["new"]["crashes"]) == (8, 8)
+    assert (result["old"]["crashes"], result["new"]["crashes"]) == (1, 1)
 
 
 def test_the_runs_of_a_pair_are_neighbours_and_take_turns_to_go_first(project, capsys) -> None:
-    made = project(old=same("11"), new=same("11"))
+    made = project(old=same("11", tasks=4), new=same("11", tasks=4))
 
     result_of(capsys)
 
@@ -114,7 +116,7 @@ def test_the_runs_of_a_pair_are_neighbours_and_take_turns_to_go_first(project, c
         for pair in zip(first_check[::2], first_check[1::2], strict=True)
     ]
     assert all(a[1] == b[1] and {a[0], b[0]} == {"old", "new"} for a, b in pairs)
-    assert [a[0] for a, _ in pairs].count("old") == 8
+    assert [a[0] for a, _ in pairs].count("old") == 4
     # Not simply every second pair, and the same order in the next check.
     assert len({a[0] for a, _ in pairs[::2]}) == 2
     made.log.unlink()
@@ -130,7 +132,7 @@ found = pathlib.Path("memory.txt").exists()
 pathlib.Path("memory.txt").write_text("x")
 print(json.dumps({"output": "right" if found else "wrong"}))
 """
-    made = project(old=same("11"), new=same("11"), agent=agent)
+    made = project(old=same("11", tasks=1), new=same("11", tasks=1), agent=agent)
 
     result = result_of(capsys)
 
@@ -146,7 +148,7 @@ answer = pathlib.Path("answer.txt")
 pathlib.Path(os.environ["PROJECT"], "answer.txt").write_text("right")
 print(json.dumps({"output": answer.read_text()}))
 """
-    made = project(old=same("1"), new=same("1"), agent=agent, settings="")
+    made = project(old=same("1", tasks=2), new=same("1", tasks=2), agent=agent)
     made.write("answer.txt", "wrong")
 
     result = result_of(capsys)

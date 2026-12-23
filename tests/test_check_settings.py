@@ -5,7 +5,6 @@ from __future__ import annotations
 import sys
 
 import pytest
-from check_project import same
 
 from hel.cli import main
 
@@ -13,16 +12,27 @@ GOOD = "agent: python agent.py\ntasks: tasks.jsonl\n"
 TASK = '{"input": "a", "expected": "b"}\n'
 
 
-def refused(project, capsys, name: str, text: str | bytes) -> str:
-    made = project(old=same("1"), new=same("1"))
-    (made.root / name).write_bytes(text if isinstance(text, bytes) else text.encode())
+@pytest.fixture()
+def refused(tmp_path, monkeypatch, capsys):
+    """Run a check with one broken file and return the message."""
+    monkeypatch.chdir(tmp_path)
+    files = {
+        "hel.yaml": GOOD,
+        "tasks.jsonl": TASK,
+        "agent.py": "import pathlib\npathlib.Path('started').touch()\n",
+    }
 
-    assert main(["check", "--yes"]) == 2
+    def run(name: str, text: str | bytes) -> str:
+        for file, content in {**files, name: text}.items():
+            data = content if isinstance(content, bytes) else content.encode()
+            (tmp_path / file).write_bytes(data)
+        assert main(["check", "--yes"]) == 2
+        assert sorted(path.name for path in tmp_path.iterdir()) == sorted(files)
+        output = capsys.readouterr()
+        assert output.out == ""
+        return str(output.err)
 
-    assert made.starts() == []
-    output = capsys.readouterr()
-    assert output.out == ""
-    return str(output.err)
+    return run
 
 
 @pytest.mark.parametrize(
@@ -44,8 +54,8 @@ def refused(project, capsys, name: str, text: str | bytes) -> str:
         ("", 1, "must hold settings"),
     ],
 )
-def test_a_mistake_in_the_settings(project, capsys, text: str, line: int, reason: str) -> None:
-    message = refused(project, capsys, "hel.yaml", text)
+def test_a_mistake_in_the_settings(refused, text: str, line: int, reason: str) -> None:
+    message = refused("hel.yaml", text)
 
     assert f"hel.yaml, line {line}: " in message
     assert reason in message
@@ -73,8 +83,8 @@ def test_a_mistake_in_the_settings(project, capsys, text: str, line: int, reason
         ("\n", 1, "no tasks"),
     ],
 )
-def test_a_broken_task_line(project, capsys, text: str | bytes, line: int, reason: str) -> None:
-    message = refused(project, capsys, "tasks.jsonl", text)
+def test_a_broken_task_line(refused, text: str | bytes, line: int, reason: str) -> None:
+    message = refused("tasks.jsonl", text)
 
     assert f"tasks.jsonl, line {line}: " in message
     assert reason in message
@@ -91,11 +101,7 @@ def test_without_a_settings_file_hel_shows_an_example(tmp_path, monkeypatch, cap
     assert '"expected":' in message
 
 
-def test_windows_users_are_pointed_to_wsl(project, monkeypatch, capsys) -> None:
-    made = project(old=same("1"), new=same("1"))
+def test_windows_users_are_pointed_to_wsl(refused, monkeypatch) -> None:
     monkeypatch.setattr(sys, "platform", "win32")
 
-    assert main(["check", "--yes"]) == 2
-
-    assert "WSL" in capsys.readouterr().err
-    assert made.starts() == []
+    assert "WSL" in refused("hel.yaml", GOOD)

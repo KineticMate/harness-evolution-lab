@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import io
 import json
 import subprocess
 import sys
@@ -29,6 +30,11 @@ if step == "e":
 elif step != "n":
     print(json.dumps({"output": "right" if step == "1" else "wrong"}))
 """
+
+
+class Terminal(io.StringIO):
+    def isatty(self) -> bool:
+        return True
 
 
 class Project:

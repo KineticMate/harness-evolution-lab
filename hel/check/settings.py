@@ -84,7 +84,7 @@ def load_settings(folder: Path) -> Settings:
             fail(1, f"{name!r} is missing")
         if not isinstance(values[name], str) or not values[name].strip():
             fail(lines[name], f"{name!r} must be text")
-    runs, timeout_s = values.get("runs", 3), values.get("timeout_s", 300)
+    runs, timeout_s = values.get("runs", Settings.runs), values.get("timeout_s", Settings.timeout_s)
     if type(runs) is not int or runs < 1:
         fail(lines["runs"], "'runs' must be a whole number of at least 1")
     if type(timeout_s) not in (int, float) or not 0 < timeout_s < math.inf:

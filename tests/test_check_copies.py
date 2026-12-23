@@ -50,13 +50,13 @@ def explore(made: Project) -> tuple[dict, dict]:
 
 
 def test_the_old_version_is_the_commit_and_the_new_one_the_current_files(project) -> None:
-    made = project(old=same("1"), new=same("1"), agent=EXPLORER)
+    made = project(old=same("1", tasks=1), new=same("1", tasks=1), agent=EXPLORER)
     made.git("checkout", "-q", "--", "script.json")
     for name in ("same.txt", "edited.txt", "deleted.txt", "renamed.txt", "staged.txt", "a/b.txt"):
         made.write(name, "committed")
     made.write(".gitignore", ".env\n*.local\n")
     made.commit()
-    made.script("new", same("1"))
+    made.script("new", same("1", tasks=1))
     made.write("edited.txt", "edited")
     (made.root / "deleted.txt").unlink()
     (made.root / "renamed.txt").rename(made.root / "moved.txt")
@@ -81,7 +81,7 @@ def test_the_old_version_is_the_commit_and_the_new_one_the_current_files(project
 
 
 def test_what_could_leak_or_mislead_is_left_out_and_listed(project, capsys) -> None:
-    made = project(old=same("1"), new=same("1"), agent=EXPLORER)
+    made = project(old=same("1", tasks=1), new=same("1", tasks=1), agent=EXPLORER)
     # The commit names another task file, and the current one is a link to a third file.
     (made.root / "tasks.jsonl").rename(made.root / "real.jsonl")
     (made.root / "tasks.jsonl").symlink_to("real.jsonl")
@@ -90,10 +90,11 @@ def test_what_could_leak_or_mislead_is_left_out_and_listed(project, capsys) -> N
     made.write("hel.yaml", settings.replace("tasks.jsonl", "tests/earlier.jsonl"))
     made.write("tests/earlier.jsonl", tasks_text([{"input": "q0", "expected": "right"}]))
     made.write(".gitignore", ".env\n.claude\n__pycache__\n")
+    made.write(".cache/committed", "cached")
     made.commit()
     made.git("worktree", "add", "-q", str(made.root / ".claude" / "worktrees" / "other"))
     made.write("hel.yaml", settings)
-    made.script("new", same("1"))
+    made.script("new", same("1", tasks=1))
     for name in ("pkg/__pycache__/a.pyc", "__pycache__/b.pyc", ".cache/c", ".pytest_cache/d"):
         made.write(name, "cached")
     made.write("sub/.hel/results.jsonl", "answers")
@@ -103,6 +104,7 @@ def test_what_could_leak_or_mislead_is_left_out_and_listed(project, capsys) -> N
     expected = {"agent.py", "hel.yaml", "script.json", ".gitignore"}
     assert set(old["files"]) == set(new["files"]) == expected
     listed = capsys.readouterr().err
+    assert "committed" not in listed
     for name in (
         ".git", "tasks.jsonl", "real.jsonl", "tests/earlier.jsonl", ".claude/worktrees/other",
         "__pycache__ (2 folders)", ".cache", ".pytest_cache", "sub/.hel",
@@ -111,7 +113,7 @@ def test_what_could_leak_or_mislead_is_left_out_and_listed(project, capsys) -> N
 
 
 def test_a_folder_replaced_by_a_link_does_not_lose_files_behind_the_link(project, tmp_path) -> None:
-    made = project(old=same("1"), new=same("1"))
+    made = project(old=same("1", tasks=1), new=same("1", tasks=1))
     made.write("data/committed.txt", "x")
     made.commit()
     made.write("data/added.txt", "x")
@@ -119,17 +121,19 @@ def test_a_folder_replaced_by_a_link_does_not_lose_files_behind_the_link(project
     shared = tmp_path / "shared"
     (made.root / "data").rename(shared)
     (made.root / "data").symlink_to(shared)
+    (shared / "committed.txt").write_text("changed")
 
     assert main(["check", "--yes"]) == 3
 
     assert sorted(os.listdir(shared)) == ["added.txt", "committed.txt"]
+    assert (shared / "committed.txt").read_text() == "changed"
 
 
 def test_each_copy_is_a_repository_with_one_commit_and_nothing_of_the_user(
     project, tmp_path, monkeypatch
 ) -> None:
     """The user signs commits, has global hooks and starts the check from a git hook."""
-    made = project(old=same("1"), new=same("1"), agent=EXPLORER)
+    made = project(old=same("1", tasks=1), new=same("1", tasks=1), agent=EXPLORER)
     made.git("remote", "add", "origin", "https://example.invalid/agent.git")
     hooks = tmp_path / "hooks"
     hooks.mkdir()
@@ -163,14 +167,14 @@ def snapshot(folder: Path) -> dict[str, tuple]:
 
 @pytest.mark.parametrize("place", ["repository", "worktree"])
 def test_the_users_project_is_the_same_after_a_check(project, monkeypatch, place) -> None:
-    made = project(old=same("1"), new=same("1"))
+    made = project(old=same("1", tasks=1), new=same("1", tasks=1))
     main_git = made.root / ".git"
     if place == "worktree":
         made.git("checkout", "-q", "--", ".")
         made.git("worktree", "add", "-q", "-b", "edit", str(made.root.parent / "tree"))
         made.root = made.root.parent / "tree"
         monkeypatch.chdir(made.root)
-        made.script("new", same("1"))
+        made.script("new", same("1", tasks=1))
     made.write("staged.txt", "staged")
     made.git("add", "staged.txt")
     made.write("untracked.txt", "untracked")
@@ -186,11 +190,14 @@ def test_the_users_project_is_the_same_after_a_check(project, monkeypatch, place
 
 
 def test_the_agent_starts_in_the_folder_of_the_settings_file(project, monkeypatch) -> None:
-    made = project(old=same("1"), new=same("1"), agent=EXPLORER)
+    made = project(old=same("1", tasks=1), new=same("1", tasks=1), agent=EXPLORER)
     made.git("checkout", "-q", "--", ".")
     names = ["hel.yaml", "tasks.jsonl", "agent.py", "script.json"]
     (made.root / "bots").mkdir()
     made.git("mv", *names, "bots")
+    settings = (made.root / "bots" / "hel.yaml").read_text()
+    task_file = f"tasks: {made.root}/bots/tasks.jsonl"
+    made.write("bots/hel.yaml", settings.replace("tasks: tasks.jsonl", task_file))
     made.write("shared.txt", "for all bots")
     made.commit()
     made.write("bots/script.json", json.dumps({"version": "new"}))
@@ -213,7 +220,7 @@ with open(os.environ["AGENT_LOG"], "a") as log:
 os.makedirs("locked/inside")
 os.chmod("locked", 0o500)
 """
-    made = project(old=same("1"), new=same("1"), agent=agent)
+    made = project(old=same("1", tasks=1), new=same("1", tasks=1), agent=agent)
 
     assert main(["check", "--yes"]) == 3
 
@@ -221,8 +228,20 @@ os.chmod("locked", 0o500)
     assert os.listdir(tmp_path / "cache" / "hel" / "check") == []
 
 
+def test_copies_go_to_the_home_folder_by_default(project, tmp_path, monkeypatch) -> None:
+    """The XDG rules say that a relative path must be ignored."""
+    made = project(old=same("1", tasks=1), new=same("1", tasks=1), agent=EXPLORER)
+    monkeypatch.setenv("XDG_CACHE_HOME", "tmp")
+    monkeypatch.setenv("HOME", str(tmp_path / "home"))
+
+    main(["check", "--yes"])
+
+    for run in map(json.loads, made.starts()):
+        assert run["folder"].startswith(str(tmp_path / "home" / ".cache" / "hel" / "check"))
+
+
 def test_a_cache_folder_inside_the_project_is_refused(project, monkeypatch, capsys) -> None:
-    made = project(old=same("1"), new=same("1"))
+    made = project(old=same("1", tasks=1), new=same("1", tasks=1))
     monkeypatch.setenv("XDG_CACHE_HOME", str(made.root / "tmp"))
 
     assert main(["check", "--yes"]) == 2
@@ -235,7 +254,7 @@ def test_a_cache_folder_inside_the_project_is_refused(project, monkeypatch, caps
 def test_a_folder_without_a_commit_gets_an_explanation(
     project, tmp_path, monkeypatch, capsys, commits
 ) -> None:
-    made = project(old=same("1"), new=same("1"))
+    made = project(old=same("1", tasks=1), new=same("1", tasks=1))
     folder = tmp_path / "fresh"
     folder.mkdir()
     for name in ("hel.yaml", "tasks.jsonl", "agent.py"):

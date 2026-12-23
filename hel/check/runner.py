@@ -15,7 +15,7 @@ from collections.abc import Iterator
 from contextlib import suppress
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Literal
+from typing import Any, Literal, NamedTuple
 
 from hel.check.settings import JSON, Settings, Task
 from hel.check.versions import Versions, delete_tree, environment
@@ -23,6 +23,7 @@ from hel.check.versions import Versions, delete_tree, environment
 Status = Literal["answered", "crash", "timeout", "no_valid_answer", "reported_error"]
 
 ORDER_SEED = 1729
+STDERR_READ = 65536
 
 _OBJECT_START = re.compile(r"^[ \t]*(?=\{)", re.MULTILINE)
 _REST_OF_LINE = re.compile(r"[ \t\r]*$", re.MULTILINE)
@@ -36,6 +37,15 @@ class RunRecord:
     status: Status
     passed: bool
     output: Any
+    error: str | None
+    stderr: str  # the end of it, for failed runs only
+
+
+class _Outcome(NamedTuple):
+    status: Status
+    output: Any = None
+    error: str | None = None
+    stderr: str = ""
 
 
 def run_all(settings: Settings, tasks: list[Task], versions: Versions) -> Iterator[RunRecord]:
@@ -48,13 +58,13 @@ def run_all(settings: Settings, tasks: list[Task], versions: Versions) -> Iterat
         for position, version in enumerate(order):
             place = versions.home / "runs" / str(2 * number + position)
             shutil.copytree(getattr(versions, version), place, symlinks=True)
-            status, output = _run(command, place / versions.folder, task, settings.timeout_s)
+            outcome = _run(command, place / versions.folder, task, settings.timeout_s)
             delete_tree(place)
-            passed = status == "answered" and _equal(output, task.expected)
-            yield RunRecord(task.id, repeat, version, status, passed, output)
+            passed = outcome.status == "answered" and _equal(outcome.output, task.expected)
+            yield RunRecord(task.id, repeat, version, passed=passed, **outcome._asdict())
 
 
-def _run(command: list[str], folder: Path, task: Task, timeout_s: float) -> tuple[Status, Any]:
+def _run(command: list[str], folder: Path, task: Task, timeout_s: float) -> _Outcome:
     request = json.dumps({"input": task.input, "metadata": task.metadata}).encode()
     # Files, not pipes: a child process that keeps a pipe open would hide the end of the run.
     with tempfile.TemporaryFile() as stdout, tempfile.TemporaryFile() as stderr:
@@ -69,26 +79,32 @@ def _run(command: list[str], folder: Path, task: Task, timeout_s: float) -> tupl
                 stderr=stderr,
                 start_new_session=True,
             )
-        except OSError:
-            return "crash", None
+        except OSError as exc:
+            return _Outcome("crash", error=f"the command did not start: {exc}")
+        timed_out = False
         with process:
             try:
                 process.communicate(request, timeout=timeout_s)
             except subprocess.TimeoutExpired:
-                return "timeout", None
+                timed_out = True
             finally:
                 # The group outlives its first process. macOS answers EPERM for a dead group.
                 with suppress(ProcessLookupError, PermissionError):
                     os.killpg(process.pid, signal.SIGKILL)
-        if process.returncode != 0:
-            return "crash", None
         stdout.seek(0)
         answer = _find_answer(stdout.read().decode("utf-8", "replace"))
+        stderr.seek(max(0, stderr.seek(0, os.SEEK_END) - STDERR_READ))
+        end = stderr.read().decode("utf-8", "replace")
+    if timed_out:
+        return _Outcome("timeout", error=f"no end within {timeout_s:g} s", stderr=end)
+    if process.returncode != 0:
+        return _Outcome("crash", error=f"exit code {process.returncode}", stderr=end)
     if answer is None:
-        return "no_valid_answer", None
-    if answer.get("error") is not None:
-        return "reported_error", None
-    return "answered", answer["output"]
+        return _Outcome("no_valid_answer", error="no valid answer", stderr=end)
+    if (error := answer.get("error")) is not None:
+        text = error if isinstance(error, str) else json.dumps(error)
+        return _Outcome("reported_error", error=text, stderr=end)
+    return _Outcome("answered", answer["output"])
 
 
 def _find_answer(text: str) -> dict[str, Any] | None:
