@@ -12,7 +12,7 @@ import sys
 import tempfile
 from collections import Counter
 from collections.abc import Iterator
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from dataclasses import asdict, dataclass
 from pathlib import Path, PurePath
 from typing import Any, NamedTuple
@@ -28,9 +28,10 @@ from hel.check.copies import (
     remove,
     repair_links,
     same_file,
+    share_file,
     start_repository,
 )
-from hel.check.entry import files_named
+from hel.check.entry import Place, files_named, find_entry, paths_of, with_entry
 from hel.check.settings import SETTINGS_FILE, CheckError, Settings, load_old_settings
 
 NAMES_SHOWN = 10
@@ -90,72 +91,158 @@ def prepared_copies(folder: Path, settings: Settings, old: str | None) -> Iterat
 def _prepare(
     root: Path, folder: Path, revision: _Revision, home: Path, settings: Settings
 ) -> Versions:
-    old, new = home / "old", home / "new"
+    copies = old, new = home / "old", home / "new"
     left_out = copy_project(root, new)
     shutil.copytree(new, old, symlinks=True)
-    changed, untracked = _restore_commit(root, revision.commit, home, old, new, left_out)
+    edit = _restore_commit(root, revision.commit, home, old, new, left_out)
 
-    # The agent must not find the expected answers of either version.
-    prefix = git(folder, "rev-parse", "--show-prefix").rstrip("/\n")
-    old_settings = load_old_settings(old / prefix / SETTINGS_FILE)
-    warnings = []
-    if old_settings and "agent" not in old_settings:
-        warnings.append(
-            f"The {SETTINGS_FILE} of the old version has no `agent`, so the old version starts "
-            "with the current command."
-        )
-    for name in {settings.tasks, old_settings.get("tasks", settings.tasks)}:
-        for copy in (old, new):
-            left_out |= _remove_task_file(copy, root, prefix, name)
-    old_version = Version(old, prefix, old_settings.get("agent", settings.agent))
-    new_version = Version(new, prefix, settings.agent)
-    test = _test_files(old_version, old_settings, root)
-    test |= _test_files(new_version, asdict(settings), root)
-    if _is_same_agent(old_version, new_version, changed + untracked, test, root):
-        names = sorted(changed + untracked)
+    here = Place(new, git(folder, "rev-parse", "--show-prefix").rstrip("/\n"), root)
+    there, old_settings = _old_settings(here._replace(copy=old), here, settings, edit)
+    left_out |= _remove_task_files(copies, _task_files(settings, there, old_settings, here, edit))
+    old_agent, warnings = _old_command(old_settings, settings, there, here, edit)
+    test = _test_files(old_settings, there) | _test_files(asdict(settings), here)
+    source_text = _revision_text(root, revision)
+    if _is_same_agent((old_agent, there), (settings.agent, here), edit, test):
+        names = sorted(edit.changed + edit.untracked)
         what = list_names("What changed does not belong to the agent", names)
         raise CheckError(
-            f"Nothing to compare: the current files are the same agent as the old version, "
-            f"{_revision_text(root, revision)}. {what if names else 'No file changed'}. "
-            f"{ANOTHER_OLD_VERSION}"
+            "Nothing to compare: the current files are the same agent as the old version, "
+            f"{source_text}. {what if names else 'No file changed'}. {ANOTHER_OLD_VERSION}"
         )
     # The commit may not have the folder of the settings file, and the agent starts there.
-    (old / prefix).mkdir(parents=True, exist_ok=True)
-    for copy in (old, new):
+    (old / there.folder).mkdir(parents=True, exist_ok=True)
+    for copy in copies:
         repair_links(copy, root)
         start_repository(copy)
     return Versions(
         root=root,
         home=home,
-        old=old_version,
-        new=new_version,
+        old=Version(old, there.folder, old_agent),
+        new=Version(new, here.folder, settings.agent),
         source=revision._asdict(),
-        source_text=_revision_text(root, revision),
+        source_text=source_text,
         warnings=warnings,
-        changed=changed,
-        untracked=untracked,
+        changed=edit.changed,
+        untracked=edit.untracked,
         left_out=_summary(left_out),
     )
 
 
-def _test_files(version: Version, settings: dict[str, Any], root: Path) -> set[str]:
+class _Edit(NamedTuple):
+    """How the current files differ from the old version."""
+
+    changed: list[str]
+    untracked: list[str]
+    renamed: dict[str, str]  # the old names of files that git recognises
+
+
+def _old_settings(
+    there: Place, here: Place, settings: Settings, edit: _Edit
+) -> tuple[Place, dict[str, Any]]:
+    """The settings of the old version and the folder where it starts. The edit can have moved
+    them. Without any the old version starts where the new one does."""
+    path = os.path.join(here.folder, SETTINGS_FILE)
+    if (there.copy / path).exists():
+        return there, load_old_settings(there.copy / path)
+    entry = find_entry(settings.agent, here)
+    moved = edit.renamed.get(path)
+    for gone, values in _gone_settings(there, here, edit).items():
+        place = there._replace(folder=os.path.dirname(gone))
+        # Settings are short, so git often does not recognise them. The agent of the same file is
+        # the same agent.
+        start = find_entry(values.get("agent", ""), place)
+        if start and entry and start.path in (entry.path, edit.renamed.get(entry.path)):
+            moved = moved or gone
+    if moved and os.path.basename(moved) == SETTINGS_FILE:
+        place = there._replace(folder=os.path.dirname(moved))
+        return place, load_old_settings(there.copy / moved)
+    return there, {}
+
+
+def _gone_settings(there: Place, here: Place, edit: _Edit) -> dict[str, dict[str, Any]]:
+    """Every settings file that only the old version has, if HEL can read it."""
+    found = {}
+    for path in edit.changed:
+        if os.path.basename(path) == SETTINGS_FILE and not (here.copy / path).exists():
+            with suppress(CheckError):
+                found[path] = load_old_settings(there.copy / path)
+    return found
+
+
+def _task_files(
+    settings: Settings, there: Place, old_settings: dict[str, Any], here: Place, edit: _Edit
+) -> set[str]:
+    """Where the expected answers of both versions can lie, from the root of the project."""
+    named = [(settings.tasks, here.folder), (old_settings.get("tasks", ""), there.folder)]
+    for path, values in _gone_settings(there, here, edit).items():
+        named.append((values.get("tasks", ""), os.path.dirname(path)))
+    files = {
+        path
+        for name, folder in named
+        for place in (there, here)
+        for path in paths_of(name, place._replace(folder=folder))
+        if name
+    }
+    return files | {edit.renamed[path] for path in files if path in edit.renamed}
+
+
+def _remove_task_files(copies: tuple[Path, Path], files: set[str]) -> set[str]:
+    """The agent must not find the expected answers of either version."""
+    return {path for path in files for copy in copies if remove(copy, Path(path))}
+
+
+def _old_command(
+    old_settings: dict[str, Any], settings: Settings, there: Place, here: Place, edit: _Edit
+) -> tuple[str, list[str]]:
+    """How the old version starts, and what the user must know about it."""
+    command, warnings = old_settings.get("agent", settings.agent), []
+    if old_settings and "agent" not in old_settings:
+        warnings.append(
+            f"The {SETTINGS_FILE} of the old version has no `agent`, so the old version starts "
+            "with the current command."
+        )
+    entry = find_entry(command, there._replace(copy=here.copy))
+    if entry is None or find_entry(command, there):
+        return command, warnings
+    before = edit.renamed.get(entry.path)
+    if before and (
+        earlier := with_entry(command, entry, os.path.relpath(before, there.folder or "."))
+    ):
+        said = f"{entry.path} is {before} in the old version, which starts from there."
+        return earlier, [*warnings, said]
+    try:
+        share_file(entry.path, here.copy, there.copy)
+    except OSError as exc:
+        raise CheckError(
+            f"The old version has no {entry.path}, and HEL cannot copy the current one into it: "
+            f"{exc}. {ANOTHER_OLD_VERSION}"
+        ) from None
+    said = (
+        f"The old version has no {entry.path}, so HEL copies the current one into it. Both "
+        "versions share this file, and changes in it are not measured."
+    )
+    return command, [*warnings, said]
+
+
+def _test_files(settings: dict[str, Any], place: Place) -> set[str]:
     """The settings, and the files that the scorer and the reset command name."""
-    files = {os.path.join(version.folder, SETTINGS_FILE)}
+    files = {os.path.join(place.folder, SETTINGS_FILE)}
     for command in filter(None, (settings.get("scorer"), settings.get("reset"))):
-        files |= files_named(command, version.copy, version.folder, root)
+        files |= files_named(command, place)
     return files
 
 
 def _is_same_agent(
-    old: Version, new: Version, paths: list[str], test: set[str], root: Path
+    old: tuple[str, Place], new: tuple[str, Place], edit: _Edit, test: set[str]
 ) -> bool:
-    """Whether nothing but the test differs in these files. What the agent command names always
-    belongs to the agent."""
-    if (shlex.split(old.agent), old.folder) != (shlex.split(new.agent), new.folder):
-        return False
-    for version in (old, new):
-        test = test - files_named(version.agent, version.copy, version.folder, root)
-    return all(path in test or same_file(path, old.copy, new.copy) for path in paths)
+    """Whether nothing but the test differs. What the agent command names always belongs to the
+    agent."""
+    starts = [(shlex.split(command), place.folder) for command, place in (old, new)]
+    agent = files_named(*old) | files_named(*new)
+    return starts[0] == starts[1] and all(
+        (path in test and path not in agent) or same_file(path, old[1].copy, new[1].copy)
+        for path in edit.changed + edit.untracked
+    )
 
 
 class _Revision(NamedTuple):
@@ -248,8 +335,8 @@ def _revision_text(root: Path, revision: _Revision) -> str:
 
 def _restore_commit(
     root: Path, commit: str, home: Path, old: Path, new: Path, left_out: set[str]
-) -> tuple[list[str], list[str]]:
-    """Bring ``old`` back to the commit. Return the changed and the untracked files of ``new``."""
+) -> _Edit:
+    """Bring ``old`` back to the commit."""
     # Git reads the user's repository, but sees the copy as the working files, and reads and
     # writes a copy of the index.
     view = {
@@ -261,6 +348,7 @@ def _restore_commit(
     if index.exists():
         shutil.copyfile(index, home / "index")
     _show_every_edit(new, view)
+    _refuse_changed_submodules(root, commit, view)
     committed = _paths(git(root, "ls-tree", "-r", "--full-tree", "--name-only", "-z", commit))
     changed = _paths(git(new, "diff", "--name-only", "--no-renames", "-z", commit, variables=view))
     for path in changed:
@@ -276,13 +364,47 @@ def _restore_commit(
     installed |= {path for path in untracked if (new / path / "pyvenv.cfg").exists()}
     untracked -= {path for path in untracked if _is_under(path, installed)}
 
+    renamed = _renamed_files(new, commit, untracked, view)
+
     for path in (changed | untracked) - committed:
         remove(old, Path(path))
     view |= {"GIT_WORK_TREE": str(old), "GIT_INDEX_FILE": str(home / "old-index")}
     git(old, "read-tree", commit, variables=view)
     restored = os.fsencode("\0".join(changed & committed))
     git(old, "checkout-index", "-f", "-z", "--stdin", stdin=restored, variables=view)
-    return sorted(changed), sorted(untracked)
+    return _Edit(sorted(changed), sorted(untracked), renamed)
+
+
+def _renamed_files(
+    new: Path, commit: str, untracked: set[str], view: dict[str, str]
+) -> dict[str, str]:
+    """The files that git recognises as renamed since the commit, each with its old name."""
+    # Git compares an untracked file only when the index names it. It then reads the file itself,
+    # so the empty content that the copied index gets here says nothing.
+    empty = git(new, "hash-object", "--stdin", variables=view).strip()
+    entries = os.fsencode("".join(f"100644 {empty}\t{path}\0" for path in untracked))
+    git(new, "update-index", "-z", "--index-info", stdin=entries, variables=view)
+    options = ("--name-status", "--find-renames", "--diff-filter=R", "-z")
+    found = git(new, "diff", *options, commit, variables=view).split("\0")
+    return dict(zip(found[2::3], found[1::3], strict=True))
+
+
+def _refuse_changed_submodules(root: Path, commit: str, view: dict[str, str]) -> None:
+    """The repository of the project does not have the old files of a submodule."""
+    # In the user's folder, because without its own `.git` a submodule in a copy looks unchanged.
+    options = ("--raw", "--no-renames", "--ignore-submodules=none", "-z")
+    place = view | {"GIT_WORK_TREE": str(root)}
+    found = git(root, "diff", *options, commit, variables=place).split("\0")
+    changed = [
+        path for modes, path in zip(found[::2], found[1::2], strict=False) if "160000" in modes[:14]
+    ]
+    if changed:
+        what = list_names("Submodules that changed since the old version", changed)
+        raise CheckError(
+            f"HEL cannot bring back the old files of a submodule. {what}. Commit the change, in "
+            "the submodule and in the project, and edit the agent after that. Or name an old "
+            "version with the same submodule: hel check --old REVISION"
+        )
 
 
 def _show_every_edit(new: Path, view: dict[str, str]) -> None:
@@ -294,17 +416,6 @@ def _show_every_edit(new: Path, view: dict[str, str]) -> None:
     # In one call git would use only one of the two.
     for flag in ("--no-assume-unchanged", "--no-skip-worktree") if present else ():
         git(new, "update-index", flag, "-z", "--stdin", stdin=present, variables=view)
-
-
-def _remove_task_file(copy: Path, root: Path, prefix: str, name: str) -> set[str]:
-    if os.path.isabs(name):
-        path = copy / os.path.relpath(os.path.realpath(name), root)
-    else:
-        path = copy / prefix / name
-    # A link to a task file goes together with the file.
-    targets = (path.parent.resolve() / path.name, path.resolve())
-    inside = [target.relative_to(copy) for target in targets if target.is_relative_to(copy)]
-    return {str(target) for target in inside if remove(copy, target)}
 
 
 def list_names(title: str, names: list[str]) -> str:

@@ -73,13 +73,21 @@ WAYS: tuple[Callable[[str], str], ...] = (str, quote, lambda path: json.dumps(pa
 class CopyEnvironment:
     """Working folders of one version, and what its command needs to start in one of them."""
 
-    def __init__(self, user: str, command: str, original: Path, copy: Path, folder: str) -> None:
+    def __init__(
+        self,
+        user: str,
+        command: str,
+        original: Path,
+        copy: Path,
+        folder: str,
+        virtual: str | None,
+    ) -> None:
         self.user = user  # whose command starts here, for messages
         self.command = command
         self.original = original
         self.copy = copy
         self.folder = folder  # where the command starts, from the root of the project
-        self.virtual = _virtual_environment(copy, folder)
+        self.virtual = virtual  # the folder of the virtual environment, from the root
         self._spellings = _spellings(original, copy / (self.virtual or "") / "bin")
         self._written = tuple(self._forms(original))
         self._pattern = _pattern(self._written, original)
@@ -697,8 +705,8 @@ def _normal(name: str) -> str:
     return re.sub(r"[-_.]+", "-", name).lower()
 
 
-def _virtual_environment(copy: Path, folder: str) -> str | None:
-    """The one closest to the settings file. A usual name comes first."""
+def virtual_environment(copy: Path, folder: str) -> str | None:
+    """The one closest to this folder. A usual name comes first."""
     for parent in (PurePath(folder), *PurePath(folder).parents):
         names = [path.parent.name for path in (copy / parent).glob("*/pyvenv.cfg")]
         if names:

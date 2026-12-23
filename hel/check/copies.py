@@ -130,6 +130,16 @@ def remove(copy: Path, path: Path) -> bool:
     return True
 
 
+def share_file(path: str, source: Path, target: Path) -> None:
+    """Copy one file from one copy to the other."""
+    place = target / path
+    if place.parent.resolve() != place.parent:
+        # What lies behind it belongs to the user.
+        raise OSError(f"{Path(path).parent} is a link")
+    place.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(source / path, place)
+
+
 def same_file(path: str, one: Path, other: Path) -> bool:
     """Whether two copies hold the same under this path, also when neither holds anything."""
     first, second = one / path, other / path

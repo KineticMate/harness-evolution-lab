@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 
 import pytest
-from check_project import Project, same, tasks_text
+from check_project import Project, same, snapshot, tasks_text
 
 from hel.cli import main
 
@@ -199,17 +199,6 @@ def test_a_check_started_by_a_git_command_with_its_own_settings(project, monkeyp
     monkeypatch.setenv("GIT_CONFIG_PARAMETERS", "'commit.gpgSign'='true' 'gpg.program'='false'")
 
     assert main(["check", "--yes"]) == 3
-
-
-def snapshot(folder: Path) -> dict[str, tuple]:
-    """Every file with its content, mode and time of the last change."""
-    state = {}
-    for path in sorted(folder.rglob("*")):
-        if ".hel" not in path.relative_to(folder).parts:
-            stat = path.lstat()
-            content = path.read_bytes() if path.is_file() else b""
-            state[str(path)] = (stat.st_mode, stat.st_mtime_ns, content)
-    return state
 
 
 @pytest.mark.parametrize("place", ["repository", "worktree"])

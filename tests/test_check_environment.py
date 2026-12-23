@@ -342,6 +342,29 @@ def test_an_agent_in_a_subfolder_uses_the_environment_above_it(python_project, c
     assert ".venv/bin/python, and with PYTHONPATH set to its own copy of .agents/src" in output.err
 
 
+def test_an_agent_whose_folder_moved_keeps_its_environment(python_project, capsys) -> None:
+    """Git ignores the environment, so the commit does not have it at the old place."""
+    agent = (
+        "import json, sys\nprint(json.dumps({'output': sys.prefix.rpartition('/project/')[2]}))\n"
+    )
+    made = python_project(agent, tasks=1)
+    names = ("hel.yaml", "tasks.jsonl", "agent.py")
+    for name in names:
+        made.write(f"bot/{name}", (made.root / name).read_text())
+        (made.root / name).unlink()
+    made.commit()
+    (made.root / "bot").rename(made.root / "agents")
+    make_environment(made.root / "agents" / ".venv")
+    made.write("agents/tasks.jsonl", '{"input": 1, "expected": "agents/.venv"}\n')
+    os.chdir(made.root / "agents")
+
+    main(["check", "--yes"])
+
+    output = capsys.readouterr()
+    assert "The old version starts with: python agent.py (in bot)" in output.err
+    assert "The old version: 1 of 1 runs correct" in output.out
+
+
 def test_scorer_and_reset_use_the_environment_of_the_current_files(python_project, capsys) -> None:
     """Both load the edited package, also for a run of the old version. The installed one is older,
     and the agent changes the one in its own folder."""

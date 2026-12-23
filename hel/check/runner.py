@@ -295,7 +295,7 @@ class _Workers:
             "metadata": task.metadata,
             "output": outcome.output,
             "error": outcome.error,
-            "folder": str(self._place("runs", number) / self.environments["new"].folder),
+            "folder": str(self._place("runs", number) / self.environments[version].folder),
         }
         ended = self._run_script("scorer", number, run)
         score = None if ended.error else _read_score(ended.stdout)

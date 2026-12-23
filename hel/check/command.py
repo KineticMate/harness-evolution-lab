@@ -25,6 +25,7 @@ from hel.check.environment import (
     CopyEnvironment,
     check_own_files,
     folder_names,
+    virtual_environment,
 )
 from hel.check.judge import (
     START_TASKS,
@@ -119,9 +120,16 @@ def _check(report: dict[str, Any], *, yes: bool, approve: str, old: str | None) 
     settings = load_settings(folder)
     tasks = load_tasks(folder / settings.tasks, settings.scorer)
     with _stop_signals(), prepared_copies(folder, settings, old) as versions:
+        # Git ignores installed packages, so both versions use those of the current files.
+        virtual = virtual_environment(versions.new.copy, versions.new.folder)
         environments = {
             name: CopyEnvironment(
-                f"{name} version", version.agent, versions.root, version.copy, version.folder
+                f"{name} version",
+                version.agent,
+                versions.root,
+                version.copy,
+                version.folder,
+                virtual,
             )
             for name, version in (("old", versions.old), ("new", versions.new))
         }
@@ -298,11 +306,12 @@ def _plan_text(
 
 def _starts(versions: Versions) -> list[str]:
     old, new = versions.old, versions.new
-    if old.agent == new.agent:
+    if (old.agent, old.folder) == (new.agent, new.folder):
         return [f"Both versions start with: {new.agent}"]
     return [
-        f"The old version starts with: {old.agent}",
-        f"The new version starts with: {new.agent}",
+        f"The {name} version starts with: {version.agent}"
+        + (f" (in {version.folder or 'the project folder'})" if old.folder != new.folder else "")
+        for name, version in (("old", old), ("new", new))
     ]
 
 

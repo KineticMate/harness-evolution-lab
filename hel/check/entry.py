@@ -27,6 +27,14 @@ UV_OPTIONS = {
 }
 
 
+class Place(NamedTuple):
+    """Where a command starts: a folder in a copy of the project."""
+
+    copy: Path
+    folder: str  # from the root of the project
+    root: Path  # the project itself
+
+
 class Entry(NamedTuple):
     path: str  # from the root of the project
     word: int  # the word of the command that names it
@@ -51,11 +59,11 @@ def python_option(option: str) -> tuple[str, str, str]:
     return flags, kind, value
 
 
-def find_entry(command: str, copy: Path, folder: str, root: Path) -> Entry | None:
+def find_entry(command: str, place: Place) -> Entry | None:
     """The file of this copy that the command starts, if the command names one and it is there."""
 
     def entry(name: str, word: int, is_module: bool = False) -> Entry | None:
-        found = [path for path in places(name, copy, folder, root) if (copy / path).is_file()]
+        found = [path for path in paths_of(name, place) if (place.copy / path).is_file()]
         return Entry(found[0], word, is_module) if found else None
 
     if function := function_of(command):
@@ -89,19 +97,40 @@ def find_entry(command: str, copy: Path, folder: str, root: Path) -> Entry | Non
     return None
 
 
-def files_named(command: str, copy: Path, folder: str, root: Path) -> set[str]:
+def with_entry(command: str, entry: Entry, path: str) -> str | None:
+    """The command with this file, from the folder where it starts, in place of its entry file.
+    None if the command cannot name it."""
+    words = shlex.split(command)
+    function = function_of(command)
+    if (function or entry.is_module) and not path.endswith(".py"):
+        return None
+    if function:
+        name = f"{path}:{function[1]}"
+    elif entry.is_module:
+        name = path.removesuffix(".py").removesuffix("/__main__").replace("/", ".")
+        if not all(part.isidentifier() for part in name.split(".")):
+            return None
+    else:
+        # Without a slash the system would look for a program in PATH.
+        name = f"./{path}" if "/" in words[entry.word] and "/" not in path else path
+    words[entry.word] = name
+    return shlex.join(words)
+
+
+def files_named(command: str, place: Place) -> set[str]:
     """Every file of this copy that a word of the command names, such as `--rules=rules.md`."""
     words = shlex.split(command)
     names = words + [word.partition("=")[2] for word in words if "=" in word]
-    found = {path for name in names for path in places(name, copy, folder, root)}
-    if entry := find_entry(command, copy, folder, root):
+    found = {path for name in names for path in paths_of(name, place)}
+    if entry := find_entry(command, place):
         found.add(entry.path)
-    return {path for path in found if (copy / path).is_file()}
+    return {path for path in found if (place.copy / path).is_file()}
 
 
-def places(name: str, copy: Path, folder: str, root: Path) -> list[str]:
+def paths_of(name: str, place: Place) -> list[str]:
     """Where this name leads in a copy, from the root of the project: a link and what is behind it.
     Empty when that lies outside the project."""
+    copy, folder, root = place
     if os.path.isabs(name):
         path = copy / os.path.relpath(os.path.realpath(name), root)
     else:

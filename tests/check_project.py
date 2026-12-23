@@ -108,3 +108,14 @@ def make_project(
 
 def same(steps: str, tasks: int = 8) -> dict[str, str]:
     return {f"q{i}": steps for i in range(tasks)}
+
+
+def snapshot(folder: Path) -> dict[str, tuple]:
+    """Every file with its content, mode and time of the last change."""
+    state = {}
+    for path in sorted(folder.rglob("*")):
+        if ".hel" not in path.relative_to(folder).parts:
+            stat = path.lstat()
+            content = path.read_bytes() if path.is_file() else b""
+            state[str(path)] = (stat.st_mode, stat.st_mtime_ns, content)
+    return state
