@@ -42,6 +42,16 @@ class RunRecord:
     stderr: str  # the end of it, for failed runs only
 
 
+@dataclass(frozen=True)
+class Pair:
+    """The two runs of one task that are compared with each other."""
+
+    number: int
+    repeat: int
+    task: Task
+    order: tuple[str, str]
+
+
 class _Text(str):
     """Text without line numbers. Each JSON error counts the lines before it, and an agent that
     prints many lines such as ``{'step': 1}`` would keep HEL busy for minutes."""
@@ -57,20 +67,27 @@ class _Outcome(NamedTuple):
     stderr: str = ""
 
 
-def run_all(settings: Settings, tasks: list[Task], versions: Versions) -> Iterator[RunRecord]:
-    command = shlex.split(settings.agent)
-    pairs = [(repeat, task) for repeat in range(settings.runs) for task in tasks]
-    old_first = [number % 2 == 0 for number in range(len(pairs))]
+def plan_pairs(runs: int, tasks: list[Task]) -> list[Pair]:
+    """All pairs in the order in which they start: the first run of every task comes first."""
+    rounds = [(repeat, task) for repeat in range(runs) for task in tasks]
+    old_first = [number % 2 == 0 for number in range(len(rounds))]
     random.Random(ORDER_SEED).shuffle(old_first)
-    for number, (repeat, task) in enumerate(pairs):
-        order = ("old", "new") if old_first[number] else ("new", "old")
-        for position, version in enumerate(order):
-            place = versions.home / "runs" / str(2 * number + position)
+    return [
+        Pair(number, repeat, task, ("old", "new") if old_first[number] else ("new", "old"))
+        for number, (repeat, task) in enumerate(rounds)
+    ]
+
+
+def run_pairs(pairs: list[Pair], settings: Settings, versions: Versions) -> Iterator[RunRecord]:
+    command = shlex.split(settings.agent)
+    for pair in pairs:
+        for position, version in enumerate(pair.order):
+            place = versions.home / "runs" / str(2 * pair.number + position)
             shutil.copytree(getattr(versions, version), place, symlinks=True)
-            outcome = _run(command, place / versions.folder, task, settings.timeout_s)
+            outcome = _run(command, place / versions.folder, pair.task, settings.timeout_s)
             delete_tree(place)
-            passed = outcome.status == "answered" and _equal(outcome.output, task.expected)
-            yield RunRecord(task.id, repeat, version, passed=passed, **outcome._asdict())
+            passed = outcome.status == "answered" and _equal(outcome.output, pair.task.expected)
+            yield RunRecord(pair.task.id, pair.repeat, version, passed=passed, **outcome._asdict())
 
 
 def _run(command: list[str], folder: Path, task: Task, timeout_s: float) -> _Outcome:

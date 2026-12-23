@@ -7,7 +7,7 @@ import os
 import re
 import time
 from collections.abc import Iterable, Iterator
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from pathlib import Path
 from urllib.parse import quote
 from uuid import uuid4
@@ -53,15 +53,16 @@ class Store:
         self.path = home / f"{time.strftime('%Y%m%d-%H%M%S')}-{uuid4().hex[:6]}.jsonl"
         self._secrets = _secret_values(copies)
 
-    def save(self, record: RunRecord) -> None:
-        row = asdict(record)
-        if record.error is not None:
-            row["error"] = self._clean(record.error)
+    def save(self, record: RunRecord) -> RunRecord:
+        """Return the record as it was saved, for everything that HEL shows."""
         # Cut after cleaning. The other way round, the end of a cut secret would stay.
-        row["stderr"] = self._clean(record.stderr).encode()[-STDERR_KEPT:].decode(errors="ignore")
+        end = self._clean(record.stderr).encode()[-STDERR_KEPT:].decode(errors="ignore")
+        error = None if record.error is None else self._clean(record.error)
+        record = replace(record, error=error, stderr=end)
         opened = os.open(self.path, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
         with os.fdopen(opened, "a") as file:
-            file.write(json.dumps(row) + "\n")
+            file.write(json.dumps(asdict(record)) + "\n")
+        return record
 
     def _clean(self, text: str) -> str:
         for value, name in self._secrets:

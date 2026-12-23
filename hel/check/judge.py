@@ -11,6 +11,8 @@ from hel.evaluation.statistics import cluster_bootstrap_ci
 
 MIN_GROUPS = 8
 ENOUGH_GROUPS = 40
+START_TASKS = 4
+ERROR_LINES = 10
 
 Verdict = Literal["BETTER", "WORSE", "NOT ENOUGH EVIDENCE"]
 
@@ -44,6 +46,22 @@ def too_few_tasks(tasks: list[Task]) -> str | None:
         f"The task file has {count}. A verdict needs at least {MIN_GROUPS} different tasks, so add "
         f"{MIN_GROUPS - groups} or more."
     )
+
+
+def start_problem(records: list[RunRecord]) -> str | None:
+    """Why the first runs leave nothing to compare. A wrong answer is a valid answer."""
+    problems = []
+    for version in ("old", "new"):
+        runs = [record for record in records if record.version == version]
+        if any(run.status == "answered" for run in runs):
+            continue
+        count = len({run.task for run in runs})
+        problem = (
+            f"The {version} version does not start: it gave no valid answer on the first "
+            f"{'task' if count == 1 else f'{count} tasks'}. Its last error: {runs[-1].error}"
+        )
+        problems.append("\n".join([problem, *runs[-1].stderr.splitlines()[-ERROR_LINES:]]))
+    return "\n".join(problems) or None
 
 
 def judge(tasks: list[Task], records: list[RunRecord]) -> Judgement:

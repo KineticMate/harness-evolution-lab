@@ -63,7 +63,9 @@ def test_seven_tasks_cannot_give_better(project, capsys) -> None:
 
 def test_40_tasks_do_not_get_the_advice_to_have_20_to_40(project, capsys) -> None:
     made = project(old=same("1", tasks=40), new=same("1", tasks=40))
-    made.write("hel.yaml", "agent: 'true'\ntasks: tasks.jsonl\nruns: 1\n")
+    # Without Python in the agent, because it runs 80 times.
+    settings = """agent: echo '{"output":1}'\ntasks: tasks.jsonl\nruns: 1\n"""
+    made.write("hel.yaml", settings)
 
     assert main(["check", "--yes"]) == 3
 

@@ -17,8 +17,15 @@ from contextlib import contextmanager, suppress
 from pathlib import Path
 from typing import Any
 
-from hel.check.judge import Judgement, count_groups, judge, too_few_tasks
-from hel.check.runner import RunRecord, run_all
+from hel.check.judge import (
+    START_TASKS,
+    Judgement,
+    count_groups,
+    judge,
+    start_problem,
+    too_few_tasks,
+)
+from hel.check.runner import RunRecord, plan_pairs, run_pairs
 from hel.check.settings import CheckError, Settings, Task, load_settings, load_tasks
 from hel.check.store import Store
 from hel.check.versions import Versions, prepared_copies
@@ -94,15 +101,19 @@ def _check(report: dict[str, Any], *, yes: bool, approve: str) -> None:
             _ask(approve)
         store = Store(folder, (versions.old, versions.new))
         report["results"] = str(store.path)
-        records = []
-        for record in run_all(settings, tasks, versions):
-            store.save(record)
-            records.append(record)
-            report["runs_finished"] = len(records)
-            if sys.stderr.isatty():
-                end = "\n" if len(records) == report["runs_planned"] else ""
-                progress = f"\r{len(records)} of {report['runs_planned']} runs finished"
-                print(progress, end=end, file=sys.stderr, flush=True)
+        records: list[RunRecord] = []
+        pairs = plan_pairs(settings.runs, tasks)
+        first = min(START_TASKS, len(tasks))
+        for part in (pairs[:first], pairs[first:]):
+            for record in run_pairs(part, settings, versions):
+                records.append(store.save(record))
+                report["runs_finished"] = len(records)
+                if sys.stderr.isatty():
+                    end = "\n" if len(records) == report["runs_planned"] else ""
+                    progress = f"\r{len(records)} of {report['runs_planned']} runs finished"
+                    print(progress, end=end, file=sys.stderr, flush=True)
+            if problem := start_problem(records):
+                raise CheckError(problem)
     _add_result(report, tasks, records, judge(tasks, records))
 
 

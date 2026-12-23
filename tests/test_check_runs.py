@@ -89,7 +89,7 @@ print(("{'step': 1, 'text': '" + "x" * 200 + "'}\\n") * 20000 + '{"output": "rig
 
 
 def test_failed_runs_count_the_same_way_in_both_versions(project, capsys) -> None:
-    steps = dict(q0="c", q1="c", q2="t", q3="n", q4="e", q5="1", q6="1", q7="1")
+    steps = dict(q0="c", q1="1", q2="t", q3="n", q4="e", q5="c", q6="1", q7="1")
     project(old=steps, new=same("1") | {"q0": "t"}, settings="timeout_s: 1\n")
 
     result = result_of(capsys)
@@ -105,23 +105,26 @@ def test_failed_runs_count_the_same_way_in_both_versions(project, capsys) -> Non
 
 
 def test_an_answer_does_not_save_a_run_that_ends_with_an_error_code(project, capsys) -> None:
-    agent = 'import sys\nprint(\'{"output": "right"}\')\nsys.exit(75)\n'
-    project(old=same("1", tasks=1), new=same("1", tasks=1), agent=agent)
+    agent = """
+import json, sys
+print('{"output": "right"}')
+sys.exit(3 if json.load(sys.stdin)["input"] == "q1" else 0)
+"""
+    project(old=same("1", tasks=2), new=same("1", tasks=2), agent=agent)
 
     main(["check", "--yes"])
 
     output = capsys.readouterr().out
     for version in ("old", "new"):
-        assert f"The {version} version: 0 of 1 runs correct; crashes 1, timeouts 0" in output
+        assert f"The {version} version: 1 of 2 runs correct; crashes 1, timeouts 0" in output
 
 
-def test_a_command_that_does_not_exist_is_a_crash(project, capsys) -> None:
+def test_a_command_that_does_not_exist_is_named(project, capsys) -> None:
     made = project(old=same("1", tasks=1), new=same("1", tasks=1))
     made.write("hel.yaml", "agent: ./no-such-agent\ntasks: tasks.jsonl\nruns: 1\n")
 
-    result = result_of(capsys)
-
-    assert (result["old"]["crashes"], result["new"]["crashes"]) == (1, 1)
+    assert "the command did not start: " in result_of(capsys)["reason"]
+    assert "./no-such-agent" in result_of(capsys)["reason"]
 
 
 def test_the_runs_of_a_pair_are_neighbours_and_take_turns_to_go_first(project, capsys) -> None:
@@ -170,6 +173,7 @@ print(json.dumps({"output": answer.read_text()}))
 """
     made = project(old=same("1", tasks=2), new=same("1", tasks=2), agent=agent)
     made.write("answer.txt", "wrong")
+    made.commit()
 
     result = result_of(capsys)
 

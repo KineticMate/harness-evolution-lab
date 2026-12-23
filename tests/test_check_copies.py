@@ -146,7 +146,7 @@ def test_what_could_leak_or_mislead_is_left_out_and_listed(project, capsys) -> N
 
 
 def test_a_folder_replaced_by_a_link_does_not_lose_files_behind_the_link(project, tmp_path) -> None:
-    made = project(old=same("1", tasks=1), new=same("1", tasks=1))
+    made = project(old=same("11", tasks=1), new=same("11", tasks=1), runs=1)
     made.write("data/committed.txt", "x")
     made.commit()
     made.write("data/added.txt", "x")
@@ -290,6 +290,7 @@ with open(os.environ["AGENT_LOG"], "a") as log:
     log.write(f"{home.stat().st_mode:o} {home.parent.stat().st_mode:o}\\n")
 os.makedirs("locked/inside")
 os.chmod("locked", 0o500)
+print('{"output": "right"}')
 """
     made = project(old=same("1", tasks=1), new=same("1", tasks=1), agent=agent)
 
@@ -302,9 +303,13 @@ os.chmod("locked", 0o500)
 @pytest.mark.skipif(sys.platform != "darwin", reason="only macOS has this lock")
 def test_files_locked_in_finder_do_not_keep_the_copies(project, tmp_path) -> None:
     """One is untracked, so the old version must lose it. The agent locks another one itself."""
-    agent = (
-        "import os\nopen('own.txt', 'w').close()\nos.chflags('own.txt', 2)\nos.chflags('.', 2)\n"
-    )
+    agent = """
+import os
+open("own.txt", "w").close()
+os.chflags("own.txt", 2)
+os.chflags(".", 2)
+print('{"output": "right"}')
+"""
     made = project(old=same("1", tasks=1), new=same("1", tasks=1), agent=agent)
     made.write("locked/file.txt", "untracked")
     locked = (made.root / "locked" / "file.txt", made.root / "locked")
@@ -328,6 +333,7 @@ import os, pathlib
 here = pathlib.Path.cwd()
 here.rename(here.with_name("renamed-" + here.name))
 here.symlink_to(pathlib.Path(os.environ["PROJECT"]).with_name("shared"))
+print('{"output": "right"}')
 """
     project(old=same("1", tasks=1), new=same("1", tasks=1), agent=agent)
     shared = tmp_path / "shared"
@@ -343,7 +349,11 @@ here.symlink_to(pathlib.Path(os.environ["PROJECT"]).with_name("shared"))
 
 def test_copies_that_cannot_be_deleted_are_named(project, tmp_path, capsys) -> None:
     """The agent forbids changes in the folder that holds the copies of all checks."""
-    agent = "import os, pathlib\nos.chmod(pathlib.Path.cwd().parents[2], 0o500)\n"
+    agent = """
+import os, pathlib
+os.chmod(pathlib.Path.cwd().parents[2], 0o500)
+print('{"output": "right"}')
+"""
     project(old=same("1", tasks=1), new=same("1", tasks=1), agent=agent)
 
     assert main(["check", "--yes"]) == 3
