@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import sys
 from pathlib import Path
+from urllib.parse import quote
 
 from check_project import Project, Terminal, same
 
@@ -73,7 +74,8 @@ if question != "q2":
     assert errors == {
         "answered": None,
         "crash": "exit code 3",
-        "no_valid_answer": "no valid answer",
+        "no_valid_answer": "no valid answer: no JSON object with "
+        '"output" or "error" on a line of its own',
         "reported_error": "no quota",
     }
     for run in new:
@@ -110,6 +112,78 @@ print(json.dumps({"error": "refused " + os.environ["SERVICE_API_KEY"]}))
     for secret in ("shell-1234", "1234", "pw@db", "hunter2", "double quoted", "abcdef"):
         assert secret not in saved
     assert "refused [SERVICE_API_KEY]" in saved
+
+
+def test_a_secret_is_found_in_every_form(project, monkeypatch) -> None:
+    """The agent prints its secrets as they are, with real line breaks, in JSON and in a URL."""
+    agent = """
+import json, os, pathlib, sys, urllib.parse
+password = os.environ["DB_PASSWORD"]
+print(
+    pathlib.Path("src/.env").read_text().replace("\\\\n", "\\n"),
+    os.environ["MYSQL_PWD"],
+    os.environ["AZURE_STORAGE_CONNECTION_STRING"],
+    json.dumps(password),
+    json.dumps(password, ensure_ascii=False),
+    "https://db.invalid/?p=" + urllib.parse.quote(password, safe=""),
+    "-----BEGIN RSA PRIVATE KEY-----\\nfrom-a-file\\n-----END RSA PRIVATE KEY-----",
+    "the end",
+    file=sys.stderr,
+)
+sys.exit(1)
+"""
+    made = project(old=same("1", tasks=1), new=same("1", tasks=1), agent=agent)
+    password = 'p"a\\ss/wörd'
+    monkeypatch.setenv("DB_PASSWORD", password)
+    monkeypatch.setenv("MYSQL_PWD", "battery")
+    monkeypatch.setenv("AZURE_STORAGE_CONNECTION_STRING", "Name=a;Id=correct")
+    made.write(".git/info/exclude", ".env\n")
+    # The file starts with a byte-order mark. The empty value must not take the next line.
+    env = '\ufeffPIN=horse123\nBASE_URL=\nCODE=staple456\nSIGNER="first-line\\nsecond-line"\n'
+    made.write("src/.env", env)
+
+    main(["check", "--yes"])
+
+    stderr = saved_runs(made)[0]["stderr"]
+    assert "PIN=[PIN]\nBASE_URL=\nCODE=[CODE]\nSIGNER=" in stderr
+    assert stderr.endswith("the end\n")
+    printed = (password, json.dumps(password)[1:-1], quote(password, safe=""), "a\\\\ss/wörd")
+    variables = ("battery", "correct", "horse123", "staple456")
+    keys = ("first-line", "second-line", "from-a-file")
+    for secret in (*printed, *variables, *keys):
+        assert secret not in stderr
+
+
+def test_the_end_of_a_long_secret_is_not_saved(project, monkeypatch) -> None:
+    """HEL reads only the end of a long error output, and it can begin inside a secret."""
+    agent = """
+import os, sys
+sys.exit(("retry " + os.environ["SESSION_TOKEN"] + "\\n") * 80 + "gave up")
+"""
+    made = project(old=same("1", tasks=1), new=same("1", tasks=1), agent=agent)
+    monkeypatch.setenv("SESSION_TOKEN", "".join(f"<{i}>" for i in range(400)))
+
+    main(["check", "--yes"])
+
+    stderr = saved_runs(made)[0]["stderr"]
+    assert "<399>" not in stderr
+    assert stderr.endswith("retry [SESSION_TOKEN]\ngave up\n")
+
+
+def test_a_results_folder_that_is_a_link_is_refused(project, tmp_path, capsys) -> None:
+    """HEL would change the mode and the .gitignore of a folder outside the project."""
+    made = project(old=same("1", tasks=1), new=same("1", tasks=1))
+    shared = tmp_path / "shared"
+    shared.mkdir()
+    shared.chmod(0o755)
+    (shared / ".gitignore").write_text("mine")
+    (made.root / ".hel").symlink_to(shared)
+
+    assert main(["check", "--yes"]) == 2
+
+    assert ".hel is a link" in capsys.readouterr().err
+    assert made.starts() == []
+    assert (shared.stat().st_mode & 0o777, (shared / ".gitignore").read_text()) == (0o755, "mine")
 
 
 def test_progress_is_shown_in_a_terminal(project, monkeypatch) -> None:

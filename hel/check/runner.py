@@ -25,7 +25,8 @@ Status = Literal["answered", "crash", "timeout", "no_valid_answer", "reported_er
 ORDER_SEED = 1729
 STDERR_READ = 65536
 
-_OBJECT_START = re.compile(r"^[ \t]*(?=\{)", re.MULTILINE)
+# After a carriage return, as progress messages use it, a terminal starts the line again.
+_OBJECT_START = re.compile(r"(?:^|(?<=\r))[ \t]*(?=\{)", re.MULTILINE)
 _REST_OF_LINE = re.compile(r"[ \t\r]*$", re.MULTILINE)
 
 
@@ -39,6 +40,14 @@ class RunRecord:
     output: Any
     error: str | None
     stderr: str  # the end of it, for failed runs only
+
+
+class _Text(str):
+    """Text without line numbers. Each JSON error counts the lines before it, and an agent that
+    prints many lines such as ``{'step': 1}`` would keep HEL busy for minutes."""
+
+    def count(self, *_: object) -> int:
+        return 0
 
 
 class _Outcome(NamedTuple):
@@ -92,15 +101,20 @@ def _run(command: list[str], folder: Path, task: Task, timeout_s: float) -> _Out
                 with suppress(ProcessLookupError, PermissionError):
                     os.killpg(process.pid, signal.SIGKILL)
         stdout.seek(0)
-        answer = _find_answer(stdout.read().decode("utf-8", "replace"))
-        stderr.seek(max(0, stderr.seek(0, os.SEEK_END) - STDERR_READ))
+        answer = _find_answer(_Text(stdout.read(), "utf-8", "replace"))
+        skipped = max(0, stderr.seek(0, os.SEEK_END) - STDERR_READ)
+        stderr.seek(skipped)
         end = stderr.read().decode("utf-8", "replace")
+        if skipped:
+            # The rest of the first line can be the end of a secret that nobody would recognise.
+            end = end.partition("\n")[2]
     if timed_out:
         return _Outcome("timeout", error=f"no end within {timeout_s:g} s", stderr=end)
     if process.returncode != 0:
         return _Outcome("crash", error=f"exit code {process.returncode}", stderr=end)
     if answer is None:
-        return _Outcome("no_valid_answer", error="no valid answer", stderr=end)
+        reason = 'no valid answer: no JSON object with "output" or "error" on a line of its own'
+        return _Outcome("no_valid_answer", error=reason, stderr=end)
     if (error := answer.get("error")) is not None:
         text = error if isinstance(error, str) else json.dumps(error)
         return _Outcome("reported_error", error=text, stderr=end)

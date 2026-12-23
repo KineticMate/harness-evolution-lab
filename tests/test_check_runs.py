@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import time
 
 from check_project import same
 
@@ -22,16 +23,19 @@ def result_of(capsys, *options: str) -> dict:
 
 
 def test_the_agent_gets_only_input_and_metadata(project, capsys) -> None:
+    """The task file starts with a byte-order mark and holds a line separator inside a text."""
     rows = [
-        {"input": {"text": "zażółć"}, "expected": "right", "id": "a", "group": "g"},
+        {"input": {"text": "zażółć\u2028"}, "expected": "right", "id": "a", "group": "g"},
         {"input": "q1", "expected": "right", "category": "c", "metadata": {"user": 7}},
     ]
-    made = project(old=same("1"), new=same("1"), tasks=rows, agent=LISTENER)
+    made = project(old=same("1"), new=same("1"), agent=LISTENER)
+    lines = [json.dumps(row, ensure_ascii=False) for row in rows]
+    made.write("tasks.jsonl", "\ufeff" + "\n".join(lines))
 
-    main(["check", "--yes"])
+    assert main(["check", "--yes"]) == 3
 
     assert [json.loads(line) for line in made.starts()[::2]] == [
-        {"input": {"text": "zażółć"}, "metadata": {}},
+        {"input": {"text": "zażółć\u2028"}, "metadata": {}},
         {"input": "q1", "metadata": {"user": 7}},
     ]
 
@@ -40,6 +44,7 @@ def test_the_agent_gets_only_input_and_metadata(project, capsys) -> None:
 ANSWERS = [
     ('loading\n{"output": "a"}\n', "a", True),
     ('{"output": "draft"}\n{"output": "a"}\n{"step": 2}\n[1]\ndone {"output": "b"}\n', "a", True),
+    ('50%\rthinking\r{"output": "a"}\n', "a", True),
     ('{"output": " a\\n"}', "a", True),
     ('{"output": "A"}', "a", False),
     ('{\n  "output": [\n    {\n      "error": "x"\n    }\n  ]\n}\n', [{"error": "x"}], True),
@@ -67,6 +72,20 @@ def test_the_last_json_object_with_an_answer_counts(project, capsys) -> None:
     assert [(t["input"], t["new_correct"] == 1) for t in tasks] == [
         (text, correct) for text, _, correct in ANSWERS
     ]
+
+
+def test_many_lines_that_look_like_json_do_not_stop_hel(project, capsys) -> None:
+    """The time once grew with the square of the output: half a minute for this one."""
+    agent = """
+print(("{'step': 1, 'text': '" + "x" * 200 + "'}\\n") * 20000 + '{"output": "right"}')
+"""
+    project(old=same("1", tasks=1), new=same("1", tasks=1), agent=agent)
+    start = time.monotonic()
+
+    result = result_of(capsys)
+
+    assert (result["old"]["correct"], result["new"]["correct"]) == (1, 1)
+    assert time.monotonic() - start < 10
 
 
 def test_failed_runs_count_the_same_way_in_both_versions(project, capsys) -> None:
@@ -125,10 +144,11 @@ def test_the_runs_of_a_pair_are_neighbours_and_take_turns_to_go_first(project, c
 
 
 def test_a_file_left_by_one_run_is_not_visible_to_the_next(project, capsys) -> None:
-    """In a shared folder every run after the first would find the file and look correct."""
+    """In a shared folder every run after the first would find the file and look correct. The
+    folders of finished runs are gone too, because each one is a full copy of the project."""
     agent = """
 import json, pathlib
-found = pathlib.Path("memory.txt").exists()
+found = pathlib.Path("memory.txt").exists() or len(list(pathlib.Path.cwd().parent.iterdir())) > 1
 pathlib.Path("memory.txt").write_text("x")
 print(json.dumps({"output": "right" if found else "wrong"}))
 """

@@ -6,39 +6,52 @@ import json
 import os
 import re
 import time
-from collections.abc import Iterable
+from collections.abc import Iterable, Iterator
 from dataclasses import asdict
 from pathlib import Path
+from urllib.parse import quote
 from uuid import uuid4
 
 from hel.check.runner import RunRecord
+from hel.check.settings import CheckError
 from hel.check.versions import RESULTS_FOLDER
 
 STDERR_KEPT = 4096
 
-SECRET_NAME = re.compile(r"KEY|TOKEN|SECRET|PASS|CREDENTIAL|AUTH|PRIVATE|DSN|DATABASE", re.I)
-# Secrets that no variable names: common key formats, bearer tokens and passwords in addresses.
+SECRET_NAME = re.compile(
+    r"KEY|TOKEN|SECRET|PASS|_PWD|CREDENTIAL|AUTH|PRIVATE|DSN|DATABASE|CONN", re.I
+)
+# Secrets that no variable names: common key formats, bearer tokens, passwords in addresses and
+# private keys.
 SECRET_SHAPE = re.compile(
     r"\b(?:sk|pk|rk|ghp|gho|ghs|github_pat|xox[a-z]|AKIA)[-_A-Za-z0-9]{12,}"
     r"|(?<=Bearer )\S+|(?<=://)[^/\s:@]*:[^/\s@]+(?=@)"
+    r"|(?s:-----BEGIN [A-Z ]*PRIVATE KEY.*?-----END [A-Z ]*PRIVATE KEY)"
 )
 ENV_LINE = re.compile(
-    r"""^\s*(?:export\s+)?([\w.-]+)\s*=\s*(?:"((?:[^"\\]|\\.)*)"|'([^']*)'|(.*?))\s*(?:\s\#.*)?$""",
+    r"""^[ \t]*(?:export[ \t]+)?([\w.-]+)[ \t]*=[ \t]*"""
+    r"""(?:"((?:[^"\\]|\\.)*)"|'([^']*)'|(.*?))[ \t]*(?:[ \t]\#.*)?$""",
     re.MULTILINE,
 )
+# Often thousands of folders, and no settings of the user.
+INSTALLED = (".git", "node_modules", "site-packages")
 
 
 class Store:
     """The saved runs of one check: one JSON object per line, in the order of the runs."""
 
-    def __init__(self, folder: Path, projects: Iterable[Path]) -> None:
+    def __init__(self, folder: Path, copies: Iterable[Path]) -> None:
         home = folder / RESULTS_FOLDER
+        if home.is_symlink():
+            raise CheckError(
+                f"{home} is a link, and HEL changes only its own folder. Delete the link."
+            )
         home.mkdir(mode=0o700, exist_ok=True)
         home.chmod(0o700)
         # Keeps the folder out of git without a change to the user's own ignore file.
         (home / ".gitignore").write_text("*\n")
         self.path = home / f"{time.strftime('%Y%m%d-%H%M%S')}-{uuid4().hex[:6]}.jsonl"
-        self._secrets = _secret_values(projects)
+        self._secrets = _secret_values(copies)
 
     def save(self, record: RunRecord) -> None:
         row = asdict(record)
@@ -56,14 +69,36 @@ class Store:
         return SECRET_SHAPE.sub("[secret]", text)
 
 
-def _secret_values(projects: Iterable[Path]) -> list[tuple[str, str]]:
+def _secret_values(copies: Iterable[Path]) -> list[tuple[str, str]]:
     """Values of secret variables with their names, the longest first."""
     named = [pair for pair in os.environ.items() if SECRET_NAME.search(pair[0])]
-    for path in (path for project in projects for path in project.glob(".env*") if path.is_file()):
-        for name, *values in ENV_LINE.findall(path.read_text(encoding="utf-8", errors="replace")):
+    for path in (path for copy in copies for path in _env_files(copy)):
+        text = path.read_text(encoding="utf-8-sig", errors="replace")
+        for name, *values in ENV_LINE.findall(text):
             named.append((name, "".join(values)))
     # An .env file can hold a secret under any name. Its short values, such as a port, stay.
     secrets = {
-        value: name for name, value in named if len(value) >= (4 if SECRET_NAME.search(name) else 8)
+        form: name
+        for name, value in named
+        for form in _forms(value)
+        if len(form) >= (4 if SECRET_NAME.search(name) else 8)
     }
     return sorted(secrets.items(), key=lambda pair: -len(pair[0]))
+
+
+def _env_files(copy: Path) -> Iterator[Path]:
+    for folder, names, files in os.walk(copy):
+        names[:] = [name for name in names if name not in INSTALLED]
+        for path in (Path(folder, name) for name in files if name.startswith(".env")):
+            if path.is_file():
+                yield path
+
+
+def _forms(value: str) -> Iterator[str]:
+    """What a program can print: the value as it is, with real line breaks, in JSON, in a URL."""
+    decoded = re.sub(r"\\(.)", lambda mark: {"n": "\n", "r": "\r"}.get(mark[1], mark[1]), value)
+    for text in (value, decoded):
+        yield text
+        yield json.dumps(text)[1:-1]
+        yield json.dumps(text, ensure_ascii=False)[1:-1]
+        yield quote(text, safe="")
