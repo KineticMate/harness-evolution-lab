@@ -10,6 +10,7 @@ from hel.check.settings import Task
 from hel.evaluation.statistics import cluster_bootstrap_ci
 
 MIN_GROUPS = 8
+ENOUGH_GROUPS = 40
 
 Verdict = Literal["BETTER", "WORSE", "NOT ENOUGH EVIDENCE"]
 
@@ -28,6 +29,23 @@ def count_groups(tasks: list[Task]) -> int:
     return len({task.group for task in tasks})
 
 
+def too_few_tasks(tasks: list[Task]) -> str | None:
+    """What is missing when these tasks cannot give a verdict."""
+    groups = count_groups(tasks)
+    if groups >= MIN_GROUPS:
+        return None
+    count = f"{len(tasks)} {'task' if len(tasks) == 1 else 'tasks'}"
+    if groups < len(tasks):
+        count += (
+            f", but they count as {groups}, because tasks with the same input or the same `group` "
+            "count once"
+        )
+    return (
+        f"The task file has {count}. A verdict needs at least {MIN_GROUPS} different tasks, so add "
+        f"{MIN_GROUPS - groups} or more."
+    )
+
+
 def judge(tasks: list[Task], records: list[RunRecord]) -> Judgement:
     group = {task.id: task.group for task in tasks}
     passed = {(r.task, r.repeat, r.version): r.passed for r in records}
@@ -42,22 +60,26 @@ def judge(tasks: list[Task], records: list[RunRecord]) -> Judgement:
             changes[task] += difference
     low, high = cluster_bootstrap_ci(differences)
     mean = sum(difference for _, difference in differences) / len(differences)
-    verdict, reason = _decide(count_groups(tasks), low, high)
+    verdict, reason = _decide(tasks, low, high)
     return Judgement(verdict, reason, mean, low, high, changes)
 
 
-def _decide(groups: int, low: float, high: float) -> tuple[Verdict, str]:
-    if groups < MIN_GROUPS:
-        return "NOT ENOUGH EVIDENCE", (
-            f"The task file has {groups} {'group' if groups == 1 else 'groups'} of tasks, and a "
-            f"verdict needs at least {MIN_GROUPS}. Add {MIN_GROUPS - groups} or more different "
-            "tasks."
-        )
+def _decide(tasks: list[Task], low: float, high: float) -> tuple[Verdict, str]:
+    if missing := too_few_tasks(tasks):
+        return "NOT ENOUGH EVIDENCE", missing
     if high < 0:
         return "WORSE", "The whole interval of the difference is below zero."
     if low > 0:
         return "BETTER", "The whole interval of the difference is above zero."
+    groups = count_groups(tasks)
+    advice = (
+        f"What helps is more different tasks: you have {groups}, and 20 to 40 is a good number."
+    )
+    if groups >= ENOUGH_GROUPS:
+        advice = (
+            f"You already have {groups} different tasks, so more tasks or more runs can only show "
+            "a small effect."
+        )
     return "NOT ENOUGH EVIDENCE", (
-        "The interval includes zero, so luck can explain the difference. What helps is more "
-        f"different tasks: you have {groups}, and 20 to 40 is a good number."
+        f"The interval includes zero, so luck can explain the difference. {advice}"
     )

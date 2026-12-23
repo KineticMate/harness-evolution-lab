@@ -105,6 +105,21 @@ def test_child_processes_end_with_their_run(project, tmp_path) -> None:
         wait_until(lambda pid=pid: is_gone(pid))
 
 
+@pytest.mark.parametrize("gone", [["stdout"], ["stdout", "stderr"]])
+def test_a_result_that_nobody_reads_is_no_verdict(project, tmp_path, gone) -> None:
+    """The edit is better, but the reader of a pipe has left. Python would end with 1 or 120."""
+    made = project(old=same("0"), new=same("1"))
+    hel = start(made, "--yes", "--json")
+    for name in gone:
+        getattr(hel, name).close()
+
+    if "stderr" not in gone:
+        assert "could not be written" in hel.stderr.read()
+
+    assert hel.wait(timeout=20) == 2
+    assert copies(tmp_path) == []
+
+
 def test_without_a_terminal_hel_prints_the_plan_and_stops(project, tmp_path) -> None:
     made = project(old=same("1", tasks=1), new=same("1", tasks=1))
 

@@ -6,6 +6,7 @@ import sys
 
 import pytest
 
+from hel.check.judge import MIN_GROUPS
 from hel.cli import main
 
 GOOD = "agent: python agent.py\ntasks: tasks.jsonl\n"
@@ -43,6 +44,7 @@ def refused(tmp_path, monkeypatch, capsys):
         (GOOD + "runs: yes\n", 3, "'runs' must be a whole number of at least 1"),
         (GOOD + "timeout_s: -1\n", 3, "'timeout_s' must be a number above 0"),
         (GOOD + "timeout_s: .inf\n", 3, "'timeout_s' must be a number above 0"),
+        (GOOD + "timeout_s: 2147484\n", 3, "'timeout_s' must be a number above 0 and at most"),
         (GOOD + "tasks: other.jsonl\n", 3, "'tasks' is set twice"),
         ("tasks: tasks.jsonl\n", 1, "'agent' is missing"),
         ("agent: python agent.py\n", 1, "'tasks' is missing"),
@@ -72,6 +74,7 @@ def test_a_mistake_in_the_settings(refused, text: str, line: int, reason: str) -
         (TASK + '{"input": "c"}\n', 2, "'expected' is missing"),
         (TASK + '{"input": "c", "expected": 1, "gruop": "x"}\n', 2, "unknown key 'gruop'"),
         (TASK + '{"input": "c", "expected": 1, "group": ["x"]}\n', 2, "'group' must be text"),
+        (TASK + '{"input": "c", "expected": 1, "category": ["x"]}\n', 2, "'category' must be text"),
         (TASK + '{"input": "c", "expected": 1, "id": ""}\n', 2, "'id' must be text"),
         (TASK + '{"input": "c", "expected": 1, "metadata": 3}\n', 2, "'metadata' must be"),
         (TASK + "\n" + TASK, 3, "the same task as line 1"),
@@ -99,6 +102,7 @@ def test_without_a_settings_file_hel_shows_an_example(tmp_path, monkeypatch, cap
     assert "no hel.yaml" in message
     assert "agent: python agent.py" in message
     assert '"expected":' in message
+    assert f"at least {MIN_GROUPS} different tasks" in message
 
 
 def test_windows_users_are_pointed_to_wsl(refused, monkeypatch) -> None:

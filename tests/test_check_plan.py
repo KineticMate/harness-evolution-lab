@@ -41,6 +41,22 @@ def test_the_plan_comes_first_and_without_a_yes_nothing_runs(
         assert part in output.err
 
 
+def test_ctrl_c_instead_of_an_answer_says_that_nothing_was_run(
+    project, monkeypatch, capsys
+) -> None:
+    class Interrupted(Terminal):
+        def readline(self, *_: object) -> str:
+            raise KeyboardInterrupt
+
+    made = project(old=same("1", tasks=1), new=same("1", tasks=1))
+    monkeypatch.setattr(sys, "stdin", Interrupted())
+
+    assert main(["check"]) == 2
+
+    assert made.starts() == []
+    assert capsys.readouterr().err.endswith("No verdict. Nothing was run.\n")
+
+
 def test_a_yes_in_the_terminal_starts_the_runs(project, monkeypatch, capsys) -> None:
     made = project(old=same("0"), new=same("1"))
     monkeypatch.setattr(sys, "stdin", Terminal("y\n"))

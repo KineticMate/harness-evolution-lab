@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import io
 import json
+import sys
 
 import pytest
 from check_project import same
@@ -51,10 +53,23 @@ def test_seven_tasks_cannot_give_better(project, capsys) -> None:
 
     output = capsys.readouterr()
     assert output.out.splitlines()[0] == "NOT ENOUGH EVIDENCE"
-    assert "7 groups of tasks" in output.out
-    assert "at least 8" in output.out
+    missing = (
+        "The task file has 7 tasks. A verdict needs at least 8 different tasks, so add 1 or more."
+    )
+    assert missing in output.out
     # The plan says it before anything runs.
-    assert "can only be NOT ENOUGH EVIDENCE" in output.err
+    assert f"can only be NOT ENOUGH EVIDENCE. {missing}" in output.err
+
+
+def test_40_tasks_do_not_get_the_advice_to_have_20_to_40(project, capsys) -> None:
+    made = project(old=same("1", tasks=40), new=same("1", tasks=40))
+    made.write("hel.yaml", "agent: 'true'\ntasks: tasks.jsonl\nruns: 1\n")
+
+    assert main(["check", "--yes"]) == 3
+
+    output = capsys.readouterr().out
+    assert "You already have 40 different tasks" in output
+    assert "20 to 40" not in output
 
 
 @pytest.mark.parametrize(
@@ -70,13 +85,16 @@ def test_wordings_of_one_situation_count_once(project, capsys, mark) -> None:
 
     assert main(["check", "--yes"]) == 3
 
-    assert "1 group of tasks" in capsys.readouterr().out
+    output = capsys.readouterr()
+    for text in (output.out, output.err):
+        assert "has 9 tasks, but they count as 1, because tasks with the same input" in text
 
 
 def test_averages_per_task_would_give_a_false_better(project, capsys) -> None:
-    """Whole numbers put the lower limit at exactly zero; averages of thirds at 1e-17."""
-    old = ["111", "000", "110", "110", "100", "111", "100", "100"]
-    new = ["111", "110", "111", "111", "110", "111", "110", "000"]
+    """Whole numbers put the lower limit at exactly zero. Averages of thirds put it at 1e-17, both
+    the average of the differences and the difference of two rates."""
+    old = ["110", "100", "000", "110", "000", "000", "000", "000"]
+    new = ["111", "100", "111", "000", "100", "111", "111", "100"]
     rows = [{"input": f"q{i}", "expected": "right", "group": str(i)} for i in range(8)]
     project(
         old={f"q{i}": steps for i, steps in enumerate(old)},
@@ -88,7 +106,7 @@ def test_averages_per_task_would_give_a_false_better(project, capsys) -> None:
 
     output = capsys.readouterr().out
     assert output.splitlines()[0] == "NOT ENOUGH EVIDENCE"
-    assert "from 0.0 to +37.5" in output
+    assert "from 0.0 to +75.0" in output
 
 
 def test_json_holds_the_verdict_and_the_result_of_each_task(project, capsys) -> None:
@@ -141,15 +159,21 @@ def test_an_unexpected_error_inside_hel_is_no_verdict(
     assert "Unexpected error inside HEL: NotADirectoryError" in reason
 
 
-def test_text_that_cannot_be_printed_does_not_change_the_exit_code(project, capsys) -> None:
-    """A lone surrogate is valid JSON, but no terminal can show it."""
+def test_text_that_cannot_be_printed_does_not_change_the_exit_code(project, monkeypatch) -> None:
+    """No terminal can show a lone surrogate, and this one cannot show Polish letters either."""
     agent = """
 import json, pathlib
 print(json.dumps({"output": pathlib.Path("script.json").read_text()[13:16]}))
 """
-    rows = [{"input": f"\ud800 {i}", "expected": "new"} for i in range(8)]
+    rows = [{"input": f"\ud800 {i}", "expected": "new"} for i in range(7)]
+    rows.append({"input": "zażółć", "expected": "new"})
     project(old=same("0"), new=same("0"), tasks=rows, agent=agent)
+    written = io.BytesIO()
+    monkeypatch.setattr(sys, "stdout", io.TextIOWrapper(written, encoding="latin-1"))
 
     assert main(["check", "--yes"]) == 0
 
-    assert "\\ud800 7" in capsys.readouterr().out
+    output = written.getvalue().decode("latin-1")
+    assert output.startswith("BETTER\n")
+    assert "\\ud800 6" in output
+    assert "za\\u017có\\u0142\\u0107" in output

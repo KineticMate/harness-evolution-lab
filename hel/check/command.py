@@ -6,16 +6,18 @@ output holds only the result, so that its first line is the verdict.
 
 from __future__ import annotations
 
+import io
 import json
+import os
 import signal
 import sys
 import traceback
 from collections.abc import Iterator
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from pathlib import Path
 from typing import Any
 
-from hel.check.judge import MIN_GROUPS, Judgement, count_groups, judge
+from hel.check.judge import Judgement, count_groups, judge, too_few_tasks
 from hel.check.runner import RunRecord, run_all
 from hel.check.settings import CheckError, Settings, Task, load_settings, load_tasks
 from hel.check.store import Store
@@ -35,24 +37,48 @@ NAMES_SHOWN = 10
 def check(*, yes: bool, as_json: bool) -> int:
     report: dict[str, Any] = {"verdict": None, "reason": "", "preview": PREVIEW}
     try:
+        _check_and_print(report, yes=yes, as_json=as_json)
+    except OSError as exc:
+        # The disk is full, or the reader of a pipe is gone. Python writes what is left once more
+        # at its end, and another failure there would change the exit code.
+        for stream in filter(None, (sys.stdout, sys.stderr)):
+            try:
+                stream.flush()
+            except OSError:
+                os.dup2(os.open(os.devnull, os.O_WRONLY), stream.fileno())
+        report["verdict"] = None
+        with suppress(OSError):
+            _say(f"\nNo verdict. The result could not be written: {exc}")
+    return EXIT_CODES[report["verdict"]]
+
+
+def _check_and_print(report: dict[str, Any], *, yes: bool, as_json: bool) -> None:
+    text = ""
+    try:
         _check(report, yes=yes, approve="hel check --yes --json" if as_json else "hel check --yes")
         if not as_json:
-            print(_result_text(report))
+            text = _result_text(report)
     except CheckError as exc:
         report["reason"] = str(exc)
     except KeyboardInterrupt:
-        done, planned = report.get("runs_finished", 0), report.get("runs_planned", 0)
-        report["reason"] = f"Stopped after {done} of {planned} runs. Cost: unknown."
+        report["reason"] = "Nothing was run."
+        if "results" in report:
+            done, planned = report["runs_finished"], report["runs_planned"]
+            report["reason"] = f"Stopped after {done} of {planned} runs. Cost: unknown."
     except Exception as exc:
         # Python would end with 1, and here 1 means WORSE.
         traceback.print_exc()
         report["verdict"] = None
         report["reason"] = f"Unexpected error inside HEL: {type(exc).__name__}: {exc}"
     if as_json:
-        print(json.dumps(report))
+        print(json.dumps(report), flush=True)
     elif report["verdict"] is None:
         _say(f"\nNo verdict. {report['reason']}")
-    return EXIT_CODES[report["verdict"]]
+    else:
+        if isinstance(sys.stdout, io.TextIOWrapper):
+            # A letter that the terminal cannot show must not cost the user the verdict.
+            sys.stdout.reconfigure(errors="backslashreplace")
+        print(text, flush=True)
 
 
 def _check(report: dict[str, Any], *, yes: bool, approve: str) -> None:
@@ -66,8 +92,7 @@ def _check(report: dict[str, Any], *, yes: bool, approve: str) -> None:
         _say(_plan_text(report, settings, len(tasks), versions))
         if not yes:
             _ask(approve)
-        copies = (versions.old, versions.new)
-        store = Store(folder, [*copies, *(copy / versions.folder for copy in copies)])
+        store = Store(folder, (versions.old, versions.new))
         report["results"] = str(store.path)
         records = []
         for record in run_all(settings, tasks, versions):
@@ -119,22 +144,18 @@ def _ask(approve: str) -> None:
 def _add_plan(
     report: dict[str, Any], settings: Settings, tasks: list[Task], versions: Versions
 ) -> None:
-    groups = count_groups(tasks)
     warnings = [
         "Your agent's tools are real. Each run can send messages, change data and cost money."
     ]
-    if groups < MIN_GROUPS:
-        warnings.append(
-            f"The verdict can only be NOT ENOUGH EVIDENCE: the task file has {groups} different "
-            f"{'group' if groups == 1 else 'groups'} of tasks, and a verdict needs {MIN_GROUPS}."
-        )
+    if missing := too_few_tasks(tasks):
+        warnings.append(f"The verdict can only be NOT ENOUGH EVIDENCE. {missing}")
     report |= {
         "old": {"commit": versions.commit},
         "new": {},
         "changed_files": versions.changed,
         "untracked_files": versions.untracked,
         "left_out": versions.left_out,
-        "groups": groups,
+        "groups": count_groups(tasks),
         "runs_planned": 2 * settings.runs * len(tasks),
         "runs_finished": 0,
         "cost_usd": None,

@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import math
 import shlex
 from dataclasses import dataclass
 from pathlib import Path
@@ -24,7 +23,11 @@ and one task per line in tasks.jsonl:
   {"input": "What is 2 + 2?", "expected": "4"}
 
 For this task the agent gets {"input": "What is 2 + 2?", "metadata": {}} and prints
-{"output": "4"}. Commit the project, edit the agent and run `hel check` again."""
+{"output": "4"} on a line of its own. A verdict needs at least 8 different tasks.
+Commit the project, edit the agent and run `hel check` again."""
+
+# The operating system counts the wait in milliseconds, with 31 bits.
+MAX_TIMEOUT_S = 2_000_000
 
 TASK_KEYS = ("input", "expected", "id", "group", "category", "metadata")
 
@@ -87,8 +90,9 @@ def load_settings(folder: Path) -> Settings:
     runs, timeout_s = values.get("runs", Settings.runs), values.get("timeout_s", Settings.timeout_s)
     if type(runs) is not int or runs < 1:
         fail(lines["runs"], "'runs' must be a whole number of at least 1")
-    if type(timeout_s) not in (int, float) or not 0 < timeout_s < math.inf:
-        fail(lines["timeout_s"], "'timeout_s' must be a number above 0")
+    if type(timeout_s) not in (int, float) or not 0 < timeout_s <= MAX_TIMEOUT_S:
+        limits = f"above 0 and at most {MAX_TIMEOUT_S}"
+        fail(lines["timeout_s"], f"'timeout_s' must be a number {limits}")
     try:
         shlex.split(values["agent"])
     except ValueError as exc:
