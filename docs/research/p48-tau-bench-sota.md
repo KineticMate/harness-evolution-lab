@@ -1,4 +1,14 @@
-# P48 — Zero-Excuses SOTA Showdown on `τ-bench Retail` (`Baseline` vs `Human Fix` vs `DSPy GEPA` vs `HEL`)
+# P48: Baseline, fixed repair, DSPy GEPA and HEL on a single-turn `τ-bench Retail` variant
+
+> **Correction, 2026-12-23.** The scores and paired intervals below were recomputed from the task-level records and stand. These statements do not:
+>
+> - **"Official" benchmark and "SOTA".** The tasks, tools and policy come from τ-bench, but this is the [single-turn variant](../adr/0013-tau-retail-agent-sdk.md) without a simulated customer. Its scores are not comparable with published τ-bench results.
+> - **HEL "beat the human engineer".** HEL passed 18 tasks and the fixed repair 17 (`p = 1.00`). The data cannot separate HEL, the fixed repair and full-surface GEPA.
+> - **Fewer regressions and safer writes than GEPA.** The gap is two regressions and one unneeded write in a single run. Two runs of the unchanged baseline disagreed on 9 of 62 tasks, and its three runs passed 4, 5 and 3 of the 5 `no_write` tasks.
+> - **HEL's discovery cost of $0.6704.** It leaves out the 60 baseline runs that the 300-call count includes. Their cost was not logged. We estimate $0.13 to $0.14, which makes the saving against GEPA 18 to 19%, not 32%.
+> - **"Proving" that the editable surface matters more than the optimizer.** One run per harness supports this as an observation only.
+>
+> The 62 tasks were unseen by every optimizer in this study. The full-surface GEPA rematch was added after the first four arms had been scored on them. Later HEL versions (P49.1, P49.2, P50) were designed after these scores and tested on the same tasks, so they are no longer a fresh test set. The original report follows, with only its title changed.
 
 - **Issue:** `#195` (`P48`)
 - **Runner:** [benchmark_p48_tau_sota.py](../../scripts/benchmark_p48_tau_sota.py)

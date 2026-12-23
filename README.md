@@ -16,7 +16,7 @@ Then we tried to prove ourselves wrong. In a [separate 30-task Orders v2 pilot](
 
 [![Orders results. Claude Haiku 5.5 on a simulated order service. Orders v1 sealed holdout rises from 71.1% to 100%. Orders v2 rises from 74.5% to 99.7%. A policy-only pilot reaches 96.7%.](assets/readme/orders.svg)](assets/readme/orders.svg)
 
-[Orders](#orders-on-live-models) · [What helped?](#what-actually-helped) · [WANDS](#when-should-a-search-agent-split-a-request) · [Runtime](#runtime-plan-act-verify) · [Quickstart](#quickstart) · [Where HEL loses](#where-hel-loses) · [Architecture](#architecture) · [Offline demo](#offline-helpdesk-demo) · [SDK](#python-sdk) · [MCP](#mcp) · [Limits](#limitations-and-reproducibility)
+[Orders](#orders-on-live-models) · [What helped?](#what-actually-helped) · [WANDS](#when-should-a-search-agent-split-a-request) · [tau-bench](#hel-and-dspy-gepa-on-tau-bench-retail) · [Runtime](#runtime-plan-act-verify) · [Quickstart](#quickstart) · [Where HEL loses](#where-hel-loses) · [Architecture](#architecture) · [Offline demo](#offline-helpdesk-demo) · [SDK](#python-sdk) · [MCP](#mcp) · [Limits](#limitations-and-reproducibility)
 
 **For agents** · [Start here](llms.txt) · [Results and limits (JSON)](evidence.json) · [Verify locally](AGENTS.md)
 
@@ -107,24 +107,30 @@ With those changes and the old splitters, Hybrid completed 13.8 lists. The diffe
 
 [Study and controls](docs/research/wands-intents/README.md) · [150 checkpoints](docs/research/wands-intents/results.csv) · [Paired counts](docs/research/wands-intents/paired.csv) · [Verify locally](docs/research/wands-intents/README.md#verify-the-published-results)
 
-## Head-to-head on τ-bench Retail: HEL vs DSPy GEPA vs Human
+## HEL and DSPy GEPA on tau-bench Retail
 
-We compared HEL directly against **DSPy GEPA** (`dspy 3.5.1`) and a frozen human-authored repair on official `tau-bench Retail` (`datasets/tau-retail-v1`, 16 retail tools, verified strictly against final database state). Every arm ran on the same executor (`openai:gpt-4o-mini`, `temperature=0.0`), the same meta-optimizer (`openai:gpt-4o`), zero-leakage splits (`30` train, `30` internal validation, `62` untouched held-out tasks across `27` independent families) and an exact **300 metric-call discovery budget**.
+**With the store policy open to editing, HEL and DSPy GEPA both scored above every run of the unchanged agent. We could not separate the two.** The unchanged agent passed 13, 14 and 10 of 62 held-out tasks in three runs. HEL's harnesses passed 18 and 19, and GEPA's passed 20. Each search used about 300 scored runs.
 
-| Arm | Editable surface | Held-out (`62` tasks) | Regressions vs baseline | `no_write` safety | Discovery cost | Inference cost |
-|:--|:--|--:|--:|--:|--:|--:|
-| Baseline (`original`) | none | 13 / 62 (21.0%) | — | 4 / 5 (80%) | $0.00 | $0.24 |
-| DSPy GEPA (prompt-only) | `system.md` | 13 / 62 (21.0%) | 4 | 4 / 5 (80%) | $1.23 | $0.27 |
-| Human repair (frozen) | `system.md` | 17 / 62 (27.4%) | 4 | 4 / 5 (80%) | human time | $0.31 |
-| **HEL evolved (full DEV)** | `system.md + policy.md` (+ `tools.yaml`*) | **18 / 62 (29.0%)** | **2** | 3 / 5 (60%) | **$0.67** | **$0.23** |
-| **HEL evolved (coupled minibatch)** | `system.md + policy.md` (+ `tools.yaml`*) | **19 / 62 (30.6%)** | 3 | **4 / 5 (80%)** | $1.09 | $0.26 |
-| **DSPy GEPA (full-surface rematch)** | `system.md + policy.md` | **20 / 62 (32.3%)** | 4 | 3 / 5 (60%) | $0.99 | $0.24 |
+| Harness | Passed of 62 | Fixed / broken | Change with 95% CI |
+|:--|--:|--:|--:|
+| Baseline, first run | 13 | | |
+| DSPy GEPA, prompt only | 13 | 4 / 4 | 0.0 pp [−8.5, +9.4] |
+| Fixed repair, no search | 17 | 8 / 4 | +6.5 pp [−6.1, +19.1] |
+| HEL, full DEV scoring | 18 | 7 / 2 | +8.1 pp [0.0, +15.2] |
+| HEL, coupled minibatch | 19 | 9 / 3 | +9.7 pp [0.0, +20.3] |
+| DSPy GEPA, prompt and policy | 20 | 11 / 4 | +11.3 pp [+1.6, +21.1] |
 
-\*HEL was configured with its default three-file surface (`system.md`, `policy.md`, `tools.yaml`), whereas DSPy GEPA optimizes prompt text only (`system.md + policy.md`). However, **every winning HEL variant left `tools.yaml` 100% unchanged** — all gains came strictly from `system.md` and `policy.md`.
+Each row is compared with the first baseline run. The intervals move if another run is used.
 
-**What the benchmark showed.** Allowing DSPy GEPA to edit the full retail policy (`system.md + policy.md`) lifted it from `13/62` to `20/62` (+11.3 pp) — the editable surface mattered more than the optimizer choice. On the matched full surface, **HEL coupled minibatch (`19/62`)** and **DSPy GEPA (`20/62`)** finished in a statistical dead heat (`p = 1.00`, one task apart out of 62), with HEL outperforming the human repair (`17/62`), keeping fewer regressions (`2–3` vs `4`), and preserving baseline `no_write` safety (`4/5`, `80%`) where DSPy GEPA dropped to `3/5` (`60%`) with `3` unneeded writes. A follow-up adding a DEV-only evolving research notebook (`18/62`, `282` calls) further reduced regressions to `1/62` (95% cluster CI `[+2.13, +15.09] pp` vs baseline) while also keeping `80%` `no_write` safety.
+**What mattered here?** The largest difference came from the policy file. GEPA passed 20 with it open and 13 without it. That is one search each, so it is a lead to test, not a proven effect.
 
-[Full P48 showdown](docs/research/p48-tau-bench-sota.md) · [Coupled minibatch study](docs/research/p49-coupled-minibatch-tau.md) · [Research notebook follow-up](docs/research/p50-navskill-notebook-tau.md)
+**Who won?** Nobody yet. HEL, GEPA and the fixed repair finished within three tasks of each other, and the unchanged agent alone moved by four. On the five tasks where the right action is to change nothing, every harness in the table passed three or four, which is too few to compare safety.
+
+**What limits this?** Each improved harness ran once. No optimizer saw the 62 tasks, but we added the policy-open GEPA run and three of our four HEL versions after seeing the first scores on them. Two HEL versions are not in the table: a [search that found no improvement](docs/research/p49-minibatch-tau.md) and an [18-task run](docs/research/p50-navskill-notebook-tau.md) whose policy came out truncated.
+
+Tasks, tools and store policy come from Sierra's [τ-bench](hel/adapters/tau_retail/data/SOURCE.md). Our [single-turn variant](docs/adr/0013-tau-retail-agent-sdk.md) gives the agent the customer's whole request at once, so **these scores are not comparable with the τ-bench leaderboard**. The agent ran on `gpt-4o-mini`, and `gpt-4o` proposed the edits for both optimizers.
+
+[Method, costs and corrections](docs/research/p48-tau-bench-sota.md) · [Coupled minibatch](docs/research/p49-coupled-minibatch-tau.md) · [Task-level results](docs/research/p48-tau-bench-sota)
 
 ## Runtime: plan, act, verify
 
@@ -201,7 +207,11 @@ hel runtime audit-evolution docs/research/p23/evolution
 
 ## Where HEL loses
 
-On a separate 50-question search fixture, **GEAR's GEPA adapter used 43% fewer DEV executions than full HEL** and ended at the same 88% score. The four strategies started from the same harness and ran for five generations across five seeds.
+**Write the rules down first.** On Orders v2, the shop policy alone took Haiku from 80.0% to 96.7%. On the SQL repairs below, a fixed checklist beat HEL's search. Then use HEL to measure whether a change helps, what it breaks and whether to ship it.
+
+**A fixed repair beat HEL's search on SQL.** On 20 unseen dbt model repairs with `gpt-4o-mini`, a SQL checklist with error feedback and one retry, written before the test, solved all 20. HEL's proposer had similar SQL hints, but none of its five edits improved the ten development tasks. HEL returned `NO_CHANGE` and stayed at the baseline's 14 of 20, **30 pp behind** (paired 95% CI 10 to 50). [Failure analysis](docs/research/p47-roadmap-live-evolution.md)
+
+**GEAR's GEPA adapter needed fewer runs.** On a separate 50-question search fixture, it used 43% fewer DEV executions than full HEL and ended at the same 88% score. The four strategies started from the same harness and ran for five generations across five seeds.
 
 [![Offline product search across G0 to G5. HEL and Hybrid overlap throughout. GEAR GEPA catches up in G4. Random Search finishes at 82.8%.](assets/readme/strategies.svg)](assets/readme/strategies.svg)
 
@@ -310,6 +320,7 @@ The [read-only dashboard](docs/guide.md#dashboard) shows a [separate offline sea
 
 - Orders uses a simulated shop. The v2 author had seen the winning prompt.
 - The BFCL samples grade proposed calls without executing tools. We did not compare against an expert-written harness.
+- The tau-bench study is a single-turn variant with one run per improved harness. We scored four HEL versions on the same 62 tasks.
 - WANDS uses new wording for previously studied query groups. It measures offline retrieval, with no live model calls or purchase outcomes.
 - Gains varied by model. Offline execution counts cannot predict production costs or performance on new traffic.
 

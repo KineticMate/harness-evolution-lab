@@ -1,5 +1,13 @@
 # P50 — NavSkill-Inspired DEV-Only Research Notebook on `τ-bench Retail`
 
+> **Correction, 2026-12-23.** The scores below were recomputed and stand. The reading of them does not:
+>
+> - **The winning policy is truncated.** Its `policy.md` has 19 lines against 83 in the baseline and ends in `...`. The rules for cancelling, modifying, returning and exchanging orders are gone, and the gate did not catch it. This harness is not a release candidate, and the README leaves it out of the results table.
+> - **"Lowest regression count of every arm".** One regression against two or three is within the noise of a single run. The interval is above zero against two of the three baseline runs. Against the second run it is `[-3.03, +16.67]` pp.
+> - **One interval was wrong.** HEL Full-DEV against the baseline is `[+0.00, +15.22]` pp, as in P48. The table said `[-1.56, +17.74]` and is now fixed.
+>
+> This was the fourth study scored on the same 62 tasks. See the [P48 correction](p48-tau-bench-sota.md).
+
 ## Motivation & Implementation
 
 Inspired by **NavRSI's `NavSkill`** (`arXiv:2612.25663`, Dec 2026), we added an opt-in, DEV-only evolving `ResearchNotebook` (`hel/evolution/notebook.py`) to `evolve()`. After each round, a bounded markdown synthesis (`<= 4,000` chars) distills **exclusively DEV evidence and sanitized DEV attempts** into four structured sections:
@@ -19,7 +27,7 @@ Exact same splits, executor (`openai:gpt-4o-mini`, `temperature=0.0`), meta-mode
 |:--|--:|--:|:--|--:|--:|--:|--:|
 | Baseline (`P48`) | 13/62 (21.0%) | — | — | 4/5 (80%) | — | \$0.00 | \$0.24 |
 | Human Fix (`P48`) | 17/62 (27.4%) | 4 | — | 4/5 (80%) | — | — | \$0.31 |
-| HEL Full-DEV (`P48`) | 18/62 (29.0%) | 2 | `[-1.56, +17.74]` | 3/5 (60%) | 300 | **\$0.67** | **\$0.23** |
+| HEL Full-DEV (`P48`) | 18/62 (29.0%) | 2 | `[+0.00, +15.22]` | 3/5 (60%) | 300 | **\$0.67** | **\$0.23** |
 | HEL Coupled Minibatch (`P49.2`) | **19/62 (30.6%)** | 3 | `[+0.00, +20.29]` | **4/5 (80%)** | 300 | \$1.09 | \$0.26 |
 | **HEL Coupled Minibatch + Notebook (`P50`)** | 18/62 (29.0%) | **1 (lowest)** | **`[+2.13, +15.09]`** | **4/5 (80%)** | **282** | \$1.00 | \$0.24 |
 | DSPy GEPA Full-Surface (`P48`) | **20/62 (32.3%)** | 4 | — | 3/5 (60%) | 300 | \$0.99 | \$0.24 |

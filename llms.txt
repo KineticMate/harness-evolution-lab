@@ -19,6 +19,8 @@ Paths are relative to the root of the current revision.
 - [BFCL samples](docs/research/bfcl/README.md) grade proposed calls and arguments for two models. They do not execute tools or measure completed tasks. Read results per model.
 - [Multi-item search on WANDS](docs/research/wands-intents/README.md) scores all three Exact groups in the top five across 60 synthetic lists. Compare Hybrid with the matched control before attributing a gain to the new parser. No policy passed review. [Paired counts](docs/research/wands-intents/paired.csv) · [Verification](docs/research/wands-intents/verify.py)
 - [Earlier product search](docs/research/p14c/README.md) compares HEL, Hybrid, GEAR GEPA and Random Search on 50 known questions. It counts offline task executions separately from WANDS.
+- [tau-bench Retail variant](docs/research/p48-tau-bench-sota.md) compares HEL, DSPy GEPA and a fixed repair on 62 single-turn tasks. Read the correction first. Scores are not comparable with the τ-bench leaderboard and do not rank the optimizers.
+- [Live evolution on dbt repairs](docs/research/p47-roadmap-live-evolution.md) is a negative result. HEL returned `NO_CHANGE` at 14/20 and a fixed repair reached 20/20.
 - [Helpdesk simulation](docs/research/p23/README.md) uses a scripted planner offline. Correct decisions include abstentions. Its selected generation does not increase verified tickets and ends in `NO_CHANGE`.
 
 ## README illustrations
