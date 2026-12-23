@@ -56,6 +56,8 @@ def start(made: Project, *options: str) -> subprocess.Popen[str]:
         [*HEL, *options],
         cwd=made.root,
         env=env,
+        # A shell starts a job in the background, such as this test, with SIGINT ignored.
+        preexec_fn=lambda: signal.signal(signal.SIGINT, signal.SIG_DFL),
         stdin=subprocess.DEVNULL,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
@@ -65,15 +67,17 @@ def start(made: Project, *options: str) -> subprocess.Popen[str]:
 
 @pytest.mark.parametrize("sent", [["INT"], ["TERM"], ["HUP"], ["INT", "TERM"]], ids="+".join)
 def test_a_stopped_check_leaves_no_process_and_no_copy(project, tmp_path, sent) -> None:
-    """Four runs hang, each with a child process, when the user stops the check. Before that a
-    service failure has repeated one pair."""
+    """Four runs hang, each with a child process, when the user stops the check. One of them
+    repeats a pair after a service failure, and its second run has not started."""
     agent = (
         CHILD
         + """
-mark = os.environ["AGENT_LOG"] + "-failed"
-if question == "q0" and not os.path.exists(mark):
-    open(mark, "w").close()
-    sys.exit(75)
+if question == "q4":
+    with open(os.environ["AGENT_LOG"] + "-q4", "a") as log:
+        log.write("x")
+        count = log.tell()
+    if count < 3:
+        sys.exit(75 if count == 1 else 0)
 if question > "q3":
     time.sleep(60)
 """

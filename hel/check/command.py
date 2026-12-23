@@ -62,9 +62,10 @@ def check(*, yes: bool, as_json: bool) -> int:
 def _check_and_print(report: dict[str, Any], *, yes: bool, as_json: bool) -> None:
     text = ""
     try:
-        _check(report, yes=yes, approve="hel check --yes --json" if as_json else "hel check --yes")
+        approve = "hel check --yes --json" if as_json else "hel check --yes"
+        result = _check(report, yes=yes, approve=approve)
         if not as_json:
-            text = _result_text(report)
+            text = _result_text(report | result)
     except CheckError as exc:
         report["reason"] = str(exc)
     except KeyboardInterrupt:
@@ -74,8 +75,10 @@ def _check_and_print(report: dict[str, Any], *, yes: bool, as_json: bool) -> Non
     except Exception as exc:
         # Python would end with 1, and here 1 means WORSE.
         traceback.print_exc()
-        report["verdict"] = None
         report["reason"] = f"Unexpected error inside HEL: {type(exc).__name__}: {exc}"
+    else:
+        # In one step at the end. A stopped check has no verdict and shows no scores.
+        report |= result
     if as_json:
         print(json.dumps(report), flush=True)
     elif report["verdict"] is None:
@@ -87,7 +90,7 @@ def _check_and_print(report: dict[str, Any], *, yes: bool, as_json: bool) -> Non
         print(text, flush=True)
 
 
-def _check(report: dict[str, Any], *, yes: bool, approve: str) -> None:
+def _check(report: dict[str, Any], *, yes: bool, approve: str) -> dict[str, Any]:
     if sys.platform == "win32":
         raise CheckError("hel check needs macOS or Linux. On Windows, run it inside WSL.")
     folder = Path.cwd()
@@ -101,18 +104,19 @@ def _check(report: dict[str, Any], *, yes: bool, approve: str) -> None:
         store = Store(folder, (versions.old, versions.new))
         report["results"] = str(store.path)
         records: list[RunRecord] = []
+        repeated: set[tuple[str, int]] = set()
         pairs = plan_pairs(settings.runs, tasks)
         first = min(START_TASKS, len(tasks))
         for part in (pairs[:first], pairs[first:]):
             with closing(run_pairs(part, settings, versions)) as runs:
                 for record in runs:
                     records.append(store.save(record))
-                    _count(report, record)
+                    _count(report, record, repeated)
             if problem := start_problem(records):
                 raise CheckError(problem)
         if sys.stderr.isatty():
             _say("")
-    _add_result(report, tasks, judge(tasks, records))
+    return _result(report, tasks, judge(tasks, records))
 
 
 @contextmanager
@@ -198,10 +202,13 @@ def _plan_text(report: dict[str, Any], settings: Settings, tasks: int, versions:
     )
 
 
-def _count(report: dict[str, Any], record: RunRecord) -> None:
+def _count(report: dict[str, Any], record: RunRecord, repeated: set[tuple[str, int]]) -> None:
     report["runs_finished"] += 1
-    report["runs_repeated"] += record.attempt
-    report[record.version]["service_failures"] += record.status == "service_failure"
+    if record.status == "service_failure":
+        report[record.version]["service_failures"] += 1
+        # From now on both runs of the repeat belong to the total.
+        repeated.add((record.task, record.repeat))
+        report["runs_repeated"] = 2 * len(repeated)
     if sys.stderr.isatty():
         print(f"\r{_runs_finished(report)} finished", end="", file=sys.stderr, flush=True)
 
@@ -218,9 +225,24 @@ def _names(title: str, names: list[str]) -> str:
     return f"{title} ({len(names)}): {', '.join(shown) or 'none'}{more}"
 
 
-def _add_result(report: dict[str, Any], tasks: list[Task], result: Judgement) -> None:
+def _result(report: dict[str, Any], tasks: list[Task], result: Judgement) -> dict[str, Any]:
+    """What a finished check adds to the report."""
     changes = list(result.changes.values())
-    report |= {
+    correct = {(task.id, version): 0 for task in tasks for version in ("old", "new")}
+    for run in result.compared:
+        correct[run.task, run.version] += run.passed
+    versions = {}
+    for version in ("old", "new"):
+        runs = [run for run in result.compared if run.version == version]
+        versions[version] = report[version] | {
+            "runs": len(runs),
+            "correct": sum(run.passed for run in runs),
+            **{
+                name: sum(run.status == status for run in runs) for status, name in FAILURES.items()
+            },
+        }
+    return {
+        **versions,
         "verdict": result.verdict,
         "reason": result.reason,
         "difference": result.difference,
@@ -231,25 +253,17 @@ def _add_result(report: dict[str, Any], tasks: list[Task], result: Judgement) ->
         "without_result": len(tasks) - len(changes),
         "pairs": result.pairs,
         "pairs_missing": result.missing,
+        "tasks": [
+            {
+                "id": task.id,
+                "input": task.input,
+                "old_correct": correct[task.id, "old"],
+                "new_correct": correct[task.id, "new"],
+                "change": _change(result.changes.get(task.id)),
+            }
+            for task in tasks
+        ],
     }
-    for version in ("old", "new"):
-        runs = [run for run in result.compared if run.version == version]
-        report[version] |= {"runs": len(runs), "correct": sum(run.passed for run in runs)}
-        for status, name in FAILURES.items():
-            report[version][name] = sum(run.status == status for run in runs)
-    correct = {(task.id, version): 0 for task in tasks for version in ("old", "new")}
-    for run in result.compared:
-        correct[run.task, run.version] += run.passed
-    report["tasks"] = [
-        {
-            "id": task.id,
-            "input": task.input,
-            "old_correct": correct[task.id, "old"],
-            "new_correct": correct[task.id, "new"],
-            "change": _change(result.changes.get(task.id)),
-        }
-        for task in tasks
-    ]
 
 
 def _change(runs_won: int | None) -> str | None:

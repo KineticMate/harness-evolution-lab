@@ -7,8 +7,10 @@ import sys
 from pathlib import Path
 from urllib.parse import quote
 
+import pytest
 from check_project import Project, Terminal, same
 
+from hel.check import command
 from hel.cli import main
 
 
@@ -196,10 +198,41 @@ def test_a_results_folder_that_is_a_link_is_refused(project, tmp_path, capsys) -
 
 
 def test_progress_is_shown_in_a_terminal(project, monkeypatch) -> None:
-    project(old=same("s1", tasks=1), new=same("11", tasks=1), runs=1)
+    """Both versions report a service failure. From the first one on, the total includes the repeat
+    of the pair, once."""
+    project(old=same("s1", tasks=1), new=same("s1", tasks=1), runs=1)
     terminal = Terminal()
     monkeypatch.setattr(sys, "stderr", terminal)
 
     main(["check", "--yes"])
 
-    assert "\r4 of 4 runs finished\n" in terminal.getvalue()
+    progress = "".join(f"\r{count} of 4 runs finished" for count in (1, 2, 3, 4))
+    assert f"{progress}\n" in terminal.getvalue()
+
+
+@pytest.mark.parametrize(
+    ("moment", "options"), [("_change", []), ("_points", []), ("_change", ["--json"])]
+)
+def test_ctrl_c_while_the_result_is_put_together(
+    project, monkeypatch, capsys, moment, options
+) -> None:
+    """The edit is better and every run has finished, but a stopped check has no verdict."""
+
+    def interrupted(*_: object) -> None:
+        raise KeyboardInterrupt
+
+    project(old=same("0"), new=same("1"))
+    monkeypatch.setattr(command, moment, interrupted)
+
+    assert main(["check", "--yes", *options]) == 2
+
+    output = capsys.readouterr()
+    reason = "Stopped after 16 of 16 runs. Cost: unknown."
+    if options:
+        result = json.loads(output.out)
+        assert (result["verdict"], result["reason"]) == (None, reason)
+        assert not {"tasks", "difference", "interval", "improved"} & set(result)
+        assert set(result["new"]) == {"service_failures"}
+    else:
+        assert output.out == ""
+        assert output.err.endswith(f"No verdict. {reason}\n")

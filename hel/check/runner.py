@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import _thread
 import json
 import os
 import random
@@ -95,7 +96,9 @@ def run_pairs(
     count = min(settings.parallel, len({pair.task.id for pair in pairs}))
     try:
         for _ in range(count):
-            threading.Thread(target=workers.work).start()
+            # Not threading.Thread: when a signal interrupts its start(), the new thread can wait
+            # for ever, and HEL with it.
+            _thread.start_new_thread(workers.work, ())
         while count:
             finished = workers.finished.get()
             if isinstance(finished, RunRecord):
