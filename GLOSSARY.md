@@ -42,12 +42,14 @@ Use these terms consistently in code, documentation and experiment reports.
 - **New version** · the agent with the edit under check. By default, the current files.
 - **Verdict** · the result of a check: `BETTER`, `WORSE` or `NOT ENOUGH EVIDENCE`. The first
   two require the whole uncertainty interval on one side of zero.
-- **Critical rule** · a rule the user marks as never to be broken. If the new version breaks it in
-  more runs than the old one, `BETTER` is ruled out. A clear increase means `WORSE`, whatever the
-  average gain.
+- **Critical rule** · a rule that must never be broken. The user's own scorer script names each
+  one that a run broke. If the new version breaks it in more runs than the old one, `BETTER` is
+  ruled out. A clear increase means `WORSE`, whatever the average gain.
 - **Scorer** · what decides whether one answer is correct: an expected value written in the
-  task, or the user's own script. A script can also inspect the state left behind and report
-  a broken critical rule.
+  task, or the user's own script. The current script judges the runs of both versions. It can also
+  inspect the state left behind and report a broken critical rule.
+- **Reset** · the user's own command that restores the state outside the project before every run
+  of either version.
 - **Service failure** · a run the agent reports as impossible because a service it depends on
   was unavailable. Any other crash or timeout is a failed run of that version.
 - **Task group** · tasks that are variants of one situation. A group counts once towards the
