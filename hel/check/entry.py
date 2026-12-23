@@ -69,14 +69,17 @@ def find_entry(command: str, place: Place) -> Entry | None:
     if function := function_of(command):
         return entry(function[0], 0)
     before, words = split_runner(shlex.split(command))
+    first = len(before)
+    if "uv" in before and words and (words[0].startswith("-") or words[0].endswith(".py")):
+        # `uv run agent.py` and `uv run -m pkg.mod` start Python themselves.
+        words, first = ["python", *words], first - 1
     if not words:
         return None
     program = os.path.basename(words[0])
     if not INTERPRETER.fullmatch(program):
-        # Without a slash the system looks for a program in PATH, and `uv run` for a script here.
-        named = os.sep in words[0] or ("uv" in before and words[0].endswith(".py"))
-        return entry(words[0], len(before)) if named else None
-    rest = iter(enumerate(words[1:], len(before) + 1))
+        # Without a slash the system looks for a program in PATH, and not for a file here.
+        return entry(words[0], first) if os.sep in words[0] else None
+    rest = iter(enumerate(words[1:], first + 1))
     for number, word in rest:
         if not word.startswith("-"):
             return entry(word, number) or entry(f"{word}/__main__.py", number)

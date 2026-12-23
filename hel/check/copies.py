@@ -13,10 +13,12 @@ import subprocess
 import sys
 from contextlib import suppress
 from pathlib import Path, PurePath
+from typing import NamedTuple
 
 from hel.check.settings import CheckError
 
 RESULTS_FOLDER = ".hel"
+NAMES_SHOWN = 10
 CACHES = ("__pycache__", ".cache", ".pytest_cache", ".mypy_cache", ".ruff_cache")
 
 # A git hook sets these. With them git, also inside the agent, would use the user's repository.
@@ -42,6 +44,14 @@ REPOSITORY_CONFIG = """
 [maintenance]
 	auto = false
 """
+
+
+class Edit(NamedTuple):
+    """How the current files differ from the old version, with paths from the root."""
+
+    changed: list[str]
+    untracked: list[str]
+    renamed: dict[str, str]  # the old names of the files that git recognises
 
 
 class GitError(CheckError):
@@ -80,8 +90,9 @@ def _unlock(path: str) -> None:
             os.chflags(path, 0, follow_symlinks=False)
 
 
-def copy_project(root: Path, target: Path) -> set[str]:
-    worktrees = root / git(root, "rev-parse", "--git-common-dir").rstrip("\n") / "worktrees"
+def copy_project(root: Path, target: Path, worktrees: Path | None) -> set[str]:
+    """Copy the user's project, and return what was left out: other worktrees, whose links lie in
+    this folder of git, and what no version of an agent needs."""
     left_out: set[str] = set()
 
     def leave_out(folder: str, names: list[str]) -> list[str]:
@@ -92,7 +103,7 @@ def copy_project(root: Path, target: Path) -> set[str]:
             if (
                 name == ".git"
                 or (is_folder and (name in CACHES or name == RESULTS_FOLDER))
-                or (is_folder and _is_worktree(path, worktrees))
+                or (is_folder and worktrees and _is_worktree(path, worktrees))
                 # A socket or a pipe cannot be copied.
                 or not (is_folder or os.path.isfile(path) or os.path.islink(path))
             ):
@@ -214,7 +225,9 @@ def git(cwd: Path, *args: str, stdin: bytes = b"", variables: dict[str, str] | N
         "diff.autoRefreshIndex=true",
     )
     command = ["git", *(part for setting in settings for part in ("-c", setting)), *args]
-    env = terminal_variables() | {"GIT_OPTIONAL_LOCKS": "0"} | (variables or {})
+    # Without the second one a partial clone would fetch missing files.
+    reads_only = {"GIT_OPTIONAL_LOCKS": "0", "GIT_NO_LAZY_FETCH": "1"}
+    env = terminal_variables() | reads_only | (variables or {})
     try:
         result = subprocess.run(command, cwd=cwd, env=env, input=stdin, capture_output=True)
     except FileNotFoundError:
@@ -222,3 +235,14 @@ def git(cwd: Path, *args: str, stdin: bytes = b"", variables: dict[str, str] | N
     if result.returncode:
         raise GitError(f"git: {result.stderr.decode('utf-8', 'replace').strip()}")
     return os.fsdecode(result.stdout)
+
+
+def list_names(title: str, names: list[str]) -> str:
+    shown = map(shown_name, names[:NAMES_SHOWN])
+    more = f" and {len(names) - NAMES_SHOWN} more" if len(names) > NAMES_SHOWN else ""
+    return f"{title} ({len(names)}): {', '.join(shown) or 'none'}{more}"
+
+
+def shown_name(name: str) -> str:
+    """An odd name must not break the output or pass for a line of it."""
+    return name if name.isprintable() else repr(name)

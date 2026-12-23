@@ -115,6 +115,8 @@ def test_without_a_settings_file_hel_shows_an_example(tmp_path, monkeypatch, cap
     assert "`scorer: python judge.py`" in message
     assert '{"pass": false, "broken_rules": ["name"]}' in message
     assert "`reset: python reset.py`" in message
+    assert "`hel check --old main`" in message
+    assert "`hel check --old-file PATH --new-file PATH`" in message
 
 
 def test_windows_users_are_pointed_to_wsl(refused, monkeypatch) -> None:

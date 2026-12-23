@@ -775,8 +775,9 @@ def cmd_init(args: argparse.Namespace) -> int:
 
 def cmd_check(args: argparse.Namespace) -> int:
     from hel.check.command import check
+    from hel.check.versions import Request
 
-    return check(yes=args.yes, as_json=args.json, old=args.old)
+    return check(Request(args.old, args.old_file, args.new_file), yes=args.yes, as_json=args.json)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -806,6 +807,15 @@ def build_parser() -> argparse.ArgumentParser:
         metavar="REVISION",
         help="the old version: a commit, a tag, or a branch, which means the commit where your "
         "work left it (default: the last commit)",
+    )
+    own.add_argument(
+        "--old-file",
+        metavar="PATH",
+        help="compare two versions of one file, also without git: this one takes the place of "
+        "--new-file in the old version",
+    )
+    own.add_argument(
+        "--new-file", metavar="PATH", help="the file of the project that --old-file belongs to"
     )
     own.add_argument("--yes", action="store_true", help="start without asking")
     own.add_argument("--json", action="store_true", help="print one JSON object")

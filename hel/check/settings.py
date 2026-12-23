@@ -35,7 +35,9 @@ the place where the run happened. At its end it prints {"pass": true} or
 {"pass": false, "broken_rules": ["name"]}. After a failed run, output is null.
 `reset: python reset.py` restores the state outside the project before every run.
 
-Commit the project, edit the agent and run `hel check` again."""
+Commit the project, edit the agent and run `hel check` again. `hel check --old main` compares with
+the commit where your work left main. `hel check --old-file PATH --new-file PATH` compares two
+versions of one file, also without git."""
 
 # The operating system counts the wait in milliseconds, with 31 bits.
 MAX_TIMEOUT_S = 2_000_000

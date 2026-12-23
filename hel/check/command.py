@@ -20,6 +20,7 @@ from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
+from hel.check.copies import NAMES_SHOWN, list_names, shown_name
 from hel.check.environment import (
     SYSTEM_LIMITS,
     CopyEnvironment,
@@ -38,7 +39,7 @@ from hel.check.judge import (
 from hel.check.runner import RunRecord, plan_pairs, run_pairs
 from hel.check.settings import CheckError, Settings, Task, load_settings, load_tasks
 from hel.check.store import Store
-from hel.check.versions import NAMES_SHOWN, Versions, list_names, prepared_copies, shown_name
+from hel.check.versions import Request, Versions, prepared_copies
 
 EXIT_CODES = {"BETTER": 0, "WORSE": 1, "NOT ENOUGH EVIDENCE": 3, None: 2}
 FAILURES = {
@@ -54,10 +55,10 @@ NAME_LENGTH = 100
 CONTROL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f-\x9f]")  # all but the end of a line and the tab
 
 
-def check(*, yes: bool, as_json: bool, old: str | None = None) -> int:
+def check(request: Request, *, yes: bool, as_json: bool) -> int:
     report: dict[str, Any] = {"verdict": None, "reason": "", "preview": PREVIEW}
     try:
-        _check_and_print(report, yes=yes, as_json=as_json, old=old)
+        _check_and_print(report, request, yes=yes, as_json=as_json)
     except OSError as exc:
         # The disk is full, or the reader of a pipe is gone. Python writes what is left once more
         # at its end, and another failure there would change the exit code.
@@ -72,12 +73,11 @@ def check(*, yes: bool, as_json: bool, old: str | None = None) -> int:
     return EXIT_CODES[report["verdict"]]
 
 
-def _check_and_print(report: dict[str, Any], *, yes: bool, as_json: bool, old: str | None) -> None:
+def _check_and_print(report: dict[str, Any], request: Request, *, yes: bool, as_json: bool) -> None:
     text = ""
     try:
-        words = ["hel", "check", *(["--old", old] if old else []), "--yes"]
-        approve = shlex.join(words + ["--json"] * as_json)
-        result = _check(report, yes=yes, approve=approve, old=old)
+        words = ["hel", "check", *request.options(), "--yes", *(["--json"] if as_json else [])]
+        result = _check(report, request, yes=yes, approve=shlex.join(words))
         if not as_json:
             text = _result_text(report | result)
     except CheckError as exc:
@@ -113,32 +113,25 @@ def _check_and_print(report: dict[str, Any], *, yes: bool, as_json: bool, old: s
         print(text, flush=True)
 
 
-def _check(report: dict[str, Any], *, yes: bool, approve: str, old: str | None) -> dict[str, Any]:
+def _check(report: dict[str, Any], request: Request, *, yes: bool, approve: str) -> dict[str, Any]:
     if sys.platform == "win32":
         raise CheckError("hel check needs macOS or Linux. On Windows, run it inside WSL.")
     folder = Path.cwd()
     settings = load_settings(folder)
     tasks = load_tasks(folder / settings.tasks, settings.scorer)
-    with _stop_signals(), prepared_copies(folder, settings, old) as versions:
+    with _stop_signals(), prepared_copies(folder, settings, request) as versions:
         # Git ignores installed packages, so both versions use those of the current files.
-        virtual = virtual_environment(versions.new.copy, versions.new.folder)
+        virtual = virtual_environment(versions.new.place)
         environments = {
-            name: CopyEnvironment(
-                f"{name} version",
-                version.agent,
-                versions.root,
-                version.copy,
-                version.folder,
-                virtual,
-            )
+            name: CopyEnvironment(f"{name} version", version.agent, version.place, virtual)
             for name, version in (("old", versions.old), ("new", versions.new))
         }
         _add_plan(report, settings, tasks, versions, environments)
         _say(_plan_text(report, settings, len(tasks), versions, environments["new"]))
         if not yes:
             _ask(approve)
-        as_original = environments["new"].repair_to(versions.root)
-        store = Store(folder, (versions.old.copy, versions.new.copy), as_original)
+        as_original = environments["new"].repair_to(versions.new.place.root)
+        store = Store(folder, (versions.old.place.copy, versions.new.place.copy), as_original)
         records: list[RunRecord] = []
         own_files = check_own_files(environments, versions.home, store.clean)
         for name, user in SCRIPTS.items():
@@ -222,8 +215,8 @@ def _add_plan(
             "erase each other's state. `parallel: 1` avoids this."
         )
     others = {name for version in environments.values() for name in version.others}
-    task_file = os.path.normpath(os.path.join(versions.new.folder, settings.tasks))
-    if environments["new"].holds_path(versions.root / task_file):
+    task_file = os.path.normpath(os.path.join(versions.new.place.folder, settings.tasks))
+    if environments["new"].holds_path(versions.new.place.root / task_file):
         others.add(task_file)
     if others:
         named = list_names("Files with a full path into your project folder", sorted(others))
@@ -231,8 +224,13 @@ def _add_plan(
             f"{named}. HEL leaves them as they are, so both versions can use what lies there and "
             "not their own copy."
         )
+    source = versions.source._asdict()
     report |= {
-        "old": {"agent": versions.old.agent, **versions.source, "service_failures": 0},
+        "old": {
+            "agent": versions.old.agent,
+            **{name: source.get(name) for name in ("commit", "branch", "branch_commit", "file")},
+            "service_failures": 0,
+        },
         "new": {"agent": versions.new.agent, "service_failures": 0},
         "scorer": settings.scorer,
         "reset": settings.reset,
@@ -282,10 +280,10 @@ def _plan_text(
     return "\n".join(
         [
             PREVIEW,
-            f"Old version: {versions.source_text}",
+            f"Old version: {versions.source.text}",
             "New version: the current files",
             list_names("Changed files", versions.changed),
-            list_names("Untracked files", versions.untracked),
+            *versions.others,
             list_names("Left out of both copies", versions.left_out),
             *_starts(versions),
             *scripts,
@@ -306,11 +304,12 @@ def _plan_text(
 
 def _starts(versions: Versions) -> list[str]:
     old, new = versions.old, versions.new
-    if (old.agent, old.folder) == (new.agent, new.folder):
+    moved = old.place.folder != new.place.folder
+    if old.agent == new.agent and not moved:
         return [f"Both versions start with: {new.agent}"]
     return [
         f"The {name} version starts with: {version.agent}"
-        + (f" (in {version.folder or 'the project folder'})" if old.folder != new.folder else "")
+        + (f" (in {version.place.folder or 'the project folder'})" if moved else "")
         for name, version in (("old", old), ("new", new))
     ]
 

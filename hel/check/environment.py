@@ -31,7 +31,7 @@ from typing import Any, NamedTuple
 from urllib.parse import quote, unquote
 
 from hel.check.copies import delete_tree, terminal_variables
-from hel.check.entry import PYTHON, python_option, split_runner
+from hel.check.entry import PYTHON, Place, python_option, split_runner
 from hel.check.project_side import ANSWER_MARK
 from hel.check.settings import SETTINGS_FILE, CheckError, function_of
 
@@ -73,20 +73,12 @@ WAYS: tuple[Callable[[str], str], ...] = (str, quote, lambda path: json.dumps(pa
 class CopyEnvironment:
     """Working folders of one version, and what its command needs to start in one of them."""
 
-    def __init__(
-        self,
-        user: str,
-        command: str,
-        original: Path,
-        copy: Path,
-        folder: str,
-        virtual: str | None,
-    ) -> None:
+    def __init__(self, user: str, command: str, start: Place, virtual: str | None) -> None:
         self.user = user  # whose command starts here, for messages
         self.command = command
-        self.original = original
-        self.copy = copy
-        self.folder = folder  # where the command starts, from the root of the project
+        # The command starts in this folder, from the root of the project.
+        self.copy, self.folder, self.original = start
+        copy, original = self.copy, self.original
         self.virtual = virtual  # the folder of the virtual environment, from the root
         self._spellings = _spellings(original, copy / (self.virtual or "") / "bin")
         self._written = tuple(self._forms(original))
@@ -705,8 +697,9 @@ def _normal(name: str) -> str:
     return re.sub(r"[-_.]+", "-", name).lower()
 
 
-def virtual_environment(copy: Path, folder: str) -> str | None:
+def virtual_environment(start: Place) -> str | None:
     """The one closest to this folder. A usual name comes first."""
+    copy, folder, _ = start
     for parent in (PurePath(folder), *PurePath(folder).parents):
         names = [path.parent.name for path in (copy / parent).glob("*/pyvenv.cfg")]
         if names:
