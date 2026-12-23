@@ -30,7 +30,7 @@ from typing import Any, NamedTuple
 from urllib.parse import quote, unquote
 
 from hel.check.project_side import ANSWER_MARK
-from hel.check.settings import SETTINGS_FILE, CheckError
+from hel.check.settings import SETTINGS_FILE, CheckError, function_of
 from hel.check.versions import delete_tree, terminal_variables
 
 ENVIRONMENT_NAMES = (".venv", "venv", "env")
@@ -109,7 +109,22 @@ class CopyEnvironment:
 
     def command(self, command: str, place: Path) -> list[str]:
         repair = self._repair_to(place)
+        if function := function_of(command):
+            file = Path(place, self.folder, repair(function[0])).resolve()
+            folder, package = _import_place(file, place)
+            python = self._python(place)
+            return [python, str(PROJECT_SIDE), "call", str(folder), package, str(file), function[1]]
         return list(map(repair, shlex.split(command)))
+
+    def _python(self, place: Path) -> str:
+        """The interpreter for a function."""
+        if self.virtual:
+            return str(place / self.virtual / "bin" / "python")
+        path = self.variables(place)["PATH"]
+        python = shutil.which("python3", path=path) or shutil.which("python", path=path)
+        if python is None:
+            raise CheckError("`agent` names a Python function, and there is no Python to call it.")
+        return python
 
     def variables(self, place: Path) -> dict[str, str]:
         """The variables of the terminal, as they must be for a command in this working folder."""
@@ -133,13 +148,16 @@ class CopyEnvironment:
         return found
 
     def python_start(self, agent: str, place: Path) -> _PythonStart:
+        if function_of(agent):
+            python, _, _, folder, *_ = self.command(agent, place)
+            return _PythonStart([python], Path(folder), True)
         search_path = self.variables(place)["PATH"]
         return _python_start(self.command(agent, place), place / self.folder, search_path)
 
     def ask(self, agent: str, place: Path, names: list[str]) -> _Answer:
         """Where the Python of the agent loads these modules from, in one working folder."""
         start = self.python_start(agent, place)
-        command = [*start.python, str(PROJECT_SIDE), str(start.first), str(start.always)]
+        command = [*start.python, str(PROJECT_SIDE), "modules", str(start.first), str(start.always)]
         failure = f"The {self.version} version does not start:"
         try:
             with subprocess.Popen(
@@ -500,6 +518,16 @@ def _first_bytes(path: Path | str) -> bytes:
     with suppress(OSError), open(path, "rb") as file:
         return file.read(TEXT_START)
     return b""
+
+
+def _import_place(file: Path, place: Path) -> tuple[Path, str]:
+    """The folder from which Python imports a file, and its package, so that the file can import
+    its neighbours as `from . import tools`."""
+    folder, package = file.parent, ""
+    while folder != place and (folder / "__init__.py").exists():
+        package = f"{folder.name}.{package}".rstrip(".")
+        folder = folder.parent
+    return folder, package
 
 
 def kill_group(group: int) -> None:

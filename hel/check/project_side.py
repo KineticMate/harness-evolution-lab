@@ -1,7 +1,7 @@
 """The part of ``hel check`` that runs in the Python of the user's project.
 
-It says where Python loads modules from. It must work with old versions of Python, and it imports
-nothing from HEL.
+It calls the function named in ``hel.yaml``, or says where Python loads modules from. It must work
+with old versions of Python, and it imports nothing from HEL.
 """
 
 from __future__ import annotations
@@ -11,6 +11,45 @@ import sys
 from importlib.machinery import ModuleSpec
 
 ANSWER_MARK = "\nHEL "
+
+
+def call(folder: str, package: str, file: str, function: str) -> int:
+    """Give the task on standard input to the function and print its answer. Return the exit code.
+
+    An exception or an exit of the function ends this process as it would end any program.
+    """
+    # Before the project comes first on the search path, because it can have a `json.py`.
+    import importlib.util
+    import json
+
+    task = json.load(sys.stdin)
+    stdout = sys.stdout
+    sys.path.insert(0, folder)
+    sys.argv[:] = [file]
+    name = os.path.splitext(os.path.basename(file))[0]
+    if package:
+        name = package + "." + name
+        importlib.import_module(package)
+    if not package or name not in sys.modules:
+        # By its path, because Python can have a module with the same name.
+        spec = importlib.util.spec_from_file_location(name, file)
+        assert spec and spec.loader
+        sys.modules[name] = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(sys.modules[name])
+    answer = getattr(sys.modules[name], function)(task)
+    if not (isinstance(answer, dict) and ("output" in answer or "error" in answer)):
+        answer = {"output": answer}
+    code = 0
+    try:
+        text = json.dumps(answer, allow_nan=False)
+    except (TypeError, ValueError, RecursionError) as error:
+        where = f"{function} in {os.path.relpath(file)}"
+        text = json.dumps({"error": where + " returned a value that is not JSON: " + str(error)})
+        code = 1
+    # The function can have printed something without a line end.
+    stdout.write("\n" + text + "\n")
+    stdout.flush()
+    return code
 
 
 def find_modules(first: str, always: bool) -> None:
@@ -69,4 +108,6 @@ if __name__ == "__main__":
     # Python put the folder of this file first, and `settings` is also a name in many projects.
     here = os.path.dirname(os.path.realpath(__file__))
     sys.path[:] = [path for path in sys.path if os.path.realpath(path) != here]
-    find_modules(sys.argv[1], sys.argv[2] == "True")
+    if sys.argv[1] == "call":
+        sys.exit(call(*sys.argv[2:]))
+    find_modules(sys.argv[2], sys.argv[3] == "True")

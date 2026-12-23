@@ -17,6 +17,8 @@ AGENT = """
 import json
 import demo_pkg
 print(json.dumps({"output": demo_pkg.ANSWER}))
+def ask(task):
+    return demo_pkg.ANSWER
 """
 
 
@@ -455,6 +457,7 @@ def test_hel_stops_when_the_command_starts_in_the_original_folder(
         "demo-agent",
         "uv run --frozen agent.py",
         "poetry run python agent.py",
+        "agent.py:ask",
     ],
 )
 def test_every_usual_way_to_start_python_is_checked(

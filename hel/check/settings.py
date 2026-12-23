@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import shlex
 from dataclasses import dataclass
 from pathlib import Path
@@ -18,7 +19,8 @@ Put this in hel.yaml, next to your agent:
   agent: python agent.py    # reads one task as JSON on standard input
   tasks: tasks.jsonl
 
-and one task per line in tasks.jsonl:
+With `agent: agent.py:ask` HEL calls the Python function ask(task), and what it returns is the
+output. Write one task per line in tasks.jsonl:
 
   {"input": "What is 2 + 2?", "expected": "4"}
 
@@ -97,12 +99,21 @@ def load_settings(folder: Path) -> Settings:
         limits = f"above 0 and at most {MAX_TIMEOUT_S}"
         fail(lines["timeout_s"], f"'timeout_s' must be a number {limits}")
     try:
-        shlex.split(values["agent"])
+        function = function_of(values["agent"])
     except ValueError as exc:
         fail(lines["agent"], f"'agent' is not a complete command: {exc}")
+    if function and not (folder / function[0]).is_file():
+        fail(lines["agent"], f"there is no file {function[0]}")
     if not (folder / values["tasks"]).is_file():
         fail(lines["tasks"], f"there is no task file {values['tasks']}")
     return Settings(**values)
+
+
+def function_of(agent: str) -> tuple[str, str] | None:
+    """The file and the name in `agent.py:ask`. None for a command."""
+    words = shlex.split(agent)
+    named = re.fullmatch(r"(.+\.py):(\w+)", words[0]) if len(words) == 1 else None
+    return (named[1], named[2]) if named else None
 
 
 def task_file_of(path: Path) -> str | None:

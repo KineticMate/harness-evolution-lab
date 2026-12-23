@@ -52,6 +52,7 @@ def refused(tmp_path, monkeypatch, capsys):
         ("agent: python agent.py\n", 1, "'tasks' is missing"),
         ("tasks: tasks.jsonl\nagent: 7\n", 2, "'agent' must be text"),
         ("tasks: tasks.jsonl\nagent: python 'agent.py\n", 2, "No closing quotation"),
+        ("tasks: tasks.jsonl\nagent: src/bot.py:ask\n", 2, "there is no file src/bot.py"),
         ("agent: python agent.py\ntasks: nowhere.jsonl\n", 2, "nowhere.jsonl"),
         ("agent: a\ntasks: [b\n", 3, "expected"),
         ("just text\n", 1, "must hold settings"),
@@ -103,6 +104,7 @@ def test_without_a_settings_file_hel_shows_an_example(tmp_path, monkeypatch, cap
     message = capsys.readouterr().err
     assert "no hel.yaml" in message
     assert "agent: python agent.py" in message
+    assert "agent: agent.py:ask" in message
     assert '"expected":' in message
     assert f"at least {MIN_GROUPS} different tasks" in message
     assert "exit code 75" in message
