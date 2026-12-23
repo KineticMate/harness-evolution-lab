@@ -1,0 +1,173 @@
+"""``hel.yaml`` and the task file. A mistake names its line, before anything runs."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import math
+import shlex
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any, NoReturn
+
+import yaml
+
+SETTINGS_FILE = "hel.yaml"
+EXAMPLE = """\
+Put this in hel.yaml, next to your agent:
+
+  agent: python agent.py    # reads one task as JSON on standard input
+  tasks: tasks.jsonl
+
+and one task per line in tasks.jsonl:
+
+  {"input": "What is 2 + 2?", "expected": "4"}
+
+For this task the agent gets {"input": "What is 2 + 2?", "metadata": {}} and prints
+{"output": "4"}. Commit the project, edit the agent and run `hel check` again."""
+
+TASK_KEYS = ("input", "expected", "id", "group", "category", "metadata")
+
+
+class CheckError(Exception):
+    """The check ends without a verdict. The message is for the user."""
+
+
+@dataclass(frozen=True)
+class Settings:
+    agent: str
+    tasks: str
+    runs: int = 3
+    timeout_s: float = 300
+
+
+@dataclass(frozen=True)
+class Task:
+    id: str
+    group: str
+    input: Any
+    metadata: dict[str, Any]
+    expected: Any
+
+
+def load_settings(folder: Path) -> Settings:
+    path = folder / SETTINGS_FILE
+
+    def fail(line: int, reason: str) -> NoReturn:
+        raise CheckError(f"{path}, line {line}: {reason}")
+
+    try:
+        text = path.read_text(encoding="utf-8")
+        node = yaml.compose(text, Loader=yaml.SafeLoader)
+        values = yaml.safe_load(text)
+    except FileNotFoundError:
+        raise CheckError(f"There is no {SETTINGS_FILE} in {folder}.\n\n{EXAMPLE}") from None
+    except UnicodeDecodeError:
+        fail(1, "the file is not UTF-8 text")
+    except yaml.YAMLError as exc:
+        mark = getattr(exc, "problem_mark", None)
+        fail(mark.line + 1 if mark else 1, getattr(exc, "problem", None) or str(exc))
+    if not isinstance(node, yaml.MappingNode):
+        fail(1, "the file must hold settings, such as `agent: python agent.py`")
+
+    known = Settings.__dataclass_fields__
+    lines: dict[str, int] = {}
+    for key, _ in node.value:
+        line = key.start_mark.line + 1
+        if key.value not in known:
+            fail(line, f"unknown setting {key.value!r}. The settings are: {', '.join(known)}")
+        if key.value in lines:
+            fail(line, f"{key.value!r} is set twice")
+        lines[key.value] = line
+    for name in ("agent", "tasks"):
+        if name not in values:
+            fail(1, f"{name!r} is missing")
+        if not isinstance(values[name], str) or not values[name].strip():
+            fail(lines[name], f"{name!r} must be text")
+    runs, timeout_s = values.get("runs", 3), values.get("timeout_s", 300)
+    if type(runs) is not int or runs < 1:
+        fail(lines["runs"], "'runs' must be a whole number of at least 1")
+    if type(timeout_s) not in (int, float) or not 0 < timeout_s < math.inf:
+        fail(lines["timeout_s"], "'timeout_s' must be a number above 0")
+    try:
+        shlex.split(values["agent"])
+    except ValueError as exc:
+        fail(lines["agent"], f"'agent' is not a complete command: {exc}")
+    if not (folder / values["tasks"]).is_file():
+        fail(lines["tasks"], f"there is no task file {values['tasks']}")
+    return Settings(**values)
+
+
+def task_file_of(path: Path) -> str | None:
+    """The task file named in the settings of the old version, if they can be read."""
+    try:
+        values = yaml.safe_load(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError, yaml.YAMLError):
+        return None
+    name = values.get("tasks") if isinstance(values, dict) else None
+    return name if isinstance(name, str) else None
+
+
+def _no_constant(name: str) -> NoReturn:
+    raise ValueError(f"{name} is not a JSON value")
+
+
+# Python also reads NaN and Infinity, which are no JSON values. NaN never equals itself.
+JSON = json.JSONDecoder(parse_constant=_no_constant)
+
+
+def load_tasks(path: Path) -> list[Task]:
+    tasks: list[Task] = []
+    lines: dict[str, int] = {}
+
+    def fail(line: int, reason: str) -> NoReturn:
+        raise CheckError(f"{path}, line {line}: {reason}")
+
+    def text(line: int, row: dict[str, Any], key: str) -> str:
+        value = row[key]
+        if type(value) not in (str, int) or value == "":
+            fail(line, f"{key!r} must be text")
+        return str(value)
+
+    # Not str.splitlines(): JSON text may contain other line separators, such as U+2028.
+    for number, raw in enumerate(path.read_bytes().split(b"\n"), start=1):
+        if not raw.strip():
+            continue
+        try:
+            row = JSON.decode(raw.decode("utf-8-sig"))
+        except UnicodeDecodeError:
+            fail(number, "the line is not UTF-8 text")
+        except (ValueError, RecursionError) as exc:
+            fail(number, f"the line is not valid JSON: {exc}")
+        if not isinstance(row, dict):
+            fail(number, "a task must be a JSON object")
+        for key in row:
+            if key not in TASK_KEYS:
+                fail(number, f"unknown key {key!r}. The keys are: {', '.join(TASK_KEYS)}")
+        for key in ("input", "expected"):
+            if key not in row:
+                fail(number, f"{key!r} is missing")
+        metadata = row.get("metadata", {})
+        if not isinstance(metadata, dict):
+            fail(number, "'metadata' must be a JSON object")
+        if "category" in row:
+            text(number, row, "category")
+        if "id" in row:
+            name = text(number, row, "id")
+            if name in lines:
+                fail(number, f"the id {name!r} is already used in line {lines[name]}")
+        else:
+            name = _digest([row["input"], metadata])
+            if name in lines:
+                fail(number, f"this is the same task as line {lines[name]}")
+        lines[name] = number
+        # Tasks with the same input are one situation and count once as evidence.
+        group = text(number, row, "group") if "group" in row else "input " + _digest(row["input"])
+        tasks.append(Task(name, group, row["input"], metadata, row["expected"]))
+    if not tasks:
+        fail(1, "the file has no tasks")
+    return tasks
+
+
+def _digest(value: Any) -> str:
+    return hashlib.sha256(json.dumps(value, sort_keys=True).encode()).hexdigest()[:12]

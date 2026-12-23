@@ -773,6 +773,12 @@ def cmd_init(args: argparse.Namespace) -> int:
     return 2
 
 
+def cmd_check(args: argparse.Namespace) -> int:
+    from hel.check.command import check
+
+    return check(yes=args.yes, as_json=args.json)
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="hel", description="Harness Evolution Lab")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -793,6 +799,10 @@ def build_parser() -> argparse.ArgumentParser:
 
     init = add(sub, "init", cmd_init, "copy the bundled example lab into an empty directory")
     init.add_argument("directory", nargs="?", default=".")
+
+    own = add(sub, "check", cmd_check, "did the last edit to your own agent help? (preview)")
+    own.add_argument("--yes", action="store_true", help="start without asking")
+    own.add_argument("--json", action="store_true", help="print one JSON object")
 
     dataset = group("dataset", "dataset registry")
     add(dataset, "build", cmd_dataset_build, "generate the synthetic benchmarks")

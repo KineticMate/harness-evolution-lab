@@ -1,0 +1,96 @@
+"""A temporary git repository with a small scripted agent, for the tests of ``hel check``."""
+
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+# One character per repeat of a task says what the agent does. The log lies outside the
+# project, because a run cannot see what earlier runs left in their folders.
+AGENT = """
+import json, os, pathlib, sys, time
+
+task = json.load(sys.stdin)
+script = json.loads(pathlib.Path("script.json").read_text())
+log = pathlib.Path(os.environ["AGENT_LOG"])
+line = script["version"] + " " + task["input"]
+repeat = log.read_text().splitlines().count(line) if log.exists() else 0
+with log.open("a") as out:
+    out.write(line + "\\n")
+step = script["steps"][task["input"]][repeat]
+if step == "c":
+    sys.exit("the agent crashed")
+if step == "t":
+    time.sleep(60)
+if step == "e":
+    print(json.dumps({"error": "the agent gave up"}))
+elif step != "n":
+    print(json.dumps({"output": "right" if step == "1" else "wrong"}))
+"""
+
+
+class Project:
+    def __init__(self, root: Path, log: Path) -> None:
+        self.root = root
+        self.log = log
+
+    def git(self, *args: str) -> str:
+        command = ["git", "-c", "user.name=t", "-c", "user.email=t@localhost", *args]
+        return subprocess.run(
+            command, cwd=self.root, check=True, capture_output=True, text=True
+        ).stdout
+
+    def write(self, name: str, text: str) -> None:
+        path = self.root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text)
+
+    def commit(self) -> None:
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "work")
+
+    def script(self, version: str, steps: dict[str, str]) -> None:
+        self.write("script.json", json.dumps({"version": version, "steps": steps}))
+
+    def starts(self) -> list[str]:
+        """Every run of the scripted agent in order, as "version input"."""
+        return self.log.read_text().splitlines() if self.log.exists() else []
+
+
+def tasks_text(rows: list[dict[str, object]]) -> str:
+    return "".join(json.dumps(row) + "\n" for row in rows)
+
+
+def make_project(
+    root: Path,
+    old: dict[str, str],
+    new: dict[str, str],
+    *,
+    tasks: list[dict[str, object]] | None = None,
+    agent: str = AGENT,
+    runs: int | None = None,
+    settings: str = "",
+) -> Project:
+    """Commit the agent with the steps of ``old``, then edit it to the steps of ``new``."""
+    root.mkdir(parents=True)
+    project = Project(root.resolve(), root.parent.resolve() / "agent.log")
+    project.git("init", "-q", "-b", "main")
+    runs = runs or len(next(iter(old.values())))
+    project.write(
+        "hel.yaml",
+        f"agent: {sys.executable} -S agent.py\ntasks: tasks.jsonl\nruns: {runs}\n{settings}",
+    )
+    project.write(
+        "tasks.jsonl", tasks_text(tasks or [{"input": q, "expected": "right"} for q in old])
+    )
+    project.write("agent.py", agent)
+    project.script("old", old)
+    project.commit()
+    project.script("new", new)
+    return project
+
+
+def same(steps: str, tasks: int = 8) -> dict[str, str]:
+    return {f"q{i}": steps for i in range(tasks)}

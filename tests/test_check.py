@@ -1,0 +1,124 @@
+"""``hel check`` compares the last commit of a user's agent with the current files."""
+
+from __future__ import annotations
+
+import json
+
+import pytest
+from check_project import same
+
+from hel.cli import main
+
+
+def test_an_edit_that_repairs_every_task_is_better(project, capsys) -> None:
+    project(old=same("0"), new=same("1"))
+
+    assert main(["check", "--yes"]) == 0
+
+    output = capsys.readouterr().out
+    assert output.splitlines()[0] == "BETTER"
+    assert "8 improved, 0 worse, 0 unchanged" in output
+    assert "not permission to release" in output
+    assert "unreleased preview" in output
+
+
+def test_an_edit_that_breaks_every_task_is_worse(project, capsys) -> None:
+    project(old=same("1"), new=same("0"))
+
+    assert main(["check", "--yes"]) == 1
+
+    output = capsys.readouterr().out
+    assert output.splitlines()[0] == "WORSE"
+    assert "0 improved, 8 worse, 0 unchanged" in output
+
+
+def test_a_gain_on_one_task_is_not_enough_evidence(project, capsys) -> None:
+    project(old=same("0"), new=same("0") | {"q3": "1"})
+
+    assert main(["check", "--yes"]) == 3
+
+    output = capsys.readouterr().out
+    assert output.splitlines()[0] == "NOT ENOUGH EVIDENCE"
+    assert "1 improved, 0 worse, 7 unchanged" in output
+    assert "interval includes zero" in output
+    assert "more different tasks" in output
+
+
+def test_seven_tasks_cannot_give_better(project, capsys) -> None:
+    project(old=same("0", tasks=7), new=same("1", tasks=7))
+
+    assert main(["check", "--yes"]) == 3
+
+    output = capsys.readouterr()
+    assert output.out.splitlines()[0] == "NOT ENOUGH EVIDENCE"
+    assert "7 groups of tasks" in output.out
+    assert "at least 8" in output.out
+    # Said before anything runs, too.
+    assert "can only be NOT ENOUGH EVIDENCE" in output.err
+
+
+@pytest.mark.parametrize(
+    "mark",
+    [
+        pytest.param(lambda i: {"input": f"q{i}", "group": "refund"}, id="same group"),
+        pytest.param(lambda i: {"input": "q0", "metadata": {"user": i}}, id="same input"),
+    ],
+)
+def test_wordings_of_one_situation_count_once(project, capsys, mark) -> None:
+    rows = [{**mark(i), "expected": "right"} for i in range(9)]
+    project(old=same("0" * 9, tasks=9), new=same("1" * 9, tasks=9), tasks=rows, runs=1)
+
+    assert main(["check", "--yes"]) == 3
+
+    assert "1 group of tasks" in capsys.readouterr().out
+
+
+def test_averages_per_task_would_give_a_false_better(project, capsys) -> None:
+    """Whole numbers put the lower limit at exactly zero; averages of thirds at 1e-17."""
+    old = ["111", "000", "110", "110", "100", "111", "100", "100"]
+    new = ["111", "110", "111", "111", "110", "111", "110", "000"]
+    rows = [{"input": f"q{i}", "expected": "right", "group": str(i)} for i in range(8)]
+    project(
+        old={f"q{i}": steps for i, steps in enumerate(old)},
+        new={f"q{i}": steps for i, steps in enumerate(new)},
+        tasks=rows,
+    )
+
+    assert main(["check", "--yes"]) == 3
+
+    output = capsys.readouterr().out
+    assert output.splitlines()[0] == "NOT ENOUGH EVIDENCE"
+    assert "from 0.0 to +37.5" in output
+
+
+def test_json_holds_the_verdict_and_the_result_of_each_task(project, capsys) -> None:
+    old = dict(q0="000", q1="000", q2="000", q3="000", q4="111", q5="110", q6="111", q7="000")
+    new = dict(q0="110", q1="110", q2="110", q3="110", q4="000", q5="100", q6="111", q7="000")
+    made = project(old, new)
+
+    assert main(["check", "--yes", "--json"]) == 3
+
+    result = json.loads(capsys.readouterr().out)
+    assert result["verdict"] == "NOT ENOUGH EVIDENCE"
+    assert "interval includes zero" in result["reason"]
+    assert result["interval"][0] < 0 < result["difference"] < result["interval"][1]
+    assert (result["improved"], result["worse"], result["unchanged"]) == (4, 2, 2)
+    assert result["old"]["commit"] == made.git("rev-parse", "HEAD").strip()
+    assert (result["old"]["runs"], result["old"]["correct"]) == (24, 8)
+    assert (result["new"]["runs"], result["new"]["correct"]) == (24, 12)
+    task = result["tasks"][5]
+    assert (task["input"], task["old_correct"], task["new_correct"]) == ("q5", 2, 1)
+    assert task["change"] == "worse"
+    assert result["cost_usd"] is None
+
+
+@pytest.mark.parametrize("command", [["check", "--json"], ["check", "--json", "--yes"]])
+def test_json_without_a_verdict_gives_the_reason(project, capsys, command) -> None:
+    made = project(old=same("0"), new=same("1"))
+    made.write("tasks.jsonl", "nonsense")
+
+    assert main(command) == 2
+
+    result = json.loads(capsys.readouterr().out)
+    assert result["verdict"] is None
+    assert "tasks.jsonl, line 1" in result["reason"]

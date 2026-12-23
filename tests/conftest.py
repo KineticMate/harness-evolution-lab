@@ -103,3 +103,20 @@ def variant(harness_dir: Path, tmp_path: Path):
         return load_harness(target)
 
     return make
+
+
+@pytest.fixture()
+def project(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    """Factory: a repository with a scripted agent, as the current folder. See check_project."""
+    from check_project import make_project
+
+    monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path / "cache"))
+    monkeypatch.setenv("AGENT_LOG", str(tmp_path / "agent.log"))
+    monkeypatch.setenv("PROJECT", str(tmp_path / "project"))
+
+    def make(old: dict[str, str], new: dict[str, str], **options):
+        made = make_project(tmp_path / "project", old, new, **options)
+        monkeypatch.chdir(made.root)
+        return made
+
+    return make

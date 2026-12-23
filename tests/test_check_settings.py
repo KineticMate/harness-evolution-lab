@@ -1,0 +1,101 @@
+"""Mistakes in ``hel.yaml`` and the task file are reported before the agent starts."""
+
+from __future__ import annotations
+
+import sys
+
+import pytest
+from check_project import same
+
+from hel.cli import main
+
+GOOD = "agent: python agent.py\ntasks: tasks.jsonl\n"
+TASK = '{"input": "a", "expected": "b"}\n'
+
+
+def refused(project, capsys, name: str, text: str | bytes) -> str:
+    made = project(old=same("1"), new=same("1"))
+    (made.root / name).write_bytes(text if isinstance(text, bytes) else text.encode())
+
+    assert main(["check", "--yes"]) == 2
+
+    assert made.starts() == []
+    output = capsys.readouterr()
+    assert output.out == ""
+    return str(output.err)
+
+
+@pytest.mark.parametrize(
+    ("text", "line", "reason"),
+    [
+        (GOOD + "scorre: judge.py\n", 3, "unknown setting 'scorre'"),
+        (GOOD + "runs: 0\n", 3, "'runs' must be a whole number of at least 1"),
+        (GOOD + "runs: yes\n", 3, "'runs' must be a whole number of at least 1"),
+        (GOOD + "timeout_s: -1\n", 3, "'timeout_s' must be a number above 0"),
+        (GOOD + "timeout_s: .inf\n", 3, "'timeout_s' must be a number above 0"),
+        (GOOD + "tasks: other.jsonl\n", 3, "'tasks' is set twice"),
+        ("tasks: tasks.jsonl\n", 1, "'agent' is missing"),
+        ("agent: python agent.py\n", 1, "'tasks' is missing"),
+        ("tasks: tasks.jsonl\nagent: 7\n", 2, "'agent' must be text"),
+        ("tasks: tasks.jsonl\nagent: python 'agent.py\n", 2, "No closing quotation"),
+        ("agent: python agent.py\ntasks: nowhere.jsonl\n", 2, "nowhere.jsonl"),
+        ("agent: a\ntasks: [b\n", 3, "expected"),
+        ("just text\n", 1, "must hold settings"),
+        ("", 1, "must hold settings"),
+    ],
+)
+def test_a_mistake_in_the_settings(project, capsys, text: str, line: int, reason: str) -> None:
+    message = refused(project, capsys, "hel.yaml", text)
+
+    assert f"hel.yaml, line {line}: " in message
+    assert reason in message
+
+
+@pytest.mark.parametrize(
+    ("text", "line", "reason"),
+    [
+        (TASK + "\n{'input': 1}\n", 3, "not valid JSON"),
+        (TASK + '{"input": NaN, "expected": 1}\n', 2, "not valid JSON"),
+        (TASK.encode() + b'{"input": "\xff"}\n', 2, "not UTF-8"),
+        (TASK + "[1, 2]\n", 2, "must be a JSON object"),
+        (TASK + '{"expected": "b"}\n', 2, "'input' is missing"),
+        (TASK + '{"input": "c"}\n', 2, "'expected' is missing"),
+        (TASK + '{"input": "c", "expected": 1, "gruop": "x"}\n', 2, "unknown key 'gruop'"),
+        (TASK + '{"input": "c", "expected": 1, "group": ["x"]}\n', 2, "'group' must be text"),
+        (TASK + '{"input": "c", "expected": 1, "id": ""}\n', 2, "'id' must be text"),
+        (TASK + '{"input": "c", "expected": 1, "metadata": 3}\n', 2, "'metadata' must be"),
+        (TASK + "\n" + TASK, 3, "the same task as line 1"),
+        (
+            '{"id": 1, "input": "c", "expected": 1}\n{"id": "1", "input": "d", "expected": 1}\n',
+            2,
+            "id '1' is already used in line 1",
+        ),
+        ("\n", 1, "no tasks"),
+    ],
+)
+def test_a_broken_task_line(project, capsys, text: str | bytes, line: int, reason: str) -> None:
+    message = refused(project, capsys, "tasks.jsonl", text)
+
+    assert f"tasks.jsonl, line {line}: " in message
+    assert reason in message
+
+
+def test_without_a_settings_file_hel_shows_an_example(tmp_path, monkeypatch, capsys) -> None:
+    monkeypatch.chdir(tmp_path)
+
+    assert main(["check"]) == 2
+
+    message = capsys.readouterr().err
+    assert "no hel.yaml" in message
+    assert "agent: python agent.py" in message
+    assert '"expected":' in message
+
+
+def test_windows_users_are_pointed_to_wsl(project, monkeypatch, capsys) -> None:
+    made = project(old=same("1"), new=same("1"))
+    monkeypatch.setattr(sys, "platform", "win32")
+
+    assert main(["check", "--yes"]) == 2
+
+    assert "WSL" in capsys.readouterr().err
+    assert made.starts() == []
