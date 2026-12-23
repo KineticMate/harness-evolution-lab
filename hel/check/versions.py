@@ -394,16 +394,25 @@ def _require_two_agents(
         for name in names
         if name not in test and not same_file(old.place.copy / name, new.place.copy / name)
     ]
+    only_new = [name for name in edited if not os.path.lexists(old.place.copy / name)]
+    if shared and only_new == edited:
+        raise CheckError(
+            f"There is no old agent to compare with: the old version, {versions.source.text}, has "
+            f"no {shared[0]}, which the agent command names, and the edit changed none of its "
+            f"files. {NO_OLD_VERSION}"
+        )
+    warnings = []
+    if shared and only_new:
+        what = list_names("The old version also lacks other new files", only_new)
+        warnings.append(
+            f"{what}. If they belong to an agent that is not in the old version, a verdict says "
+            "nothing about your edit. Commit the agent then, and edit it after that."
+        )
     if any(name in agent or name not in named for name in edited):
-        return []
+        return warnings
     if edited:
         what = list_names("The edit changed only files that `scorer` or `reset` names", edited)
         return [f"{what}. This check says something about the agent only if it reads them too."]
-    if shared:
-        raise CheckError(
-            f"There is no old agent to compare with: the old version, {versions.source.text}, has "
-            f"no {shared[0]}, which the agent command names. {NO_OLD_VERSION}"
-        )
     what = list_names("What changed does not belong to the agent", names)
     if scripts.intersection(names):
         what += (

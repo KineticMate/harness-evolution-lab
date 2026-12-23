@@ -349,8 +349,12 @@ def test_a_file_that_can_be_executed_now_is_another_file(project, capsys) -> Non
 
 
 @pytest.mark.parametrize("command", ["python agent.py", "npx tsx agent.py"])
-def test_a_commit_without_the_agent_is_no_old_version(project, capsys, command: str) -> None:
-    """The usual first check: the repository has a commit, and the agent is not in it."""
+@pytest.mark.parametrize("more", ["no other file", "a new file", "a staged file"])
+def test_a_commit_without_the_agent_is_no_old_version(
+    project, capsys, command: str, more: str
+) -> None:
+    """The usual first check: the repository has a commit, and the agent is not in it. The current
+    entry file without the other files of the agent would lose to the whole agent."""
     made = project(old=same("0"), new=same("0"))
     settings(made, command)
     made.git("rm", "-q", "--cached", "agent.py", "hel.yaml", "tasks.jsonl", "script.json")
@@ -359,15 +363,31 @@ def test_a_commit_without_the_agent_is_no_old_version(project, capsys, command: 
     made.git("commit", "-q", "--amend", "-m", "init")
     made.git("rm", "-q", "--cached", "README.md")
     made.git("commit", "-q", "-m", "work")
-    (made.root / "script.json").unlink()
     (made.root / "README.md").unlink()
+    if more == "no other file":
+        (made.root / "script.json").unlink()
+    if more == "a staged file":
+        made.git("add", "script.json")
 
     reason = plan(capsys)["reason"]
 
     assert "There is no old agent to compare with" in reason
-    assert '"work", has no agent.py, which the agent command names. HEL needs' in reason
+    assert '"work", has no agent.py, which the agent command names, and the edit' in reason
     assert "Commit the agent, edit it after that" in reason
     assert "does not belong" not in reason
+
+
+def test_new_files_next_to_a_new_entry_file_get_a_warning(project, capsys) -> None:
+    """HEL cannot tell whether the edit added them or the whole agent is new."""
+    made = project(old=same("0"), new=same("0"))
+    made.git("rm", "-q", "--cached", "agent.py")
+    made.git("commit", "-q", "-m", "without the entry file")
+    said = "The old version also lacks other new files (1): rules.md. If they belong to an agent"
+
+    assert not any("other new files" in warning for warning in plan(capsys)["warnings"])
+    made.write("rules.md", "")
+
+    assert any(warning.startswith(said) for warning in plan(capsys)["warnings"])
 
 
 def test_the_entry_file_counts_also_when_it_is_the_scorer(project, capsys) -> None:
