@@ -14,6 +14,7 @@ import sys
 import traceback
 from collections.abc import Iterator
 from contextlib import closing, contextmanager, suppress
+from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
@@ -45,6 +46,8 @@ FAILURES = {
 }
 PREVIEW = "This is an unreleased preview of hel check. Some protections are still missing."
 NAMES_SHOWN = 10
+RULES_IN_FIRST_LINE = 3
+NAME_LENGTH = 100
 
 
 def check(*, yes: bool, as_json: bool) -> int:
@@ -108,7 +111,7 @@ def _check(report: dict[str, Any], *, yes: bool, approve: str) -> dict[str, Any]
         raise CheckError("hel check needs macOS or Linux. On Windows, run it inside WSL.")
     folder = Path.cwd()
     settings = load_settings(folder)
-    tasks = load_tasks(folder / settings.tasks)
+    tasks = load_tasks(folder / settings.tasks, settings.scorer)
     with _stop_signals(), prepared_copies(folder, settings.tasks) as versions:
         environments = {
             version: CopyEnvironment(version, versions.root, copy, versions.folder)
@@ -120,23 +123,24 @@ def _check(report: dict[str, Any], *, yes: bool, approve: str) -> dict[str, Any]
             _ask(approve)
         as_original = environments["new"].repair_to(versions.root)
         store = Store(folder, (versions.old, versions.new), as_original)
+        records: list[RunRecord] = []
         try:
             report["own_files"] = check_own_files(environments, settings.agent, versions.home)
+            _say(_own_files_text(report["own_files"]))
+            report["results"] = str(store.path)
+            repeated: set[tuple[str, int]] = set()
+            pairs = plan_pairs(settings.runs, tasks)
+            first = min(START_TASKS, len(tasks))
+            for part in (pairs[:first], pairs[first:]):
+                with closing(run_pairs(part, settings, versions.home, environments)) as runs:
+                    for record in runs:
+                        records.append(store.save(record))
+                        _count(report, record, repeated)
+                if problem := start_problem(records):
+                    raise CheckError(problem)
         except CheckError as exc:
+            # It can show what a program of the user printed.
             raise CheckError(store.clean(str(exc))) from None
-        _say(_own_files_text(report["own_files"]))
-        report["results"] = str(store.path)
-        records: list[RunRecord] = []
-        repeated: set[tuple[str, int]] = set()
-        pairs = plan_pairs(settings.runs, tasks)
-        first = min(START_TASKS, len(tasks))
-        for part in (pairs[:first], pairs[first:]):
-            with closing(run_pairs(part, settings, versions.home, environments)) as runs:
-                for record in runs:
-                    records.append(store.save(record))
-                    _count(report, record, repeated)
-            if problem := start_problem(records):
-                raise CheckError(problem)
         if sys.stderr.isatty():
             _say("")
     return _result(report, tasks, judge(tasks, records))
@@ -296,10 +300,14 @@ def _runs_finished(report: dict[str, Any]) -> str:
 
 
 def _names(title: str, names: list[str]) -> str:
-    # An odd name must not break the output or pass for a line of it.
-    shown = [name if name.isprintable() else repr(name) for name in names[:NAMES_SHOWN]]
+    shown = map(_shown, names[:NAMES_SHOWN])
     more = f" and {len(names) - NAMES_SHOWN} more" if len(names) > NAMES_SHOWN else ""
     return f"{title} ({len(names)}): {', '.join(shown) or 'none'}{more}"
+
+
+def _shown(name: str) -> str:
+    """An odd name must not break the output or pass for a line of it."""
+    return name if name.isprintable() else repr(name)
 
 
 def _result(report: dict[str, Any], tasks: list[Task], result: Judgement) -> dict[str, Any]:
@@ -330,6 +338,9 @@ def _result(report: dict[str, Any], tasks: list[Task], result: Judgement) -> dic
         "without_result": len(tasks) - len(changes),
         "pairs": result.pairs,
         "pairs_missing": result.missing,
+        "critical_rules": [
+            asdict(rule) | {"decides": rule in result.deciding_rules} for rule in result.rules
+        ],
         "tasks": [
             {
                 "id": task.id,
@@ -350,7 +361,10 @@ def _change(runs_won: int | None) -> str | None:
 
 
 def _result_text(report: dict[str, Any]) -> str:
+    rules = report["critical_rules"]
     lines = [report["verdict"], report["reason"]]
+    if deciding := [rule for rule in rules if rule["decides"]]:
+        lines[0] += f" ({_rules_text(deciding, report['pairs'], RULES_IN_FIRST_LINE)})"
     if not report["own_files"]["verified"]:
         lines.insert(1, _verified_text(report["own_files"]))
     elif report["own_files"]["note"]:
@@ -374,6 +388,9 @@ def _result_text(report: dict[str, Any]) -> str:
         ]
         if names:
             lines.append(f"  {_names(change, names)}")
+    if rules:
+        text = _rules_text(rules, report["pairs"])
+        lines.append(f"Critical rules broken ({len(rules)}): {text}")
     if report["pairs_missing"]:
         lines.append(
             "Pairs of runs (old and new) without a result because of service failures: "
@@ -397,6 +414,16 @@ def _result_text(report: dict[str, Any]) -> str:
             f"All runs: {report['results']}",
         ]
     )
+
+
+def _rules_text(rules: list[dict[str, Any]], runs: int, limit: int = NAMES_SHOWN) -> str:
+    shown = [
+        f"rule {_shown(rule['name'][:NAME_LENGTH])}: {rule['new']} of {runs} runs, "
+        f"before {rule['old']} of {runs}"
+        for rule in rules[:limit]
+    ]
+    more = [f"and {len(rules) - limit} more"] if len(rules) > limit else []
+    return "; ".join(shown + more)
 
 
 def _points(share: float) -> str:

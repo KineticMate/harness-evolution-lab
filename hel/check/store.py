@@ -29,6 +29,8 @@ SECRET_SHAPE = re.compile(
     r"|(?<=Bearer )\S+|(?<=://)[^/\s:@]*:[^/\s@]+(?=@)"
     r"|(?s:-----BEGIN [A-Z ]*PRIVATE KEY.*?-----END [A-Z ]*PRIVATE KEY)"
 )
+# Values such as those of DATABASE_SSL. They are no secret, and messages of HEL hold them too.
+SWITCHES = ("true", "false")
 ENV_LINE = re.compile(
     r"""^[ \t]*(?:export[ \t]+)?([\w.-]+)[ \t]*=[ \t]*"""
     r"""(?:"((?:[^"\\]|\\.)*)"|'([^']*)'|(.*?))[ \t]*(?:[ \t]\#.*)?$""",
@@ -59,7 +61,8 @@ class Store:
         # Cut after cleaning. The other way round, the end of a cut secret would stay.
         end = self.clean(record.stderr).encode()[-STDERR_KEPT:].decode(errors="ignore")
         error = None if record.error is None else self.clean(record.error)
-        record = replace(record, error=error, stderr=end)
+        rules = list(map(self.clean, record.broken_rules))
+        record = replace(record, error=error, stderr=end, broken_rules=rules)
         opened = os.open(self.path, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
         with os.fdopen(opened, "a") as file:
             file.write(json.dumps(asdict(record)) + "\n")
@@ -86,7 +89,7 @@ def _secret_values(
         form: name
         for name, value in named
         for form in (*_forms(value), *_forms(as_original(value)))
-        if len(form) >= (4 if SECRET_NAME.search(name) else 8)
+        if len(form) >= (4 if SECRET_NAME.search(name) else 8) and form.lower() not in SWITCHES
     }
     return sorted(secrets.items(), key=lambda pair: -len(pair[0]))
 

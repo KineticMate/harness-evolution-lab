@@ -21,6 +21,16 @@ OldAndNew = tuple[RunRecord, RunRecord]
 
 
 @dataclass(frozen=True)
+class BrokenRule:
+    """A critical rule, and in how many pairs of runs each version broke it."""
+
+    name: str
+    old: int
+    new: int
+    interval: Interval  # of the increase
+
+
+@dataclass(frozen=True)
 class Judgement:
     verdict: Verdict
     reason: str
@@ -31,6 +41,8 @@ class Judgement:
     compared: list[RunRecord]  # the runs that the numbers above come from
     pairs: int
     missing: int  # pairs without a result, because of service failures
+    rules: list[BrokenRule]
+    deciding_rules: list[BrokenRule]  # those that ruled out BETTER or gave WORSE
 
 
 def count_groups(tasks: list[Task]) -> int:
@@ -88,7 +100,8 @@ def judge(tasks: list[Task], records: list[RunRecord]) -> Judgement:
     for old, new in compared:
         changes[new.task] = changes.get(new.task, 0) + new.passed - old.passed
     interval = cluster_bootstrap_ci(_differences(tasks, compared)) if compared else None
-    verdict, reason = _decide(tasks, pairs, compared, interval)
+    rules = _broken_rules(tasks, records, pairs)
+    verdict, reason, deciding_rules = _decide(tasks, pairs, compared, interval, rules)
     return Judgement(
         verdict=verdict,
         reason=reason,
@@ -98,6 +111,8 @@ def judge(tasks: list[Task], records: list[RunRecord]) -> Judgement:
         compared=[run for pair in compared for run in pair],
         pairs=len(pairs),
         missing=len(pairs) - len(compared),
+        rules=rules,
+        deciding_rules=deciding_rules,
     )
 
 
@@ -111,18 +126,65 @@ def _differences(tasks: list[Task], pairs: list[OldAndNew]) -> list[tuple[str, f
     return [(group[new.task], float(new.passed - old.passed)) for old, new in pairs]
 
 
-def _decide(
-    tasks: list[Task], pairs: list[OldAndNew], compared: list[OldAndNew], interval: Interval | None
-) -> tuple[Verdict, str]:
-    if too_few := too_few_tasks(tasks):
-        return "NOT ENOUGH EVIDENCE", too_few
-    missing = len(pairs) - len(compared)
-    # Whole numbers again: exactly 10% is still allowed.
-    if interval is None or 10 * missing > len(pairs):
-        return "NOT ENOUGH EVIDENCE", (
-            "More than 10% of the pairs of runs have no result, because of service failures. "
-            f"{TRY_AGAIN}"
+def _broken_rules(
+    tasks: list[Task], records: list[RunRecord], pairs: list[OldAndNew]
+) -> list[BrokenRule]:
+    """Every pair counts, also one without a result, and so does each attempt: a rule that was
+    broken stays broken. The rule with the largest increase comes first."""
+    group = {task.id: task.group for task in tasks}
+    broken = {
+        (name, run.version, run.task, run.repeat) for run in records for name in run.broken_rules
+    }
+    rules = []
+    for name in {name for name, *_ in broken}:
+        old, new = (
+            [(name, version, run.task, run.repeat) in broken for run, _ in pairs]
+            for version in ("old", "new")
         )
+        increase = [
+            (group[run.task], float(after - before))
+            for (run, _), before, after in zip(pairs, old, new, strict=True)
+        ]
+        rules.append(BrokenRule(name, sum(old), sum(new), cluster_bootstrap_ci(increase)))
+    return sorted(rules, key=lambda rule: (rule.old - rule.new, rule.name))
+
+
+def _decide(
+    tasks: list[Task],
+    pairs: list[OldAndNew],
+    compared: list[OldAndNew],
+    interval: Interval | None,
+    rules: list[BrokenRule],
+) -> tuple[Verdict, str, list[BrokenRule]]:
+    """The verdict, its reason and the critical rules that decided it. The first rule that applies
+    wins (ADR-0021)."""
+    if too_few := too_few_tasks(tasks):
+        return "NOT ENOUGH EVIDENCE", too_few, []
+    # Whole numbers again: exactly 10% is still allowed.
+    if interval is None or 10 * (len(pairs) - len(compared)) > len(pairs):
+        reason = "More than 10% of the pairs of runs have no result, because of service failures."
+        return "NOT ENOUGH EVIDENCE", f"{reason} {TRY_AGAIN}", []
+    if clear := [rule for rule in rules if rule.interval[0] > 0]:
+        reason = (
+            "The new version breaks a critical rule in clearly more runs than the old one: the "
+            "whole interval of the increase is above zero."
+        )
+        return "WORSE", reason, clear
+    verdict, reason = _decide_by_success(tasks, pairs, compared, interval)
+    more = [rule for rule in rules if rule.new > rule.old]
+    if verdict == "BETTER" and more:
+        reason = (
+            f"{reason} But the new version broke a critical rule in more runs than the old one. "
+            "More tasks or runs can show whether that was chance."
+        )
+        return "NOT ENOUGH EVIDENCE", reason, more
+    return verdict, reason, []
+
+
+def _decide_by_success(
+    tasks: list[Task], pairs: list[OldAndNew], compared: list[OldAndNew], interval: Interval
+) -> tuple[Verdict, str]:
+    missing = len(pairs) - len(compared)
     verdict = _side(interval)
     if missing:
         groups = len({group for group, _ in _differences(tasks, compared)})

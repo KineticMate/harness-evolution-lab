@@ -11,14 +11,15 @@ import shutil
 import subprocess
 import tempfile
 import threading
-from collections.abc import Generator
+from collections.abc import Callable, Generator, Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 from queue import SimpleQueue
 from typing import Any, Literal, NamedTuple
 
-from hel.check.environment import SYSTEM_LIMITS, CopyEnvironment, kill_group
-from hel.check.settings import JSON, Settings, Task
+from hel.check.environment import ERROR_LINES, SYSTEM_LIMITS, CopyEnvironment, kill_group
+from hel.check.settings import JSON, CheckError, Settings, Task
 from hel.check.versions import delete_tree
 
 Status = Literal[
@@ -28,6 +29,10 @@ Status = Literal[
 ORDER_SEED = 1729
 SERVICE_FAILURE = 75  # the exit code
 STDERR_READ = 65536
+SCORER_RESULT = (
+    'it must print a JSON object such as {"pass": true} or {"pass": false, "broken_rules": '
+    '["name"]} on a line of its own'
+)
 
 # After a carriage return, as progress messages use it, a terminal starts the line again.
 _OBJECT_START = re.compile(r"(?:^|(?<=\r))[ \t]*(?=\{)", re.MULTILINE)
@@ -42,6 +47,7 @@ class RunRecord:
     version: str
     status: Status
     passed: bool
+    broken_rules: list[str]  # the critical rules that the scorer reported
     output: Any
     error: str | None
     stderr: str  # the end of it, for failed runs only
@@ -63,6 +69,16 @@ class _Text(str):
 
     def count(self, *_: object) -> int:
         return 0
+
+
+class _Ended(NamedTuple):
+    """What a command left behind."""
+
+    error: str | None  # None with exit code 0
+    code: int | None = None  # None when it did not start or did not end in time
+    timed_out: bool = False
+    stdout: str = ""
+    stderr: str = ""
 
 
 class _Outcome(NamedTuple):
@@ -132,8 +148,7 @@ class _Workers:
         home: Path,
         environments: dict[str, CopyEnvironment],
     ) -> None:
-        self.agent = settings.agent
-        self.timeout_s = settings.timeout_s
+        self.settings = settings
         self.home = home
         self.environments = environments
         self.waiting = list(pairs)
@@ -189,26 +204,43 @@ class _Workers:
             service_failed = False
             for position, version in enumerate(pair.order):
                 number = 4 * pair.number + 2 * attempt + position
-                # One level deeper, because all runs would share the folder that `..` leads to.
-                place = self.home / "runs" / str(number) / "project"
-                try:
-                    environment = self.environments[version]
-                    environment.make_working_folder(place, self._copy)
-                    outcome = self._run(environment, place, task)
-                    outcome = outcome._replace(
-                        error=outcome.error and environment.as_original(outcome.error, place),
-                        stderr=environment.as_original(outcome.stderr, place),
-                    )
-                finally:
-                    delete_tree(place.parent)
-                passed = outcome.status == "answered" and _equal(outcome.output, task.expected)
+                environment = self.environments[version]
+                with self._folder("runs", number, environment) as place:
+                    outcome = self._run_agent(environment, place, task)
+                    passed, broken_rules = self._score(task, outcome, number)
+                outcome = outcome._replace(
+                    error=outcome.error and self._as_original(outcome.error, number),
+                    stderr=self._as_original(outcome.stderr, number),
+                )
                 record = RunRecord(
-                    task.id, pair.repeat, attempt, version, passed=passed, **outcome._asdict()
+                    task.id,
+                    pair.repeat,
+                    attempt,
+                    version,
+                    passed=passed,
+                    broken_rules=broken_rules,
+                    **outcome._asdict(),
                 )
                 self.finished.put(record)
                 service_failed |= outcome.status == "service_failure"
             if not service_failed:
                 return
+
+    def _place(self, kind: Literal["runs", "scripts"], number: int) -> Path:
+        # One level deeper, because all runs would share the folder that `..` leads to.
+        return self.home / kind / str(number) / "project"
+
+    @contextmanager
+    def _folder(
+        self, kind: Literal["runs", "scripts"], number: int, environment: CopyEnvironment
+    ) -> Iterator[Path]:
+        """A fresh working folder that exists as long as something needs it."""
+        place = self._place(kind, number)
+        try:
+            environment.make_working_folder(place, self._copy)
+            yield place
+        finally:
+            delete_tree(place.parent)
 
     def _copy(self, source: str, target: str) -> None:
         # The copy of a large project takes long, and Ctrl-C should not wait for it.
@@ -216,8 +248,79 @@ class _Workers:
             raise _Stopped
         shutil.copy2(source, target)
 
-    def _run(self, environment: CopyEnvironment, place: Path, task: Task) -> _Outcome:
-        request = json.dumps({"input": task.input, "metadata": task.metadata}).encode()
+    def _as_original(self, text: str, number: int) -> str:
+        """What a run or its scripts printed, with the paths that the user knows."""
+        for place in (self._place("runs", number), self._place("scripts", number)):
+            text = self.environments["new"].as_original(text, place)
+        return text
+
+    def _score(self, task: Task, outcome: _Outcome, number: int) -> tuple[bool, list[str]]:
+        """Whether the run passed, and the critical rules that it broke."""
+        answered = outcome.status == "answered"
+        if self.settings.scorer is None:
+            return answered and _equal(outcome.output, task.expected), []
+        environment = self.environments["new"]
+        run = {
+            "id": task.id,
+            "input": task.input,
+            "expected": task.expected,
+            "metadata": task.metadata,
+            "output": outcome.output,
+            "error": outcome.error,
+            "folder": str(self._place("runs", number) / environment.folder),
+        }
+        # A folder of its own for each scoring. What one leaves behind, also when several tasks
+        # run at the same time, would otherwise decide about another run.
+        with self._folder("scripts", number, environment) as place:
+            ended = self._start(self.settings.scorer, environment, place, run)
+        result = _last_object(ended.stdout, lambda value: "pass" in value) or {}
+        passed, rules = result.get("pass"), result.get("broken_rules", [])
+        problem = ended.error
+        if not (
+            isinstance(passed, bool)
+            and isinstance(rules, list)
+            and all(isinstance(rule, str) and rule.strip() for rule in rules)
+        ):
+            problem = problem or SCORER_RESULT
+        if problem:
+            named = f"{task.id} {json.dumps(task.input, ensure_ascii=False)[:60]}"
+            message = (
+                f"The scorer failed on task {named}: {problem}. This does not count against the "
+                "agent. The script must also accept a run without an answer, where `output` is "
+                "null."
+            )
+            lines = [message, *ended.stderr.splitlines()[-ERROR_LINES:]]
+            raise CheckError(self._as_original("\n".join(lines), number))
+        return answered and bool(passed), [self._as_original(rule, number) for rule in rules]
+
+    def _run_agent(self, environment: CopyEnvironment, place: Path, task: Task) -> _Outcome:
+        request = {"input": task.input, "metadata": task.metadata}
+        ended = self._start(self.settings.agent, environment, place, request)
+        if ended.code is None:
+            status: Status = "timeout" if ended.timed_out else "crash"
+            return _Outcome(status, error=ended.error, stderr=ended.stderr)
+        answer = _last_object(
+            ended.stdout, lambda value: "output" in value or value.get("error") is not None
+        )
+        error = answer and answer.get("error")
+        text = error if isinstance(error, str) else json.dumps(error)
+        said = "" if error is None else f": {text}"
+        if ended.code == SERVICE_FAILURE:
+            reason = f"{ended.error}, a service failure{said}"
+            return _Outcome("service_failure", error=reason, stderr=ended.stderr)
+        if ended.error:
+            return _Outcome("crash", error=ended.error + said, stderr=ended.stderr)
+        if answer is None:
+            reason = 'no valid answer: no JSON object with "output" or "error" on a line of its own'
+            return _Outcome("no_valid_answer", error=reason, stderr=ended.stderr)
+        if error is not None:
+            return _Outcome("reported_error", error=text, stderr=ended.stderr)
+        return _Outcome("answered", answer["output"])
+
+    def _start(
+        self, command: str, environment: CopyEnvironment, place: Path, request: dict[str, Any]
+    ) -> _Ended:
+        """Run one command and stop everything that it leaves in its process group."""
         # Files, not pipes: a child process that keeps a pipe open would hide the end of the run.
         with tempfile.TemporaryFile() as stdout, tempfile.TemporaryFile() as stderr:
             try:
@@ -225,7 +328,7 @@ class _Workers:
                     if self.stopped:
                         raise _Stopped
                     process = subprocess.Popen(
-                        environment.command(self.agent, place),
+                        environment.command(command, place),
                         cwd=place / environment.folder,
                         env=environment.variables(place),
                         stdin=subprocess.PIPE,
@@ -237,11 +340,11 @@ class _Workers:
             except OSError as exc:
                 if exc.errno in SYSTEM_LIMITS:
                     raise
-                return _Outcome("crash", error=f"the command did not start: {exc}")
+                return _Ended(f"the command did not start: {exc}")
             timed_out = False
             with process:
                 try:
-                    process.communicate(request, timeout=self.timeout_s)
+                    process.communicate(json.dumps(request).encode(), self.settings.timeout_s)
                 except subprocess.TimeoutExpired:
                     timed_out = True
                 finally:
@@ -251,7 +354,7 @@ class _Workers:
             if self.stopped:
                 raise _Stopped
             stdout.seek(0)
-            answer = _find_answer(_Text(stdout.read(), "utf-8", "replace"))
+            printed = _Text(stdout.read(), "utf-8", "replace")
             skipped = max(0, stderr.seek(0, os.SEEK_END) - STDERR_READ)
             stderr.seek(skipped)
             end = stderr.read().decode("utf-8", "replace")
@@ -259,37 +362,23 @@ class _Workers:
                 # The rest of the first line can be the end of a secret that nobody would recognise.
                 end = end.partition("\n")[2]
         if timed_out:
-            return _Outcome("timeout", error=f"no end within {self.timeout_s:g} s", stderr=end)
-        error = answer and answer.get("error")
-        text = error if isinstance(error, str) else json.dumps(error)
-        said = "" if error is None else f": {text}"
-        if process.returncode == SERVICE_FAILURE:
-            reason = f"exit code {SERVICE_FAILURE}, a service failure{said}"
-            return _Outcome("service_failure", error=reason, stderr=end)
-        if process.returncode != 0:
-            return _Outcome("crash", error=f"exit code {process.returncode}{said}", stderr=end)
-        if answer is None:
-            reason = 'no valid answer: no JSON object with "output" or "error" on a line of its own'
-            return _Outcome("no_valid_answer", error=reason, stderr=end)
-        if error is not None:
-            return _Outcome("reported_error", error=text, stderr=end)
-        return _Outcome("answered", answer["output"])
+            return _Ended(f"no end within {self.settings.timeout_s:g} s", None, True, printed, end)
+        error = f"exit code {process.returncode}" if process.returncode else None
+        return _Ended(error, process.returncode, False, printed, end)
 
 
-def _find_answer(text: str) -> dict[str, Any] | None:
-    """The last JSON object with an answer. It starts on its own line and can span lines."""
-    answer, position = None, 0
+def _last_object(text: str, is_wanted: Callable[[dict[str, Any]], bool]) -> dict[str, Any] | None:
+    """The last JSON object of the wanted kind. It starts on its own line and can span lines."""
+    found, position = None, 0
     while match := _OBJECT_START.search(text, position):
         try:
             value, position = JSON.raw_decode(text, match.end())
         except (ValueError, RecursionError):
             position = match.end() + 1
             continue
-        if _REST_OF_LINE.match(text, position) and (
-            "output" in value or value.get("error") is not None
-        ):
-            answer = value
-    return answer
+        if _REST_OF_LINE.match(text, position) and is_wanted(value):
+            found = value
+    return found
 
 
 def _equal(left: Any, right: Any) -> bool:

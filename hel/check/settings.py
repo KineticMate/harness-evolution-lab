@@ -43,6 +43,7 @@ class CheckError(Exception):
 class Settings:
     agent: str
     tasks: str
+    scorer: str | None = None
     runs: int = 3
     parallel: int = 4
     timeout_s: float = 300
@@ -54,7 +55,7 @@ class Task:
     group: str
     input: Any
     metadata: dict[str, Any]
-    expected: Any
+    expected: Any  # None when it is missing, which only a scorer allows
 
 
 def load_settings(folder: Path) -> Settings:
@@ -89,7 +90,8 @@ def load_settings(folder: Path) -> Settings:
     for name in ("agent", "tasks"):
         if name not in values:
             fail(1, f"{name!r} is missing")
-        if not isinstance(values[name], str) or not values[name].strip():
+    for name in ("agent", "tasks", "scorer"):
+        if name in values and (not isinstance(values[name], str) or not values[name].strip()):
             fail(lines[name], f"{name!r} must be text")
     for name in ("runs", "parallel"):
         if name in values and (type(values[name]) is not int or values[name] < 1):
@@ -98,12 +100,15 @@ def load_settings(folder: Path) -> Settings:
     if type(timeout_s) not in (int, float) or not 0 < timeout_s <= MAX_TIMEOUT_S:
         limits = f"above 0 and at most {MAX_TIMEOUT_S}"
         fail(lines["timeout_s"], f"'timeout_s' must be a number {limits}")
-    try:
-        function = function_of(values["agent"])
-    except ValueError as exc:
-        fail(lines["agent"], f"'agent' is not a complete command: {exc}")
-    if function and not (folder / function[0]).is_file():
-        fail(lines["agent"], f"there is no file {function[0]}")
+    for name in ("agent", "scorer"):
+        try:
+            function = function_of(values.get(name, ""))
+        except ValueError as exc:
+            fail(lines[name], f"{name!r} is not a complete command: {exc}")
+        if function and name != "agent":
+            fail(lines[name], f"only 'agent' can name a function. Write `python {function[0]}`")
+        if function and not (folder / function[0]).is_file():
+            fail(lines[name], f"there is no file {function[0]}")
     if not (folder / values["tasks"]).is_file():
         fail(lines["tasks"], f"there is no task file {values['tasks']}")
     return Settings(**values)
@@ -134,7 +139,7 @@ def _no_constant(name: str) -> NoReturn:
 JSON = json.JSONDecoder(parse_constant=_no_constant)
 
 
-def load_tasks(path: Path) -> list[Task]:
+def load_tasks(path: Path, scorer: str | None) -> list[Task]:
     tasks: list[Task] = []
     lines: dict[str, int] = {}
 
@@ -162,9 +167,10 @@ def load_tasks(path: Path) -> list[Task]:
         for key in row:
             if key not in TASK_KEYS:
                 fail(number, f"unknown key {key!r}. The keys are: {', '.join(TASK_KEYS)}")
-        for key in ("input", "expected"):
-            if key not in row:
-                fail(number, f"{key!r} is missing")
+        if "input" not in row:
+            fail(number, "'input' is missing")
+        if "expected" not in row and not scorer:
+            fail(number, "'expected' is missing. Only a `scorer` in hel.yaml can judge without it")
         metadata = row.get("metadata", {})
         if not isinstance(metadata, dict):
             fail(number, "'metadata' must be a JSON object")
@@ -181,7 +187,7 @@ def load_tasks(path: Path) -> list[Task]:
         lines[name] = number
         # Tasks with the same input are one situation and count once as evidence.
         group = text(number, row, "group") if "group" in row else "input " + _digest(row["input"])
-        tasks.append(Task(name, group, row["input"], metadata, row["expected"]))
+        tasks.append(Task(name, group, row["input"], metadata, row.get("expected")))
     if not tasks:
         fail(1, "the file has no tasks")
     return tasks

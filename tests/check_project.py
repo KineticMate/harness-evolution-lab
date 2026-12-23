@@ -21,6 +21,9 @@ repeat = log.read_text().splitlines().count(line) if log.exists() else 0
 with log.open("a") as out:
     out.write(line + "\\n")
 step = script["steps"][task["input"]][repeat]
+if step.isupper():  # The same as the small letter, or right or wrong, after breaking a rule.
+    pathlib.Path("broken").touch()
+    step = {"R": "1", "W": "0"}.get(step, step.lower())
 if step == "c":
     sys.exit("the agent crashed")
 if step == "s":
