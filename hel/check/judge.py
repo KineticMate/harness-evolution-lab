@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Literal
+from typing import Literal, NamedTuple
 
-from hel.check.runner import RunRecord
+from hel.check.runner import RunRecord, equal
 from hel.check.settings import Task
 from hel.evaluation.statistics import cluster_bootstrap_ci
 
@@ -16,6 +16,7 @@ ERROR_LINES = 10
 TRY_AGAIN = "Run the check again when the service works."
 
 Verdict = Literal["BETTER", "WORSE", "NOT ENOUGH EVIDENCE"]
+Reading = Literal["known", "best", "worst"]
 Interval = tuple[float, float]
 OldAndNew = tuple[RunRecord, RunRecord]
 
@@ -30,6 +31,23 @@ class BrokenRule:
     interval: Interval  # of the increase
 
 
+class _Pair(NamedTuple):
+    """The difference between the two runs of a pair: 1 when only the new one is correct, -1 when
+    only the old one is.
+
+    Always whole numbers. Averages of thirds do not add up to exactly zero, and the rounding error
+    alone can lift the lower limit above zero.
+    """
+
+    group: str
+    known: int | None  # None for a missing pair
+    # With each missing grade in favour of the new version, and with each one against it. A service
+    # failure is a failed run in both.
+    best: int
+    worst: int
+    service_failed: bool
+
+
 @dataclass(frozen=True)
 class Judgement:
     verdict: Verdict
@@ -38,11 +56,16 @@ class Judgement:
     interval: Interval | None
     # Per task with a result: runs won minus runs lost by the new version.
     changes: dict[str, int]
-    compared: list[RunRecord]  # the runs that the numbers above come from
+    # The last run of each version in every pair. A graded run next to a service failure does not
+    # count, and is not here.
+    counted: list[RunRecord]
     pairs: int
-    missing: int  # pairs without a result, because of service failures
+    missing: int  # pairs without a result
+    causes: str  # why they have none
+    same_without_grade: int  # pairs with the same answer twice, so no grade is needed
     rules: list[BrokenRule]
     deciding_rules: list[BrokenRule]  # those that ruled out BETTER or gave WORSE
+    to_grade: list[str]  # tasks with a missing grade, when grades can still change the verdict
 
 
 def count_groups(tasks: list[Task]) -> int:
@@ -94,36 +117,71 @@ def judge(tasks: list[Task], records: list[RunRecord]) -> Judgement:
     for record in records:
         # A repeated pair comes after its first attempt and replaces it.
         by_task.setdefault((record.task, record.repeat), {})[record.version] = record
-    pairs = [(pair["old"], pair["new"]) for pair in by_task.values()]
-    compared = [pair for pair in pairs if "service_failure" not in (pair[0].status, pair[1].status)]
+    runs = [(pair["old"], pair["new"]) for pair in by_task.values()]
+    group = {task.id: task.group for task in tasks}
+    pairs = [_compare(group[new.task], old, new) for old, new in runs]
     changes: dict[str, int] = {}
-    for old, new in compared:
-        changes[new.task] = changes.get(new.task, 0) + new.passed - old.passed
-    interval = cluster_bootstrap_ci(_differences(tasks, compared)) if compared else None
-    rules = _broken_rules(tasks, records, pairs)
-    verdict, reason, deciding_rules = _decide(tasks, pairs, compared, interval, rules)
+    for (_, new), pair in zip(runs, pairs, strict=True):
+        if pair.known is not None:
+            changes[new.task] = changes.get(new.task, 0) + pair.known
+    rules = _broken_rules(tasks, records, runs)
+    known = [pair.known for pair in pairs if pair.known is not None]
+    to_grade: list[str] = []
+    if any(
+        _decide(tasks, _after_grading(pairs, reading), rules)[0] != "NOT ENOUGH EVIDENCE"
+        for reading in ("best", "worst")
+    ):
+        open_pairs = zip(runs, pairs, strict=True)
+        to_grade = list({new.task: 0 for (_, new), pair in open_pairs if pair.best != pair.worst})
+    verdict, reason, deciding_rules = _decide(tasks, pairs, rules, len(to_grade))
     return Judgement(
         verdict=verdict,
         reason=reason,
-        difference=sum(changes.values()) / len(compared) if compared else None,
-        interval=interval,
+        difference=sum(changes.values()) / len(known) if known else None,
+        interval=_interval(pairs, "known") if known else None,
         changes=changes,
-        compared=[run for pair in compared for run in pair],
+        counted=[
+            run
+            for pair, both in zip(pairs, runs, strict=True)
+            for run in both
+            if run.passed is None or not pair.service_failed
+        ],
         pairs=len(pairs),
-        missing=len(pairs) - len(compared),
+        missing=len(pairs) - len(known),
+        causes=_causes(pairs),
+        same_without_grade=sum(_same_without_grade(old, new) for old, new in runs),
         rules=rules,
         deciding_rules=deciding_rules,
+        to_grade=to_grade if verdict == "NOT ENOUGH EVIDENCE" else [],
     )
 
 
-def _differences(tasks: list[Task], pairs: list[OldAndNew]) -> list[tuple[str, float]]:
-    """Whole numbers, one per pair of runs, with the group of the task.
+def _same_without_grade(old: RunRecord, new: RunRecord) -> bool:
+    return old.passed is None and new.passed is None and equal(old.output, new.output)
 
-    Averages of thirds do not add up to exactly zero, and the rounding error alone can lift the
-    lower limit above zero.
-    """
-    group = {task.id: task.group for task in tasks}
-    return [(group[new.task], float(new.passed - old.passed)) for old, new in pairs]
+
+def _compare(group: str, old: RunRecord, new: RunRecord) -> _Pair:
+    service_failed = "service_failure" in (old.status, new.status)
+    if _same_without_grade(old, new):
+        # Whatever the grade would be, both runs would get the same one.
+        return _Pair(group, 0, 0, 0, service_failed)
+    best = _passed(new, True) - _passed(old, False)
+    worst = _passed(new, False) - _passed(old, True)
+    missing = service_failed or best != worst
+    return _Pair(group, None if missing else best, best, worst, service_failed)
+
+
+def _passed(run: RunRecord, without_grade: bool) -> bool:
+    return without_grade if run.passed is None else run.passed
+
+
+def _after_grading(pairs: list[_Pair], reading: Reading) -> list[_Pair]:
+    """The same pairs if every answer had a grade, all of them as in this reading."""
+    graded = [(pair, getattr(pair, reading)) for pair in pairs]
+    return [
+        pair._replace(known=None if pair.service_failed else value, best=value, worst=value)
+        for pair, value in graded
+    ]
 
 
 def _broken_rules(
@@ -149,73 +207,112 @@ def _broken_rules(
     return sorted(rules, key=lambda rule: (rule.old - rule.new, rule.name))
 
 
+def _interval(pairs: list[_Pair], reading: Reading) -> Interval:
+    values = [(pair.group, getattr(pair, reading)) for pair in pairs]
+    return cluster_bootstrap_ci(
+        [(group, float(value)) for group, value in values if value is not None]
+    )
+
+
 def _decide(
-    tasks: list[Task],
-    pairs: list[OldAndNew],
-    compared: list[OldAndNew],
-    interval: Interval | None,
-    rules: list[BrokenRule],
+    tasks: list[Task], pairs: list[_Pair], rules: list[BrokenRule], to_grade: int = 0
 ) -> tuple[Verdict, str, list[BrokenRule]]:
     """The verdict, its reason and the critical rules that decided it. The first rule that applies
-    wins (ADR-0021)."""
+    wins (ADR-0021). ``to_grade`` is the number of tasks whose grades can change the verdict."""
     if too_few := too_few_tasks(tasks):
         return "NOT ENOUGH EVIDENCE", too_few, []
+    known = [pair for pair in pairs if pair.known is not None]
+    missing = len(pairs) - len(known)
+    causes, advice = _causes(pairs), _advice(tasks, pairs, to_grade)
     # Whole numbers again: exactly 10% is still allowed.
-    if interval is None or 10 * (len(pairs) - len(compared)) > len(pairs):
-        reason = "More than 10% of the pairs of runs have no result, because of service failures."
-        return "NOT ENOUGH EVIDENCE", f"{reason} {TRY_AGAIN}", []
+    if 10 * missing > len(pairs):
+        reason = f"More than 10% of the pairs of runs have no result, because of {causes}."
+        return "NOT ENOUGH EVIDENCE", f"{reason} {advice}", []
     if clear := [rule for rule in rules if rule.interval[0] > 0]:
         reason = (
             "The new version breaks a critical rule in clearly more runs than the old one: the "
             "whole interval of the increase is above zero."
         )
         return "WORSE", reason, clear
-    verdict, reason = _decide_by_success(tasks, pairs, compared, interval)
-    more = [rule for rule in rules if rule.new > rule.old]
-    if verdict == "BETTER" and more:
+    if (groups := len({pair.group for pair in known})) < MIN_GROUPS:
         reason = (
-            f"{reason} But the new version broke a critical rule in more runs than the old one. "
-            "More tasks or runs can show whether that was chance."
+            f"Only {groups} different tasks have a result, because of {causes}, and a verdict "
+            f"needs at least {MIN_GROUPS}."
         )
-        return "NOT ENOUGH EVIDENCE", reason, more
-    return verdict, reason, []
-
-
-def _decide_by_success(
-    tasks: list[Task], pairs: list[OldAndNew], compared: list[OldAndNew], interval: Interval
-) -> tuple[Verdict, str]:
-    missing = len(pairs) - len(compared)
-    verdict = _side(interval)
+        return "NOT ENOUGH EVIDENCE", f"{reason} {advice}", []
+    side = _side(_interval(pairs, "known"))
+    more = [rule for rule in rules if rule.new > rule.old]
     if missing:
-        groups = len({group for group, _ in _differences(tasks, compared)})
-        if groups < MIN_GROUPS:
-            return "NOT ENOUGH EVIDENCE", (
-                f"Only {groups} different tasks have a result, because of service failures, and a "
-                f"verdict needs at least {MIN_GROUPS}. {TRY_AGAIN}"
-            )
-        # The run with the service failure did not pass, so here it counts as a failed run.
-        strict = _side(cluster_bootstrap_ci(_differences(tasks, pairs)))
-        if strict != verdict:
-            return "NOT ENOUGH EVIDENCE", (
-                "The pairs of runs with a service failure decide the verdict: without them it is "
-                f"{verdict}, and with each one counted as a failed run it is {strict}. "
-                f"{TRY_AGAIN}"
-            )
-    if verdict == "WORSE":
-        return verdict, "The whole interval of the difference is below zero."
-    if verdict == "BETTER":
-        return verdict, "The whole interval of the difference is above zero."
-    groups = count_groups(tasks)
-    advice = (
-        f"What helps is more different tasks: you have {groups}, and 20 to 40 is a good number."
-    )
-    if groups >= ENOUGH_GROUPS:
-        advice = (
-            f"You already have {groups} different tasks, so more tasks or more runs can only show "
-            "a small effect."
+        without, best, worst = (
+            "NOT ENOUGH EVIDENCE" if more and verdict == "BETTER" else verdict
+            for verdict in (side, _side(_interval(pairs, "best")), _side(_interval(pairs, "worst")))
         )
-    return "NOT ENOUGH EVIDENCE", (
-        f"The interval includes zero, so luck can explain the difference. {advice}"
+        if not without == best == worst:
+            return "NOT ENOUGH EVIDENCE", f"{_undecided(pairs, without, best, worst)} {advice}", []
+    if side == "WORSE":
+        return side, "The whole interval of the difference is below zero.", []
+    if side == "BETTER":
+        reason = "The whole interval of the difference is above zero."
+        if more:
+            reason = (
+                f"{reason} But the new version broke a critical rule in more runs than the old "
+                "one. More tasks or runs can show whether that was chance."
+            )
+            return "NOT ENOUGH EVIDENCE", reason, more
+        return side, reason, []
+    reason = "The interval includes zero, so luck can explain the difference."
+    return side, f"{reason} {_more_tasks(tasks)}", []
+
+
+def _undecided(pairs: list[_Pair], without: Verdict, best: Verdict, worst: Verdict) -> str:
+    """Why the missing pairs leave no verdict."""
+    if not any(pair.best != pair.worst for pair in pairs):
+        return (
+            "The pairs of runs with a service failure decide the verdict: without them it is "
+            f"{without}, and with each one counted as a failed run it is {best}."
+        )
+    reason = (
+        f"The pairs of runs without a result decide the verdict: without them it is {without}, "
+        f"with each missing grade in favour of the new version it is {best}, and with each one "
+        f"against it {worst}."
+    )
+    if any(pair.service_failed for pair in pairs):
+        reason += " Here a service failure counts as a failed run."
+    return reason
+
+
+def _causes(pairs: list[_Pair]) -> str:
+    """Why pairs have no result."""
+    causes = []
+    if any(pair.service_failed for pair in pairs):
+        causes.append("service failures")
+    if any(pair.best != pair.worst for pair in pairs):
+        causes.append("missing grades")
+    return " and ".join(causes)
+
+
+def _advice(tasks: list[Task], pairs: list[_Pair], to_grade: int) -> str:
+    """What to do about the pairs without a result."""
+    causes = _causes(pairs)
+    if to_grade:
+        count = f"{to_grade} {'task' if to_grade == 1 else 'tasks'}"
+        return f"Grade the answers of {count} and run the check again."
+    if causes == "service failures":
+        return TRY_AGAIN
+    if "service failures" in causes:
+        return "Run the check again when the service works and more answers have a grade."
+    return f"Grades cannot change this verdict. {_more_tasks(tasks)}"
+
+
+def _more_tasks(tasks: list[Task]) -> str:
+    groups = count_groups(tasks)
+    if groups < ENOUGH_GROUPS:
+        return (
+            f"What helps is more different tasks: you have {groups}, and 20 to 40 is a good number."
+        )
+    return (
+        f"You already have {groups} different tasks, so more tasks or more runs can only show a "
+        "small effect."
     )
 
 

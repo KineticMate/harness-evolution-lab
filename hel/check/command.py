@@ -14,6 +14,7 @@ import shlex
 import signal
 import sys
 import traceback
+from collections import Counter
 from collections.abc import Callable, Iterator
 from contextlib import closing, contextmanager, suppress
 from dataclasses import asdict
@@ -365,15 +366,17 @@ def _result(
 ) -> dict[str, Any]:
     """What a finished check adds to the report."""
     changes = list(result.changes.values())
-    correct = {(task.id, version): 0 for task in tasks for version in ("old", "new")}
-    for run in result.compared:
-        correct[run.task, run.version] += run.passed
+    # A run without a grade is neither correct nor wrong.
+    graded = [run for run in result.counted if run.passed is not None]
+    correct = Counter((run.task, run.version) for run in graded if run.passed)
+    without_grade = Counter((run.task, run.version) for run in result.counted if run.passed is None)
     versions = {}
     for version in ("old", "new"):
-        runs = [run for run in result.compared if run.version == version]
+        runs = [run for run in graded if run.version == version]
         versions[version] = report[version] | {
             "runs": len(runs),
-            "correct": sum(run.passed for run in runs),
+            "correct": sum(correct[task.id, version] for task in tasks),
+            "without_grade": sum(without_grade[task.id, version] for task in tasks),
             **{
                 name: sum(run.status == status for run in runs) for status, name in FAILURES.items()
             },
@@ -390,6 +393,9 @@ def _result(
         "without_result": len(tasks) - len(changes),
         "pairs": result.pairs,
         "pairs_missing": result.missing,
+        "missing_because_of": result.causes or None,
+        "pairs_same_without_grade": result.same_without_grade,
+        "tasks_to_grade": result.to_grade,
         "critical_rules": [
             asdict(rule) | {"name": clean(rule.name), "decides": rule in result.deciding_rules}
             for rule in result.rules
@@ -400,6 +406,8 @@ def _result(
                 "input": task.input,
                 "old_correct": correct[task.id, "old"],
                 "new_correct": correct[task.id, "new"],
+                "old_without_grade": without_grade[task.id, "old"],
+                "new_without_grade": without_grade[task.id, "new"],
                 "change": _change(result.changes.get(task.id)),
             }
             for task in tasks
@@ -446,13 +454,24 @@ def _result_text(report: dict[str, Any]) -> str:
         lines.append(f"Critical rules broken ({len(rules)}): {text}")
     if report["pairs_missing"]:
         lines.append(
-            "Pairs of runs (old and new) without a result because of service failures: "
-            f"{report['pairs_missing']} of {report['pairs']}."
+            f"Pairs of runs (old and new) without a result because of "
+            f"{report['missing_because_of']}: {report['pairs_missing']} of {report['pairs']}."
         )
+    if same := report["pairs_same_without_grade"]:
+        lines.append(
+            f"In {same} of {report['pairs']} pairs of runs both answers are the same and have no "
+            "grade. They count as no difference."
+        )
+    ungraded = report["old"]["without_grade"] + report["new"]["without_grade"]
     for version in ("old", "new"):
         counts = report[version]
         lines.append(
-            f"The {version} version: {counts['correct']} of {counts['runs']} runs correct; "
+            f"The {version} version: {counts['correct']} of {counts['runs']} runs "
+            + (
+                f"with a grade correct, {counts['without_grade']} runs without a grade; "
+                if ungraded
+                else "correct; "
+            )
             + ", ".join(
                 f"{name.replace('_', ' ')} {counts[name]}"
                 for name in (*FAILURES.values(), "service_failures")

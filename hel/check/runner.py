@@ -31,8 +31,8 @@ SERVICE_FAILURE = 75  # the exit code
 STDERR_READ = 65536
 OUTPUT_SHOWN = 200
 SCORER_RESULT = (
-    'it must print a JSON object such as {"pass": true} or {"pass": false, "broken_rules": '
-    '["name"]} as the last thing, on a line of its own'
+    'it must print a JSON object such as {"pass": true}, {"pass": null} without a grade or '
+    '{"pass": false, "broken_rules": ["name"]} as the last thing, on a line of its own'
 )
 SCRIPT_ADVICE = {
     "scorer": "The script must also accept a run without an answer, where `output` is null.",
@@ -52,7 +52,7 @@ class RunRecord:
     attempt: int  # 1 when a service failure repeated the pair
     version: str
     status: Status
-    passed: bool
+    passed: bool | None  # None for an answer that the scorer has no grade for
     broken_rules: list[str]  # the critical rules that the scorer reported
     output: Any
     error: str | None
@@ -87,7 +87,8 @@ class _Ended(NamedTuple):
     stderr: str = ""
 
 
-_Score = tuple[bool, list[str]]  # whether the run passed, and the critical rules that it broke
+# Whether the run passed, None without a grade, and the critical rules that it broke.
+_Score = tuple[bool | None, list[str]]
 
 
 class _Outcome(NamedTuple):
@@ -287,7 +288,7 @@ class _Workers:
     def _score(self, task: Task, version: str, outcome: _Outcome, number: int) -> _Score:
         answered = outcome.status == "answered"
         if self.settings.scorer is None:
-            return answered and _equal(outcome.output, task.expected), []
+            return answered and equal(outcome.output, task.expected), []
         run = {
             "id": task.id,
             "input": task.input,
@@ -306,7 +307,7 @@ class _Workers:
             judged = self._judged(version, outcome, number)
             raise self._failure("scorer", task, number, ended, *judged)
         passed, rules = score
-        return answered and passed, [self._as_original(rule, number) for rule in rules]
+        return passed if answered else False, [self._as_original(rule, number) for rule in rules]
 
     def _run_script(self, name: str, number: int, request: dict[str, Any] | None) -> _Ended:
         """The reset or the scorer, always the current one, also for a run of the old version."""
@@ -422,10 +423,12 @@ def _read_score(printed: str) -> _Score | None:
     It must be the last thing. When the result itself is not readable, an object before the end can
     be a part of it, such as one of several checks, and pass where the whole does not.
     """
-    result = _last_object(printed, lambda value: "pass" in value, _REST_OF_TEXT) or {}
-    passed, rules = result.get("pass"), result.get("broken_rules", [])
+    result = _last_object(printed, lambda value: "pass" in value, _REST_OF_TEXT)
+    if result is None:
+        return None
+    passed, rules = result["pass"], result.get("broken_rules", [])
     if (
-        isinstance(passed, bool)
+        (passed is None or isinstance(passed, bool))
         and isinstance(rules, list)
         and all(isinstance(rule, str) and rule.strip() for rule in rules)
     ):
@@ -450,13 +453,13 @@ def _last_object(
     return found
 
 
-def _equal(left: Any, right: Any) -> bool:
+def equal(left: Any, right: Any) -> bool:
     """Equal as JSON values, without the outer spaces of text."""
     if isinstance(left, str) and isinstance(right, str):
         return left.strip() == right.strip()
     if isinstance(left, list) and isinstance(right, list):
-        return len(left) == len(right) and all(map(_equal, left, right))
+        return len(left) == len(right) and all(map(equal, left, right))
     if isinstance(left, dict) and isinstance(right, dict):
-        return left.keys() == right.keys() and all(_equal(left[k], right[k]) for k in left)
+        return left.keys() == right.keys() and all(equal(left[k], right[k]) for k in left)
     # In Python True equals 1. In JSON they are different values.
     return isinstance(left, bool) == isinstance(right, bool) and bool(left == right)
