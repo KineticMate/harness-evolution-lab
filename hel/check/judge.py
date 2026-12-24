@@ -325,7 +325,7 @@ def _more_tasks(tasks: list[Task]) -> str:
     groups = count_groups(tasks)
     if groups < ENOUGH_GROUPS:
         return (
-            f"What helps is more different tasks: you have {groups}, and 20 to 40 is a good number."
+            f"What helps is more different tasks, up to about {ENOUGH_GROUPS}. You have {groups}."
         )
     return (
         f"You already have {groups} different tasks, so more tasks or more runs can only show a "

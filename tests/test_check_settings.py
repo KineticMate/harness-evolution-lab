@@ -116,15 +116,15 @@ def test_without_a_settings_file_hel_shows_an_example(tmp_path, monkeypatch, cap
 
     message = capsys.readouterr().err
     assert "no hel.yaml" in message
-    assert "agent: python agent.py" in message
+    assert "agent: python3 agent.py" in message
     assert "agent: agent.py:ask" in message
     assert '"expected":' in message
     assert f"at least {MIN_GROUPS} different tasks" in message
     assert "exit code 75" in message
-    assert "`scorer: python judge.py`" in message
+    assert "`scorer: python3 judge.py`" in message
     assert '{"pass": false, "broken_rules": ["name"]}' in message
     assert 'no grade for an answer, it prints\n{"pass": null}' in message
-    assert "`reset: python reset.py`" in message
+    assert "`reset: python3 reset.py`" in message
     assert '{"output": "4", "cost_usd": 0.002}' in message
     assert "`cost_per_run_usd: 0.002`" in message
     assert "`cost_limit_usd: 5`" in message

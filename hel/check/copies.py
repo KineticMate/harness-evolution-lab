@@ -336,6 +336,12 @@ def list_names(title: str, names: list[str]) -> str:
     return f"{title} ({len(names)}): {', '.join(shown) or 'none'}{more}"
 
 
+def shortened(text: str, length: int) -> str:
+    """The start of a long JSON value, with a mark and the closing quote of a text."""
+    end = '..."' if text.startswith('"') else "..."
+    return text if len(text) <= length else text[: length - len(end)] + end
+
+
 def shown_name(name: str) -> str:
     """An odd name must not break the output or pass for a line of it."""
     return name if name.isprintable() else repr(name)

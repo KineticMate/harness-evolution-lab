@@ -60,7 +60,7 @@ NOT_NEEDED = {"benchmarks", "conftest", "docs", "examples", "scripts", "setup", 
 
 ADVICE = (
     "To avoid this, install the project in a virtual environment of its own: "
-    "python -m venv .venv && .venv/bin/pip install -e ."
+    "python3 -m venv .venv && .venv/bin/pip install -e ."
 )
 NOTE = (
     "They do so through PYTHONPATH. A Python that the agent starts without this variable or with "

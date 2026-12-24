@@ -21,7 +21,7 @@ from dataclasses import asdict, replace
 from pathlib import Path, PurePath
 from typing import Any
 
-from hel.check.copies import NAMES_SHOWN, list_names, shown_name
+from hel.check.copies import NAMES_SHOWN, list_names, shortened, shown_name
 from hel.check.cost import (
     HIGHEST_PRICE,
     USD,
@@ -50,7 +50,7 @@ from hel.check.judge import (
     start_problem,
     too_few_tasks,
 )
-from hel.check.runner import CostLimit, RunRecord, plan_pairs, run_pairs
+from hel.check.runner import INPUT_SHOWN, CostLimit, RunRecord, plan_pairs, run_pairs
 from hel.check.settings import CheckError, Settings, Task, load_settings, load_tasks
 from hel.check.store import Store, saved_costs
 from hel.check.versions import (
@@ -619,7 +619,8 @@ def _result_text(report: dict[str, Any], warnings: list[str]) -> str:
     rules = report["critical_rules"]
     lines = [report["verdict"], report["reason"]]
     named = {
-        task["id"]: f"{task['id']} {json.dumps(task['input'], ensure_ascii=False)[:60]}"
+        task["id"]: f"{task['id']} "
+        + shortened(json.dumps(task["input"], ensure_ascii=False), INPUT_SHOWN)
         for task in report["tasks"]
     }
     if deciding := [rule for rule in rules if rule["decides"]]:

@@ -35,7 +35,8 @@ def test_an_edit_that_breaks_every_task_is_worse(project, capsys) -> None:
 
 
 def test_a_gain_on_one_task_is_not_enough_evidence(project, capsys) -> None:
-    project(old=same("0"), new=same("0") | {"q3": "1"})
+    long = "q" * 70
+    project(old=same("0", 7) | {long: "0"}, new=same("0", 7) | {long: "1"})
 
     assert main(["check", "--yes"]) == 3
 
@@ -43,7 +44,8 @@ def test_a_gain_on_one_task_is_not_enough_evidence(project, capsys) -> None:
     assert output.splitlines()[0] == "NOT ENOUGH EVIDENCE"
     assert "1 improved, 0 worse, 7 unchanged" in output
     assert "interval includes zero" in output
-    assert "more different tasks" in output
+    assert "What helps is more different tasks, up to about 40. You have 8." in output
+    assert f'"{"q" * 55}..."\n' in output
 
 
 def test_seven_tasks_cannot_give_better(project, capsys) -> None:

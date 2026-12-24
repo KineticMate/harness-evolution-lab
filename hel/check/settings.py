@@ -19,7 +19,7 @@ SETTINGS_FILE = "hel.yaml"
 EXAMPLE = """\
 Put this in hel.yaml, next to your agent:
 
-  agent: python agent.py    # reads one task as JSON on standard input
+  agent: python3 agent.py    # reads one task as JSON on standard input
   tasks: tasks.jsonl
 
 With `agent: agent.py:ask` HEL calls the Python function ask(task), and what it returns is the
@@ -31,12 +31,12 @@ For this task the agent gets {"input": "What is 2 + 2?", "metadata": {}} and pri
 {"output": "4"} on a line of its own. With exit code 75 it says that a service it needs is
 unavailable. A verdict needs at least 8 different tasks.
 
-Two more settings are commands of your own. `scorer: python judge.py` decides instead of
+Two more settings are commands of your own. `scorer: python3 judge.py` decides instead of
 `expected`. For each run it gets JSON with id, input, expected, metadata, output, error and folder,
 the place where the run happened. At its end it prints {"pass": true} or
 {"pass": false, "broken_rules": ["name"]}. If it has no grade for an answer, it prints
 {"pass": null}, and HEL names the tasks that need one. After a failed run, output is null.
-`reset: python reset.py` restores the state outside the project before every run.
+`reset: python3 reset.py` restores the state outside the project before every run.
 
 The agent can say what a run cost: {"output": "4", "cost_usd": 0.002}. If it cannot,
 `cost_per_run_usd: 0.002` declares it. With `cost_limit_usd: 5` HEL starts no run that could bring
@@ -115,7 +115,7 @@ def load_settings(folder: Path) -> Settings:
     for name in ("agent", "scorer", "reset"):
         function = function_of(values.get(name, ""))
         if function and name != "agent":
-            fail(lines[name], f"only 'agent' can name a function. Write `python {function[0]}`")
+            fail(lines[name], f"only 'agent' can name a function. Write `python3 {function[0]}`")
         if function and not (folder / function[0]).is_file():
             fail(lines[name], f"there is no file {function[0]}")
     if not (folder / values["tasks"]).is_file():
@@ -157,7 +157,7 @@ def _read_settings(
         mark = getattr(exc, "problem_mark", None)
         fail(mark.line + 1 if mark else 1, getattr(exc, "problem", None) or str(exc))
     if not isinstance(node, yaml.MappingNode):
-        fail(1, "the file must hold settings, such as `agent: python agent.py`")
+        fail(1, "the file must hold settings, such as `agent: python3 agent.py`")
     lines: dict[str, int] = {}
     for key, _ in node.value:
         line = key.start_mark.line + 1

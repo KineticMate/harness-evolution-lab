@@ -19,7 +19,7 @@ from pathlib import Path
 from queue import Empty, SimpleQueue
 from typing import Any, Literal, NamedTuple
 
-from hel.check.copies import delete_tree
+from hel.check.copies import delete_tree, shortened
 from hel.check.cost import Costs, units, usd
 from hel.check.disk import WATCH_S, copy_file, require_space
 from hel.check.environment import (
@@ -39,6 +39,7 @@ ORDER_SEED = 1729
 SERVICE_FAILURE = 75  # the exit code
 GRACE_S = 3  # for a run that HEL ends, to stop what it started elsewhere
 STDERR_READ = 65536
+INPUT_SHOWN = 60
 OUTPUT_SHOWN = 200
 SCORER_RESULT = (
     'it must print a JSON object such as {"pass": true}, {"pass": null} without a grade or '
@@ -375,7 +376,7 @@ class _Workers:
     def _failure(
         self, name: str, task: Task, number: int, ended: _Ended, *details: str
     ) -> CheckError:
-        named = f"{task.id} {json.dumps(task.input, ensure_ascii=False)[:60]}"
+        named = f"{task.id} {shortened(json.dumps(task.input, ensure_ascii=False), INPUT_SHOWN)}"
         message = (
             f"The {self.environments[name].user} failed for task {named}: {ended.error}. This does "
             f"not count against the agent. {SCRIPT_ADVICE[name]}"
@@ -390,7 +391,7 @@ class _Workers:
         run = f"It judged a run of the {version} version"
         if outcome.status == "answered":
             output = self._shown(json.dumps(outcome.output, ensure_ascii=False), number)
-            return [f"{run} with the output {output[:OUTPUT_SHOWN]}"]
+            return [f"{run} with the output {shortened(output, OUTPUT_SHOWN)}"]
         error = self._shown(outcome.error or "", number)
         return [
             f"{run} without an answer: {error}",
