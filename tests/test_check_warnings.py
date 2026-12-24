@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import sys
 
 import pytest
 from check_project import PRINTING_AGENT, same
@@ -13,16 +12,20 @@ from hel.cli import main
 
 def test_the_response_time_is_that_of_the_agent_only(project, capsys) -> None:
     """The reset and the scorer take longer than the agent. An answer without a grade counts."""
-    agent = 'import time\ntime.sleep(0.2)\nprint(\'{"output": 1, "cost_usd": 0.1}\')\n'
-    settings = f"scorer: {sys.executable} -S slow.py\nreset: {sys.executable} -S slow.py\n"
+    agent = """
+import time
+time.sleep(0.05)
+print('{"output": 1, "cost_usd": 0.1}')
+"""
+    settings = "scorer: sh slow.sh\nreset: sh slow.sh\n"
     made = project(old=same("1", 1), new=same("1", 1), agent=agent, settings=settings)
-    made.write("slow.py", "import time\ntime.sleep(0.5)\nprint('{\"pass\": null}')\n")
+    made.write("slow.sh", """sleep 0.3; echo '{"pass": null}'""")
 
     assert main(["check", "--yes", "--json"]) == 3
 
     result = json.loads(capsys.readouterr().out)
     for version in ("old", "new"):
-        assert 0.2 <= result[version]["average_seconds"] < 0.6
+        assert 0.05 <= result[version]["average_seconds"] < 0.3
         assert result[version]["average_cost_usd"] == 0.1
     assert result["cost_usd"] == 0.2
 
@@ -62,7 +65,7 @@ def test_a_better_edit_that_is_more_expensive_and_slower_stays_better(
 
 def test_a_drop_in_one_category_does_not_stop_a_better_edit(project, capsys) -> None:
     """Three categories: one gets worse, one gets better and one changes both ways."""
-    changes = {"refund\n": "---", "order": "++++++++", "mixed": "-+", None: "++++++"}
+    changes = {"refund\n": "--", "order": "++++++", "mixed": "-+", None: "++++"}
     rows, old, new = [], {}, {}
     for category, steps in changes.items():
         for step in steps:
@@ -77,13 +80,13 @@ def test_a_drop_in_one_category_does_not_stop_a_better_edit(project, capsys) -> 
 
     result = json.loads(capsys.readouterr().out)
     assert warnings(result) == [
-        "The new version has fewer correct answers in the category 'refund\\n': 0 of 3 runs, "
-        "before 3 of 3. The verdict is about all tasks together, so look at the tasks of this "
+        "The new version has fewer correct answers in the category 'refund\\n': 0 of 2 runs, "
+        "before 2 of 2. The verdict is about all tasks together, so look at the tasks of this "
         "category before you keep the edit."
     ]
     assert [list(category.values()) for category in result["categories"]] == [
-        ["refund\n", 3, 3, 0, [-1, -1]],
-        ["order", 8, 0, 8, [1, 1]],
+        ["refund\n", 2, 2, 0, [-1, -1]],
+        ["order", 6, 0, 6, [1, 1]],
         ["mixed", 2, 1, 1, [-1, 1]],
     ]
 
@@ -113,14 +116,14 @@ def test_the_same_answers_in_both_versions(project, capsys, last, same_answers) 
     assert warnings(result) == (said if last == "other" else [])
 
 
-@pytest.mark.parametrize("steady", [8, 6])
+@pytest.mark.parametrize("steady", [4, 2])
 def test_every_repeat_of_every_task_gives_the_same_answer(project, capsys, steady) -> None:
     """In the second check one version changes its answer once, and one task has no answer."""
-    old = {f"q{i}": [{"output": "a"}] * 2 for i in range(8)}
+    old = {f"q{i}": [{"output": "a"}] * 2 for i in range(4)}
     new = {task: [{"output": "b"}] * 2 for task in old}
-    if steady == 6:
-        new["q6"] = [{"output": "b"}, {"output": "c"}]
-        old["q7"] = new["q7"] = [{"exit": 1}] * 2
+    if steady == 2:
+        new["q2"] = [{"output": "b"}, {"output": "c"}]
+        old["q3"] = new["q3"] = [{"exit": 1}] * 2
     project(old=old, new=new, agent=PRINTING_AGENT)
 
     assert main(["check", "--yes", "--json"]) == 3
@@ -132,4 +135,5 @@ def test_every_repeat_of_every_task_gives_the_same_answer(project, capsys, stead
         "money and show nothing new, but more different tasks help. A cache of the agent or of its "
         "provider can be the reason."
     ]
-    assert warnings(result) == (said if steady == 8 else [])
+    # The one before it says that 4 tasks are too few for a verdict.
+    assert warnings(result)[1:] == (said if steady == 4 else [])

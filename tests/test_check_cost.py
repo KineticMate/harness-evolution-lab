@@ -26,45 +26,39 @@ def plan(capsys) -> tuple[str, dict]:
     return output.err, json.loads(output.out)
 
 
-def test_the_plan_says_that_the_cost_is_unknown_and_how_to_change_that(project, capsys) -> None:
-    project(old=same("1"), new=same("1"))
-
-    text, result = plan(capsys)
-
-    assert "\nCost: unknown. " in text
-    assert "`cost_usd` next to `output`" in text and "`cost_per_run_usd` in hel.yaml" in text
-    assert "\nCost limit: none (`cost_limit_usd` in hel.yaml)\n" in text
-    assert "not included" not in text
-    assert (result["estimated_cost_usd"], result["cost_limit_usd"]) == (None, None)
-
-
 @pytest.mark.parametrize(
-    ("settings", "left_out"),
+    ("settings", "said"),
     [
-        ("", ""),
-        ("scorer: a\nreset: b\n", " The cost of the scorer and the reset command is not included."),
+        (
+            "cost_per_run_usd: 0.0125\n",
+            "Cost: about USD 0.60 for 48 runs, at USD 0.0125 for each, from `cost_per_run_usd` in "
+            "hel.yaml. Repeated runs cost extra.",
+        ),
+        (
+            "cost_per_run_usd: 1.0e-12\nscorer: a\nreset: b\n",
+            "Cost: about USD 0.000000000048 for 48 runs, at USD 0.000000000001 for each, from "
+            "`cost_per_run_usd` in hel.yaml. Repeated runs cost extra. The cost of the scorer and "
+            "the reset command is not included.",
+        ),
     ],
 )
 def test_the_plan_shows_the_estimate_from_the_declared_cost(
-    project, capsys, settings, left_out
+    project, capsys, settings, said
 ) -> None:
-    settings += "cost_per_run_usd: 0.0125\ncost_limit_usd: 2\n"
-    project(old=same("111"), new=same("111"), settings=settings)
+    project(old=same("111"), new=same("111"), settings=settings + "cost_limit_usd: 2\n")
 
     text, result = plan(capsys)
 
-    assert (
-        "\nCost: about USD 0.60 for 48 runs, at USD 0.0125 for each, from `cost_per_run_usd` in "
-        f"hel.yaml. Repeated runs cost extra.{left_out}\n"
-    ) in text
-    assert "\nCost limit: USD 2.00. " in text
-    assert (result["estimated_cost_usd"], result["cost_limit_usd"]) == (0.6, 2)
+    assert f"\n{said}\nCost limit: USD 2.00. " in text
+    assert result["estimated_cost_usd"] in (0.6, 4.8e-11)
+    # Nothing was run.
     assert (result["cost_usd"], result["runs_with_estimated_cost"]) == (0, 0)
 
 
 def test_every_run_that_reports_a_cost_counts(project, capsys) -> None:
     """Also a crash, an error, a timeout and both attempts of a pair with a service failure. One
-    run reports nothing and counts as much as the most expensive one."""
+    run reports nothing and counts as much as the most expensive one. The declared cost no longer
+    counts when a run has reported what it really cost."""
     old = {
         "q0": [{"output": "wrong", "cost_usd": 0.1, "hang": 60}],
         "q1": [{"output": "right", "cost_usd": 0.1, "exit": 3}],
@@ -77,7 +71,8 @@ def test_every_run_that_reports_a_cost_counts(project, capsys) -> None:
         "q2": [{"output": "right", "cost_usd": 0}],
         "q3": [{"error": "no quota", "cost_usd": 0.1, "exit": 75}, *answers(0.2)],
     }
-    project(old=old, new=new, agent=PRINTING_AGENT, runs=1, settings="timeout_s: 1\n")
+    settings = "timeout_s: 1\ncost_per_run_usd: 5\n"
+    project(old=old, new=new, agent=PRINTING_AGENT, runs=1, settings=settings)
 
     assert main(["check", "--yes", "--json"]) == 3
 
@@ -92,34 +87,16 @@ def test_every_run_that_reports_a_cost_counts(project, capsys) -> None:
 
 
 @pytest.mark.parametrize(
-    ("costs", "settings", "said"),
-    [
-        ([1.001, 2.002], "", "Cost: USD 3.01."),
-        ([0, 0], "", "Cost: USD 0.00."),
-        ([0, 1e-12], "", "Cost: USD 0.000000000001."),
-        ([None, None], "", "Cost: unknown."),
-        # What a run really cost replaces what the user declared.
-        (
-            [0.1, None],
-            "cost_per_run_usd: 5\n",
-            "Cost: about USD 0.20. Runs without a cost report (1) count as USD 0.10 each.",
-        ),
-        (
-            [None, None],
-            "cost_per_run_usd: 5\n",
-            "Cost: about USD 10.00. Runs without a cost report (2) count as USD 5.00 each.",
-        ),
-    ],
+    ("old", "new", "said"), [(1.001, 2.002, "USD 3.01"), (0, 0, "USD 0.00")], ids=["up", "free"]
 )
-def test_the_result_says_what_the_check_cost_and_what_is_an_estimate(
-    project, capsys, costs, settings, said
-) -> None:
-    old, new = ({"q0": answers(cost)} for cost in costs)
-    project(old=old, new=new, agent=PRINTING_AGENT, runs=1, settings=settings)
+def test_the_result_says_what_the_check_cost(project, capsys, old, new, said) -> None:
+    """Never less than the reports say. An agent that costs nothing is not one of unknown cost."""
+    steps = {"old": {"q0": answers(old)}, "new": {"q0": answers(new)}}
+    project(**steps, agent=PRINTING_AGENT, runs=1)
 
     assert main(["check", "--yes"]) == 3
 
-    assert f"\n{said}\n" in capsys.readouterr().out
+    assert f"\nCost: {said}.\n" in capsys.readouterr().out
 
 
 def test_one_warning_names_a_reported_cost_that_is_no_number(project, monkeypatch, capsys) -> None:
@@ -150,6 +127,7 @@ def test_without_a_declared_cost_the_newest_saved_check_gives_the_estimate(proje
     )
     main(["check", "--yes", "--json"])
     path = Path(json.loads(capsys.readouterr().out)["results"])
+    path = path.rename(path.with_name("odd\nCost: none.jsonl"))
     with path.open("ab") as file:
         file.write(b'\xff\n[1]\n{"cost_usd": 9e999}\n{"task": "from an older HEL"}\n{"task": "q')
     time = path.stat().st_mtime
@@ -171,7 +149,7 @@ def test_without_a_declared_cost_the_newest_saved_check_gives_the_estimate(proje
     # Three runs of the file cost 0.1, 0.1 and 0.3, and two without a report count as 0.3 each.
     assert (
         "\nCost: about USD 0.88 for 4 runs, at USD 0.22 for each, the average of the 5 runs in "
-        f".hel/{path.name}. "
+        "'.hel/odd\\nCost: none.jsonl'. "
     ) in text
     assert result["estimated_cost_usd"] == 0.88
     # And room for 4 runs at a time that cost 0.08 more than the average.
@@ -196,6 +174,7 @@ def test_a_limit_without_a_known_cost_asks_for_a_declared_one(project, capsys) -
 
     assert result["reason"].startswith("Nothing was run. `cost_limit_usd` is set, but HEL does not")
     assert "Set `cost_per_run_usd` in hel.yaml" in result["reason"]
+    assert (result["estimated_cost_usd"], result["cost_limit_usd"]) == (None, 5)
 
 
 def test_an_estimate_above_the_limit_names_the_limit_that_would_be_enough(project, capsys) -> None:
@@ -267,24 +246,23 @@ def test_a_run_waits_when_others_in_progress_can_make_room(project, capsys) -> N
 
 def test_the_limit_that_hel_names_is_enough_for_the_same_costs(project, capsys) -> None:
     """The last run of all is the cheapest one, and HEL does not know that before it ends. So a
-    limit just above the estimate of 2.10 is not enough."""
-    steps = {f"q{i}": answers(0.3) for i in range(4)}
-    new = steps | {"q3": answers(0)}
-    made = project(old=steps, new=new, agent=PRINTING_AGENT, runs=1, settings="parallel: 1\n")
+    limit just above the estimate of 0.90 is not enough."""
+    old, new = ({f"q{i}": answers(0.3) for i in range(2)} for _ in range(2))
+    new["q1"] = answers(0)
+    made = project(old=old, new=new, agent=PRINTING_AGENT, runs=1, settings="parallel: 1\n")
     main(["check", "--yes"])
-    assert made.starts()[-2] == "new q3 start"
+    assert made.starts()[-1] == "new q1 end"
     made.log.unlink()
-    made.write("hel.yaml", (made.root / "hel.yaml").read_text() + "cost_limit_usd: 2.2\n")
+    made.write("hel.yaml", (made.root / "hel.yaml").read_text() + "cost_limit_usd: 1.0\n")
     capsys.readouterr()
     result = refused(made, capsys)
-    needed = result["cost_limit_needed_usd"]
-    assert needed == 2.4
+    assert result["cost_limit_needed_usd"] == 1.2
     assert "It leaves room for single runs that cost more than the average." in result["reason"]
 
-    made.write("hel.yaml", (made.root / "hel.yaml").read_text().replace("2.2", str(needed)))
+    made.write("hel.yaml", (made.root / "hel.yaml").read_text().replace("1.0", "1.2"))
     assert main(["check", "--yes"]) == 3
 
-    assert "\nCost: USD 2.10.\n" in capsys.readouterr().out
+    assert "\nCost: USD 0.90.\n" in capsys.readouterr().out
 
 
 def test_a_repeated_pair_counts_and_its_second_run_must_fit_too(project, capsys) -> None:

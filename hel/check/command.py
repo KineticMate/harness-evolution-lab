@@ -292,7 +292,7 @@ def _known_costs(folder: Path, settings: Settings) -> tuple[list[int], str]:
     if declared is not None:
         return [declared], "from `cost_per_run_usd` in hel.yaml"
     costs, name = saved_costs(folder)
-    return costs, f"the average of the {len(costs)} runs in {name}"
+    return costs, f"the average of the {len(costs)} runs in {shown_name(name)}"
 
 
 def _estimate_costs(
