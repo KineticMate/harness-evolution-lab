@@ -428,11 +428,6 @@ def _result_text(report: dict[str, Any]) -> str:
         task["id"]: f"{task['id']} {json.dumps(task['input'], ensure_ascii=False)[:60]}"
         for task in report["tasks"]
     }
-    if to_grade := [named[task] for task in report["tasks_to_grade"]]:
-        lines.append(
-            f"{list_names('Tasks to grade', to_grade)}. In the file of all runs, an answer without "
-            'a grade has "passed": null.'
-        )
     if deciding := [rule for rule in rules if rule["decides"]]:
         lines[0] += f" ({_rules_text(deciding, report['pairs'], RULES_IN_FIRST_LINE)})"
     if not report["own_files"]["verified"]:
@@ -482,6 +477,13 @@ def _result_text(report: dict[str, Any]) -> str:
                 for name in (*FAILURES.values(), "service_failures")
             )
         )
+    if to_grade := report["tasks_to_grade"]:
+        lines.append(
+            f"Tasks to grade ({len(to_grade)}). Their answers are in the file of all runs, where "
+            'an answer without a grade has "passed": null.'
+        )
+        # The author needs all of them, so this list has no limit.
+        lines += [f"  {shown_name(named[task])}" for task in to_grade]
     return "\n".join(
         [
             *lines,

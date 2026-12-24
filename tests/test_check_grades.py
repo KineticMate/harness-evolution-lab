@@ -157,6 +157,8 @@ def test_one_missing_grade_in_10_pairs_can_change_the_verdict(
             "Here a service failure counts as a failed run. Grade the answers of 1 task and",
             ["q18"],
         ),
+        # Both causes in one pair. If the old answer was correct, the new version lost this run.
+        ("000011111?", "111111111s", 3, 1, "failed run. Grade the answers of 1 task and", ["q9"]),
         # More than 10%, and without the service no grade can bring a verdict.
         (
             "0" * 7 + "??1",
@@ -187,9 +189,11 @@ def test_missing_grades_together_with_service_failures(
 @pytest.mark.parametrize(
     ("old", "new", "advice"),
     [
-        ("????????==", "????????==", "Grade the answers of 8 tasks and run the check again."),
+        ("?" * 12 + "==", "?" * 12 + "==", "Grade the answers of 12 tasks and run the check"),
+        ("========", "========", "Grades cannot change this verdict. What helps is more different"),
         # The new version breaks a rule in clearly more runs, but nobody has judged an answer.
-        ("========", "########", "Grades cannot change this verdict. What helps is more different"),
+        ("========", "########", "these runs give WORSE as soon as one answer has a grade."),
+        ("=========s", "=========s", "when the service works and more answers have a grade."),
     ],
 )
 def test_no_answer_has_a_grade(graded, capsys, old, new, advice) -> None:
@@ -198,28 +202,42 @@ def test_no_answer_has_a_grade(graded, capsys, old, new, advice) -> None:
     assert main(["check", "--yes"]) == 3
 
     output = capsys.readouterr().out
-    first, _, reason, tasks, *_ = output.splitlines()
-    assert first == "NOT ENOUGH EVIDENCE"
+    first, _, reason, *_ = output.splitlines()
+    rule = " (rule pays twice: 8 of 8 runs, before 0 of 8)" if "#" in new else ""
+    assert first == f"NOT ENOUGH EVIDENCE{rule}"
     assert reason.startswith("The scorer graded no answer, so nothing shows which version is bett")
     assert advice in reason
     assert "luck" not in output
-    # Only different answers are worth grading.
-    named = [number for number in range(len(old)) if f'"q{number}"' in tasks]
+    same = old.count("=")
+    assert f"In {same} of {len(old)} pairs of runs both answers are the same" in output
+    # Only different answers are worth grading, and the author needs all of them.
+    named = [number for number in range(len(old)) if f' "q{number}"\n' in output]
     assert named == [number for number, step in enumerate(old) if step == "?"]
-    assert tasks.startswith("Tasks to grade (8): ") == bool(named)
-    assert ("rule pays twice: 8 of 8 runs, before 0 of 8" in output) == ("#" in new)
+    assert ("Tasks to grade (12)" in output) == bool(named)
 
 
-def test_a_rule_broken_in_a_run_without_a_grade_rules_out_better(graded, capsys) -> None:
-    """Without the broken rule the grade would decide. With it no grade can bring BETTER back, so
-    the answer is not worth grading."""
-    graded(old="0000111111", new="111111111!")
+@pytest.mark.parametrize(
+    ("old", "new", "missing"),
+    [
+        ("0000111111", "111111111!", "missing grades: 1 of 10"),
+        # More than 10% of the pairs, so the numbers cannot give a verdict either.
+        ("00000000??", "11111111!?", "missing grades: 2 of 10"),
+        ("0" * 17 + "??1", "1" * 17 + "!?s", "service failures and missing grades: 3 of 20"),
+    ],
+)
+def test_a_rule_broken_in_a_run_without_a_grade_rules_out_better(
+    graded, capsys, old, new, missing
+) -> None:
+    """With the broken rule no grade can bring BETTER back, so no answer is worth grading."""
+    graded(old=old, new=new)
 
     assert main(["check", "--yes"]) == 3
 
     output = capsys.readouterr().out
     first, _, reason, *_ = output.splitlines()
-    assert first == "NOT ENOUGH EVIDENCE (rule pays twice: 1 of 10 runs, before 0 of 10)"
-    assert "broke a critical rule in more runs than the old one" in reason
-    assert "without a result because of missing grades: 1 of 10." in output
+    runs = len(old)
+    assert first == f"NOT ENOUGH EVIDENCE (rule pays twice: 1 of {runs} runs, before 0 of {runs})"
+    assert "the new version broke a critical rule in more runs than the old one. More" in reason
+    assert "What helps" not in reason
+    assert f"without a result because of {missing}." in output
     assert "to grade" not in output
