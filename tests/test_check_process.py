@@ -384,6 +384,18 @@ def test_a_result_that_nobody_reads_is_no_verdict(project, tmp_path, gone) -> No
     assert copies(tmp_path) == []
 
 
+def test_a_closed_error_output_does_not_break_the_check(project) -> None:
+    """Python then has no sys.stderr."""
+    made = project(old=same("0"), new=same("1"))
+    env = os.environ | {"PYTHONPATH": str(Path(__file__).resolve().parents[1])}
+    command = ["sh", "-c", 'exec "$@" 2>&-', "sh", *HEL, "--yes", "--json"]
+
+    done = subprocess.run(command, cwd=made.root, env=env, stdout=subprocess.PIPE, timeout=30)
+
+    assert json.loads(done.stdout)["verdict"] == "BETTER"
+    assert done.returncode == 0
+
+
 def test_without_a_terminal_hel_prints_the_plan_and_stops(project, tmp_path) -> None:
     made = project(old=same("1", tasks=1), new=same("1", tasks=1))
 

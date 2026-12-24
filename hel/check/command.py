@@ -76,6 +76,8 @@ CONTROL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f-\x9f]")  # all but the end of a l
 
 
 def check(request: Request, *, yes: bool, as_json: bool, fail_on: str | None) -> int:
+    if sys.stderr is None:  # as with `2>&-` in a shell
+        sys.stderr = open(os.devnull, "w")  # noqa: SIM115 - it stays open until the end
     words = ["hel", "check", *request.options(), "--yes", *(["--json"] if as_json else [])]
     approve = shlex.join(words + (["--fail-on", fail_on] if fail_on else []))
     report: dict[str, Any] = {"verdict": None, "reason": "", "preview": PREVIEW}
