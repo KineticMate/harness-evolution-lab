@@ -42,7 +42,9 @@ def difficulties(tasks: int, rng: random.Random) -> list[float]:
 
 
 def improved(chances: list[float], gain: float) -> list[float]:
-    """The same tasks for a version that solves more of them, by ``gain`` on average."""
+    """The same tasks for a version that solves more of them, by ``gain`` on average. Each task gets
+    the same share of what it lacks to 100%, so hard tasks gain most and easy ones nearly nothing.
+    """
     room = 1 - sum(chances) / len(chances)
     share = min(1.0, gain / room)
     return [chance + (1 - chance) * share for chance in chances]
@@ -137,24 +139,32 @@ def main() -> None:
             found = pool.starmap(simulate, seeds, chunksize=10)
             return [f"{100 * sum(column) / trials:.1f}%" for column in zip(*found, strict=True)]
 
-        print(f"{trials} trials for each line, {RUNS} runs per task and version\n")
+        print(f"{trials} trials for each line, {RUNS} runs per task and version")
+        print("Where a line names no edit, it helps all tasks, the hard ones most.\n")
         for gain in (0.0, GAIN / 2, GAIN):
             for tasks in (8, 20, 40):
                 better, worse = shares(one_check, tasks, gain, RUNS, False)
                 points = f"{100 * gain:.0f} points"
                 print(f"True gain {points}, {tasks} tasks: BETTER {better}, WORSE {worse}")
-        print(f"\nTrue gain {100 * GAIN:.0f} points, more runs or more tasks:")
+        print("\nTwo kinds of edits, and more runs or more tasks:")
         for some_tasks, edit in (
-            (False, "helps every task a little"),
-            (True, "repairs some tasks"),
+            (False, "helps all tasks, the hard ones most"),
+            (True, "repairs some tasks and does nothing for the others"),
         ):
-            few, runs, tasks = (
+            small, few, runs, tasks = (
                 shares(one_check, *size, some_tasks)[0]
-                for size in ((20, GAIN, RUNS), (20, GAIN, 2 * RUNS), (40, GAIN, RUNS))
+                for size in (
+                    (20, GAIN / 2, RUNS),
+                    (20, GAIN, RUNS),
+                    (20, GAIN, 2 * RUNS),
+                    (40, GAIN, RUNS),
+                )
             )
             print(
-                f"  an edit that {edit}: BETTER {few} with 20 tasks, {runs} with twice the runs, "
-                f"{tasks} with twice the tasks"
+                f"  an edit that {edit}:\n"
+                f"    true gain {100 * GAIN / 2:.0f} points: BETTER {small} with 20 tasks\n"
+                f"    true gain {100 * GAIN:.0f} points: BETTER {few} with 20 tasks, {runs} with "
+                f"twice the runs, {tasks} with twice the tasks"
             )
         ten, over, added = shares(many_checks, 20)
         print("\nEdits that change nothing, on the same 20 tasks:")
