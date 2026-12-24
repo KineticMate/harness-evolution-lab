@@ -164,6 +164,7 @@ def test_without_a_declared_cost_the_newest_saved_check_gives_the_estimate(proje
     path.with_name("folder.jsonl").mkdir()
     path.with_name("lost.jsonl").symlink_to("nowhere")
     path.with_name("closed.jsonl").touch(mode=0)
+    os.mkfifo(path.with_name("pipe.jsonl"))
 
     text, result = plan(capsys)
 
@@ -265,21 +266,22 @@ def test_a_run_waits_when_others_in_progress_can_make_room(project, capsys) -> N
 
 
 def test_the_limit_that_hel_names_is_enough_for_the_same_costs(project, capsys) -> None:
-    """The last run of all is the cheapest one, and HEL does not know that before it ends."""
+    """The last run of all is the cheapest one, and HEL does not know that before it ends. So a
+    limit just above the estimate of 2.10 is not enough."""
     steps = {f"q{i}": answers(0.3) for i in range(4)}
     new = steps | {"q3": answers(0)}
     made = project(old=steps, new=new, agent=PRINTING_AGENT, runs=1, settings="parallel: 1\n")
     main(["check", "--yes"])
     assert made.starts()[-2] == "new q3 start"
     made.log.unlink()
-    made.write("hel.yaml", (made.root / "hel.yaml").read_text() + "cost_limit_usd: 0.01\n")
+    made.write("hel.yaml", (made.root / "hel.yaml").read_text() + "cost_limit_usd: 2.2\n")
     capsys.readouterr()
     result = refused(made, capsys)
     needed = result["cost_limit_needed_usd"]
     assert needed == 2.4
     assert "It leaves room for single runs that cost more than the average." in result["reason"]
 
-    made.write("hel.yaml", (made.root / "hel.yaml").read_text().replace("0.01", str(needed)))
+    made.write("hel.yaml", (made.root / "hel.yaml").read_text().replace("2.2", str(needed)))
     assert main(["check", "--yes"]) == 3
 
     assert "\nCost: USD 2.10.\n" in capsys.readouterr().out

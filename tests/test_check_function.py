@@ -104,6 +104,7 @@ def test_a_function_has_the_contract_of_a_command(function_project, capsys) -> N
         "set": "crash",
         "NaN": "crash",
     }
+    assert runs["answer with cost"]["cost_usd"] == 0.01
     assert "KeyError: 'lost'" in runs["exception"]["stderr"]
     assert "gave up" in runs["exit"]["stderr"]
     for kind in ("set", "NaN"):

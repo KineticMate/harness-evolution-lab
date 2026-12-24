@@ -12,17 +12,19 @@ from hel.cli import main
 
 
 def test_the_response_time_is_that_of_the_agent_only(project, capsys) -> None:
-    """The reset and the scorer take longer than the agent."""
-    agent = "import time\ntime.sleep(0.2)\nprint('{\"output\": 1}')\n"
+    """The reset and the scorer take longer than the agent. An answer without a grade counts."""
+    agent = 'import time\ntime.sleep(0.2)\nprint(\'{"output": 1, "cost_usd": 0.1}\')\n'
     settings = f"scorer: {sys.executable} -S slow.py\nreset: {sys.executable} -S slow.py\n"
     made = project(old=same("1", 1), new=same("1", 1), agent=agent, settings=settings)
-    made.write("slow.py", "import time\ntime.sleep(0.5)\nprint('{\"pass\": true}')\n")
+    made.write("slow.py", "import time\ntime.sleep(0.5)\nprint('{\"pass\": null}')\n")
 
     assert main(["check", "--yes", "--json"]) == 3
 
     result = json.loads(capsys.readouterr().out)
     for version in ("old", "new"):
         assert 0.2 <= result[version]["average_seconds"] < 0.6
+        assert result[version]["average_cost_usd"] == 0.1
+    assert result["cost_usd"] == 0.2
 
 
 def warnings(result: dict) -> list[str]:
@@ -86,14 +88,17 @@ def test_a_drop_in_one_category_does_not_stop_a_better_edit(project, capsys) -> 
     ]
 
 
-@pytest.mark.parametrize(("last", "same_answers"), [("same", 9), ("crash", 8)])
+@pytest.mark.parametrize(("last", "same_answers"), [("other", 9), ("crash", 8)])
 def test_the_same_answers_in_both_versions(project, capsys, last, same_answers) -> None:
-    """Two spellings of one JSON value are the same. Two crashes are not the same answer."""
-    old = {f"q{i}": [{"output": {"price": 5, "text": "a"}}] for i in range(9)}
-    new = {task: [{"output": {"text": " a", "price": 5.0}}] for task in old}
-    old["q9"], new["q9"] = [{"output": 1}], [{"output": 2}]
-    if last == "crash":
-        old["q8"] = new["q8"] = [{"exit": 1}]
+    """Two spellings of one JSON value are the same. Two crashes are not the same answer. One
+    expensive run does not make the new version clearly more expensive."""
+    old = {f"q{i}": [{"output": {"price": 5, "text": "a"}, "cost_usd": 0.1}] for i in range(10)}
+    new = {task: [{"output": {"text": " a", "price": 5.0}, "cost_usd": 0.1}] for task in old}
+    new["q0"][0]["cost_usd"] = 1
+    if last == "other":
+        new["q9"] = [{"output": "other"}]
+    else:
+        old["q8"] = new["q8"] = old["q9"] = new["q9"] = [{"exit": 1}]
     project(old=old, new=new, agent=PRINTING_AGENT, runs=1)
 
     assert main(["check", "--yes", "--json"]) == 3
@@ -105,20 +110,26 @@ def test_the_same_answers_in_both_versions(project, capsys, last, same_answers) 
         "Both versions gave the same answer in 9 of 10 pairs of runs. Perhaps the edit never took "
         "effect, or it touches only a few tasks. Check that the agent uses what you changed."
     ]
-    assert warnings(result) == (said if last == "same" else [])
+    assert warnings(result) == (said if last == "other" else [])
 
 
-@pytest.mark.parametrize("last", ["a", "b"])
-def test_every_repeat_of_every_task_gives_the_same_answer(project, capsys, last) -> None:
+@pytest.mark.parametrize("steady", [8, 6])
+def test_every_repeat_of_every_task_gives_the_same_answer(project, capsys, steady) -> None:
+    """In the second check one version changes its answer once, and one task has no answer."""
     old = {f"q{i}": [{"output": "a"}] * 2 for i in range(8)}
     new = {task: [{"output": "b"}] * 2 for task in old}
-    old["q7"] = [{"output": "a"}, {"output": last}]
+    if steady == 6:
+        new["q6"] = [{"output": "b"}, {"output": "c"}]
+        old["q7"] = new["q7"] = [{"exit": 1}] * 2
     project(old=old, new=new, agent=PRINTING_AGENT)
 
-    assert main(["check", "--yes"]) == 3
+    assert main(["check", "--yes", "--json"]) == 3
 
-    assert (
-        "\nWarning: Every repeat of every task gave the same answer, in both versions. More runs "
-        "would cost money and show nothing new, but more different tasks help. A cache of the "
-        "agent or of its provider can be the reason.\n" in capsys.readouterr().out
-    ) == (last == "a")
+    result = json.loads(capsys.readouterr().out)
+    assert result["tasks_with_same_repeats"] == steady
+    said = [
+        "Every repeat of every task gave the same answer, in both versions. More runs would cost "
+        "money and show nothing new, but more different tasks help. A cache of the agent or of its "
+        "provider can be the reason."
+    ]
+    assert warnings(result) == (said if steady == 8 else [])
