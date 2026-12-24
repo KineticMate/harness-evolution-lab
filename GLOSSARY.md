@@ -59,6 +59,14 @@ Use these terms consistently in code, documentation and experiment reports.
   of either version.
 - **Service failure** · a run the agent reports as impossible because a service it depends on
   was unavailable. Any other crash or timeout is a failed run of that version.
+- **Cost report** · what the agent says one run cost, next to its answer. A run without one counts
+  as the most expensive run so far, or at the cost that the user declared.
+- **Cost limit** · the most that all runs of one check may cost together. HEL starts no run that
+  could pass it. A check that reaches it ends without a verdict.
+- **Response time** · the time from the start of the agent command to its end, without copies,
+  reset and scoring.
+- **Warning** · what the user should know next to the verdict, such as a higher cost or a drop in
+  one category of tasks. It never changes the verdict.
 - **Task group** · tasks that are variants of one situation. A group counts once towards the
   minimum for a verdict. Tasks without a group that have the same input form one group. Any other
   task without a group is its own group.

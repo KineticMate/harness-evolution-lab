@@ -8,8 +8,8 @@ read `control/release_gate.yaml` and does not change it.
 
 A check returns `BETTER` only when the whole uncertainty interval of the paired difference is
 above zero, `WORSE` only when it is below zero, and `NOT ENOUGH EVIDENCE` otherwise. Critical
-rules can override the first of these, as described below. Cost, time and a drop in one category
-are shown as warnings and never decide the verdict.
+rules can override the first of these, as described below. Cost, time, a drop in one category and
+answers that never differ are shown as warnings and never decide the verdict.
 
 ## When a verdict is allowed
 
@@ -61,6 +61,25 @@ A critical rule that a run without a grade broke counts like any other.
 HEL compares the number of runs that broke each critical rule. If the new version broke a rule in
 more runs than the old one, `BETTER` is not possible. If the whole interval of that increase is
 above zero, the verdict is `WORSE`, even when the success rate went up.
+
+## Warnings
+
+A warning says what HEL saw, with numbers, and what the user can do. The verdict is final before HEL
+looks for warnings, so none of them can change it.
+
+- **Higher cost or slower responses.** The new version is at least 10% higher on average, and the
+  whole interval of the paired increase is above zero. Only pairs count in which both runs gave an
+  answer and have the number. Response time is the time from the start of the agent command to its
+  end, without copies, `reset` and scoring. HEL sees the end of a run up to 0.05 s late, so a
+  smaller increase gives no warning.
+- **A drop in one category.** The whole interval of the difference inside this category is below
+  zero. Tasks without a category form none.
+- **The same answers in both versions**, in at least 90% of all pairs. The edit perhaps never took
+  effect.
+- **Repeats that never differ.** With two or more runs per task, each version gave one answer to
+  each task every time. More runs would then cost money and show nothing new.
+
+The `--json` output holds the numbers behind these warnings also when there is no warning.
 
 ## Edits that change the test
 

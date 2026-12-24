@@ -51,6 +51,24 @@ Installed packages and build output are not in git. An optional `prepare` comman
 builds the project inside both copies. If the edit changes the project's dependencies and there is
 no such command, HEL stops and names the file.
 
+## What a check costs
+
+HEL cannot see what a run costs. The agent can report it as `cost_usd` next to its answer, or the
+user declares a cost per run. Before consent HEL estimates the cost of the check from the declared
+cost or, without one, from the newest saved check. If neither exists, it says that the cost is
+unknown. A limit needs one of them, and HEL does not start a check whose estimate does not fit it.
+
+During the check the limit covers all runs, also those that crashed, that a service failure
+repeated, or that HEL ended itself. A run without a report, such as one in progress, counts as the
+most expensive run so far, or as the declared or saved cost while no run has reported one. HEL
+starts a run only if it fits the limit together with all others. If it does not fit, it waits for
+the runs in progress, because they can turn out cheaper. When none is left, the check ends without a
+verdict. One run that costs more than every run before it can still pass the limit, because HEL
+learns its cost only at its end.
+
+The output says which part of the cost is an estimate. What the scorer and `reset` cost is not
+included.
+
 ## Consequences
 
 HEL sees the task, the answer and what the agent reports about itself. It cannot replay a run,
