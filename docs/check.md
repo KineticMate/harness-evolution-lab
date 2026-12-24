@@ -342,9 +342,16 @@ Each check writes one file in `.hel/`, with one line per run: the answer, the gr
 cost and the time. Git ignores the folder, and only you can read it. HEL replaces known secrets
 in error texts, but it saves the answers as they are. You can delete the folder.
 
-The copies lie in `~/.cache/hel/check`, or under `XDG_CACHE_HOME`, and HEL deletes them at the end.
-A check starts only if 5 GB stay free next to its copies. It ends without a verdict when less than
-2 GB is free.
+The copies lie in `~/Library/Caches/hel/check` on macOS and in `~/.cache/hel/check` on Linux, or
+under `XDG_CACHE_HOME`, and HEL deletes them at the end. If your agent skips hidden folders by their
+full path, it finds no files under `.cache`. Then set `XDG_CACHE_HOME` to a folder without a dot in
+its path. A check starts only if 5 GB stay free next to its copies. It ends without a verdict when
+less than 2 GB is free.
+
+Most Linux disks, such as ext4, cannot share data between copies. HEL then copies the whole project
+for each run, and twice with `scorer` or `reset`, with the packages installed in it. The plan shows
+the size of a copy. Keep a large virtual environment outside the project folder. All runs then share
+it.
 
 ## All settings
 

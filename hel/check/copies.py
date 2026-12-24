@@ -258,7 +258,9 @@ def _delete_copies(mark: Path) -> None:
 
 def cache_folder(root: Path) -> Path:
     place = os.environ.get("XDG_CACHE_HOME", "")
-    base = Path(place) if os.path.isabs(place) else Path.home() / ".cache"
+    # Agents can skip files whose full path has a hidden part, and macOS has a place without one.
+    usual = "Library/Caches" if sys.platform == "darwin" else ".cache"
+    base = Path(place) if os.path.isabs(place) else Path.home() / usual
     folder = base.resolve() / "hel" / "check"
     if folder.is_relative_to(root):
         raise CheckError(

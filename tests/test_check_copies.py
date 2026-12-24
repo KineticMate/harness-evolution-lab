@@ -405,7 +405,8 @@ print('{"output": "right"}')
 
 
 def test_copies_go_to_the_home_folder_by_default(project, tmp_path, monkeypatch) -> None:
-    """The XDG rules say that a relative path must be ignored."""
+    """The XDG rules say that a relative path must be ignored. Many programs that read a folder skip
+    each file whose full path has a hidden part, and macOS has a place without one."""
     made = project(old=same("1", tasks=1), new=same("1", tasks=1), agent=EXPLORER)
     monkeypatch.setenv("XDG_CACHE_HOME", "tmp")
     monkeypatch.setenv("HOME", str(tmp_path / "home"))
@@ -413,7 +414,7 @@ def test_copies_go_to_the_home_folder_by_default(project, tmp_path, monkeypatch)
     main(["check", "--yes"])
 
     for run in map(json.loads, made.starts()):
-        assert run["folder"].startswith(str(tmp_path / "home" / ".cache" / "hel" / "check"))
+        assert run["folder"].startswith(str(tmp_path / "home" / caches / "hel" / "check"))
 
 
 def test_a_cache_folder_inside_the_project_is_refused(project, monkeypatch, capsys) -> None:
@@ -424,3 +425,4 @@ def test_a_cache_folder_inside_the_project_is_refused(project, monkeypatch, caps
 
     assert "XDG_CACHE_HOME" in capsys.readouterr().err
     assert not (made.root / "tmp").exists()
+    caches = "Library/Caches" if sys.platform == "darwin" else ".cache"
