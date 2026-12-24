@@ -4,9 +4,11 @@ from __future__ import annotations
 
 import io
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 # One character per repeat of a task says what the agent does. The log lies outside the
 # project, because a run cannot see what earlier runs left in their folders.
@@ -38,6 +40,13 @@ if step in "ex":
 elif step != "n":
     print(json.dumps({"output": "right" if step == "1" else "wrong"}))
 """
+
+
+def disk_usage(_: object) -> SimpleNamespace:
+    """In place of shutil.disk_usage, because no test may depend on the disk of the computer. The
+    file `free` next to the log says how many bytes are free, and an agent can write it too."""
+    file = Path(os.environ["AGENT_LOG"]).with_name("free")
+    return SimpleNamespace(free=int(file.exists() and file.read_text() or 10**12))
 
 
 class Terminal(io.StringIO):

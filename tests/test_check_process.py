@@ -16,7 +16,16 @@ from check_project import Project, same
 
 from hel.cli import main
 
-HEL = [sys.executable, "-m", "hel.cli", "check"]
+# With the disk of the tests, as in the fixture.
+START = f"""
+import shutil, sys
+sys.path.insert(0, {str(Path(__file__).parent)!r})
+import check_project
+shutil.disk_usage = check_project.disk_usage
+from hel.cli import main
+sys.exit(main())
+"""
+HEL = [sys.executable, "-c", START, "check"]
 
 # Starts a child that keeps standard output open, and writes down its process id.
 CHILD = """
