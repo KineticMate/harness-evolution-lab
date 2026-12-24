@@ -139,7 +139,7 @@ result = {"pass": False, "broken_rules": ["pays twice"], "checks": [{"pass": Tru
         ("print('{\"pass\": true}')\nraise SystemExit('lost\\nthe rubric')", "exit code 1"),
         (None, "no end within 0.2 s"),
         ('print(\'correct {"pass": true}\\n{"pass": 1}\')', SAID_NOTHING),
-        ('print(\'{"broken_rules": []}\')', SAID_NOTHING),
+        ("print('{\"broken_rules\": []}')", SAID_NOTHING),
         ('print(\'{"pass": true, "broken_rules": "x"}\')', SAID_NOTHING),
         ('print(\'{"pass": true, "broken_rules": ["x", 7]}\')', SAID_NOTHING),
         ('print(\'{"pass": true, "broken_rules": [" "]}\')', SAID_NOTHING),

@@ -142,9 +142,9 @@ def judge(tasks: list[Task], records: list[RunRecord]) -> Judgement:
     verdict, reason, deciding_rules = _decide(tasks, pairs, rules, len(to_grade))
     answers = [run for both in runs for run in both if run.status == "answered"]
     if answers and all(run.passed is None for run in answers):
-        advice = too_few_tasks(tasks) or _advice(tasks, pairs, len(to_grade))
         verdict, deciding_rules = "NOT ENOUGH EVIDENCE", []
-        reason = f"The scorer graded no answer, so nothing shows which version is better. {advice}"
+        reason = "The scorer graded no answer, so nothing shows which version is better."
+        reason += f" {_advice(tasks, pairs, len(to_grade))}"
     return Judgement(
         verdict=verdict,
         reason=reason,

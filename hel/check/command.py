@@ -459,7 +459,7 @@ def _result_text(report: dict[str, Any]) -> str:
         lines.append(f"Critical rules broken ({len(rules)}): {text}")
     if report["pairs_missing"]:
         lines.append(
-            f"Pairs of runs (old and new) without a result because of "
+            "Pairs of runs (old and new) without a result because of "
             f"{report['missing_because_of']}: {report['pairs_missing']} of {report['pairs']}."
         )
     if same := report["pairs_same_without_grade"]:
@@ -471,11 +471,11 @@ def _result_text(report: dict[str, Any]) -> str:
     for version in ("old", "new"):
         counts = report[version]
         lines.append(
-            f"The {version} version: {counts['correct']} of {counts['runs']} runs "
+            f"The {version} version: {counts['correct']} of {counts['runs']} "
             + (
-                f"with a grade correct, {counts['without_grade']} runs without a grade; "
+                f"graded runs correct, {counts['without_grade']} without a grade; "
                 if ungraded
-                else "correct; "
+                else "runs correct; "
             )
             + ", ".join(
                 f"{name.replace('_', ' ')} {counts[name]}"
