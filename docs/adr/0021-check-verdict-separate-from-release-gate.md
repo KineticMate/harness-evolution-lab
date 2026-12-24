@@ -38,8 +38,10 @@ grade. A crash or a timeout stays a failed run.
 
 - If both versions gave the same answer and neither has a grade, the difference of this pair is
   zero, whatever the grade would be. The pair counts. The author can therefore grade only a part of
-  the answers and still get a verdict. Two answers are the same when they are equal as JSON values,
-  without the outer spaces of text. HEL compares an answer with `expected` in the same way.
+  the answers and still get a verdict. This is right only when the scorer judges nothing but
+  `output`, because HEL does not see what else it looks at. The guide says so. Two answers are the
+  same when they are equal as JSON values, without the outer spaces of text. HEL compares an answer
+  with `expected` in the same way.
 - Any other pair with a missing grade is a missing pair, like one with a service failure. It is not
   repeated, because the scorer would have no grade again. The limit of 10% holds for both causes
   together.

@@ -116,11 +116,15 @@ so. Such answers look normal and spoil the comparison. End with exit code 75 ins
 calls this a service failure, repeats this run of both versions once and does not count a mistake.
 
 **A server.** Let the command start the server from the current folder on a free port, ask one
-question and print the answer. HEL stops the server when the command ends. A server that already
-runs elsewhere is the same for both versions, so your edit is not measured.
+question and print the answer. HEL stops the server when the command ends. Start it as a normal
+child process and not detached (`setsid`, `--daemon`, `start_new_session`): HEL cannot stop a
+detached one, and it could answer for the other version. A server that already runs elsewhere is the
+same for both versions, so your edit is not measured.
 
 **Only what you judge belongs in `output`.** With a time, a token count or a random id inside it,
-two equal answers look different, and HEL cannot tell you that the edit changed nothing.
+two equal answers look different, and HEL cannot tell you that the edit changed nothing. And
+everything that you judge belongs there, because HEL compares only `output`. If your scorer looks at
+a file or a database, let the agent or its wrapper put what it wrote there into `output` too.
 
 **Your Python environment.** A virtual environment inside your project is found and used. If yours
 lies elsewhere, leave the one of HEL with `deactivate`, activate your own and call HEL by its full
@@ -170,7 +174,8 @@ clearly more runs, the verdict is `WORSE`, even when more answers are correct.
 **Missing grades.** `null` means that nobody has decided yet, as for the task `gift` in the example.
 If your scorer has a list of graded answers, it must print `null` for an answer that is not in the
 list, and not `false`. With `false`, a new and good answer counts as wrong only because nobody has
-looked at it. When both versions give the same answer, no grade is needed.
+looked at it. When both versions give the same answer, no grade is needed. That is right only if
+`output` holds everything that you judge.
 
 HEL names the tasks that need a grade. Their answers are in the file of the check in `.hel/`, in the
 lines with `"passed": null`. Grade them and check again. That makes and pays for all runs again, and
@@ -196,11 +201,13 @@ writes, and commit data that both versions need. You choose the old version:
 Both versions run in copies, and each run gets a fresh one. This has four effects:
 
 - You can keep editing during a check, unless the output tells you not to.
-- Files that git ignores, such as `.env` and installed packages, are the same in both versions. A
-  change in them is not measured.
+- Files that git ignores, such as `.env`, installed packages and build output, are the same in both
+  versions. A change in them is not measured.
 - The agent finds neither the git history of your project nor its cache folders, such as `.cache`.
   The line `Left out of both copies` names them. Keep data for the agent in another folder.
-- [Everything outside the project folder is real](#my-agent-changes-things-outside-its-folder).
+- [Everything outside the project folder is real](#my-agent-changes-things-outside-its-folder). But
+  a relative path that leaves the project, such as `../shared`, finds nothing in a copy. Write a
+  full path, or put a link into the project. HEL repairs links.
 
 ## What does the verdict mean?
 
@@ -281,11 +288,12 @@ The preview still lacks some protections. These cases can give you a wrong verdi
   had none are fine.
 
   ```bash
-  git show COMMIT:./tasks.jsonl > old-tasks.jsonl  # then set  tasks: old-tasks.jsonl
-  git show COMMIT:./scorer.py > old-scorer.py      # then set  scorer: python3 old-scorer.py
+  git show COMMIT:./tasks.jsonl > old-tasks.jsonl
+  git show COMMIT:./scorer.py > old-scorer.py
   ```
 
-  If the scorer reads a list of grades, save the old list too and let `old-scorer.py` open it.
+  Then set `tasks: old-tasks.jsonl` and `scorer: python3 old-scorer.py`. If the scorer reads a list
+  of grades, save the old list too and let `old-scorer.py` open it.
 
 - **The edit changed installed packages.** Both versions use the packages that are installed now.
   The old code can fail with them, and the edit looks better. Check your edit without the upgrade.
@@ -293,6 +301,10 @@ The preview still lacks some protections. These cases can give you a wrong verdi
   names the old one, such as `.venv/bin/python agent.py`, or its full path if it lies outside the
   project. Then edit it to `.venv-new/bin/python agent.py`. The output must name another Python for
   each version.
+- **The edit changed code that you build.** Git ignores build output such as `dist/`, so the old
+  version runs the new code. Put the build into the command, such as
+  `agent: sh -c "npm run build >&2 && node dist/agent.js"`, and commit that before the edit. The
+  build then happens before every run and counts towards `timeout_s` and the response time.
 - **Answers were copied from the tasks into the prompt.** The agent then only repeats them. Read the
   diff. Keep some tasks in a file outside the project that the author of the edit never sees, and
   check with them at the end.
@@ -301,7 +313,7 @@ The preview still lacks some protections. These cases can give you a wrong verdi
   `BETTER` that matters on tasks that you have not used yet.
 - **HEL could not verify that each version runs its own files.** The output says why, such as a
   command that does not start Python directly or a file with a full path into your project. Use
-  relative paths in both.
+  relative paths for files inside the project.
 
 ## How do I use it in a script or in CI?
 

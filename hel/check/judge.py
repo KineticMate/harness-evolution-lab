@@ -190,7 +190,7 @@ def judge(tasks: list[Task], records: list[RunRecord]) -> Judgement:
 def compare(group: str, old: RunRecord, new: RunRecord) -> _Pair:
     service_failed = "service_failure" in (old.status, new.status)
     if old.passed is None and new.passed is None and equal(old.output, new.output):
-        # Whatever the grade would be, both runs would get the same one.
+        # Both runs would get the same grade, if the scorer judges nothing but the output.
         return _Pair(group, 0, 0, 0, service_failed, True)
     best = _passed(new, True) - _passed(old, False)
     worst = _passed(new, False) - _passed(old, True)

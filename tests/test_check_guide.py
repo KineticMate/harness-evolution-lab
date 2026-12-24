@@ -100,6 +100,8 @@ def test_hel_knows_every_command_on_the_page() -> None:
     commands = re.findall(r"`(hel check[^`]*)`", page)
     commands += re.findall(r"^(?:- run: )?(hel check.*)$", code, re.MULTILINE)
 
+    # An interactive zsh takes a comment for more words of the command.
+    assert not [block for block in blocks(page, "bash") if re.search(r"\s# ", block)]
     assert {"hel check", "hel check --old main"} < set(commands)
     for command in commands:
         build_parser().parse_args(shlex.split(command)[1:])
@@ -143,7 +145,7 @@ def test_the_old_tests_show_an_edit_that_only_changed_the_tests(
 
     (block,) = blocks(section("Where can HEL mislead me?").replace("\n  ", "\n"), "bash")
     subprocess.run(["bash", "-e", "-c", block.replace("COMMIT", commit)], check=True)
-    old_files = dict(re.findall(r"# then set  (\w+): (.*)$", block, re.MULTILINE))
+    old_files = dict(re.findall(r"`(tasks|scorer): (.*?)`", section("Where can HEL mislead me?")))
     made.write(
         "bot/hel.yaml",
         settings.replace("tasks.jsonl", old_files["tasks"]) + f"scorer: {old_files['scorer']}\n",
