@@ -7,7 +7,7 @@ nothing anywhere.
 
 `hel check` is an unreleased preview. The package on PyPI does not have it yet, so you install it
 from the repository. You need git, Python 3.11 or newer, and macOS or Linux. So far it has been
-tried on macOS only.
+tried on macOS and on one Linux system (Ubuntu 24.04 under WSL 2).
 
 ## A first check
 
