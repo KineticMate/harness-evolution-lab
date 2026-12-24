@@ -229,7 +229,7 @@ def _put_old_file(files: TwoFiles, old: Path) -> Edit:
 
 def _other_files(source: Revision | TwoFiles, new: Path, edit: Edit) -> list[str]:
     if isinstance(source, Revision):
-        return [list_names("Untracked files", edit.untracked)]
+        return [list_names("Untracked files, which the old version does not have", edit.untracked)]
     said = ["All other files are the same in both versions, with your uncommitted edits."]
     if source.old_path:
         stays = (new / source.old_path).is_file()

@@ -182,8 +182,9 @@ is always `NOT ENOUGH EVIDENCE`.
 
 ## What does HEL compare?
 
-The new version is always your current files, with those that git does not know yet. You choose the
-old one:
+The new version is always your current files, with those that git does not know yet. The old version
+has neither those files nor a folder that holds nothing else. So let git ignore what your agent
+writes, and commit data that both versions need. You choose the old version:
 
 | What you want to judge | Command |
 |:--|:--|

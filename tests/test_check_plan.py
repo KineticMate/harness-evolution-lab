@@ -28,7 +28,7 @@ def test_the_plan_comes_first_and_without_a_yes_nothing_runs(
     for part in (
         made.git("rev-parse", "--short", "HEAD").strip() + ' "work"',
         "Changed files (1): script.json",
-        "Untracked files (2): notes.txt, 'odd\\nCost: none'",
+        "Untracked files, which the old version does not have (2): notes.txt, 'odd\\nCost: none'",
         "8 tasks x 3 runs x 2 versions = 48",
         "at most 4 tasks at a time (`parallel` in hel.yaml), each run at most 20 s",
         "exit code 75, a service it needs was unavailable. HEL then repeats it once, together "
