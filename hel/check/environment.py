@@ -188,7 +188,7 @@ class CopyEnvironment:
                         "\n".join(names).encode(), ANSWER_TIMEOUT_S
                     )
                 finally:
-                    kill_group(process.pid)
+                    kill_group(process.pid, signal.SIGKILL)
         except subprocess.TimeoutExpired:
             raise CheckError(f"{failure} no answer within {ANSWER_TIMEOUT_S} s") from None
         except OSError as exc:
@@ -690,7 +690,7 @@ def last_lines(text: str) -> str:
     return "\n".join(text.splitlines()[-ERROR_LINES:])
 
 
-def kill_group(group: int, number: int = signal.SIGKILL) -> bool:
+def kill_group(group: int, number: int) -> bool:
     """Send a signal, or with 0 only ask. False when nothing is left of the group."""
     # The group outlives its first process. macOS answers EPERM for a dead group.
     try:

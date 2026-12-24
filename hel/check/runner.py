@@ -229,7 +229,7 @@ class _Workers:
                 kill_group(group, signal.SIGTERM)
             self.changed.wait_for(lambda: not self.groups, GRACE_S)
             for group in self.groups:
-                kill_group(group)
+                kill_group(group, signal.SIGKILL)
             self.changed.wait_for(lambda: not self.tasks)
 
     def _take(self) -> Pair | None:
@@ -463,7 +463,7 @@ class _Workers:
                         _wait_for_group(process)
                     with self.changed:
                         self.groups.remove(process.pid)
-                        kill_group(process.pid)
+                        kill_group(process.pid, signal.SIGKILL)
                         self.changed.notify_all()
                     kill_session(process.pid)
             if self.stopped:

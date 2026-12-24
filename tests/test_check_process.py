@@ -151,13 +151,6 @@ time.sleep(60)
 """
 
 
-def require_gone(pids: list[str]) -> None:
-    left = [pid for pid in pids if not is_gone(pid)]
-    for pid in left:
-        os.kill(int(pid), signal.SIGKILL)
-    assert (len(pids) > 0, left) == (True, [])
-
-
 @pytest.mark.parametrize("ended", ["by the user", "by the time limit"])
 @pytest.mark.parametrize(
     ("agent", "command"),
@@ -185,24 +178,25 @@ def test_an_agent_can_stop_its_helpers_when_hel_ends_a_run(
         hel.send_signal(signal.SIGINT)
         hel.communicate(timeout=20)
     else:
-        monkeypatch.setattr(runner, "GRACE_S", 1)
+        if agent == STUBBORN:
+            monkeypatch.setattr(runner, "GRACE_S", 0.2)
         main(["check", "--yes"])
 
-    require_gone(made.starts())
+    assert made.starts()
+    for pid in made.starts():
+        wait_until(lambda pid=pid: is_gone(pid))
 
 
-def test_an_agent_in_a_process_group_of_its_own_ends_with_its_run(project) -> None:
-    """As with `timeout 60 python agent.py` in a script. This shell does not wait for its end."""
-    made = project(old=same("1", 1), new=same("1", 1))
-    made.write("hel.yaml", "agent: sh run.sh\ntasks: tasks.jsonl\nruns: 1\n")
-    answer = '{"output": "right"}'
-    made.write("run.sh", f"set -m\nsleep 60 &\necho $! >> \"$AGENT_LOG\"\necho '{answer}'\n")
-    made.commit()
-    made.write("prompt.txt", "the edit")
+def test_a_process_in_a_group_of_its_own_ends_with_its_run(project) -> None:
+    """As with `timeout 60 python agent.py` in a script."""
+    agent = CHILD.replace('["sleep", "60"]', '["sleep", "60"], process_group=0')
+    made = project(old=same("1", 1), new=same("1", 1), agent=agent)
 
     assert main(["check", "--yes"]) == 3
 
-    require_gone(made.starts())
+    assert len(made.starts()) == 2
+    for pid in made.starts():
+        wait_until(lambda pid=pid: is_gone(pid))
 
 
 def test_a_signal_during_the_start_of_other_runs(project, tmp_path) -> None:

@@ -138,9 +138,11 @@ def test_windows_users_are_pointed_to_wsl(refused, monkeypatch) -> None:
     assert "WSL" in refused("hel.yaml", GOOD)
 
 
-def test_the_message_for_windows_needs_no_module_that_windows_lacks(tmp_path) -> None:
+def test_the_message_for_windows_needs_nothing_that_windows_lacks(tmp_path) -> None:
     program = """
-import subprocess, sys, tempfile, zipfile
+import signal, subprocess, sys, tempfile, zipfile
+for name in ("SIGHUP", "SIGKILL", "SIGQUIT"):
+    delattr(signal, name)
 from hel.cli import main
 sys.platform = "win32"
 sys.modules["fcntl"] = None
