@@ -72,6 +72,8 @@ def test_the_first_check_works_as_the_page_prints_it(tmp_path) -> None:
     assert lines[0] == done.stdout.splitlines()[0] == "BETTER"
     missing = [line for line in lines if line != "..." and line not in done.stdout.splitlines()]
     assert missing == [], done.stdout
+    # The example also has a task without a grade, which the page explains later.
+    assert "In 1 of 24 pairs of runs both answers are the same and have no grade." in done.stdout
 
 
 def test_the_page_names_every_setting_with_its_default() -> None:

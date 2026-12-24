@@ -161,10 +161,11 @@ It prints one of these:
 version breaks one in more runs than the old version, `BETTER` is not possible. If it does so in
 clearly more runs, the verdict is `WORSE`, even when more answers are correct.
 
-**Missing grades.** `null` means that nobody has decided yet. If your scorer has a list of graded
-answers, it must print `null` for an answer that is not in the list, and not `false`. With `false`,
-a new and good answer counts as wrong only because nobody has looked at it. HEL names the answers
-that need a grade. When both versions give the same answer, none is needed.
+**Missing grades.** `null` means that nobody has decided yet, as for the gift in the example, a task
+without `expected`. If your scorer has a list of graded answers, it must print `null` for an answer
+that is not in the list, and not `false`. With `false`, a new and good answer counts as wrong only
+because nobody has looked at it. HEL names the answers that need a grade. When both versions give
+the same answer, none is needed.
 
 **Failed runs.** The scorer also judges runs without an answer, because they can break a rule too.
 `output` is then `null`.
@@ -309,8 +310,9 @@ This is a step for GitHub Actions, after those that install HEL and your agent:
 ```
 
 `actions/checkout` needs `fetch-depth: 0`, because HEL needs the commit where the branch left
-`main`. `--yes` spends money on every push, so set `cost_limit_usd`. We have tried this command in a
-fresh clone without a terminal, but not in a CI service yet.
+`main`. `--yes` spends money on every push, also when only the docs changed, so set
+`cost_limit_usd`. We have tried this command in a fresh clone without a terminal, but not in a CI
+service yet.
 
 ## Where are the results, and how much disk does HEL need?
 
