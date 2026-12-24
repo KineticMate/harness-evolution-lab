@@ -2,15 +2,21 @@
 
 from __future__ import annotations
 
+import json
 import os
 import pty
 import re
+import shlex
+import shutil
 import subprocess
 import sys
 from pathlib import Path
 
+from check_project import same, tasks_text
+
 from hel.check.command import EXIT_CODES
 from hel.check.settings import Settings
+from hel.cli import build_parser, main
 
 REPO = Path(__file__).resolve().parents[1]
 PAGE = REPO / "docs" / "check.md"
@@ -23,6 +29,15 @@ import check_project
 shutil.disk_usage = check_project.disk_usage
 from hel.cli import main
 sys.exit(main())
+"""
+# In place of the reader's own agent, which the wrapper on the page calls.
+MY_AGENT = """
+from types import SimpleNamespace
+
+class Agent:
+    def run(self, question):
+        model = "another model" if question == "q0" else "the model that you want to test"
+        return SimpleNamespace(text="right", model=model, cost_usd=0.01)
 """
 
 
@@ -44,17 +59,20 @@ def test_the_first_check_works_as_the_page_prints_it(tmp_path) -> None:
     (tmp_path / "bin" / "hel").write_text(HEL)
     (tmp_path / "bin" / "hel").chmod(0o755)
     path = [str(tmp_path / "bin"), str(Path(sys.executable).parent), os.environ["PATH"]]
+    # Not in this repository: if the page loses its `cd`, its `git add -A` must not run here.
+    shutil.copytree(REPO / "examples" / "check", tmp_path / "examples" / "check")
     names = ("NAME", "EMAIL")
     identity = {f"GIT_{who}_{name}": "t" for who in ("AUTHOR", "COMMITTER") for name in names}
     # The page copies the example into the home folder.
     env = os.environ | identity | {"HOME": str(tmp_path), "PATH": os.pathsep.join(path)}
     env |= {"XDG_CACHE_HOME": str(tmp_path / "cache"), "AGENT_LOG": str(tmp_path / "agent.log")}
+    env |= {"GIT_CONFIG_GLOBAL": os.devnull}
     user, terminal = pty.openpty()
     os.write(user, b"y\n")
     try:
         done = subprocess.run(
             ["bash", "-e", "-c", "\n".join(commands)],
-            cwd=REPO,
+            cwd=tmp_path,
             env=env,
             stdin=terminal,
             capture_output=True,
@@ -74,6 +92,64 @@ def test_the_first_check_works_as_the_page_prints_it(tmp_path) -> None:
     assert missing == [], done.stdout
     # The example also has a task without a grade, which the page explains later.
     assert "In 1 of 24 pairs of runs both answers are the same and have no grade." in done.stdout
+
+
+def test_hel_knows_every_command_on_the_page() -> None:
+    page = PAGE.read_text()
+    code = "".join(blocks(page, "bash") + blocks(page, "yaml"))
+    commands = re.findall(r"`(hel check[^`]*)`", page)
+    commands += re.findall(r"^(?:- run: )?(hel check.*)$", code, re.MULTILINE)
+
+    assert {"hel check", "hel check --old main"} < set(commands)
+    for command in commands:
+        build_parser().parse_args(shlex.split(command)[1:])
+
+
+def test_the_wrapper_reports_a_cost_and_a_missing_model(project, capsys) -> None:
+    made = project(old=same("0"), new=same("0"))
+    (wrapper,) = blocks(section("How do I connect my own agent?"), "python")
+    made.write("wrapper.py", wrapper)
+    made.write("my_agent.py", MY_AGENT)
+    made.write("hel.yaml", "agent: wrapper.py:ask\ntasks: tasks.jsonl\nruns: 1\n")
+    made.commit()
+    made.write("my_agent.py", MY_AGENT + "# edited\n")
+
+    main(["check", "--yes", "--json"])
+
+    result = json.loads(capsys.readouterr().out)
+    assert result["old"]["service_failures"] == result["new"]["service_failures"] == 2
+    assert result["new"]["average_cost_usd"] == 0.01
+
+
+def test_the_old_tests_show_an_edit_that_only_changed_the_tests(
+    project, monkeypatch, capsys
+) -> None:
+    made = project(old=same("1"), new=same("1"))
+    settings = f"agent: {sys.executable} -S agent.py\ntasks: tasks.jsonl\nruns: 1\n"
+    # The agent and its tests lie in a folder of the repository, as in many projects.
+    made.write("bot/agent.py", (made.root / "agent.py").read_text())
+    made.write("bot/hel.yaml", settings + "scorer: python3 scorer.py\n")
+    made.write("bot/scorer.py", (REPO / "examples" / "check" / "scorer.py").read_text())
+    made.write("bot/tasks.jsonl", tasks_text([{"input": q, "expected": "right"} for q in same("")]))
+    made.write("bot/script.json", json.dumps({"version": "old", "steps": same("11")}))
+    made.commit()
+    made.git("checkout", "-q", "-b", "work")
+    made.write("bot/tasks.jsonl", tasks_text([{"input": q, "expected": "wrong"} for q in same("")]))
+    made.write("bot/script.json", json.dumps({"version": "new", "steps": same("00")}))
+    made.commit()
+    monkeypatch.chdir(made.root / "bot")
+    assert main(["check", "--old", "main", "--yes"]) == 0
+    (commit,) = re.findall(r"^Old version: (\w+)", capsys.readouterr().err, re.MULTILINE)
+
+    (block,) = blocks(section("Where can HEL mislead me?").replace("\n  ", "\n"), "bash")
+    subprocess.run(["bash", "-e", "-c", block.replace("COMMIT", commit)], check=True)
+    old_files = dict(re.findall(r"# then set  (\w+): (.*)$", block, re.MULTILINE))
+    made.write(
+        "bot/hel.yaml",
+        settings.replace("tasks.jsonl", old_files["tasks"]) + f"scorer: {old_files['scorer']}\n",
+    )
+
+    assert main(["check", "--old", "main", "--yes"]) == 1
 
 
 def test_the_page_names_every_setting_with_its_default() -> None:
