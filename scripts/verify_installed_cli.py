@@ -1,18 +1,19 @@
 """Run the installed HEL commands in an empty directory, without a checkout."""
 
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
 
 
-def check(directory: Path, *args: str, expected: int = 0) -> str:
+def check(directory: Path, *args: str, expected: int = 0, home: Path | None = None) -> str:
     command = Path(sys.executable).with_name("hel")
     result = subprocess.run(
         [command, *args],
         cwd=directory,
-        env={"PATH": os.defpath, "HOME": str(directory), "PYTHONUTF8": "1"},
+        env={"PATH": os.defpath, "HOME": str(home or directory), "PYTHONUTF8": "1"},
         capture_output=True,
         text=True,
         timeout=120,
@@ -20,6 +21,24 @@ def check(directory: Path, *args: str, expected: int = 0) -> str:
     if result.returncode != expected:
         raise RuntimeError(f"hel {args} failed: {result.stderr} {result.stdout}")
     return " ".join(result.stdout.split())
+
+
+def verify_check(directory: Path) -> None:
+    """Judge an edit of the example agent. The example comes from the checkout, HEL does not."""
+    project = directory / "agent"
+    shutil.copytree(Path(__file__).resolve().parents[1] / "examples" / "check", project)
+    commit = ["-c", "user.name=t", "-c", "user.email=t@localhost", "commit", "-q", "-m", "Old"]
+    for args in (["init", "-q"], ["add", "-A"], commit):
+        subprocess.run(["git", *args], cwd=project, check=True, timeout=60)
+    with (project / "rules.txt").open("a") as rules:
+        rules.write("broken missing wrong -> send a new one\n")
+        rules.write("delivered arrived -> track the parcel\n")
+        rules.write("moved -> change the address\n")
+        rules.write("receipt -> send the invoice\n")
+        rules.write("locked -> reset the password\n")
+    report = check(project, "check", "--yes", home=directory)
+    if not report.startswith("BETTER"):
+        raise RuntimeError(report)
 
 
 def verify(directory: Path) -> None:
@@ -35,7 +54,10 @@ def verify(directory: Path) -> None:
     check(directory, "init", lab.name)
     check(lab, "init", expected=2)
     check(lab, "eval", "smoke")
-    print("Installed CLI demo, ticket replay, initialization and smoke evaluation passed.")
+    verify_check(directory)
+    print(
+        "Installed CLI demo, ticket replay, initialization, smoke evaluation and hel check passed."
+    )
 
 
 if __name__ == "__main__":

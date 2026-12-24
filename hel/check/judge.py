@@ -114,7 +114,7 @@ def start_problem(records: list[RunRecord]) -> str | None:
         where = "on the first task" if count == 1 else f"on the first {count} tasks"
         failed = [run for run in runs if run.status != "service_failure"]
         if failed:
-            problem = f"The {version} version does not start: it gave no valid answer {where}."
+            problem = f"The {version} version gave no valid answer {where}."
         else:
             problem = (
                 f"A service that the {version} version needs is unavailable: every run {where} "

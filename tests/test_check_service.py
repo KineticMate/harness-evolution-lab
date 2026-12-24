@@ -126,7 +126,7 @@ def test_an_unavailable_service_is_not_called_a_version_that_does_not_start(
     assert "No verdict. A service that the new version needs is unavailable" in message
     assert "on the first 4 tasks" in message
     assert "the quota is used up" in message
-    assert "does not start" not in message
+    assert "gave no valid answer" not in message
     # Each of the 4 pairs got its repeat, and nothing else ran.
     assert len(made.starts()) == 16
 
@@ -169,7 +169,7 @@ def test_a_version_that_also_crashes_does_not_start(project, capsys) -> None:
     assert main(["check", "--yes"]) == 2
 
     message = capsys.readouterr().err
-    assert "The old version does not start" in message
+    assert "The old version gave no valid answer" in message
     assert "the agent crashed" in message
     assert "A service that" not in message
     assert "quota" not in message

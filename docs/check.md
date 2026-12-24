@@ -5,13 +5,13 @@ version on the same tasks and gives one verdict: `BETTER`, `WORSE` or `NOT ENOUG
 starts your agent as a command, so its language and framework do not matter. HEL itself sends
 nothing anywhere.
 
-`hel check` is an unreleased preview. The package on PyPI does not have it yet, so you install it
-from the repository. You need git, Python 3.11 or newer, and macOS or Linux. So far it has been
-tried on macOS and on one Linux system (Ubuntu 24.04 under WSL 2).
+`hel check` is a preview. You need git, Python 3.11 or newer, and macOS or Linux. So far it has been
+tried on macOS and on Ubuntu. If you get stuck or do not believe a verdict, please
+[tell us](https://github.com/KineticMate/harness-evolution-lab/issues/new?template=hel-check.yml).
 
 ## A first check
 
-Install HEL:
+The example is in the repository, so install HEL from there:
 
 ```bash
 git clone https://github.com/KineticMate/harness-evolution-lab.git
@@ -71,6 +71,9 @@ shop never allows. All the new words [come from these tasks](#where-can-hel-misl
 messages will gain less.
 
 ## How do I connect my own agent?
+
+For your own agent you do not need the repository: `python -m pip install harness-evolution-lab` is
+enough, from version 0.2.0 on.
 
 Put a file `hel.yaml` next to your agent:
 
@@ -156,7 +159,8 @@ by its full path.
 
 Without a scorer, an answer is correct when it equals `expected`. For anything else, write a script
 and add `scorer: python3 scorer.py` to `hel.yaml`. The example has a short one. For each run the
-scorer gets `id`, `input`, `expected`, `metadata`, `output`, `error` and `folder` as JSON. `folder`
+scorer gets `id`, `input`, `expected`, `metadata`, `output`, `error` and `folder` as one JSON object
+on its standard input. `folder`
 is the place where the run happened, so the scorer can look at files that the agent wrote. The
 scorer itself runs in a copy of your current files, and what it writes there is lost. It prints one
 of these:
@@ -230,7 +234,8 @@ change nothing gave at least one `BETTER` in 27% of cases. Add different tasks i
 `runs` helps only if your agent often gives different answers to the same task.
 
 **Look at the tasks listed as improved and worse after each check.** They say more about the edit
-than the average does.
+than the average does. With several runs per task, HEL adds how many of them were correct, such as
+`(3 correct, now 2)`. One run fewer is often only luck. Look first at a task that falls from 3 to 0.
 
 **`BETTER` is not permission to release.** It says nothing about situations that you did not write
 down.

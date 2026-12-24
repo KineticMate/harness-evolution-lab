@@ -30,6 +30,10 @@ cd my-hel-lab
 hel eval smoke
 ```
 
+## Check your own agent
+
+`hel check` runs the last commit and the current files of your agent on your own tasks and says `BETTER`, `WORSE` or `NOT ENOUGH EVIDENCE`. It is a preview. The [guide](https://github.com/KineticMate/harness-evolution-lab/blob/main/docs/check.md) starts with an offline example. [Tell us what happened](https://github.com/KineticMate/harness-evolution-lab/issues/new?template=hel-check.yml) when you try it.
+
 ## MCP server
 
 ```bash

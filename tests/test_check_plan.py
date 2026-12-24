@@ -39,7 +39,7 @@ def test_the_plan_comes_first_and_without_a_yes_nothing_runs(
         "tools are real",
         ".env are the same in both versions",
         "git history",
-        "unreleased preview",
+        "preview of hel check",
         "Nothing was run",
     ):
         assert part in output.err

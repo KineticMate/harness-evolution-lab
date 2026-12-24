@@ -70,7 +70,10 @@ FAILURES = {
     "reported_error": "reported_errors",
 }
 SCRIPTS = {"scorer": "scorer", "reset": "reset command"}  # the setting and its name for the user
-PREVIEW = "This is an unreleased preview of hel check. Some protections are still missing."
+PREVIEW = "This is a preview of hel check. Some protections are still missing."
+NOT_A_RELEASE = (
+    "BETTER is not permission to release. A check only says whether the edit helped on these tasks."
+)
 RULES_IN_FIRST_LINE = 3
 NAME_LENGTH = 100
 CONTROL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f-\x9f]")  # all but the end of a line and the tab
@@ -640,8 +643,15 @@ def _result_text(report: dict[str, Any], warnings: list[str]) -> str:
         f"{report['unchanged']} unchanged"
         + (f", {report['without_result']} without a result." if report["without_result"] else ".")
     )
+    several = report["pairs"] > len(report["tasks"])
     for change in ("improved", "worse"):
-        names = [named[task["id"]] for task in report["tasks"] if task["change"] == change]
+        names = [
+            named[task["id"]]
+            # With one run per task, the list alone says it all.
+            + (f" ({task['old_correct']} correct, now {task['new_correct']})" if several else "")
+            for task in report["tasks"]
+            if task["change"] == change
+        ]
         if names:
             lines.append(f"  {list_names(change, names)}")
     if rules:
@@ -684,8 +694,7 @@ def _result_text(report: dict[str, Any], warnings: list[str]) -> str:
         [
             *lines,
             *(f"Warning: {warning}" for warning in warnings),
-            "BETTER is not permission to release. A check only says whether the edit helped on "
-            "these tasks.",
+            *([NOT_A_RELEASE] if report["verdict"] == "BETTER" else []),
             PREVIEW,
             f"All runs: {report['results']}",
         ]

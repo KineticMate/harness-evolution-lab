@@ -18,7 +18,7 @@ def test_an_old_version_that_reports_its_own_start_error_is_not_better(project, 
 
     result = json.loads(capsys.readouterr().out)
     assert result["verdict"] is None
-    assert "The old version does not start" in result["reason"]
+    assert "The old version gave no valid answer" in result["reason"]
     assert "the agent gave up" in result["reason"]
     assert result["runs_finished"] == len(made.starts()) == 8
 
@@ -41,11 +41,24 @@ def test_a_new_version_without_a_valid_answer_ends_the_check(project, capsys, st
 
     output = capsys.readouterr()
     assert output.out == ""
-    assert "No verdict. The new version does not start" in output.err
+    assert "No verdict. The new version gave no valid answer" in output.err
     assert "on the first 4 tasks" in output.err
     assert error in output.err
-    assert "The old version does not start" not in output.err
+    assert "The old version gave" not in output.err
     assert sorted(made.starts()) == sorted(f"{v} q{i}" for v in ("old", "new") for i in range(4))
+
+
+def test_an_answer_in_plain_text_is_shown_without_secrets(project, monkeypatch, capsys) -> None:
+    """The most likely mistake of a first check. The error shows what the agent printed."""
+    monkeypatch.setenv("SERVICE_API_KEY", "from-the-shell-1234")
+    agent = 'import os\nprint("damaged 10061", os.environ["SERVICE_API_KEY"])\n'
+    project(old=same("1"), new=same("1"), agent=agent)
+
+    assert main(["check", "--yes"]) == 2
+
+    error = capsys.readouterr().err
+    assert 'no JSON object with "output"' in error
+    assert "Instead, it printed:\ndamaged 10061 [SERVICE_API_KEY]" in error
 
 
 def test_one_valid_answer_is_a_start_and_later_failures_count(project, capsys) -> None:
@@ -66,8 +79,8 @@ def test_a_file_with_fewer_than_4_tasks_has_the_same_rule(project, capsys) -> No
     assert main(["check", "--yes"]) == 2
 
     message = capsys.readouterr().err
-    assert "The old version does not start: it gave no valid answer on the first 2 tasks" in message
-    assert "The new version does not start: it gave no valid answer on the first 2 tasks" in message
+    assert "The old version gave no valid answer on the first 2 tasks" in message
+    assert "The new version gave no valid answer on the first 2 tasks" in message
     assert len(made.starts()) == 4
 
 

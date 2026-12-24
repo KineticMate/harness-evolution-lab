@@ -504,7 +504,9 @@ def _outcome(ended: _Ended, answer: dict[str, Any] | None) -> _Outcome:
         return _Outcome("crash", error=ended.error + said, stderr=ended.stderr)
     if answer is None:
         reason = 'no valid answer: no JSON object with "output" or "error" on a line of its own'
-        return _Outcome("no_valid_answer", error=reason, stderr=ended.stderr)
+        # Often the agent prints its answer as plain text. The user then has to see it.
+        printed = f"\nInstead, it printed:\n{ended.stdout}" if ended.stdout.strip() else ""
+        return _Outcome("no_valid_answer", error=reason, stderr=ended.stderr + printed)
     if error is not None:
         return _Outcome("reported_error", error=text, stderr=ended.stderr)
     return _Outcome("answered", answer["output"])

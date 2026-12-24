@@ -357,7 +357,7 @@ def test_a_version_that_does_not_start_is_named_also_with_a_limit(project, capsy
     assert main(["check", "--yes", "--json"]) == 2
 
     result = json.loads(capsys.readouterr().out)
-    assert "The new version does not start" in result["reason"]
+    assert "The new version gave no valid answer" in result["reason"]
     assert (runs_started(made), result["cost_usd"]) == (8, 1.6)
     assert result["runs_with_estimated_cost"] == 4
 

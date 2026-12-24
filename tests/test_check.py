@@ -21,7 +21,7 @@ def test_an_edit_that_repairs_every_task_is_better(project, capsys) -> None:
     assert output.splitlines()[0] == "BETTER"
     assert "8 improved, 0 worse, 0 unchanged" in output
     assert "not permission to release" in output
-    assert "unreleased preview" in output
+    assert "preview of hel check" in output
 
 
 def test_an_edit_that_breaks_every_task_is_worse(project, capsys) -> None:
@@ -32,6 +32,16 @@ def test_an_edit_that_breaks_every_task_is_worse(project, capsys) -> None:
     output = capsys.readouterr().out
     assert output.splitlines()[0] == "WORSE"
     assert "0 improved, 8 worse, 0 unchanged" in output
+    assert "not permission to release" not in output
+
+
+def test_a_changed_task_shows_how_many_runs_were_correct(project, capsys) -> None:
+    """One run fewer is often luck, and the word "worse" alone hides that."""
+    project(old=same("111"), new=same("111", 7) | {"q7": "110"}, runs=3)
+
+    assert main(["check", "--yes"]) == 3
+
+    assert '"q7" (3 correct, now 2)' in capsys.readouterr().out
 
 
 def test_a_gain_on_one_task_is_not_enough_evidence(project, capsys) -> None:

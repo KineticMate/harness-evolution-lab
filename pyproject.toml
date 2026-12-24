@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "harness-evolution-lab"
-version = "0.1.1"
+version = "0.2.0"
 authors = [{ name = "Mateusz Kin" }]
 description = "Evaluate AI agent harness changes, replay tool calls and verify their effects in simulated services."
 readme = "docs/PYPI.md"
