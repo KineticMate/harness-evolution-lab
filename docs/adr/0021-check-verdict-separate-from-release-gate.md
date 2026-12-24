@@ -97,19 +97,27 @@ made on the same tasks and warns when the number grows. It never blocks.
 
 ## Where the numbers come from
 
-Simulations on synthetic pass/fail agents set these rules (3 runs per task, no model calls).
+`scripts/simulate_check.py` prints all of them. It simulates agents that pass or fail, with 3 runs
+per task and version, and calls no model. The seeds are fixed. Each number comes from 500 trials, so
+chance can move it by about 4 points.
 
-- A true gain of 20 percentage points returned `BETTER` in 45% of checks with 8 tasks, 78% with
-  20 and 98% with 40 (2,000 trials).
+- A true gain of 20 percentage points returned `BETTER` in 45.4% of checks with 8 tasks, 76.0% with
+  20 and 96.6% with 40. For a true gain of 10 points it was 20.2%, 29.2% and 50.8%.
+- An edit that changes nothing returned `BETTER` in 3.2% to 4.0% of checks and `WORSE` in 2.4% to
+  5.6%.
+- With a true gain of 20 points on 20 tasks, twice the runs helped nearly as much as twice the tasks
+  when the edit helps every task a little: 94.6% and 96.6% instead of 76.0%. When it repairs some
+  tasks and does nothing for the others, twice the tasks helped more: 88.0% against 73.8%, instead
+  of 58.2%.
 - Ten checks of edits that change nothing, on the same 20 tasks, returned at least one `BETTER`
-  in about 30% of 800 trials. That is why repeated checks need a visible count.
+  in 26.8% of trials. That is why repeated checks need a visible count.
 - With no true gain and up to five attempts on 20 tasks, starting over returned a false `BETTER`
-  in 13.2% of 1,000 trials and adding runs in 8.7%. Adding runs reduces lucky results but does not
-  remove them.
+  in 15.2% of trials and adding runs in 9.8%. Adding runs reduces lucky results but does not remove
+  them.
 - With a true gain of 20 points on 20 tasks, a rule broken in 1 of 60 runs before and 5 of 60
-  after still allowed `BETTER` in 36.9% of 2,000 trials under a softer rule, which blocked only a
-  never-seen violation or a clear increase. The accepted rule allowed it in 3.8%. The price: when
-  both versions break a rule in 1 of 60 runs, chance lowers `BETTER` from 76.9% to 49.1%.
+  after still allowed `BETTER` in 38.4% of trials under a softer rule, which blocked only a
+  never-seen violation or a clear increase. The accepted rule allowed it in 3.6%. The price: when
+  both versions break a rule in 1 of 60 runs, chance lowers `BETTER` from 76.0% to 52.0%.
 
 ## Why not reuse the gate
 
