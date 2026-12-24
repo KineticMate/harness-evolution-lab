@@ -687,10 +687,25 @@ def last_lines(text: str) -> str:
     return "\n".join(text.splitlines()[-ERROR_LINES:])
 
 
-def kill_group(group: int) -> None:
+def kill_group(group: int, number: int = signal.SIGKILL) -> bool:
+    """Send a signal, or with 0 only ask. False when nothing is left of the group."""
     # The group outlives its first process. macOS answers EPERM for a dead group.
-    with suppress(ProcessLookupError, PermissionError):
-        os.killpg(group, signal.SIGKILL)
+    try:
+        os.killpg(group, number)
+    except (ProcessLookupError, PermissionError):
+        return False
+    return True
+
+
+def kill_session(session: int) -> None:
+    """Kill what a script has put into another group, as with `timeout 60 python agent.py`. HEL
+    starts each command in a new session, so this reaches no other process."""
+    with suppress(OSError):
+        listed = subprocess.run(["ps", "-axo", "pid="], capture_output=True).stdout
+        for pid in map(int, listed.split()):
+            with suppress(OSError):
+                if os.getsid(pid) == session:
+                    os.kill(pid, signal.SIGKILL)
 
 
 def _normal(name: str) -> str:

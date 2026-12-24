@@ -86,5 +86,9 @@ The copies protect the project folder and nothing else. The agent uses its real 
 services and databases outside the project are real. HEL therefore shows the number of runs and the
 estimated cost, warns about side effects and waits for consent before it starts.
 
-Copying, path repair and stopping whole process groups depend on the operating system. The first
+When HEL ends a run early, at Ctrl-C or at the time limit, it sends SIGTERM first and waits up to 3 s,
+because only the agent itself can stop what it started elsewhere, such as a container. At the end of
+every run HEL kills what is left in its session.
+
+Copying, path repair and stopping whole sessions depend on the operating system. The first
 version supports macOS and Linux only.

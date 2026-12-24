@@ -16,7 +16,7 @@ from pathlib import Path
 import pytest
 from check_project import Project, same
 
-from hel.check import environment
+from hel.check import environment, runner
 from hel.cli import main
 
 # With the disk of the tests, as in the fixture.
@@ -75,7 +75,9 @@ def start(made: Project, *options: str) -> subprocess.Popen[str]:
     )
 
 
-@pytest.mark.parametrize("sent", [["INT"], ["TERM"], ["HUP"], ["INT", "TERM"]], ids="+".join)
+@pytest.mark.parametrize(
+    "sent", [["INT"], ["TERM"], ["HUP"], ["QUIT"], ["INT", "TERM"]], ids="+".join
+)
 def test_a_stopped_check_leaves_no_process_and_no_copy(project, tmp_path, sent) -> None:
     """Four runs hang, each with a child process, when the user stops the check. One of them
     repeats a pair after a service failure, and its second run has not started."""
@@ -122,6 +124,85 @@ if question > "q3":
         wait_until(lambda pid=pid: is_gone(pid))
     (saved,) = (made.root / ".hel").glob("*.jsonl")
     assert len(saved.read_text().splitlines()) == 10
+
+
+# Its helper has a session of its own, so only the agent itself can stop it. It takes a moment.
+TIDY = """
+import json, os, signal, subprocess, sys, time
+
+def tidy_up(*_):
+    time.sleep(0.2)
+    helper.kill()
+    helper.wait()
+    sys.exit(1)
+
+helper = subprocess.Popen(["sleep", "60"], start_new_session=True)
+signal.signal(signal.SIGTERM, tidy_up)
+with open(os.environ["AGENT_LOG"], "a") as log:
+    log.write(f"{helper.pid}\\n")
+time.sleep(60)
+"""
+STUBBORN = """
+import os, signal, time
+signal.signal(signal.SIGTERM, signal.SIG_IGN)
+with open(os.environ["AGENT_LOG"], "a") as log:
+    log.write(f"{os.getpid()}\\n")
+time.sleep(60)
+"""
+
+
+def require_gone(pids: list[str]) -> None:
+    left = [pid for pid in pids if not is_gone(pid)]
+    for pid in left:
+        os.kill(int(pid), signal.SIGKILL)
+    assert (len(pids) > 0, left) == (True, [])
+
+
+@pytest.mark.parametrize("ended", ["by the user", "by the time limit"])
+@pytest.mark.parametrize(
+    ("agent", "command"),
+    [(TIDY, None), (TIDY, "sh run.sh"), (STUBBORN, None)],
+    ids=["tidy", "in a script", "stubborn"],
+)
+def test_an_agent_can_stop_its_helpers_when_hel_ends_a_run(
+    project, monkeypatch, ended, agent, command
+) -> None:
+    """A shell that starts the agent ends before it. An agent that ignores the request ends too."""
+    made = project(old=same("1", 4), new=same("1", 4), agent=agent, settings="timeout_s: 1\n")
+    settings = (made.root / "hel.yaml").read_text()
+    if command:
+        made.write("run.sh", f"{sys.executable} -S agent.py\necho the end\n")
+        settings = settings.replace(f"{sys.executable} -S agent.py", command)
+    if ended == "by the user":
+        settings = settings.replace("timeout_s: 1", "timeout_s: 60")
+    made.write("hel.yaml", settings)
+    made.commit()
+    made.write("prompt.txt", "the edit")
+
+    if ended == "by the user":
+        hel = start(made, "--yes")
+        wait_until(lambda: len(made.starts()) == 4)
+        hel.send_signal(signal.SIGINT)
+        hel.communicate(timeout=20)
+    else:
+        monkeypatch.setattr(runner, "GRACE_S", 1)
+        main(["check", "--yes"])
+
+    require_gone(made.starts())
+
+
+def test_an_agent_in_a_process_group_of_its_own_ends_with_its_run(project) -> None:
+    """As with `timeout 60 python agent.py` in a script. This shell does not wait for its end."""
+    made = project(old=same("1", 1), new=same("1", 1))
+    made.write("hel.yaml", "agent: sh run.sh\ntasks: tasks.jsonl\nruns: 1\n")
+    answer = '{"output": "right"}'
+    made.write("run.sh", f"set -m\nsleep 60 &\necho $! >> \"$AGENT_LOG\"\necho '{answer}'\n")
+    made.commit()
+    made.write("prompt.txt", "the edit")
+
+    assert main(["check", "--yes"]) == 3
+
+    require_gone(made.starts())
 
 
 def test_a_signal_during_the_start_of_other_runs(project, tmp_path) -> None:

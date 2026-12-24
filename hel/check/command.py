@@ -207,7 +207,7 @@ def _stop_signals() -> Iterator[None]:
     The agent runs in a session of its own, so without this it would go on alone. Only the first
     signal counts, because a second one would interrupt the clean-up.
     """
-    signals = (signal.SIGINT, signal.SIGTERM, signal.SIGHUP)
+    signals = (signal.SIGINT, signal.SIGTERM, signal.SIGHUP, signal.SIGQUIT)
     # What the user ignores, for example with nohup, stays ignored.
     previous = {s: signal.getsignal(s) for s in signals if signal.getsignal(s) != signal.SIG_IGN}
 

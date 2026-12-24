@@ -7,6 +7,7 @@ import json
 import os
 import random
 import re
+import signal
 import subprocess
 import tempfile
 import threading
@@ -21,7 +22,13 @@ from typing import Any, Literal, NamedTuple
 from hel.check.copies import delete_tree
 from hel.check.cost import Costs, units, usd
 from hel.check.disk import WATCH_S, copy_file, require_space
-from hel.check.environment import SYSTEM_LIMITS, CopyEnvironment, kill_group, last_lines
+from hel.check.environment import (
+    SYSTEM_LIMITS,
+    CopyEnvironment,
+    kill_group,
+    kill_session,
+    last_lines,
+)
 from hel.check.settings import JSON, CheckError, Settings, Task
 
 Status = Literal[
@@ -30,6 +37,7 @@ Status = Literal[
 
 ORDER_SEED = 1729
 SERVICE_FAILURE = 75  # the exit code
+GRACE_S = 3  # for a run that HEL ends, to stop what it started elsewhere
 STDERR_READ = 65536
 OUTPUT_SHOWN = 200
 SCORER_RESULT = (
@@ -216,6 +224,9 @@ class _Workers:
         """End every run in progress and wait until its folder is deleted."""
         with self.changed:
             self.stopped = True
+            for group in self.groups:
+                kill_group(group, signal.SIGTERM)
+            self.changed.wait_for(lambda: not self.groups, GRACE_S)
             for group in self.groups:
                 kill_group(group)
             self.changed.wait_for(lambda: not self.tasks)
@@ -413,7 +424,7 @@ class _Workers:
         *,
         is_agent: bool = False,
     ) -> _Ended:
-        """Run the command and stop everything that it leaves in its process group."""
+        """Run the command and stop everything that it leaves in its session."""
         sent = b"" if request is None else json.dumps(request).encode()
         # Files, not pipes: a child process that keeps a pipe open would hide the end of the run.
         with tempfile.TemporaryFile() as stdout, tempfile.TemporaryFile() as stderr:
@@ -445,9 +456,15 @@ class _Workers:
                     timed_out = True
                 finally:
                     seconds = round(time.monotonic() - began, 3)
+                    if timed_out:
+                        kill_group(process.pid, signal.SIGTERM)
+                    if timed_out or self.stopped:
+                        _wait_for_group(process)
                     with self.changed:
                         self.groups.remove(process.pid)
                         kill_group(process.pid)
+                        self.changed.notify_all()
+                    kill_session(process.pid)
             if self.stopped:
                 raise _Stopped
             stdout.seek(0)
@@ -463,6 +480,13 @@ class _Workers:
             return _Ended(late, None, True, printed, end, seconds)
         error = f"exit code {process.returncode}" if process.returncode else None
         return _Ended(error, process.returncode, False, printed, end, seconds)
+
+
+def _wait_for_group(process: subprocess.Popen[bytes]) -> None:
+    """Its first process can be a shell, which ends before the agent that it started."""
+    deadline = time.monotonic() + GRACE_S
+    while (process.poll() is None or kill_group(process.pid, 0)) and time.monotonic() < deadline:
+        time.sleep(0.02)
 
 
 def _outcome(ended: _Ended, answer: dict[str, Any] | None) -> _Outcome:
