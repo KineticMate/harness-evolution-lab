@@ -22,7 +22,7 @@ are shown as warnings and never decide the verdict.
   otherwise make a harmless edit look `BETTER`.
 - After that start, a crash or a timeout is a failed run, counted the same way for both versions.
 - Only a service failure repeats the pair, once and for both versions. If more than 10% of pairs
-  are still missing, the verdict is `NOT ENOUGH EVIDENCE`. Below that limit, `BETTER` and `WORSE`
+  are still missing, the verdict is `NOT ENOUGH EVIDENCE`. Up to that limit, `BETTER` and `WORSE`
   must hold both without the missing pairs and with each remaining service failure counted
   against the version that reported it.
 - A missing grade follows the rules in the next section.
@@ -37,16 +37,22 @@ grade. A crash or a timeout stays a failed run.
 
 - If both versions gave the same answer and neither has a grade, the difference of this pair is
   zero, whatever the grade would be. The pair counts. The author can therefore grade only a part of
-  the answers and still get a verdict.
+  the answers and still get a verdict. Two answers are the same when they are equal as JSON values,
+  without the outer spaces of text. HEL compares an answer with `expected` in the same way.
 - Any other pair with a missing grade is a missing pair, like one with a service failure. It is not
   repeated, because the scorer would have no grade again. The limit of 10% holds for both causes
   together.
-- Below that limit, `BETTER` and `WORSE` must hold without the missing pairs, and also with every
+- Up to that limit, `BETTER` and `WORSE` must hold without the missing pairs, and also with every
   missing grade in favour of the new version and with every one against it. In the last two a
   service failure is a failed run.
+- At least 8 groups must still have a pair with a result, whatever the cause of the missing pairs.
+  Only a `WORSE` that comes from a critical rule does not need this, because every run counts for a
+  rule.
 - If the scorer graded no answer at all, the verdict is `NOT ENOUGH EVIDENCE`, also when a critical
-  rule was broken more often.
-- HEL names the tasks to grade only if their grades can change the verdict.
+  rule was broken more often. If the rule alone would give `WORSE`, the reason says that one graded
+  answer is enough for it.
+- HEL names the tasks to grade only if their grades can change the verdict. If a critical rule rules
+  out `BETTER` whatever the grades are, the reason says so.
 
 A critical rule that a run without a grade broke counts like any other.
 
