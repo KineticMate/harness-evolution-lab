@@ -33,8 +33,8 @@ def test_the_plan_comes_first_and_without_a_yes_nothing_runs(
         "at most 4 tasks at a time (`parallel` in hel.yaml), each run at most 20 s",
         "exit code 75, a service it needs was unavailable. HEL then repeats it once, together "
         "with the same run of the other version",
-        "Cost: unknown. For an estimate, let the agent print `cost_usd` next to `output`, or set "
-        "`cost_per_run_usd` in hel.yaml.\n",
+        "Cost: unknown. For an estimate now, set `cost_per_run_usd` in hel.yaml. If the agent "
+        "prints `cost_usd` next to `output`, HEL can estimate the cost of the next check.\n",
         "Cost limit: none (`cost_limit_usd` in hel.yaml)\n",
         "tools are real",
         ".env are the same in both versions",

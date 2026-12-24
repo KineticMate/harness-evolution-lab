@@ -54,17 +54,24 @@ no such command, HEL stops and names the file.
 ## What a check costs
 
 HEL cannot see what a run costs. The agent can report it as `cost_usd` next to its answer, or the
-user declares a cost per run. Before consent HEL estimates the cost of the check from the declared
+user declares a cost per run. A reported value that is no price, such as NaN, is no report, and the
+answer next to it still counts. Before consent HEL estimates the cost of the check from the declared
 cost or, without one, from the newest saved check. If neither exists, it says that the cost is
-unknown. A limit needs one of them, and HEL does not start a check whose estimate does not fit it.
+unknown.
+
+A limit needs one of them. It must hold the estimate and also the difference between the most
+expensive and the cheapest known run. HEL counts every run in progress as the most expensive one, so
+with less the same costs could end the check just before its last run. HEL does not start a check
+with a lower limit. It then names one with room for several expensive runs at the same time.
 
 During the check the limit covers all runs, also those that crashed, that a service failure
 repeated, or that HEL ended itself. A run without a report, such as one in progress, counts as the
 most expensive run so far, or as the declared or saved cost while no run has reported one. HEL
 starts a run only if it fits the limit together with all others. If it does not fit, it waits for
 the runs in progress, because they can turn out cheaper. When none is left, the check ends without a
-verdict. One run that costs more than every run before it can still pass the limit, because HEL
-learns its cost only at its end.
+verdict. Runs that cost more than HEL expects can still pass the limit, and up to `parallel` of them
+can do so at the same time, because HEL learns a cost only at the end of a run. The output then says
+that the limit was passed.
 
 The output says which part of the cost is an estimate. What the scorer and `reset` cost is not
 included.

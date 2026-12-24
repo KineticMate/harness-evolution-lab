@@ -60,7 +60,8 @@ Use these terms consistently in code, documentation and experiment reports.
 - **Service failure** · a run the agent reports as impossible because a service it depends on
   was unavailable. Any other crash or timeout is a failed run of that version.
 - **Cost report** · what the agent says one run cost, next to its answer. A run without one counts
-  as the most expensive run so far, or at the cost that the user declared.
+  as the most expensive run so far. Until a run has reported a cost, the declared cost counts, or
+  the highest one of the newest saved check.
 - **Cost limit** · the most that all runs of one check may cost together. HEL starts no run that
   could pass it. A check that reaches it ends without a verdict.
 - **Response time** · the time from the start of the agent command to its end, without copies,

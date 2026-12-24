@@ -22,7 +22,17 @@ from pathlib import Path
 from typing import Any
 
 from hel.check.copies import NAMES_SHOWN, list_names, shown_name
-from hel.check.cost import USD, Costs, estimate, full_cents, limit_needed, units, usd
+from hel.check.cost import (
+    HIGHEST_PRICE,
+    USD,
+    Costs,
+    estimate,
+    full_cents,
+    limit_needed,
+    lowest_limit,
+    units,
+    usd,
+)
 from hel.check.disk import DiskFull, gb
 from hel.check.environment import (
     SYSTEM_LIMITS,
@@ -308,8 +318,8 @@ def _estimate_costs(
         "cost_limit_needed_usd": None if needed is None else needed / USD,
     }
     text = (
-        "Cost: unknown. For an estimate, let the agent print `cost_usd` next to `output`, or set "
-        "`cost_per_run_usd` in hel.yaml."
+        "Cost: unknown. For an estimate now, set `cost_per_run_usd` in hel.yaml. If the agent "
+        "prints `cost_usd` next to `output`, HEL can estimate the cost of the next check."
     )
     if cost is not None:
         text = (
@@ -321,11 +331,14 @@ def _estimate_costs(
     limit = units(settings.cost_limit_usd)
     if limit is None:
         return [text, "Cost limit: none (`cost_limit_usd` in hel.yaml)"]
-    return [
-        text,
-        f"Cost limit: {usd(limit, exact=True)}. HEL starts no run that could pass it, as long as "
-        "no run costs more than the most expensive one so far.",
-    ]
+    limit_text = f"Cost limit: {usd(limit, exact=True)}."
+    if known:
+        limit_text += (
+            f" HEL starts no run that could pass it. It expects at most {usd(max(known))} for a "
+            "run until one reports its cost. Runs that cost more than HEL expects can pass the "
+            "limit."
+        )
+    return [text, limit_text]
 
 
 def _add_costs(
@@ -336,13 +349,21 @@ def _add_costs(
     if (so_far := costs.so_far()) and report["cost_usd"] is not None:
         runs = report["runs_planned"] + report["runs_repeated"]
         report["cost_limit_needed_usd"] = full_cents(limit_needed(so_far, runs, parallel)) / USD
+    warnings = []
     if costs.refused:
         value = clean(json.dumps(costs.refused[0]))[:NAME_LENGTH]
-        warning = (
-            f"`cost_usd` was not a number of at least 0 in some runs ({len(costs.refused)}), such "
-            f"as {value}. They count as runs without a cost report. Let the agent print the USD as "
-            "a plain number."
+        warnings.append(
+            f"`cost_usd` was not a price in some runs ({len(costs.refused)}), such as {value}. A "
+            f"price is a number of at least 0 and below {HIGHEST_PRICE}. These runs count as runs "
+            "without a cost report. Let the agent print the USD as a plain number."
         )
+    if costs.limit is not None and sum(so_far) > costs.limit:
+        warnings.append(
+            f"The runs cost more than the limit of {usd(costs.limit, exact=True)}. HEL learns what "
+            "a run costs only at its end, and the most expensive one cost "
+            f"{usd(costs.highest or 0)}."
+        )
+    for warning in warnings:
         report["warnings"].append(warning)
         _say(f"\nWarning: {warning}")
 
@@ -356,14 +377,17 @@ def _require_enough_limit(report: dict[str, Any], settings: Settings, known: lis
             "Nothing was run. `cost_limit_usd` is set, but HEL does not know what a run costs. Set "
             "`cost_per_run_usd` in hel.yaml to the highest cost that you expect for one run."
         )
-    cost, needed = estimate(known, runs), limit_needed(known, runs, settings.parallel)
-    if needed > limit:
+    if lowest_limit(known, runs) > limit:
+        cost, needed = estimate(known, runs), limit_needed(known, runs, settings.parallel)
         reason = (
             f"Nothing was run. HEL expects a cost of about {usd(cost)}, and the limit is "
             f"{usd(limit, exact=True)}. A limit of {usd(full_cents(needed))} would be enough."
         )
         if needed > cost:
-            reason += " It leaves room for single runs that cost more than the average."
+            reason += (
+                " It is above the expected cost, because HEL counts each run in progress as the "
+                "most expensive one."
+            )
         raise CheckError(reason)
 
 

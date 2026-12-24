@@ -32,15 +32,18 @@ def estimate(costs: list[int], runs: int) -> int:
     return -(-sum(costs) * runs // len(costs))
 
 
-def limit_needed(costs: list[int], runs: int, parallel: int) -> int:
-    """The limit that lets this many runs finish if they cost as much as ``costs``.
+def lowest_limit(costs: list[int], runs: int) -> int:
+    """The limit that lets this many runs finish if they cost as much as ``costs``, in any order.
 
-    HEL counts each run in progress as the most expensive one. So it needs more than the estimate:
-    room for the runs at the same time, or for a last run that costs less than HEL must expect.
+    HEL counts a run in progress as the most expensive one, and the last run can be the cheapest.
     """
-    total, count, highest = sum(costs), len(costs), max(costs)
-    room = max((highest * count - total) * parallel, (highest - min(costs)) * count)
-    return -(-(total * runs + room) // count)
+    return estimate(costs, runs) + max(costs) - min(costs)
+
+
+def limit_needed(costs: list[int], runs: int, parallel: int) -> int:
+    """The limit that HEL names. It has room for ``parallel`` runs as expensive as the highest."""
+    room_for_all = estimate(costs, runs - parallel) + parallel * max(costs)
+    return max(room_for_all, lowest_limit(costs, runs))
 
 
 def full_cents(amount: int) -> int:

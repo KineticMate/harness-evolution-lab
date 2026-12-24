@@ -45,6 +45,7 @@ SCRIPT_ADVICE = {
 _OBJECT_START = re.compile(r"(?:^|(?<=\r))[ \t]*(?=\{)", re.MULTILINE)
 _REST_OF_LINE = re.compile(r"[ \t\r]*$", re.MULTILINE)
 _REST_OF_TEXT = re.compile(r"\s*\Z")
+_WITH_NAN = json.JSONDecoder()
 
 
 @dataclass(frozen=True)
@@ -511,13 +512,24 @@ def _last_object(
     found, position = None, 0
     while match := _OBJECT_START.search(text, position):
         try:
-            value, position = JSON.raw_decode(text, match.end())
+            value, position = _decode(text, match.end())
         except (ValueError, RecursionError):
             position = match.end() + 1
             continue
         if rest.match(text, position) and is_wanted(value):
             found = value
     return found
+
+
+def _decode(text: str, start: int) -> tuple[dict[str, Any], int]:
+    """The JSON object at this place, and its end. Python prints an unknown price as NaN, which is
+    no JSON value. The answer next to it still counts, so NaN is allowed there and nowhere else."""
+    try:
+        return JSON.raw_decode(text, start)
+    except ValueError:
+        value, end = _WITH_NAN.raw_decode(text, start)
+        json.dumps(value | {"cost_usd": None}, allow_nan=False)
+        return value, end
 
 
 def equal(left: Any, right: Any) -> bool:

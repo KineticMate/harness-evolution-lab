@@ -49,7 +49,12 @@ def test_the_plan_shows_the_estimate_from_the_declared_cost(
 
     text, result = plan(capsys)
 
-    assert f"\n{said}\nCost limit: USD 2.00. " in text
+    each = said.partition(", at ")[2].partition(" for each")[0]
+    assert (
+        f"\n{said}\nCost limit: USD 2.00. HEL starts no run that could pass it. It expects at most "
+        f"{each} for a run until one reports its cost. Runs that cost more than HEL expects can "
+        "pass the limit.\n"
+    ) in text
     assert result["estimated_cost_usd"] in (0.6, 4.8e-11)
     # Nothing was run.
     assert (result["cost_usd"], result["runs_with_estimated_cost"]) == (0, 0)
@@ -107,9 +112,26 @@ def test_one_warning_names_a_reported_cost_that_is_no_number(project, monkeypatc
     result = json.loads(output.out)
     assert (result["cost_usd"], result["runs_with_estimated_cost"]) == (0.6, 4)
     (warning,) = [warning for warning in result["warnings"] if "cost_usd" in warning]
-    assert "`cost_usd` was not a number of at least 0 in some runs (4), such as " in warning
+    assert "`cost_usd` was not a price in some runs (4), such as " in warning
+    assert "A price is a number of at least 0 and below 1000000000." in warning
     assert "hunter2" not in warning
     assert output.err.count(warning) == 1
+
+
+def test_a_price_of_nan_does_not_make_the_answer_wrong(project, capsys) -> None:
+    """Python prints an unknown price in this way, although it is no JSON value. Anywhere else in
+    the answer it still leaves no valid answer."""
+    unknown = float("nan")
+    old = {f"q{i}": answers(0.1) for i in range(8)}
+    new = {f"q{i}": answers(unknown) for i in range(7)}
+    new["q7"] = [{"output": unknown, "cost_usd": unknown}]
+    project(old=old, new=new, agent=PRINTING_AGENT, runs=1)
+
+    assert main(["check", "--yes", "--json"]) == 3
+
+    result = json.loads(capsys.readouterr().out)
+    assert (result["new"]["correct"], result["new"]["no_valid_answer"]) == (7, 1)
+    assert "`cost_usd` was not a price in some runs (7), such as NaN. " in result["warnings"][1]
 
 
 def test_without_a_declared_cost_the_newest_saved_check_gives_the_estimate(project, capsys) -> None:
@@ -242,23 +264,65 @@ def test_a_run_waits_when_others_in_progress_can_make_room(project, capsys) -> N
 
 def test_the_limit_that_hel_names_is_enough_for_the_same_costs(project, capsys) -> None:
     """The last run of all is the cheapest one, and HEL does not know that before it ends. So a
-    limit just above the estimate of 0.90 is not enough."""
+    limit just below 1.20 is not enough, although it is above the estimate of 0.90."""
     old, new = ({f"q{i}": answers(0.3) for i in range(2)} for _ in range(2))
     new["q1"] = answers(0)
     made = project(old=old, new=new, agent=PRINTING_AGENT, runs=1, settings="parallel: 1\n")
     main(["check", "--yes"])
     assert made.starts()[-1] == "new q1 end"
     made.log.unlink()
-    made.write("hel.yaml", (made.root / "hel.yaml").read_text() + "cost_limit_usd: 1.0\n")
+    made.write("hel.yaml", (made.root / "hel.yaml").read_text() + "cost_limit_usd: 1.19\n")
     capsys.readouterr()
     result = refused(made, capsys)
     assert result["cost_limit_needed_usd"] == 1.2
-    assert "It leaves room for single runs that cost more than the average." in result["reason"]
+    assert result["reason"].endswith(
+        "A limit of USD 1.20 would be enough. It is above the expected cost, because HEL counts "
+        "each run in progress as the most expensive one."
+    )
 
-    made.write("hel.yaml", (made.root / "hel.yaml").read_text().replace("1.0", "1.2"))
+    made.write("hel.yaml", (made.root / "hel.yaml").read_text().replace("1.19", "1.2"))
     assert main(["check", "--yes"]) == 3
 
     assert "\nCost: USD 0.90.\n" in capsys.readouterr().out
+
+
+def test_a_limit_below_the_one_that_hel_names_can_be_enough(project, capsys) -> None:
+    """One run costs 20 times as much as the others. HEL names a limit with room for four such
+    runs at a time, but the estimate and the room for one are enough."""
+    cheap = {f"q{i}": answers(0.05) for i in range(8)}
+    made = project(old=cheap | {"q0": answers(1)}, new=cheap, agent=PRINTING_AGENT, runs=1)
+    main(["check", "--yes"])
+    made.log.unlink()
+    settings = (made.root / "hel.yaml").read_text()
+    made.write("hel.yaml", settings + "cost_limit_usd: 2.69\n")
+    capsys.readouterr()
+    result = refused(made, capsys)
+    # 15 x 0.05 + 1, and 4 times the 0.890625 that this one run costs above the average.
+    assert (result["estimated_cost_usd"], result["cost_limit_needed_usd"]) == (1.75, 5.32)
+
+    made.write("hel.yaml", settings + "cost_limit_usd: 2.7\n")
+    assert main(["check", "--yes"]) == 3
+
+    assert "\nCost: USD 1.75.\n" in capsys.readouterr().out
+
+
+def test_a_finished_check_says_that_it_passed_its_limit(project, capsys) -> None:
+    """Only the last run is expensive, and nobody knows that before it ends."""
+    settings = "parallel: 1\ncost_per_run_usd: 0.1\ncost_limit_usd: 0.4\n"
+    old, new = ({f"q{i}": answers(0.1) for i in range(2)} for _ in range(2))
+    new["q1"] = answers(5)
+    project(old=old, new=new, agent=PRINTING_AGENT, runs=1, settings=settings)
+
+    assert main(["check", "--yes", "--json"]) == 3
+
+    output = capsys.readouterr()
+    warning = (
+        "The runs cost more than the limit of USD 0.40. HEL learns what a run costs only at its "
+        "end, and the most expensive one cost USD 5.00."
+    )
+    result = json.loads(output.out)
+    assert (result["cost_usd"], result["warnings"].count(warning)) == (5.3, 1)
+    assert output.err.count(warning) == 1
 
 
 def test_a_repeated_pair_counts_and_its_second_run_must_fit_too(project, capsys) -> None:

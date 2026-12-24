@@ -15,6 +15,7 @@ from hel.cli import main
 # Every kind of answer that a function can give. The input of a task names the function's branch.
 FUNCTION = """
 import sys
+from decimal import Decimal
 
 def ask(task):
     kind = task["input"]
@@ -26,6 +27,10 @@ def ask(task):
         return None
     if kind == "answer with cost":
         return {"output": "right", "cost_usd": 0.01}
+    if kind == "cost that is no number":
+        return {"output": "right", "cost_usd": float("nan")}
+    if kind == "cost without a JSON form":
+        return {"output": "right", "cost_usd": Decimal("0.01")}
     if kind == "other dictionary":
         return {"answer": "right"}
     if kind == "prints without a line end":
@@ -80,6 +85,8 @@ def test_a_function_has_the_contract_of_a_command(function_project, capsys) -> N
         "metadata": [{"user": 7}, ["input", "metadata"]],
         "nothing": None,
         "answer with cost": "right",
+        "cost that is no number": "right",
+        "cost without a JSON form": "right",
         "other dictionary": {"answer": "right"},
         "prints without a line end": "right",
         "prints an answer": "right",
@@ -105,6 +112,7 @@ def test_a_function_has_the_contract_of_a_command(function_project, capsys) -> N
         "NaN": "crash",
     }
     assert runs["answer with cost"]["cost_usd"] == 0.01
+    assert "`cost_usd` was not a price in some runs (4), such as " in result["warnings"][-1]
     assert "KeyError: 'lost'" in runs["exception"]["stderr"]
     assert "gave up" in runs["exit"]["stderr"]
     for kind in ("set", "NaN"):

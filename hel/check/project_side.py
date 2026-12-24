@@ -40,6 +40,12 @@ def call(search_path: list[str], folder: str, package: str, file: str, function:
     answer = getattr(sys.modules[name], function)(task)
     if not (isinstance(answer, dict) and ("output" in answer or "error" in answer)):
         answer = {"output": answer}
+    cost = answer.get("cost_usd")
+    try:
+        json.dumps(cost, allow_nan=False)
+    except (TypeError, ValueError):
+        # As text it is no price. HEL then warns about it, and the answer still counts.
+        answer = dict(answer, cost_usd=str(cost))
     code = 0
     try:
         text = json.dumps(answer, allow_nan=False)
