@@ -13,6 +13,8 @@ from typing import Any, NoReturn
 
 import yaml
 
+from hel.check.cost import units
+
 SETTINGS_FILE = "hel.yaml"
 EXAMPLE = """\
 Put this in hel.yaml, next to your agent:
@@ -36,6 +38,10 @@ the place where the run happened. At its end it prints {"pass": true} or
 {"pass": null}, and HEL names the answers that need one. After a failed run, output is null.
 `reset: python reset.py` restores the state outside the project before every run.
 
+The agent can say what a run cost: {"output": "4", "cost_usd": 0.002}. If it cannot,
+`cost_per_run_usd: 0.002` declares it. With `cost_limit_usd: 5` HEL ends the check before the runs
+cost more than 5 USD.
+
 Commit the project, edit the agent and run `hel check` again. `hel check --old main` compares with
 the commit where your work left main. `hel check --old-file PATH --new-file PATH` compares two
 versions of one file, also without git."""
@@ -56,6 +62,8 @@ class Settings:
     tasks: str
     scorer: str | None = None
     reset: str | None = None
+    cost_limit_usd: float | None = None
+    cost_per_run_usd: float | None = None
     runs: int = 3
     parallel: int = 4
     timeout_s: float = 300
@@ -94,6 +102,13 @@ def load_settings(folder: Path) -> Settings:
     if type(timeout_s) not in (int, float) or not 0 < timeout_s <= MAX_TIMEOUT_S:
         limits = f"above 0 and at most {MAX_TIMEOUT_S}"
         fail(lines["timeout_s"], f"'timeout_s' must be a number {limits}")
+    if "cost_limit_usd" in values and not units(values["cost_limit_usd"]):
+        fail(lines["cost_limit_usd"], "'cost_limit_usd' must be a number above 0, such as 2.50")
+    if "cost_per_run_usd" in values and units(values["cost_per_run_usd"]) is None:
+        fail(
+            lines["cost_per_run_usd"],
+            "'cost_per_run_usd' must be a number of at least 0, such as 0.005",
+        )
     for name in ("agent", "scorer", "reset"):
         function = function_of(values.get(name, ""))
         if function and name != "agent":

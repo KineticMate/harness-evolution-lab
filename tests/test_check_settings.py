@@ -50,6 +50,11 @@ def refused(tmp_path, monkeypatch, capsys):
         (GOOD + "timeout_s: -1\n", 3, "'timeout_s' must be a number above 0"),
         (GOOD + "timeout_s: .inf\n", 3, "'timeout_s' must be a number above 0"),
         (GOOD + "timeout_s: 2147484\n", 3, "'timeout_s' must be a number above 0 and at most"),
+        (GOOD + "cost_limit_usd: 0\n", 3, "'cost_limit_usd' must be a number above 0"),
+        (GOOD + "cost_limit_usd: .inf\n", 3, "'cost_limit_usd' must be a number above 0"),
+        (GOOD + "cost_limit_usd: yes\n", 3, "'cost_limit_usd' must be a number above 0"),
+        (GOOD + "cost_per_run_usd: -0.1\n", 3, "'cost_per_run_usd' must be a number of at least 0"),
+        (GOOD + "cost_per_run_usd: 5 USD\n", 3, "'cost_per_run_usd' must be a number of at"),
         (GOOD + "tasks: other.jsonl\n", 3, "'tasks' is set twice"),
         ("tasks: tasks.jsonl\n", 1, "'agent' is missing"),
         ("agent: python agent.py\n", 1, "'tasks' is missing"),
@@ -119,6 +124,9 @@ def test_without_a_settings_file_hel_shows_an_example(tmp_path, monkeypatch, cap
     assert '{"pass": false, "broken_rules": ["name"]}' in message
     assert 'no grade for an answer, it prints\n{"pass": null}' in message
     assert "`reset: python reset.py`" in message
+    assert '{"output": "4", "cost_usd": 0.002}' in message
+    assert "`cost_per_run_usd: 0.002`" in message
+    assert "`cost_limit_usd: 5`" in message
     assert "`hel check --old main`" in message
     assert "`hel check --old-file PATH --new-file PATH`" in message
 

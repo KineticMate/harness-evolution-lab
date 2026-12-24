@@ -22,6 +22,7 @@ from pathlib import Path
 from typing import Any
 
 from hel.check.copies import NAMES_SHOWN, list_names, shown_name
+from hel.check.cost import USD, Costs, estimate, full_cents, limit_needed, units, usd
 from hel.check.disk import DiskFull, gb
 from hel.check.environment import (
     SYSTEM_LIMITS,
@@ -38,9 +39,9 @@ from hel.check.judge import (
     start_problem,
     too_few_tasks,
 )
-from hel.check.runner import RunRecord, plan_pairs, run_pairs
+from hel.check.runner import CostLimit, RunRecord, plan_pairs, run_pairs
 from hel.check.settings import CheckError, Settings, Task, load_settings, load_tasks
-from hel.check.store import Store
+from hel.check.store import Store, saved_costs
 from hel.check.versions import (
     WORKING_FOLDERS,
     Request,
@@ -90,6 +91,9 @@ def _check_and_print(report: dict[str, Any], request: Request, *, yes: bool, as_
             text = _result_text(report | result)
     except DiskFull as exc:
         report["reason"] = f"{exc} {_stopped_text(report)}"
+    except CostLimit as exc:
+        enough = usd(round(report["cost_limit_needed_usd"] * USD))
+        report["reason"] = f"{exc} {_stopped_text(report)} A limit of {enough} would be enough."
     except CheckError as exc:
         report["reason"] = str(exc)
     except KeyboardInterrupt:
@@ -136,7 +140,10 @@ def _check(report: dict[str, Any], request: Request, *, yes: bool, approve: str)
             for name, version in (("old", versions.old), ("new", versions.new))
         }
         _add_plan(report, settings, tasks, versions, environments)
-        _say(_plan_text(report, settings, len(tasks), versions, environments["new"]))
+        known, source = _known_costs(folder, settings)
+        cost_text = _estimate_costs(report, settings, known, source)
+        _say(_plan_text(report, settings, len(tasks), versions, environments["new"], cost_text))
+        _require_enough_limit(report, settings, known)
         if not yes:
             _ask(approve)
         as_original = environments["new"].repair_to(versions.new.place.root)
@@ -155,15 +162,19 @@ def _check(report: dict[str, Any], request: Request, *, yes: bool, approve: str)
         repeated: set[tuple[str, int]] = set()
         pairs = plan_pairs(settings.runs, tasks)
         first = min(START_TASKS, len(tasks))
-        for part in (pairs[:first], pairs[first:]):
-            with closing(
-                run_pairs(part, settings, versions.home, environments, store.clean)
-            ) as runs:
-                for record in runs:
-                    records.append(store.save(record))
-                    _count(report, record, repeated)
-            if problem := start_problem(records):
-                raise CheckError(problem)
+        costs = Costs(known, units(settings.cost_limit_usd))
+        try:
+            for part in (pairs[:first], pairs[first:]):
+                with closing(
+                    run_pairs(part, settings, versions.home, environments, store.clean, costs)
+                ) as runs:
+                    for record in runs:
+                        records.append(store.save(record))
+                        _count(report, record, repeated)
+                if problem := start_problem(records):
+                    raise CheckError(problem)
+        finally:
+            _add_costs(report, costs, settings.parallel, store.clean)
         if sys.stderr.isatty():
             _say("")
     return _result(report, tasks, judge(tasks, records), store.clean)
@@ -260,9 +271,90 @@ def _add_plan(
         "runs_planned": 2 * settings.runs * len(tasks),
         "runs_finished": 0,
         "runs_repeated": 0,
-        "cost_usd": None,
+        **Costs([]).numbers(),
         "warnings": warnings,
     }
+
+
+def _known_costs(folder: Path, settings: Settings) -> tuple[list[int], str]:
+    """What single runs cost, as far as HEL can know it before the check, and who says so."""
+    declared = units(settings.cost_per_run_usd)
+    if declared is not None:
+        return [declared], "from `cost_per_run_usd` in hel.yaml"
+    costs, name = saved_costs(folder)
+    return costs, f"the average of the {len(costs)} runs in {name}"
+
+
+def _estimate_costs(
+    report: dict[str, Any], settings: Settings, known: list[int], source: str
+) -> list[str]:
+    """Add the estimate to the report and return what the plan says about it."""
+    runs = report["runs_planned"]
+    cost = estimate(known, runs) if known else None
+    needed = full_cents(limit_needed(known, runs, settings.parallel)) if known else None
+    report |= {
+        "estimated_cost_usd": None if cost is None else cost / USD,
+        "cost_limit_usd": settings.cost_limit_usd,
+        "cost_limit_needed_usd": None if needed is None else needed / USD,
+    }
+    text = (
+        "Cost: unknown. For an estimate, let the agent print `cost_usd` next to `output`, or set "
+        "`cost_per_run_usd` in hel.yaml."
+    )
+    if cost is not None:
+        text = (
+            f"Cost: about {usd(cost)} for {runs} runs, at {usd(estimate(known, 1))} for each, "
+            f"{source}. Repeated runs cost extra."
+        )
+        if scripts := [user for name, user in SCRIPTS.items() if getattr(settings, name)]:
+            text += f" The cost of the {' and the '.join(scripts)} is not included."
+    limit = units(settings.cost_limit_usd)
+    if limit is None:
+        return [text, "Cost limit: none (`cost_limit_usd` in hel.yaml)"]
+    return [
+        text,
+        f"Cost limit: {usd(limit, exact=True)}. HEL starts no run that could pass it, as long as "
+        "no run costs more than the most expensive one so far.",
+    ]
+
+
+def _add_costs(
+    report: dict[str, Any], costs: Costs, parallel: int, clean: Callable[[str], str]
+) -> None:
+    """What the runs have cost, also when the check ends early."""
+    report |= costs.numbers()
+    if (so_far := costs.so_far()) and report["cost_usd"] is not None:
+        runs = report["runs_planned"] + report["runs_repeated"]
+        report["cost_limit_needed_usd"] = full_cents(limit_needed(so_far, runs, parallel)) / USD
+    if costs.refused:
+        value = clean(json.dumps(costs.refused[0]))[:NAME_LENGTH]
+        warning = (
+            f"`cost_usd` was not a number of at least 0 in some runs ({len(costs.refused)}), such "
+            f"as {value}. They count as runs without a cost report. Let the agent print the USD as "
+            "a plain number."
+        )
+        report["warnings"].append(warning)
+        _say(f"\nWarning: {warning}")
+
+
+def _require_enough_limit(report: dict[str, Any], settings: Settings, known: list[int]) -> None:
+    limit, runs = units(settings.cost_limit_usd), report["runs_planned"]
+    if limit is None:
+        return
+    if not known:
+        raise CheckError(
+            "Nothing was run. `cost_limit_usd` is set, but HEL does not know what a run costs. Set "
+            "`cost_per_run_usd` in hel.yaml to the highest cost that you expect for one run."
+        )
+    cost, needed = estimate(known, runs), limit_needed(known, runs, settings.parallel)
+    if needed > limit:
+        reason = (
+            f"Nothing was run. HEL expects a cost of about {usd(cost)}, and the limit is "
+            f"{usd(limit, exact=True)}. A limit of {usd(full_cents(needed))} would be enough."
+        )
+        if needed > cost:
+            reason += " It leaves room for single runs that cost more than the average."
+        raise CheckError(reason)
 
 
 def _plan_text(
@@ -271,6 +363,7 @@ def _plan_text(
     tasks: int,
     versions: Versions,
     environment: CopyEnvironment,
+    cost_text: list[str],
 ) -> str:
     if not environment.shares_packages:
         packages = f"{folder_names([str(environment.virtual)])}, for each run its own copy"
@@ -310,7 +403,7 @@ def _plan_text(
             f"{settings.timeout_s:g} s",
             "If a run ends with exit code 75, a service it needs was unavailable. HEL then repeats "
             "it once, together with the same run of the other version.",
-            "Cost: unknown",
+            *cost_text,
             *(f"Warning: {warning}" for warning in report["warnings"]),
             "Ignored files such as .env are the same in both versions, so a change there is not "
             "measured.",
@@ -380,7 +473,17 @@ def _count(report: dict[str, Any], record: RunRecord, repeated: set[tuple[str, i
 def _stopped_text(report: dict[str, Any]) -> str:
     if "results" not in report:
         return "Nothing was run."
-    return f"Stopped after {_runs_finished(report)}. Cost: unknown."
+    return f"Stopped after {_runs_finished(report)}. {_cost_text(report)}"
+
+
+def _cost_text(report: dict[str, Any]) -> str:
+    if report["cost_usd"] is None:
+        return "Cost: unknown."
+    cost = usd(round(report["cost_usd"] * USD))
+    if missing := report["runs_with_estimated_cost"]:
+        each = usd(round(report["highest_cost_usd"] * USD))
+        return f"Cost: about {cost}. Runs without a cost report ({missing}) count as {each} each."
+    return f"Cost: {cost}."
 
 
 def _runs_finished(report: dict[str, Any]) -> str:
@@ -504,6 +607,7 @@ def _result_text(report: dict[str, Any]) -> str:
                 for name in (*FAILURES.values(), "service_failures")
             )
         )
+    lines.append(_cost_text(report))
     if to_grade := report["tasks_to_grade"]:
         lines.append(
             f"Tasks to grade ({len(to_grade)}). Their answers are in the file of all runs, where "

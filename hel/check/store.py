@@ -7,12 +7,14 @@ import os
 import re
 import time
 from collections.abc import Callable, Iterable, Iterator
+from contextlib import suppress
 from dataclasses import asdict, replace
 from pathlib import Path
 from urllib.parse import quote
 from uuid import uuid4
 
 from hel.check.copies import RESULTS_FOLDER
+from hel.check.cost import Costs
 from hel.check.environment import INSTALLED
 from hel.check.runner import RunRecord
 from hel.check.settings import CheckError
@@ -71,6 +73,28 @@ class Store:
         for value, name in self._secrets:
             text = text.replace(value, f"[{name}]")
         return SECRET_SHAPE.sub("[secret]", text)
+
+
+def saved_costs(folder: Path) -> tuple[list[int], str]:
+    """What the runs of the newest saved check with a cost report cost, and the name of its file.
+    Nothing in this folder may stop a check, because other versions of HEL write into it too."""
+    files = []
+    for path in (folder / RESULTS_FOLDER).glob("*.jsonl"):
+        with suppress(OSError):
+            if path.is_file():
+                files.append((path.stat().st_mtime_ns, path))
+    for _, path in sorted(files, reverse=True):
+        costs = Costs([])
+        with suppress(OSError), path.open("rb") as lines:
+            for line in lines:
+                with suppress(ValueError, RecursionError):
+                    run = json.loads(line)
+                    if isinstance(run, dict) and "cost_usd" in run:
+                        costs.started += 1
+                        costs.report(run["cost_usd"])
+        if costs.reported:
+            return costs.so_far(), f"{RESULTS_FOLDER}/{path.name}"
+    return [], ""
 
 
 def _secret_values(

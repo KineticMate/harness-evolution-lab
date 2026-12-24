@@ -18,6 +18,7 @@ from queue import Empty, SimpleQueue
 from typing import Any, Literal, NamedTuple
 
 from hel.check.copies import delete_tree
+from hel.check.cost import Costs, units, usd
 from hel.check.disk import WATCH_S, copy_file, require_space
 from hel.check.environment import SYSTEM_LIMITS, CopyEnvironment, kill_group, last_lines
 from hel.check.settings import JSON, CheckError, Settings, Task
@@ -57,6 +58,7 @@ class RunRecord:
     output: Any
     error: str | None
     stderr: str  # the end of it, for failed runs only
+    cost_usd: float | None  # what the agent reported
 
 
 @dataclass(frozen=True)
@@ -96,6 +98,7 @@ class _Outcome(NamedTuple):
     output: Any = None
     error: str | None = None
     stderr: str = ""
+    cost_usd: float | None = None
 
 
 def plan_pairs(runs: int, tasks: list[Task]) -> list[Pair]:
@@ -115,13 +118,14 @@ def run_pairs(
     home: Path,
     environments: dict[str, CopyEnvironment],
     clean: Callable[[str], str],
+    costs: Costs,
 ) -> Generator[RunRecord, None, None]:
     """Run ``parallel`` tasks at a time and return each run as soon as it has finished. ``clean``
-    replaces secrets in what an error message shows.
+    replaces secrets in what an error message shows. ``costs`` counts what the runs cost.
 
     Close the generator when something else goes wrong. That ends the runs in progress.
     """
-    workers = _Workers(pairs, settings, home, environments, clean)
+    workers = _Workers(pairs, settings, home, environments, clean, costs)
     count = min(settings.parallel, len({pair.task.id for pair in pairs}))
     try:
         for _ in range(count):
@@ -148,6 +152,10 @@ def run_pairs(
             raise
 
 
+class CostLimit(CheckError):
+    """The check ends like after Ctrl-C."""
+
+
 class _Stopped(Exception):
     """HEL ended this run itself, so it is not a result."""
 
@@ -167,13 +175,16 @@ class _Workers:
         home: Path,
         environments: dict[str, CopyEnvironment],
         clean: Callable[[str], str],
+        costs: Costs,
     ) -> None:
         self.settings = settings
         self.home = home
         self.environments = environments
         self.clean = clean
+        self.costs = costs
         self.waiting = list(pairs)
         self.tasks: set[str] = set()  # in progress
+        self.runs = 0  # in progress, from the permission to start until the result is out
         self.groups: set[int] = set()  # process groups in progress
         self.stopped = False
         self.changed = threading.Condition()
@@ -188,7 +199,7 @@ class _Workers:
                 finally:
                     with self.changed:
                         self.tasks.remove(pair.task.id)
-                        self.changed.notify()
+                        self.changed.notify_all()
         except _Stopped:
             pass
         except Exception as exc:
@@ -225,24 +236,49 @@ class _Workers:
             service_failed = False
             for position, version in enumerate(pair.order):
                 number = 4 * pair.number + 2 * attempt + position
-                outcome, (passed, broken_rules) = self._run(task, version, number)
-                outcome = outcome._replace(
-                    error=outcome.error and self._as_original(outcome.error, number),
-                    stderr=self._as_original(outcome.stderr, number),
-                )
-                record = RunRecord(
-                    task.id,
-                    pair.repeat,
-                    attempt,
-                    version,
-                    passed=passed,
-                    broken_rules=broken_rules,
-                    **outcome._asdict(),
-                )
-                self.finished.put(record)
+                with self._within_limit():
+                    outcome, (passed, broken_rules) = self._run(task, version, number)
+                    outcome = outcome._replace(
+                        error=outcome.error and self._as_original(outcome.error, number),
+                        stderr=self._as_original(outcome.stderr, number),
+                    )
+                    record = RunRecord(
+                        task.id,
+                        pair.repeat,
+                        attempt,
+                        version,
+                        passed=passed,
+                        broken_rules=broken_rules,
+                        **outcome._asdict(),
+                    )
+                    self.finished.put(record)
                 service_failed |= outcome.status == "service_failure"
             if not service_failed:
                 return
+
+    @contextmanager
+    def _within_limit(self) -> Iterator[None]:
+        """Wait until one more run fits the cost limit. Runs in progress can turn out cheaper than
+        HEL must expect. Without one nothing can make room any more, and nobody would end the wait.
+        """
+        with self.changed:
+            while not (self.stopped or self.costs.allow()):
+                if not self.runs:
+                    raise CostLimit(
+                        "The check has reached its cost limit of "
+                        f"{usd(self.costs.limit or 0, exact=True)}: another run can cost "
+                        f"{usd(self.costs.highest or 0)}."
+                    )
+                self.changed.wait()
+            if self.stopped:
+                raise _Stopped
+            self.runs += 1
+        try:
+            yield
+        finally:
+            with self.changed:
+                self.runs -= 1
+                self.changed.notify_all()
 
     def _run(self, task: Task, version: str, number: int) -> tuple[_Outcome, _Score]:
         """One run with its reset and its scoring. These two share a folder where no agent ever
@@ -351,30 +387,24 @@ class _Workers:
 
     def _run_agent(self, environment: CopyEnvironment, place: Path, task: Task) -> _Outcome:
         request = {"input": task.input, "metadata": task.metadata}
-        ended = self._start(environment, place, request)
-        if ended.code is None:
-            status: Status = "timeout" if ended.timed_out else "crash"
-            return _Outcome(status, error=ended.error, stderr=ended.stderr)
+        ended = self._start(environment, place, request, is_agent=True)
         answer = _last_object(
             ended.stdout, lambda value: "output" in value or value.get("error") is not None
         )
-        error = answer and answer.get("error")
-        text = error if isinstance(error, str) else json.dumps(error)
-        said = "" if error is None else f": {text}"
-        if ended.code == SERVICE_FAILURE:
-            reason = f"{ended.error}, a service failure{said}"
-            return _Outcome("service_failure", error=reason, stderr=ended.stderr)
-        if ended.error:
-            return _Outcome("crash", error=ended.error + said, stderr=ended.stderr)
-        if answer is None:
-            reason = 'no valid answer: no JSON object with "output" or "error" on a line of its own'
-            return _Outcome("no_valid_answer", error=reason, stderr=ended.stderr)
-        if error is not None:
-            return _Outcome("reported_error", error=text, stderr=ended.stderr)
-        return _Outcome("answered", answer["output"])
+        # A run that failed after its answer has a cost too.
+        cost = answer.get("cost_usd") if answer else None
+        with self.changed:
+            self.costs.report(cost)
+            self.changed.notify_all()
+        return _outcome(ended, answer)._replace(cost_usd=None if units(cost) is None else cost)
 
     def _start(
-        self, environment: CopyEnvironment, place: Path, request: dict[str, Any] | None
+        self,
+        environment: CopyEnvironment,
+        place: Path,
+        request: dict[str, Any] | None,
+        *,
+        is_agent: bool = False,
     ) -> _Ended:
         """Run the command and stop everything that it leaves in its process group."""
         sent = b"" if request is None else json.dumps(request).encode()
@@ -384,6 +414,7 @@ class _Workers:
                 with self.changed:
                     if self.stopped:
                         raise _Stopped
+                    self.costs.started += is_agent
                     process = subprocess.Popen(
                         environment.words(place),
                         cwd=place / environment.folder,
@@ -422,6 +453,26 @@ class _Workers:
             return _Ended(f"no end within {self.settings.timeout_s:g} s", None, True, printed, end)
         error = f"exit code {process.returncode}" if process.returncode else None
         return _Ended(error, process.returncode, False, printed, end)
+
+
+def _outcome(ended: _Ended, answer: dict[str, Any] | None) -> _Outcome:
+    if ended.code is None:
+        status: Status = "timeout" if ended.timed_out else "crash"
+        return _Outcome(status, error=ended.error, stderr=ended.stderr)
+    error = answer and answer.get("error")
+    text = error if isinstance(error, str) else json.dumps(error)
+    said = "" if error is None else f": {text}"
+    if ended.code == SERVICE_FAILURE:
+        reason = f"{ended.error}, a service failure{said}"
+        return _Outcome("service_failure", error=reason, stderr=ended.stderr)
+    if ended.error:
+        return _Outcome("crash", error=ended.error + said, stderr=ended.stderr)
+    if answer is None:
+        reason = 'no valid answer: no JSON object with "output" or "error" on a line of its own'
+        return _Outcome("no_valid_answer", error=reason, stderr=ended.stderr)
+    if error is not None:
+        return _Outcome("reported_error", error=text, stderr=ended.stderr)
+    return _Outcome("answered", answer["output"])
 
 
 def _read_score(printed: str) -> _Score | None:

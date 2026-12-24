@@ -94,7 +94,8 @@ if question > "q3":
     time.sleep(60)
 """
     )
-    made = project(old=same("1"), new=same("1"), agent=agent)
+    settings = "cost_per_run_usd: 0.02\ncost_limit_usd: 1\n"
+    made = project(old=same("1"), new=same("1"), agent=agent, settings=settings)
     hel = start(made, "--yes", "--json")
     wait_until(lambda: len(made.starts()) == 10 + 4)
     assert len(copies(tmp_path)) == 2  # The folder of the check and its mark.
@@ -107,7 +108,11 @@ if question > "q3":
     assert hel.returncode == 2
     result = json.loads(output)
     assert result["verdict"] is None
-    assert result["reason"] == "Stopped after 10 of 18 runs. Cost: unknown."
+    # The four runs that HEL ended have cost something too.
+    assert result["reason"] == (
+        "Stopped after 10 of 18 runs. Cost: about USD 0.28. Runs without a cost report (14) count "
+        "as USD 0.02 each."
+    )
     assert "Traceback" not in progress
     # Counts but no scores, and nothing about the runs that HEL ended itself.
     assert not {"tasks", "difference", "interval"} & set(result)
@@ -138,7 +143,9 @@ def test_a_signal_during_the_start_of_other_runs(project, tmp_path) -> None:
 
 
 @pytest.mark.parametrize("whole", [True, False])
-def test_ctrl_c_during_the_copy_of_a_large_project(project, tmp_path, monkeypatch, whole) -> None:
+def test_ctrl_c_during_the_copy_of_a_large_project(
+    project, tmp_path, monkeypatch, capsys, whole
+) -> None:
     """On macOS one call copies a whole folder, and nothing can interrupt it. Then the next copy
     must not start. Elsewhere HEL stops between two files."""
     settings = "scorer: 'true'\nparallel: 1\n"
@@ -160,6 +167,7 @@ def test_ctrl_c_during_the_copy_of_a_large_project(project, tmp_path, monkeypatc
 
     assert main(["check", "--yes"]) == 2
 
+    assert "Stopped after 0 of 16 runs. Cost: USD 0.00." in capsys.readouterr().err
     assert made_folders == [("scripts", whole)]
     assert made.starts() == copies(tmp_path) == []
 
@@ -220,8 +228,13 @@ sys.exit("the rubric is missing")
 """
 
 
-@pytest.mark.parametrize(("setting", "sent"), [("scorer", "INT"), ("reset", "TERM")])
-def test_a_scorer_or_a_reset_ends_with_a_stopped_check(project, tmp_path, setting, sent) -> None:
+@pytest.mark.parametrize(
+    ("setting", "sent", "cost"), [("scorer", "INT", "unknown"), ("reset", "TERM", "USD 0.00")]
+)
+def test_a_scorer_or_a_reset_ends_with_a_stopped_check(
+    project, tmp_path, setting, sent, cost
+) -> None:
+    """The first reset comes before the first agent, so nothing has cost anything yet."""
     agent = """print('{"output": "right"}')"""
     settings = f"{setting}: {sys.executable} -S script.py hang\nparallel: 4\n"
     made = project(old=same("1"), new=same("1"), agent=agent, settings=settings)
@@ -233,7 +246,7 @@ def test_a_scorer_or_a_reset_ends_with_a_stopped_check(project, tmp_path, settin
     output, progress = hel.communicate(timeout=10)
 
     assert hel.returncode == 2
-    assert json.loads(output)["reason"] == "Stopped after 0 of 16 runs. Cost: unknown."
+    assert json.loads(output)["reason"] == f"Stopped after 0 of 16 runs. Cost: {cost}."
     assert "Traceback" not in progress
     assert copies(tmp_path) == []
     for pid in made.starts():
@@ -321,7 +334,9 @@ if question > "q3":
 
 
 def test_a_check_ends_when_the_disk_fills_up_during_a_run(project, tmp_path, capsys) -> None:
-    made = project(old=same("1"), new=same("1"), agent=FILLING)
+    agent = FILLING.replace('"right"', '"right", "cost_usd": 0.1')
+    settings = "cost_per_run_usd: 0.02\ncost_limit_usd: 2\n"
+    made = project(old=same("1"), new=same("1"), agent=agent, settings=settings)
 
     assert main(["check", "--yes", "--json"]) == 2
 
@@ -329,7 +344,8 @@ def test_a_check_ends_when_the_disk_fills_up_during_a_run(project, tmp_path, cap
     assert result["verdict"] is None
     assert result["reason"] == (
         "The disk that holds the copies of the check is nearly full: 1.9 GB is free, and HEL ends "
-        "a check below 2.0 GB. Stopped after 8 of 16 runs. Cost: unknown."
+        "a check below 2.0 GB. Stopped after 8 of 16 runs. Cost: about USD 1.20. Runs without a "
+        "cost report (4) count as USD 0.10 each."
     )
     # The runs that HEL ended are neither failed nor saved, and there are no scores.
     assert not {"tasks", "difference", "interval"} & set(result)
