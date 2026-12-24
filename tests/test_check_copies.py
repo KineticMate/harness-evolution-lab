@@ -431,6 +431,7 @@ def test_copies_go_to_the_home_folder_by_default(project, tmp_path, monkeypatch)
 
     main(["check", "--yes"])
 
+    caches = "Library/Caches" if sys.platform == "darwin" else ".cache"
     for run in map(json.loads, made.starts()):
         assert run["folder"].startswith(str(tmp_path / "home" / caches / "hel" / "check"))
 
@@ -443,4 +444,3 @@ def test_a_cache_folder_inside_the_project_is_refused(project, monkeypatch, caps
 
     assert "XDG_CACHE_HOME" in capsys.readouterr().err
     assert not (made.root / "tmp").exists()
-    caches = "Library/Caches" if sys.platform == "darwin" else ".cache"
