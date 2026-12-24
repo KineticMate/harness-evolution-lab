@@ -24,6 +24,8 @@ STDERR_KEPT = 4096
 SECRET_NAME = re.compile(
     r"KEY|TOKEN|SECRET|PASS|_PWD|CREDENTIAL|AUTH|PRIVATE|DSN|DATABASE|CONN", re.I
 )
+# Values of a switch, such as TOKENIZERS_PARALLELISM. Without them an error is hard to read.
+ORDINARY = {"true", "false", "none", "null"}
 # Secrets that no variable names: common key formats, bearer tokens, passwords in addresses and
 # private keys.
 SECRET_SHAPE = re.compile(
@@ -113,6 +115,7 @@ def _secret_values(
         for name, value in named
         for form in (*_forms(value), *_forms(as_original(value)))
         if len(form) >= (4 if SECRET_NAME.search(name) else 8)
+        and form.strip().lower() not in ORDINARY
     }
     return sorted(secrets.items(), key=lambda pair: -len(pair[0]))
 

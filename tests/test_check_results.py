@@ -138,6 +138,7 @@ print(
     json.dumps(password, ensure_ascii=False),
     "https://db.invalid/?p=" + urllib.parse.quote(password, safe=""),
     "-----BEGIN RSA PRIVATE KEY-----\\nfrom-a-file\\n-----END RSA PRIVATE KEY-----",
+    "true, false, None or null",
     "the end",
     file=sys.stderr,
 )
@@ -147,6 +148,8 @@ sys.exit(1)
     password = 'p"a\\ss/wörd'
     monkeypatch.setenv("DB_PASSWORD", password)
     monkeypatch.setenv("MYSQL_PWD", "battery")
+    for number, word in enumerate(("true", "false", "None", "null")):
+        monkeypatch.setenv(f"TOKENIZERS_PARALLELISM_{number}", word)
     monkeypatch.setenv("AZURE_STORAGE_CONNECTION_STRING", "Name=a;Id=correct")
     made.write(".git/info/exclude", ".env\n")
     # The file starts with a byte-order mark. The empty value must not take the next line.
@@ -157,7 +160,8 @@ sys.exit(1)
 
     stderr = saved_runs(made)[0]["stderr"]
     assert "PIN=[PIN]\nBASE_URL=\nCODE=[CODE]\nSIGNER=" in stderr
-    assert stderr.endswith("the end\n")
+    # A switch is no secret, and without these words an error is hard to read.
+    assert stderr.endswith(" true, false, None or null the end\n")
     printed = (password, json.dumps(password)[1:-1], quote(password, safe=""), "a\\\\ss/wörd")
     variables = ("battery", "correct", "horse123", "staple456")
     keys = ("first-line", "second-line", "from-a-file")
