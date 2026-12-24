@@ -86,17 +86,13 @@ def test_every_run_that_reports_a_cost_counts(project, capsys) -> None:
     assert sorted(costs, key=str) == [0, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.2, 0.4, None]
 
 
-@pytest.mark.parametrize(
-    ("old", "new", "said"), [(1.001, 2.002, "USD 3.01"), (0, 0, "USD 0.00")], ids=["up", "free"]
-)
-def test_the_result_says_what_the_check_cost(project, capsys, old, new, said) -> None:
-    """Never less than the reports say. An agent that costs nothing is not one of unknown cost."""
-    steps = {"old": {"q0": answers(old)}, "new": {"q0": answers(new)}}
-    project(**steps, agent=PRINTING_AGENT, runs=1)
+def test_an_agent_that_costs_nothing_is_not_one_of_unknown_cost(project, capsys) -> None:
+    steps = {"q0": answers(0)}
+    project(old=steps, new=steps, agent=PRINTING_AGENT, runs=1)
 
     assert main(["check", "--yes"]) == 3
 
-    assert f"\nCost: {said}.\n" in capsys.readouterr().out
+    assert "\nCost: USD 0.00.\n" in capsys.readouterr().out
 
 
 def test_one_warning_names_a_reported_cost_that_is_no_number(project, monkeypatch, capsys) -> None:
@@ -266,11 +262,12 @@ def test_the_limit_that_hel_names_is_enough_for_the_same_costs(project, capsys) 
 
 
 def test_a_repeated_pair_counts_and_its_second_run_must_fit_too(project, capsys) -> None:
-    """The first run of the repeated pair is more expensive, so its second run may not start."""
+    """The first run of the repeated pair is more expensive, so its second run may not start.
+    The amounts in the text are never lower than what the reports say."""
     settings = "parallel: 1\ncost_per_run_usd: 0.1\ncost_limit_usd: 0.4\n"
     failed = {"error": "no quota", "cost_usd": 0.1, "exit": 75}
     old = {"q0": [failed, *answers(0.1)], "q1": answers(0.1)}
-    new = {"q0": answers(0.1, 0.15), "q1": answers(0.1)}
+    new = {"q0": answers(0.1, 0.1501), "q1": answers(0.1)}
     made = project(old=old, new=new, agent=PRINTING_AGENT, runs=1, settings=settings)
 
     assert main(["check", "--yes", "--json"]) == 2
@@ -278,8 +275,9 @@ def test_a_repeated_pair_counts_and_its_second_run_must_fit_too(project, capsys)
     result = json.loads(capsys.readouterr().out)
     starts = [line for line in made.starts() if "start" in line]
     assert starts == ["new q0 start", "old q0 start", "new q0 start"]
-    # 6 runs for 0.35 / 3 on average, and room for 0.05 more in the last one.
-    assert "Stopped after 3 of 6 runs. Cost: USD 0.35. A limit of USD 0.75 " in result["reason"]
+    # 6 runs for 0.3501 / 3 on average, and room for 0.0501 more in the last one, so 0.7503.
+    assert result["cost_usd"] == 0.3501
+    assert "Stopped after 3 of 6 runs. Cost: USD 0.351. A limit of USD 0.76 " in result["reason"]
 
 
 def test_a_version_that_does_not_start_is_named_also_with_a_limit(project, capsys) -> None:

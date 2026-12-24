@@ -52,6 +52,7 @@ def test_a_better_edit_that_is_more_expensive_and_slower_stays_better(
     assert (result["old"]["average_cost_usd"], result["new"]["average_cost_usd"]) == (0.1, cost)
     assert (result["pairs_with_two_answers"], result["pairs_with_two_costs"]) == (8, 8)
     assert result["cost_interval_usd"][0] == pytest.approx(cost - 0.1)
+    assert result["tasks_with_same_repeats"] is None  # There is one run for each task.
     if not warned:
         assert warnings(result) == []
         return
@@ -91,49 +92,52 @@ def test_a_drop_in_one_category_does_not_stop_a_better_edit(project, capsys) -> 
     ]
 
 
-@pytest.mark.parametrize(("last", "same_answers"), [("other", 9), ("crash", 8)])
-def test_the_same_answers_in_both_versions(project, capsys, last, same_answers) -> None:
-    """Two spellings of one JSON value are the same. Two crashes are not the same answer. One
-    expensive run does not make the new version clearly more expensive."""
-    old = {f"q{i}": [{"output": {"price": 5, "text": "a"}, "cost_usd": 0.1}] for i in range(10)}
-    new = {task: [{"output": {"text": " a", "price": 5.0}, "cost_usd": 0.1}] for task in old}
-    new["q0"][0]["cost_usd"] = 1
-    if last == "other":
-        new["q9"] = [{"output": "other"}]
-    else:
-        old["q8"] = new["q8"] = old["q9"] = new["q9"] = [{"exit": 1}]
-    project(old=old, new=new, agent=PRINTING_AGENT, runs=1)
-
-    assert main(["check", "--yes", "--json"]) == 3
-
-    result = json.loads(capsys.readouterr().out)
-    assert (result["pairs_with_same_answer"], result["pairs"]) == (same_answers, 10)
-    assert result["tasks_with_same_repeats"] is None  # There is one run for each task.
-    said = [
-        "Both versions gave the same answer in 9 of 10 pairs of runs. Perhaps the edit never took "
-        "effect, or it touches only a few tasks. Check that the agent uses what you changed."
-    ]
-    assert warnings(result) == (said if last == "other" else [])
-
-
-@pytest.mark.parametrize("steady", [4, 2])
-def test_every_repeat_of_every_task_gives_the_same_answer(project, capsys, steady) -> None:
-    """In the second check one version changes its answer once, and one task has no answer."""
-    old = {f"q{i}": [{"output": "a"}] * 2 for i in range(4)}
-    new = {task: [{"output": "b"}] * 2 for task in old}
-    if steady == 2:
-        new["q2"] = [{"output": "b"}, {"output": "c"}]
-        old["q3"] = new["q3"] = [{"exit": 1}] * 2
+def test_the_same_answers_in_both_versions(project, capsys) -> None:
+    """Two spellings of one JSON value are the same. The new version gives one other answer. One
+    expensive run does not make it clearly more expensive."""
+    old = {f"q{i}": [{"output": {"price": 5, "text": "a"}, "cost_usd": 0.1}] * 2 for i in range(5)}
+    same_value = {"output": {"text": " a", "price": 5.0}, "cost_usd": 0.1}
+    new = {task: [same_value, same_value] for task in old}
+    new["q0"] = [same_value | {"cost_usd": 1}, same_value]
+    new["q4"] = [same_value, {"output": "other"}]
     project(old=old, new=new, agent=PRINTING_AGENT)
 
     assert main(["check", "--yes", "--json"]) == 3
 
     result = json.loads(capsys.readouterr().out)
-    assert result["tasks_with_same_repeats"] == steady
-    said = [
+    assert (result["pairs_with_same_answer"], result["pairs"]) == (9, 10)
+    assert result["tasks_with_same_repeats"] == 4
+    # The one before it says that 5 tasks are too few for a verdict.
+    assert warnings(result)[1:] == [
+        "Both versions gave the same answer in 9 of 10 pairs of runs. Perhaps the edit never took "
+        "effect, or it touches only a few tasks. Check that the agent uses what you changed."
+    ]
+
+
+def test_every_repeat_of_every_task_gives_the_same_answer(project, capsys) -> None:
+    old = {f"q{i}": [{"output": "a"}] * 2 for i in range(4)}
+    project(old=old, new={task: [{"output": "b"}] * 2 for task in old}, agent=PRINTING_AGENT)
+
+    assert main(["check", "--yes", "--json"]) == 3
+
+    result = json.loads(capsys.readouterr().out)
+    assert result["tasks_with_same_repeats"] == 4
+    assert warnings(result)[1:] == [
         "Every repeat of every task gave the same answer, in both versions. More runs would cost "
         "money and show nothing new, but more different tasks help. A cache of the agent or of its "
         "provider can be the reason."
     ]
-    # The one before it says that 4 tasks are too few for a verdict.
-    assert warnings(result)[1:] == (said if steady == 4 else [])
+
+
+def test_two_crashes_are_not_the_same_answer(project, capsys) -> None:
+    """All other answers are the same in both versions, and q2 changes its answer."""
+    steps = {f"q{i}": [{"output": "a"}] * 2 for i in range(4)}
+    steps |= {"q2": [{"output": "a"}, {"output": "b"}], "q3": [{"exit": 1}] * 2}
+    project(old=steps, new=steps, agent=PRINTING_AGENT)
+
+    assert main(["check", "--yes", "--json"]) == 3
+
+    result = json.loads(capsys.readouterr().out)
+    assert (result["pairs_with_same_answer"], result["pairs"]) == (6, 8)
+    assert result["tasks_with_same_repeats"] == 2
+    assert warnings(result)[1:] == []
