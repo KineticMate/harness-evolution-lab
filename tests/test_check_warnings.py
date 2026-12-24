@@ -105,9 +105,10 @@ def test_variants_of_one_situation_count_once_in_every_warning(project, seconds,
 
 
 def test_a_drop_in_one_category_does_not_stop_a_better_edit(project, seconds, capsys) -> None:
-    """Three categories: one gets worse, one gets better and one loses a single task, which can be
-    luck."""
-    changes = {"refund\n": "--", "order": "++++++", "mixed": "-=====", None: "++++++"}
+    """One category gets worse, one gets better and one loses a single task, which can be luck. Two
+    tasks are too few to tell."""
+    changes = {"refund\n": "---", "order": "++++++", "mixed": "-=====", "few": "--"}
+    changes[None] = "+++++++++"
     rows, old, new = [], {}, {}
     for category, steps in changes.items():
         for step in steps:
@@ -122,14 +123,15 @@ def test_a_drop_in_one_category_does_not_stop_a_better_edit(project, seconds, ca
 
     result = json.loads(capsys.readouterr().out)
     assert warnings(result) == [
-        "The new version has fewer correct answers in the category 'refund\\n': 0 of 2 runs, "
-        "before 2 of 2. The verdict is about all tasks together, so look at the tasks of this "
+        "The new version has fewer correct answers in the category 'refund\\n': 0 of 3 runs, "
+        "before 3 of 3. The verdict is about all tasks together, so look at the tasks of this "
         "category before you keep the edit."
     ]
     assert [list(category.values()) for category in result["categories"]] == [
-        ["refund\n", 2, 2, 0, [-1, -1]],
+        ["refund\n", 3, 3, 0, [-1, -1]],
         ["order", 6, 0, 6, [1, 1]],
         ["mixed", 6, 6, 5, [-0.5, 0]],
+        ["few", 2, 2, 0, None],
     ]
 
 
@@ -169,6 +171,40 @@ def test_every_repeat_of_every_task_gives_the_same_answer(project, seconds, caps
         "money and show nothing new, but more different tasks help. A cache of the agent or of its "
         "provider can be the reason."
     ]
+
+
+def test_the_same_answer_with_another_grade_is_a_difference(project, seconds, capsys) -> None:
+    """The agent always says the same, and the scorer reads the file that it wrote. The second runs
+    of both versions are wrong, and one of them also breaks a rule."""
+    agent = """
+import json, os, pathlib, sys
+question = json.load(sys.stdin)["input"]
+version = json.loads(pathlib.Path("script.json").read_text())["version"]
+log = pathlib.Path(os.environ["AGENT_LOG"])
+with log.open("a") as file:
+    file.write(f"{version} {question}\\n")
+first = log.read_text().splitlines().count(f"{version} {question}") == 1
+order = "right" if version == "new" and first else "wrong"
+twice = " twice" if (version, question, first) == ("old", "q0", False) else ""
+pathlib.Path("order.txt").write_text(order + twice)
+print('{"output": "done"}')
+"""
+    judge = """
+import json, pathlib, sys
+order = pathlib.Path(json.load(sys.stdin)["folder"], "order.txt").read_text()
+rules = ["pays twice"] if order.endswith("twice") else []
+print(json.dumps({"pass": order == "right", "broken_rules": rules}))
+"""
+    settings = f"scorer: {sys.executable} -S judge.py\n"
+    made = project(old=same("11"), new=same("11"), agent=agent, settings=settings)
+    made.write("judge.py", judge)
+
+    assert main(["check", "--yes", "--json"]) == 0
+
+    result = json.loads(capsys.readouterr().out)
+    assert (result["old"]["correct"], result["new"]["correct"]) == (0, 8)
+    assert (result["pairs_with_same_answer"], result["tasks_with_same_repeats"]) == (7, 0)
+    assert warnings(result) == []
 
 
 def test_two_crashes_are_not_the_same_answer(project, seconds, capsys) -> None:

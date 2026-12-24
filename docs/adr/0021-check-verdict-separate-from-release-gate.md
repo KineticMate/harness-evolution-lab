@@ -76,11 +76,15 @@ looks for warnings, so none of them can change it.
   end, without copies, `reset` and scoring. HEL sees the end of a run up to 0.05 s late, so a
   smaller increase gives no warning.
 - **A drop in one category.** The whole interval of the difference inside this category is below
-  zero. Tasks without a category form none.
+  zero. The category needs at least 3 groups of tasks with a result. With one group a single lost
+  run would give the warning. Tasks without a category form none.
 - **The same answers in both versions**, in at least 90% of all pairs. The edit perhaps never took
   effect.
 - **Repeats that never differ.** With two or more runs per task, each version gave one answer to
   each task every time. More runs would then cost money and show nothing new.
+
+For the last two an answer is the same only if its grade and the broken rules are the same too,
+because a scorer can also judge what a run left behind.
 
 The `--json` output holds the numbers behind these warnings also when there is no warning.
 

@@ -241,8 +241,9 @@ A warning never changes the verdict.
 
 - **The new version costs more, or is slower.** By at least 10% on average, and luck does not
   explain it.
-- **Fewer correct answers in one category.** The average can hide this. With only a few tasks in a
-  category, even a loss of half of them gives no warning. The list of worse tasks shows it.
+- **Fewer correct answers in one category.** The average can hide this. HEL warns only for a
+  category with at least 3 different tasks. With a few more, even a loss of half of them gives no
+  warning. The list of worse tasks shows it.
 - **Both versions gave the same answer.** Often the edit never reached the agent. To find out, make
   one that must show in every answer, such as "write in capital letters". If the warning stays, the
   agent loads another file, uses a cache or asks a server elsewhere.

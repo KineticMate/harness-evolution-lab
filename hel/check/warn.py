@@ -14,6 +14,7 @@ from hel.evaluation.statistics import cluster_bootstrap_ci
 MS = 1000
 # HEL sees the end of a run up to this much too late, so it cannot compare shorter times.
 TIME_STEP_S = 0.05
+CATEGORY_GROUPS = 3  # with fewer, one lost run already puts the whole interval below zero
 
 
 class _Averages(NamedTuple):
@@ -33,7 +34,7 @@ class _Category(NamedTuple):
     runs: int  # of each version, without those that have no grade
     old_correct: int
     new_correct: int
-    interval: Interval | None  # None when no pair has a result
+    interval: Interval | None  # None when too few different tasks have a result
 
 
 def warnings_after(tasks: list[Task], records: list[RunRecord]) -> tuple[dict[str, Any], list[str]]:
@@ -73,7 +74,7 @@ def warnings_after(tasks: list[Task], records: list[RunRecord]) -> tuple[dict[st
                 "about all tasks together, so look at the tasks of this category before you keep "
                 "the edit."
             )
-    same = sum(equal(old.output, new.output) for _, old, new in answered)
+    same = sum(_same_run(old, new) for _, old, new in answered)
     if 10 * same >= 9 * len(pairs):
         warnings.append(
             f"Both versions gave the same answer in {same} of {len(pairs)} pairs of runs. Perhaps "
@@ -134,20 +135,26 @@ def _categories(tasks: list[Task], pairs: list[OldAndNew]) -> list[_Category]:
                 sum(old.passed is not None for _, old, _ in known),
                 sum(bool(old.passed) for _, old, _ in known),
                 sum(bool(new.passed) for _, _, new in known),
-                cluster_bootstrap_ci(changes) if changes else None,
+                cluster_bootstrap_ci(changes) if len(dict(changes)) >= CATEGORY_GROUPS else None,
             )
         )
     return categories
 
 
+def _same_run(one: RunRecord, other: RunRecord) -> bool:
+    """The same answer and grade. A scorer can also judge what a run left behind."""
+    same_grade = one.passed == other.passed and set(one.broken_rules) == set(other.broken_rules)
+    return same_grade and equal(one.output, other.output)
+
+
 def _tasks_with_same_repeats(tasks: list[Task], pairs: list[OldAndNew]) -> int | None:
-    """Tasks for which each version always gave one answer. None with one run for each task."""
+    """Tasks for which all runs of each version were the same. None with one run for each task."""
     if len(pairs) < 2 * len(tasks):
         return None
     changing = set()
     first: dict[tuple[str, str], RunRecord] = {}
     for run in (run for pair in pairs for run in pair):
         before = first.setdefault((run.task, run.version), run)
-        if run.status != "answered" or not equal(run.output, before.output):
+        if run.status != "answered" or not _same_run(run, before):
             changing.add(run.task)
     return len(tasks) - len(changing)
