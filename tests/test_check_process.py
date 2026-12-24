@@ -348,18 +348,8 @@ def test_a_check_ends_when_the_disk_fills_up_while_git_writes(
 ) -> None:
     """Git stores every file of a copy again, also on a disk with copy-on-write."""
     made = project(old=same("1"), new=same("1"))
-    (tmp_path / "bin").mkdir()
-    program = f"""#!/bin/sh
-case " $* " in *" {command} "*)
-    echo $$ >> "$AGENT_LOG"
-    echo 1999999999 > "{tmp_path}/free"
-    exec sleep 60
-esac
-exec "{shutil.which("git")}" "$@"
-"""
-    (tmp_path / "bin" / "git").write_text(program)
-    (tmp_path / "bin" / "git").chmod(0o755)
-    monkeypatch.setenv("PATH", f"{tmp_path}/bin", prepend=os.pathsep)
+    fill = f'echo $$ >> "$AGENT_LOG"; echo 1999999999 > "{tmp_path}/free"; exec sleep 60'
+    monkeypatch.setenv("PATH", made.before_git(command, fill), prepend=os.pathsep)
     began = time.monotonic()
 
     assert main(["check", "--yes"]) == 2

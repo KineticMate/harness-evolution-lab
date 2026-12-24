@@ -111,10 +111,12 @@ def room_for_copies(home: Path, size: int, needed: int) -> int:
     free = shutil.disk_usage(home).free
     room = (free - KEPT_FREE) // max(size, 1)
     if room < needed:
-        copies = f"{needed} x {gb(size, up=True)} for copies of the project, and " if size else ""
+        copies = f"{needed} copies" if needed > 1 else "one copy"
+        # The parts add up to the sum, because KEPT_FREE is not rounded.
+        parts = f"{gb(needed * size, up=True)} for {copies} of the project, and " if size else ""
         raise CheckError(
             f"Too little space for the copies of a check: {home.parent} has {gb(free)} free, and "
-            f"HEL needs at least {gb(needed * size + KEPT_FREE, up=True)} there: {copies}"
+            f"HEL needs at least {gb(needed * size + KEPT_FREE, up=True)} there: {parts}"
             f"{gb(KEPT_FREE)} that stay free for everything else. Free some space, or set "
             "XDG_CACHE_HOME to a folder on another disk. Nothing was run."
         )

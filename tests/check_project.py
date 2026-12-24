@@ -5,6 +5,7 @@ from __future__ import annotations
 import io
 import json
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -76,6 +77,18 @@ class Project:
 
     def script(self, version: str, steps: dict[str, str]) -> None:
         self.write("script.json", json.dumps({"version": version, "steps": steps}))
+
+    def before_git(self, command: str, script: str) -> str:
+        """Make a git that runs this shell script first when HEL calls the command, and return the
+        folder to put first in PATH."""
+        folder = self.log.with_name("bin")
+        folder.mkdir()
+        (folder / "git").write_text(
+            f'#!/bin/sh\ncase " $* " in *" {command} "*)\n{script}\nesac\n'
+            f'exec "{shutil.which("git")}" "$@"\n'
+        )
+        (folder / "git").chmod(0o755)
+        return str(folder)
 
     def starts(self) -> list[str]:
         """Every run of the scripted agent in order, as "version input"."""

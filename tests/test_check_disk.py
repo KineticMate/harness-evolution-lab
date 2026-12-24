@@ -79,6 +79,29 @@ def test_hel_stops_before_it_asks_when_little_space_is_free(
     assert made.starts() == os.listdir(cache) == []
 
 
+@pytest.mark.parametrize(
+    ("disk", "free"), [("Linux", 5 * GB - 1), ("ordinary", 5 * GB + 1)], indirect=["disk"]
+)
+def test_hel_looks_at_the_free_space_again_before_it_asks(
+    project, tmp_path, monkeypatch, capsys, disk, free
+) -> None:
+    """Git stores every file of the prepared copies once more. Ordinary copies must also leave room
+    for the folders of two runs."""
+    made = project(old=same("1"), new=same("1"))
+    fill = f'echo {free} > "{tmp_path}/free"'
+    monkeypatch.setenv("PATH", made.before_git("add", fill), prepend=os.pathsep)
+    monkeypatch.setattr("sys.stdin", Terminal("y\n"))
+
+    assert main(["check"]) == 2
+
+    message = capsys.readouterr().err
+    assert "No verdict. Too little space for the copies of a check: " in message
+    assert ("0.1 GB for 2 copies of the project" in message) is (disk == "ordinary")
+    assert message.endswith("Nothing was run.\n")
+    assert "[y/N]" not in message
+    assert made.starts() == []
+
+
 @pytest.mark.parametrize("disk", ["ordinary", "of this computer", "Linux"], indirect=True)
 def test_a_run_finds_the_files_of_the_project_as_they_are(project, monkeypatch, disk) -> None:
     """Also with copy-on-write, which has rules of its own for modes and for times of folders."""
@@ -156,6 +179,7 @@ def test_a_project_on_another_disk_needs_room_for_one_copy(
     made = project(old=same("1"), new=same("1"))
     for number in range(250):
         made.write(f"data/{number}", "x")
+    made.write(".hel/old.jsonl", "x" * 3 * MB)  # HEL does not copy this.
     (tmp_path / "free").write_text(str(5 * GB + room))
 
     assert main(["check", "--json"]) == 2
@@ -163,10 +187,26 @@ def test_a_project_on_another_disk_needs_room_for_one_copy(
     output = capsys.readouterr()
     result = json.loads(output.out)
     if room < MB:
-        assert "there: 1 x 0.1 GB for copies of the project" in result["reason"]
+        assert "there: 0.1 GB for one copy of the project, and 5.0 GB that" in result["reason"]
     else:
         assert "Copies: copy-on-write, so they need almost no space\n" in output.err
         assert (result["copy_on_write"], result["parallel"]) == (True, 4)
+
+
+def test_ordinary_copies_need_room_for_four(project, tmp_path, capsys, disk) -> None:
+    """Two prepared copies and the folders of two runs. The parts in the message add up."""
+    made = project(old=same("1"), new=same("1"))
+    with (made.root / "data").open("wb") as data:
+        data.truncate(40 * MB)
+    (tmp_path / "free").write_text(str(5 * GB + 160 * MB))  # The other files need a bit more.
+
+    assert main(["check"]) == 2
+
+    needed = (
+        "has 5.1 GB free, and HEL needs at least 5.2 GB there: 0.2 GB for 4 copies of the project, "
+        "and 5.0 GB that stay free for everything else."
+    )
+    assert needed in capsys.readouterr().err
 
 
 def used(folder: Path) -> int:
@@ -187,7 +227,6 @@ SCORER = """scorer: echo '{"pass":true}'\n"""
         # Two prepared copies stay for the whole check.
         pytest.param("", True, 4, 3, id="only the old version is large"),
         pytest.param(SCORER, False, 7, 2, id="two folders for each run"),
-        pytest.param("", False, 3, 0, id="too little"),
     ],
 )
 def test_ordinary_copies_get_as_many_tasks_at_a_time_as_fit(
@@ -219,10 +258,6 @@ print(json.dumps({"output": "right"}))
 
     output = capsys.readouterr()
     result = json.loads(output.out)
-    if not at_once:
-        needed = "HEL needs at least 5.1 GB there: 4 x 0.1 GB for copies of the project"
-        assert needed in result["reason"]
-        return
     assert (result["copy_on_write"], result["parallel"]) == (False, at_once)
     count = 2 + (2 if settings else 1) * at_once
     copies = f"Copies: ordinary ones of 0.1 GB each, at most {count} at the same time"
