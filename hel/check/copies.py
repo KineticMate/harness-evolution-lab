@@ -121,6 +121,11 @@ def copy_project(root: Path, target: Path, worktrees: Path | None, full_copies: 
                 or (is_folder and worktrees and _is_worktree(path, worktrees))
                 # A socket or a pipe cannot be copied.
                 or not (is_folder or os.path.isfile(path) or os.path.islink(path))
+                # Nor what the user cannot read, such as data of a container. The agent runs as the
+                # same user.
+                or not (
+                    os.path.islink(path) or os.access(path, os.R_OK | (os.X_OK if is_folder else 0))
+                )
             ):
                 found.append(name)
                 left_out.add(os.path.relpath(path, root))

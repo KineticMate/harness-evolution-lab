@@ -190,6 +190,24 @@ def test_what_could_leak_or_mislead_is_left_out_and_listed(project, capsys) -> N
         assert name in listed
 
 
+@pytest.mark.skipif(os.geteuid() == 0, reason="root can read everything")
+@pytest.mark.parametrize("path", ["pgdata", "pgdata/base"])
+def test_what_the_user_cannot_read_is_left_out(project, capsys, path) -> None:
+    """On Linux a container with a user of its own leaves such a folder. The agent cannot read it
+    either."""
+    made = project(old=same("0"), new=same("1"))
+    made.write(".gitignore", "pgdata\n")
+    made.write("pgdata/base", "private")
+    (made.root / path).chmod(0)
+
+    try:
+        assert main(["check", "--yes"]) == 0
+    finally:
+        (made.root / path).chmod(0o700)
+
+    assert f"Left out of both copies (3): .git, {path}, tasks.jsonl\n" in capsys.readouterr().err
+
+
 def test_a_folder_replaced_by_a_link_does_not_lose_files_behind_the_link(project, tmp_path) -> None:
     made = project(old=same("11", tasks=1), new=same("11", tasks=1), runs=1)
     made.write("data/committed.txt", "x")
