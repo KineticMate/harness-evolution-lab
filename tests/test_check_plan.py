@@ -85,12 +85,12 @@ def test_the_plan_is_part_of_the_json_when_nobody_can_consent(project, capsys) -
     made = project(old=same("1", tasks=3), new=same("1", tasks=3))
     made.write("notes.txt", "untracked")
 
-    assert main(["check", "--json"]) == 2
+    assert main(["check", "--json", "--fail-on", "worse"]) == 2
 
     result = json.loads(capsys.readouterr().out)
     assert made.starts() == []
     assert result["verdict"] is None
-    assert "hel check --yes --json" in result["reason"]
+    assert result["reason"].endswith("To approve: hel check --yes --json --fail-on worse")
     assert (result["runs_planned"], result["runs_finished"]) == (6, 0)
     assert (result["changed_files"], result["untracked_files"]) == (["script.json"], ["notes.txt"])
     assert "tasks.jsonl" in result["left_out"]

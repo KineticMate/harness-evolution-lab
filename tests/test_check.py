@@ -74,6 +74,19 @@ def test_40_tasks_do_not_get_the_advice_to_have_20_to_40(project, capsys) -> Non
     output = capsys.readouterr().out
     assert "You already have 40 different tasks" in output
     assert "20 to 40" not in output
+    # Only the warnings that the plan could not show yet.
+    assert output.count("\nWarning: ") == 1
+    assert "\nWarning: Both versions gave the same answer in 40 of 40 pairs of runs. " in output
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "code"), [("0", "0", 0), ("1", "0", 1), ("0", "1", 0), ("1", "c", 2)]
+)
+def test_fail_on_worse_accepts_a_check_without_enough_evidence(project, old, new, code) -> None:
+    """The last one has no verdict, because the new version does not start."""
+    project(old=same(old), new=same(new))
+
+    assert main(["check", "--yes", "--fail-on", "worse"]) == code
 
 
 @pytest.mark.parametrize(

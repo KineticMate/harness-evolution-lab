@@ -65,10 +65,12 @@ NAME_LENGTH = 100
 CONTROL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f-\x9f]")  # all but the end of a line and the tab
 
 
-def check(request: Request, *, yes: bool, as_json: bool) -> int:
+def check(request: Request, *, yes: bool, as_json: bool, fail_on: str | None) -> int:
+    words = ["hel", "check", *request.options(), "--yes", *(["--json"] if as_json else [])]
+    approve = shlex.join(words + (["--fail-on", fail_on] if fail_on else []))
     report: dict[str, Any] = {"verdict": None, "reason": "", "preview": PREVIEW}
     try:
-        _check_and_print(report, request, yes=yes, as_json=as_json)
+        _check_and_print(report, request, yes=yes, as_json=as_json, approve=approve)
     except OSError as exc:
         # The disk is full, or the reader of a pipe is gone. Python writes what is left once more
         # at its end, and another failure there would change the exit code.
@@ -80,14 +82,17 @@ def check(request: Request, *, yes: bool, as_json: bool) -> int:
         report["verdict"] = None
         with suppress(OSError):
             _say(f"\nNo verdict. The result could not be written: {exc}")
+    if fail_on and report["verdict"] == "NOT ENOUGH EVIDENCE":
+        return 0
     return EXIT_CODES[report["verdict"]]
 
 
-def _check_and_print(report: dict[str, Any], request: Request, *, yes: bool, as_json: bool) -> None:
+def _check_and_print(
+    report: dict[str, Any], request: Request, *, yes: bool, as_json: bool, approve: str
+) -> None:
     text = ""
     try:
-        words = ["hel", "check", *request.options(), "--yes", *(["--json"] if as_json else [])]
-        result = _check(report, request, yes=yes, approve=shlex.join(words))
+        result = _check(report, request, yes=yes, approve=approve)
         if not as_json:
             text = _result_text(report | result, result["warnings"][len(report["warnings"]) :])
     except DiskFull as exc:

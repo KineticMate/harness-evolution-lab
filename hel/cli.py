@@ -777,7 +777,8 @@ def cmd_check(args: argparse.Namespace) -> int:
     from hel.check.command import check
     from hel.check.versions import Request
 
-    return check(Request(args.old, args.old_file, args.new_file), yes=args.yes, as_json=args.json)
+    request = Request(args.old, args.old_file, args.new_file)
+    return check(request, yes=args.yes, as_json=args.json, fail_on=args.fail_on)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -819,6 +820,12 @@ def build_parser() -> argparse.ArgumentParser:
     )
     own.add_argument("--yes", action="store_true", help="start without asking")
     own.add_argument("--json", action="store_true", help="print one JSON object")
+    own.add_argument(
+        "--fail-on",
+        choices=["worse"],
+        help="end with exit code 0 also for NOT ENOUGH EVIDENCE, and with 1 only for WORSE. "
+        "Without a verdict it is still 2",
+    )
 
     dataset = group("dataset", "dataset registry")
     add(dataset, "build", cmd_dataset_build, "generate the synthetic benchmarks")
