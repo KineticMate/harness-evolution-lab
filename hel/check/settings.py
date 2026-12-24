@@ -76,6 +76,7 @@ class Task:
     input: Any
     metadata: dict[str, Any]
     expected: Any  # None when it is missing, which only a scorer allows
+    category: str | None
 
 
 def load_settings(folder: Path) -> Settings:
@@ -222,8 +223,7 @@ def load_tasks(path: Path, scorer: str | None) -> list[Task]:
         metadata = row.get("metadata", {})
         if not isinstance(metadata, dict):
             fail(number, "'metadata' must be a JSON object")
-        if "category" in row:
-            text(number, row, "category")
+        category = text(number, row, "category") if "category" in row else None
         if "id" in row:
             name = text(number, row, "id")
             if name in lines:
@@ -235,7 +235,7 @@ def load_tasks(path: Path, scorer: str | None) -> list[Task]:
         lines[name] = number
         # Tasks with the same input are one situation and count once as evidence.
         group = text(number, row, "group") if "group" in row else "input " + _digest(row["input"])
-        tasks.append(Task(name, group, row["input"], metadata, row.get("expected")))
+        tasks.append(Task(name, group, row["input"], metadata, row.get("expected"), category))
     if not tasks:
         fail(1, "the file has no tasks")
     return tasks

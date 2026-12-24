@@ -7,33 +7,9 @@ import os
 from pathlib import Path
 
 import pytest
-from check_project import same
+from check_project import PRINTING_AGENT, same
 
 from hel.cli import main
-
-# A step of this agent is the object that it prints, apart from "exit", "sleep" before the answer
-# and "hang" after it. The log says when a run starts and ends.
-AGENT = """
-import json, os, pathlib, sys, time
-question = json.load(sys.stdin)["input"]
-script = json.loads(pathlib.Path("script.json").read_text())
-line = script["version"] + " " + question
-path = pathlib.Path(os.environ["AGENT_LOG"])
-def log(event):
-    with path.open("a") as file:
-        file.write(f"{line} {event}\\n")
-repeat = path.read_text().count(line + " start") if path.exists() else 0
-log("start")
-step = script["steps"][question][repeat]
-code = step.pop("exit", 0)
-hang = step.pop("hang", 0)
-time.sleep(step.pop("sleep", 0))
-if step:
-    print(json.dumps(step), flush=True)
-time.sleep(hang)
-log("end")
-sys.exit(code)
-"""
 
 
 def answers(*costs: object) -> list[dict]:
@@ -101,7 +77,7 @@ def test_every_run_that_reports_a_cost_counts(project, capsys) -> None:
         "q2": [{"output": "right", "cost_usd": 0}],
         "q3": [{"error": "no quota", "cost_usd": 0.1, "exit": 75}, *answers(0.2)],
     }
-    project(old=old, new=new, agent=AGENT, runs=1, settings="timeout_s: 1\n")
+    project(old=old, new=new, agent=PRINTING_AGENT, runs=1, settings="timeout_s: 1\n")
 
     assert main(["check", "--yes", "--json"]) == 3
 
@@ -139,7 +115,7 @@ def test_the_result_says_what_the_check_cost_and_what_is_an_estimate(
     project, capsys, costs, settings, said
 ) -> None:
     old, new = ({"q0": answers(cost)} for cost in costs)
-    project(old=old, new=new, agent=AGENT, runs=1, settings=settings)
+    project(old=old, new=new, agent=PRINTING_AGENT, runs=1, settings=settings)
 
     assert main(["check", "--yes"]) == 3
 
@@ -150,7 +126,7 @@ def test_one_warning_names_a_reported_cost_that_is_no_number(project, monkeypatc
     """Such a value is no report. The check goes on, and the number is an estimate."""
     monkeypatch.setenv("BILLING_KEY", "hunter2")
     steps = {"q0": answers("0.02 USD hunter2"), "q1": answers(-1), "q2": answers(0.1)}
-    project(old=steps, new=steps | {"q0": answers(True)}, agent=AGENT, runs=1)
+    project(old=steps, new=steps | {"q0": answers(True)}, agent=PRINTING_AGENT, runs=1)
 
     assert main(["check", "--yes", "--json"]) == 3
 
@@ -169,7 +145,7 @@ def test_without_a_declared_cost_the_newest_saved_check_gives_the_estimate(proje
     made = project(
         old={"q0": answers(0.1), "q1": answers(None)},
         new={"q0": answers(0.1), "q1": answers(0.3)},
-        agent=AGENT,
+        agent=PRINTING_AGENT,
         runs=1,
     )
     main(["check", "--yes", "--json"])
@@ -244,7 +220,7 @@ def test_a_check_that_reaches_its_limit_ends_without_a_verdict(project, capsys) 
     with floating-point numbers it would not fit."""
     settings = "parallel: 1\ncost_per_run_usd: 0.01\ncost_limit_usd: 0.3\n"
     steps = {f"q{i}": answers(0.1) for i in range(8)}
-    made = project(old=steps, new=steps, agent=AGENT, runs=1, settings=settings)
+    made = project(old=steps, new=steps, agent=PRINTING_AGENT, runs=1, settings=settings)
 
     assert main(["check", "--yes", "--json"]) == 2
 
@@ -265,7 +241,7 @@ def test_runs_at_the_same_time_never_pass_the_limit_together(project, capsys) ->
     """After the first four runs exactly six more fit, whatever the order in which runs end."""
     settings = "cost_per_run_usd: 0.01\ncost_limit_usd: 1\n"
     steps = {f"q{i}": answers(0.1) for i in range(8)}
-    made = project(old=steps, new=steps, agent=AGENT, runs=1, settings=settings)
+    made = project(old=steps, new=steps, agent=PRINTING_AGENT, runs=1, settings=settings)
 
     assert main(["check", "--yes", "--json"]) == 2
 
@@ -280,7 +256,7 @@ def test_a_run_waits_when_others_in_progress_can_make_room(project, capsys) -> N
     settings = "cost_per_run_usd: 0.1\ncost_limit_usd: 1.6\n"
     cheap = {f"q{i}": answers(0.05) for i in range(8)}
     old = cheap | {"q0": answers(0.4)}
-    made = project(old=old, new=cheap, agent=AGENT, runs=1, settings=settings)
+    made = project(old=old, new=cheap, agent=PRINTING_AGENT, runs=1, settings=settings)
 
     assert main(["check", "--yes", "--json"]) == 3
 
@@ -292,7 +268,7 @@ def test_the_limit_that_hel_names_is_enough_for_the_same_costs(project, capsys) 
     """The last run of all is the cheapest one, and HEL does not know that before it ends."""
     steps = {f"q{i}": answers(0.3) for i in range(4)}
     new = steps | {"q3": answers(0)}
-    made = project(old=steps, new=new, agent=AGENT, runs=1, settings="parallel: 1\n")
+    made = project(old=steps, new=new, agent=PRINTING_AGENT, runs=1, settings="parallel: 1\n")
     main(["check", "--yes"])
     assert made.starts()[-2] == "new q3 start"
     made.log.unlink()
@@ -315,7 +291,7 @@ def test_a_repeated_pair_counts_and_its_second_run_must_fit_too(project, capsys)
     failed = {"error": "no quota", "cost_usd": 0.1, "exit": 75}
     old = {"q0": [failed, *answers(0.1)], "q1": answers(0.1)}
     new = {"q0": answers(0.1, 0.15), "q1": answers(0.1)}
-    made = project(old=old, new=new, agent=AGENT, runs=1, settings=settings)
+    made = project(old=old, new=new, agent=PRINTING_AGENT, runs=1, settings=settings)
 
     assert main(["check", "--yes", "--json"]) == 2
 
@@ -331,7 +307,7 @@ def test_a_version_that_does_not_start_is_named_also_with_a_limit(project, capsy
     settings = "cost_per_run_usd: 0.1\ncost_limit_usd: 2\n"
     old = {f"q{i}": answers(0.2) for i in range(8)}
     new = {task: [{"exit": 3}] for task in old}
-    made = project(old=old, new=new, agent=AGENT, runs=1, settings=settings)
+    made = project(old=old, new=new, agent=PRINTING_AGENT, runs=1, settings=settings)
 
     assert main(["check", "--yes", "--json"]) == 2
 

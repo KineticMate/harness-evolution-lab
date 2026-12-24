@@ -1,0 +1,124 @@
+"""Warnings show the price of an edit and never change the verdict."""
+
+from __future__ import annotations
+
+import json
+import sys
+
+import pytest
+from check_project import PRINTING_AGENT, same
+
+from hel.cli import main
+
+
+def test_the_response_time_is_that_of_the_agent_only(project, capsys) -> None:
+    """The reset and the scorer take longer than the agent."""
+    agent = "import time\ntime.sleep(0.2)\nprint('{\"output\": 1}')\n"
+    settings = f"scorer: {sys.executable} -S slow.py\nreset: {sys.executable} -S slow.py\n"
+    made = project(old=same("1", 1), new=same("1", 1), agent=agent, settings=settings)
+    made.write("slow.py", "import time\ntime.sleep(0.5)\nprint('{\"pass\": true}')\n")
+
+    assert main(["check", "--yes", "--json"]) == 3
+
+    result = json.loads(capsys.readouterr().out)
+    for version in ("old", "new"):
+        assert 0.2 <= result[version]["average_seconds"] < 0.6
+
+
+def warnings(result: dict) -> list[str]:
+    return result["warnings"][1:]  # The first one is about real tools.
+
+
+@pytest.mark.parametrize(
+    ("cost", "sleep", "warned"), [(0.11, 0.15, True), (0.1099, 0.0, False)], ids=["10%", "less"]
+)
+def test_a_better_edit_that_is_more_expensive_and_slower_stays_better(
+    project, capsys, cost, sleep, warned
+) -> None:
+    """The old version fails for q8. Neither run of that pair counts for the averages."""
+    old = {f"q{i}": [{"output": "wrong", "cost_usd": 0.1}] for i in range(8)}
+    new = {task: [{"output": "right", "cost_usd": cost, "sleep": sleep}] for task in old}
+    old["q8"], new["q8"] = [{"error": "x", "cost_usd": 9}], [{"output": "x", "cost_usd": 9}]
+    project(old=old, new=new, agent=PRINTING_AGENT, runs=1)
+
+    assert main(["check", "--yes", "--json"]) == 0
+
+    result = json.loads(capsys.readouterr().out)
+    assert (result["old"]["average_cost_usd"], result["new"]["average_cost_usd"]) == (0.1, cost)
+    assert (result["pairs_with_two_answers"], result["pairs_with_two_costs"]) == (8, 8)
+    assert result["cost_interval_usd"][0] == pytest.approx(cost - 0.1)
+    if not warned:
+        assert warnings(result) == []
+        return
+    expensive, slow = warnings(result)
+    assert expensive.startswith(
+        "The new version costs more: USD 0.11 for each run on average, before USD 0.10 (8 pairs of "
+        "runs with two answers)."
+    )
+    assert slow.startswith("The new version is slower: 0.")
+
+
+def test_a_drop_in_one_category_does_not_stop_a_better_edit(project, capsys) -> None:
+    """Three categories: one gets worse, one gets better and one changes both ways."""
+    changes = {"refund\n": "---", "order": "++++++++", "mixed": "-+", None: "++++++"}
+    rows, old, new = [], {}, {}
+    for category, steps in changes.items():
+        for step in steps:
+            name = f"q{len(rows)}"
+            rows.append({"input": name, "expected": "right"})
+            if category:
+                rows[-1]["category"] = category
+            old[name], new[name] = ("1", "0") if step == "-" else ("0", "1")
+    project(old=old, new=new, tasks=rows)
+
+    assert main(["check", "--yes", "--json"]) == 0
+
+    result = json.loads(capsys.readouterr().out)
+    assert warnings(result) == [
+        "The new version has fewer correct answers in the category 'refund\\n': 0 of 3 runs, "
+        "before 3 of 3. The verdict is about all tasks together, so look at the tasks of this "
+        "category before you keep the edit."
+    ]
+    assert [list(category.values()) for category in result["categories"]] == [
+        ["refund\n", 3, 3, 0, [-1, -1]],
+        ["order", 8, 0, 8, [1, 1]],
+        ["mixed", 2, 1, 1, [-1, 1]],
+    ]
+
+
+@pytest.mark.parametrize(("last", "same_answers"), [("same", 9), ("crash", 8)])
+def test_the_same_answers_in_both_versions(project, capsys, last, same_answers) -> None:
+    """Two spellings of one JSON value are the same. Two crashes are not the same answer."""
+    old = {f"q{i}": [{"output": {"price": 5, "text": "a"}}] for i in range(9)}
+    new = {task: [{"output": {"text": " a", "price": 5.0}}] for task in old}
+    old["q9"], new["q9"] = [{"output": 1}], [{"output": 2}]
+    if last == "crash":
+        old["q8"] = new["q8"] = [{"exit": 1}]
+    project(old=old, new=new, agent=PRINTING_AGENT, runs=1)
+
+    assert main(["check", "--yes", "--json"]) == 3
+
+    result = json.loads(capsys.readouterr().out)
+    assert (result["pairs_with_same_answer"], result["pairs"]) == (same_answers, 10)
+    assert result["tasks_with_same_repeats"] is None  # There is one run for each task.
+    said = [
+        "Both versions gave the same answer in 9 of 10 pairs of runs. Perhaps the edit never took "
+        "effect, or it touches only a few tasks. Check that the agent uses what you changed."
+    ]
+    assert warnings(result) == (said if last == "same" else [])
+
+
+@pytest.mark.parametrize("last", ["a", "b"])
+def test_every_repeat_of_every_task_gives_the_same_answer(project, capsys, last) -> None:
+    old = {f"q{i}": [{"output": "a"}] * 2 for i in range(8)}
+    new = {task: [{"output": "b"}] * 2 for task in old}
+    old["q7"] = [{"output": "a"}, {"output": last}]
+    project(old=old, new=new, agent=PRINTING_AGENT)
+
+    assert main(["check", "--yes"]) == 3
+
+    assert (
+        "\nWarning: Every repeat of every task gave the same answer, in both versions. More runs "
+        "would cost money and show nothing new, but more different tasks help. A cache of the "
+        "agent or of its provider can be the reason.\n" in capsys.readouterr().out
+    ) == (last == "a")

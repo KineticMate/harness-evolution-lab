@@ -127,7 +127,8 @@ if done.exists():
     assert json.loads(saved[0])["task"] == results[1]["tasks"][3]["id"]
     for result in results:
         # The second check also leaves the results of the first one out of the copies.
-        del result["results"], result["left_out"]
+        del result["results"], result["left_out"], result["seconds_interval"]
+        del result["old"]["average_seconds"], result["new"]["average_seconds"]
     assert results[0] == results[1]
 
 

@@ -10,6 +10,7 @@ import re
 import subprocess
 import tempfile
 import threading
+import time
 from collections.abc import Callable, Generator, Iterator
 from contextlib import AbstractContextManager, contextmanager, nullcontext
 from dataclasses import dataclass
@@ -59,6 +60,7 @@ class RunRecord:
     error: str | None
     stderr: str  # the end of it, for failed runs only
     cost_usd: float | None  # what the agent reported
+    seconds: float  # from the start of the agent command to its end
 
 
 @dataclass(frozen=True)
@@ -87,6 +89,7 @@ class _Ended(NamedTuple):
     timed_out: bool = False
     stdout: str = ""
     stderr: str = ""
+    seconds: float = 0
 
 
 # Whether the run passed, None without a grade, and the critical rules that it broke.
@@ -99,6 +102,7 @@ class _Outcome(NamedTuple):
     error: str | None = None
     stderr: str = ""
     cost_usd: float | None = None
+    seconds: float = 0
 
 
 def plan_pairs(runs: int, tasks: list[Task]) -> list[Pair]:
@@ -396,7 +400,9 @@ class _Workers:
         with self.changed:
             self.costs.report(cost)
             self.changed.notify_all()
-        return _outcome(ended, answer)._replace(cost_usd=None if units(cost) is None else cost)
+        return _outcome(ended, answer)._replace(
+            cost_usd=None if units(cost) is None else cost, seconds=ended.seconds
+        )
 
     def _start(
         self,
@@ -415,6 +421,7 @@ class _Workers:
                     if self.stopped:
                         raise _Stopped
                     self.costs.started += is_agent
+                    began = time.monotonic()
                     process = subprocess.Popen(
                         environment.words(place),
                         cwd=place / environment.folder,
@@ -436,6 +443,7 @@ class _Workers:
                 except subprocess.TimeoutExpired:
                     timed_out = True
                 finally:
+                    seconds = round(time.monotonic() - began, 3)
                     with self.changed:
                         self.groups.remove(process.pid)
                         kill_group(process.pid)
@@ -450,9 +458,10 @@ class _Workers:
                 # The rest of the first line can be the end of a secret that nobody would recognise.
                 end = end.partition("\n")[2]
         if timed_out:
-            return _Ended(f"no end within {self.settings.timeout_s:g} s", None, True, printed, end)
+            late = f"no end within {self.settings.timeout_s:g} s"
+            return _Ended(late, None, True, printed, end, seconds)
         error = f"exit code {process.returncode}" if process.returncode else None
-        return _Ended(error, process.returncode, False, printed, end)
+        return _Ended(error, process.returncode, False, printed, end, seconds)
 
 
 def _outcome(ended: _Ended, answer: dict[str, Any] | None) -> _Outcome:

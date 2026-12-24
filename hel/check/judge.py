@@ -126,14 +126,18 @@ def start_problem(records: list[RunRecord]) -> str | None:
     return "\n".join(problems) or None
 
 
-def judge(tasks: list[Task], records: list[RunRecord]) -> Judgement:
+def last_pairs(records: list[RunRecord]) -> list[OldAndNew]:
     by_task: dict[tuple[str, int], dict[str, RunRecord]] = {}
     for record in records:
         # A repeated pair comes after its first attempt and replaces it.
         by_task.setdefault((record.task, record.repeat), {})[record.version] = record
-    runs = [(pair["old"], pair["new"]) for pair in by_task.values()]
+    return [(pair["old"], pair["new"]) for pair in by_task.values()]
+
+
+def judge(tasks: list[Task], records: list[RunRecord]) -> Judgement:
+    runs = last_pairs(records)
     group = {task.id: task.group for task in tasks}
-    pairs = [_compare(group[new.task], old, new) for old, new in runs]
+    pairs = [compare(group[new.task], old, new) for old, new in runs]
     changes: dict[str, int] = {}
     for (_, new), pair in zip(runs, pairs, strict=True):
         if pair.known is not None:
@@ -183,7 +187,7 @@ def judge(tasks: list[Task], records: list[RunRecord]) -> Judgement:
     )
 
 
-def _compare(group: str, old: RunRecord, new: RunRecord) -> _Pair:
+def compare(group: str, old: RunRecord, new: RunRecord) -> _Pair:
     service_failed = "service_failure" in (old.status, new.status)
     if old.passed is None and new.passed is None and equal(old.output, new.output):
         # Whatever the grade would be, both runs would get the same one.

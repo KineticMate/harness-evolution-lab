@@ -49,6 +49,7 @@ from hel.check.versions import (
     folders_per_run,
     prepared_copies,
 )
+from hel.check.warn import warnings_after
 
 EXIT_CODES = {"BETTER": 0, "WORSE": 1, "NOT ENOUGH EVIDENCE": 3, None: 2}
 FAILURES = {
@@ -88,7 +89,7 @@ def _check_and_print(report: dict[str, Any], request: Request, *, yes: bool, as_
         words = ["hel", "check", *request.options(), "--yes", *(["--json"] if as_json else [])]
         result = _check(report, request, yes=yes, approve=shlex.join(words))
         if not as_json:
-            text = _result_text(report | result)
+            text = _result_text(report | result, result["warnings"][len(report["warnings"]) :])
     except DiskFull as exc:
         report["reason"] = f"{exc} {_stopped_text(report)}"
     except CostLimit as exc:
@@ -177,7 +178,11 @@ def _check(report: dict[str, Any], request: Request, *, yes: bool, approve: str)
             _add_costs(report, costs, settings.parallel, store.clean)
         if sys.stderr.isatty():
             _say("")
-    return _result(report, tasks, judge(tasks, records), store.clean)
+    result = _result(report, tasks, judge(tasks, records), store.clean)
+    numbers, warnings = warnings_after(tasks, records)
+    for version in ("old", "new"):
+        result[version] |= numbers.pop(version)
+    return result | numbers | {"warnings": [*report["warnings"], *warnings]}
 
 
 @contextmanager
@@ -551,7 +556,8 @@ def _change(runs_won: int | None) -> str | None:
     return "improved" if runs_won > 0 else "worse" if runs_won < 0 else "unchanged"
 
 
-def _result_text(report: dict[str, Any]) -> str:
+def _result_text(report: dict[str, Any], warnings: list[str]) -> str:
+    """``warnings`` are those that the plan could not show yet."""
     rules = report["critical_rules"]
     lines = [report["verdict"], report["reason"]]
     named = {
@@ -618,6 +624,7 @@ def _result_text(report: dict[str, Any]) -> str:
     return "\n".join(
         [
             *lines,
+            *(f"Warning: {warning}" for warning in warnings),
             "BETTER is not permission to release. A check only says whether the edit helped on "
             "these tasks.",
             PREVIEW,

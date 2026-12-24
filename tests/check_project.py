@@ -42,6 +42,30 @@ elif step != "n":
     print(json.dumps({"output": "right" if step == "1" else "wrong"}))
 """
 
+# A step of this agent is the object that it prints, apart from "exit", "sleep" before the answer
+# and "hang" after it. The log says when a run starts and ends.
+PRINTING_AGENT = """
+import json, os, pathlib, sys, time
+question = json.load(sys.stdin)["input"]
+script = json.loads(pathlib.Path("script.json").read_text())
+line = script["version"] + " " + question
+path = pathlib.Path(os.environ["AGENT_LOG"])
+def log(event):
+    with path.open("a") as file:
+        file.write(f"{line} {event}\\n")
+repeat = path.read_text().count(line + " start") if path.exists() else 0
+log("start")
+step = script["steps"][question][repeat]
+code = step.pop("exit", 0)
+hang = step.pop("hang", 0)
+time.sleep(step.pop("sleep", 0))
+if step:
+    print(json.dumps(step), flush=True)
+time.sleep(hang)
+log("end")
+sys.exit(code)
+"""
+
 
 def disk_usage(_: object) -> SimpleNamespace:
     """In place of shutil.disk_usage, because no test may depend on the disk of the computer. The
