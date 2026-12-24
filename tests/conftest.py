@@ -122,3 +122,19 @@ def project(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
         return made
 
     return make
+
+
+@pytest.fixture()
+def seconds(monkeypatch: pytest.MonkeyPatch) -> dict[str, float]:
+    """In place of the measured response times of each version, because a slow computer can add the
+    warning about them to any check."""
+    from dataclasses import replace
+
+    from hel.check.store import Store
+
+    times = {"old": 0.1, "new": 0.1}
+    save = Store.save
+    monkeypatch.setattr(
+        Store, "save", lambda store, run: replace(save(store, run), seconds=times[run.version])
+    )
+    return times

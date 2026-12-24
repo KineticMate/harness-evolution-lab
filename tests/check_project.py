@@ -42,8 +42,8 @@ elif step != "n":
     print(json.dumps({"output": "right" if step == "1" else "wrong"}))
 """
 
-# A step of this agent is the object that it prints, apart from "exit", "sleep" before the answer
-# and "hang" after it. The log says when a run starts and ends.
+# A step of this agent is the object that it prints, apart from "exit" and "hang", the seconds that
+# it takes after that. The log says when a run starts and ends.
 PRINTING_AGENT = """
 import json, os, pathlib, sys, time
 question = json.load(sys.stdin)["input"]
@@ -58,7 +58,6 @@ log("start")
 step = script["steps"][question][repeat]
 code = step.pop("exit", 0)
 hang = step.pop("hang", 0)
-time.sleep(step.pop("sleep", 0))
 if step:
     print(json.dumps(step), flush=True)
 time.sleep(hang)

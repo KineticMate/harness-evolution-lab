@@ -55,7 +55,8 @@ def warnings_after(tasks: list[Task], records: list[RunRecord]) -> tuple[dict[st
         old, new = (usd(round(average * USD)) for average in (cost.old, cost.new))
         warnings.append(
             f"The new version costs more: {new} for each run on average, before {old} "
-            f"({cost.pairs} pairs of runs with two answers). Decide whether the edit is worth it."
+            f"({cost.pairs} of {len(pairs)} pairs of runs, those with two answers and two costs). "
+            "Decide whether the edit is worth it."
         )
     if time and time.clearly_higher and time.new - time.old > TIME_STEP_S:
         warnings.append(

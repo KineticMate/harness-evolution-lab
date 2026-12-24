@@ -99,7 +99,7 @@ print(json.dumps({"output": "right"}))
         assert events == ["start", "end"] * 6
 
 
-def test_the_result_does_not_depend_on_which_run_finishes_first(project, capsys) -> None:
+def test_the_result_does_not_depend_on_which_run_finishes_first(project, seconds, capsys) -> None:
     """In the second check each of the first 4 tasks waits for both runs of the next one."""
     agent = """
 import json, os, pathlib, sys, time
@@ -127,8 +127,7 @@ if done.exists():
     assert json.loads(saved[0])["task"] == results[1]["tasks"][3]["id"]
     for result in results:
         # The second check also leaves the results of the first one out of the copies.
-        del result["results"], result["left_out"], result["seconds_interval"]
-        del result["old"]["average_seconds"], result["new"]["average_seconds"]
+        del result["results"], result["left_out"]
     assert results[0] == results[1]
 
 
