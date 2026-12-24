@@ -156,6 +156,8 @@ def test_a_limit_of_the_system_does_not_count_against_the_agent(
 
     project(old=same("111"), new=same("111"))
     monkeypatch.setattr(module, function, limited)
+    # Without this a disk with copy-on-write would not need shutil.
+    monkeypatch.setattr("hel.check.disk._clone", lambda source, target: False)
 
     assert main(["check", "--yes"]) == 2
 

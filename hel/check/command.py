@@ -16,11 +16,12 @@ import sys
 import traceback
 from collections.abc import Callable, Iterator
 from contextlib import closing, contextmanager, suppress
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from pathlib import Path
 from typing import Any
 
 from hel.check.copies import NAMES_SHOWN, list_names, shown_name
+from hel.check.disk import DiskFull, gb
 from hel.check.environment import (
     SYSTEM_LIMITS,
     CopyEnvironment,
@@ -39,7 +40,13 @@ from hel.check.judge import (
 from hel.check.runner import RunRecord, plan_pairs, run_pairs
 from hel.check.settings import CheckError, Settings, Task, load_settings, load_tasks
 from hel.check.store import Store
-from hel.check.versions import Request, Versions, prepared_copies
+from hel.check.versions import (
+    WORKING_FOLDERS,
+    Request,
+    Versions,
+    folders_per_run,
+    prepared_copies,
+)
 
 EXIT_CODES = {"BETTER": 0, "WORSE": 1, "NOT ENOUGH EVIDENCE": 3, None: 2}
 FAILURES = {
@@ -80,12 +87,12 @@ def _check_and_print(report: dict[str, Any], request: Request, *, yes: bool, as_
         result = _check(report, request, yes=yes, approve=shlex.join(words))
         if not as_json:
             text = _result_text(report | result)
+    except DiskFull as exc:
+        report["reason"] = f"{exc} {_stopped_text(report)}"
     except CheckError as exc:
         report["reason"] = str(exc)
     except KeyboardInterrupt:
-        report["reason"] = "Nothing was run."
-        if "results" in report:
-            report["reason"] = f"Stopped after {_runs_finished(report)}. Cost: unknown."
+        report["reason"] = _stopped_text(report)
     except Exception as exc:
         # Python would end with 1, and here 1 means WORSE.
         report["reason"] = f"Unexpected error inside HEL: {type(exc).__name__}: {exc}"
@@ -120,6 +127,7 @@ def _check(report: dict[str, Any], request: Request, *, yes: bool, approve: str)
     settings = load_settings(folder)
     tasks = load_tasks(folder / settings.tasks, settings.scorer)
     with _stop_signals(), prepared_copies(folder, settings, request) as versions:
+        settings = replace(settings, parallel=versions.parallel)
         # Git ignores installed packages, so both versions use those of the current files.
         virtual = virtual_environment(versions.new.place)
         environments = {
@@ -242,6 +250,8 @@ def _add_plan(
         "changed_files": versions.changed,
         "untracked_files": versions.untracked,
         "left_out": versions.left_out,
+        "copy_on_write": not versions.copy_size,
+        "parallel": settings.parallel,
         "files_with_original_path": sorted(others),
         "environment": environments["new"].virtual,
         "runs_share_packages": environments["new"].shares_packages,
@@ -290,6 +300,7 @@ def _plan_text(
             list_names("Changed files", versions.changed),
             *versions.others,
             list_names("Left out of both copies", versions.left_out),
+            _copies_text(settings, versions),
             *_starts(versions),
             *scripts,
             f"Python virtual environment: {packages}",
@@ -304,6 +315,16 @@ def _plan_text(
             "measured.",
             "The agent will not find the project's git history.",
         ]
+    )
+
+
+def _copies_text(settings: Settings, versions: Versions) -> str:
+    if not versions.copy_size:
+        return "Copies: copy-on-write, so they need almost no space"
+    count = 2 + max(WORKING_FOLDERS, settings.parallel * folders_per_run(settings))
+    return (
+        f"Copies: ordinary ones of {gb(versions.copy_size, up=True)} each, at most {count} at the "
+        "same time, because this disk has no copy-on-write"
     )
 
 
@@ -353,6 +374,12 @@ def _count(report: dict[str, Any], record: RunRecord, repeated: set[tuple[str, i
         report["runs_repeated"] = 2 * len(repeated)
     if sys.stderr.isatty():
         print(f"\r{_runs_finished(report)} finished", end="", file=sys.stderr, flush=True)
+
+
+def _stopped_text(report: dict[str, Any]) -> str:
+    if "results" not in report:
+        return "Nothing was run."
+    return f"Stopped after {_runs_finished(report)}. Cost: unknown."
 
 
 def _runs_finished(report: dict[str, Any]) -> str:

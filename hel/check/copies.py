@@ -11,10 +11,14 @@ import shutil
 import stat
 import subprocess
 import sys
-from contextlib import suppress
+import tempfile
+from collections.abc import Iterator
+from contextlib import contextmanager, suppress
 from pathlib import Path, PurePath
+from subprocess import PIPE
 from typing import NamedTuple
 
+from hel.check.disk import WATCH_S, copy_file, folder_size, require_space, room_for_copies
 from hel.check.settings import CheckError
 
 RESULTS_FOLDER = ".hel"
@@ -92,9 +96,10 @@ def _unlock(path: str) -> None:
             os.chflags(path, 0, follow_symlinks=False)
 
 
-def copy_project(root: Path, target: Path, worktrees: Path | None) -> set[str]:
+def copy_project(root: Path, target: Path, worktrees: Path | None, full_copies: int) -> set[str]:
     """Copy the user's project, and return what was left out: other worktrees, whose links lie in
-    this folder of git, and what no version of an agent needs."""
+    this folder of git, and what no version of an agent needs. ``full_copies`` is how many copies
+    of this size the disk must hold at least."""
     left_out: set[str] = set()
 
     def leave_out(folder: str, names: list[str]) -> list[str]:
@@ -113,7 +118,8 @@ def copy_project(root: Path, target: Path, worktrees: Path | None) -> set[str]:
                 left_out.add(os.path.relpath(path, root))
         return found
 
-    shutil.copytree(root, target, symlinks=True, ignore=leave_out)
+    room_for_copies(target.parent, full_copies and folder_size(root, leave_out), full_copies)
+    shutil.copytree(root, target, symlinks=True, ignore=leave_out, copy_function=copy_file)
     for folder, names, files in os.walk(target):
         for name in ("", *names, *files):
             _unlock(os.path.join(folder, name))
@@ -150,7 +156,10 @@ def share_file(source: Path, copy: Path, path: str, *, follow_symlinks: bool = T
         # What lies behind it belongs to the user.
         raise FileExistsError(f"{Path(path).parent} is a link")
     place.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(source, place, follow_symlinks=follow_symlinks)
+    if source.is_symlink() and not follow_symlinks:
+        shutil.copy2(source, place, follow_symlinks=False)
+    else:
+        copy_file(str(source), str(place))
 
 
 def same_file(first: Path, second: Path) -> bool:
@@ -183,7 +192,7 @@ def repair_links(copy: Path, root: Path) -> None:
             ):
                 # uv can link installed files to its cache. All runs and projects would share them.
                 path.unlink()
-                shutil.copy2(target, path)
+                copy_file(target, str(path))
 
 
 def start_repository(copy: Path) -> None:
@@ -195,9 +204,29 @@ def start_repository(copy: Path) -> None:
     (copy / ".git" / "info" / "attributes").write_text(
         "* -text -filter -ident -working-tree-encoding\n"
     )
-    git(copy, "add", "-A")
+    git(copy, "add", "-A", writes_files=True)
     identity = ("-c", "user.name=hel", "-c", "user.email=hel@localhost")
     git(copy, *identity, "commit", "-q", "--allow-empty", "-m", "Project files")
+
+
+@contextmanager
+def private_folder(root: Path) -> Iterator[Path]:
+    """A new folder for the copies of one check."""
+    home = Path(tempfile.mkdtemp(dir=cache_folder(root)))
+    try:
+        yield home
+    finally:
+        _delete_copies(home)
+
+
+def _delete_copies(home: Path) -> None:
+    try:
+        delete_tree(home)
+    except KeyboardInterrupt:
+        delete_tree(home)
+        raise
+    if home.exists():
+        print(f"Warning: some copies are still in {home}. Delete them.", file=sys.stderr)
 
 
 def cache_folder(root: Path) -> Path:
@@ -214,7 +243,15 @@ def cache_folder(root: Path) -> Path:
     return folder
 
 
-def git(cwd: Path, *args: str, stdin: bytes = b"", variables: dict[str, str] | None = None) -> str:
+def git(
+    cwd: Path,
+    *args: str,
+    stdin: bytes = b"",
+    variables: dict[str, str] | None = None,
+    writes_files: bool = False,
+) -> str:
+    """Run git in the user's repository or in a copy. ``writes_files`` is only for a copy: git can
+    then fill the disk, so HEL watches it."""
     settings = (
         # No program of the user: no hook, no monitor and no signing.
         "core.hooksPath=/dev/null",
@@ -231,12 +268,32 @@ def git(cwd: Path, *args: str, stdin: bytes = b"", variables: dict[str, str] | N
     reads_only = {"GIT_OPTIONAL_LOCKS": "0", "GIT_ALLOW_PROTOCOL": ""}
     env = terminal_variables() | reads_only | (variables or {})
     try:
-        result = subprocess.run(command, cwd=cwd, env=env, input=stdin, capture_output=True)
+        process = subprocess.Popen(command, cwd=cwd, env=env, stdin=PIPE, stdout=PIPE, stderr=PIPE)
     except FileNotFoundError:
         raise CheckError("git is not installed, and hel check needs it.") from None
-    if result.returncode:
-        raise GitError(f"git: {result.stderr.decode('utf-8', 'replace').strip()}")
-    return os.fsdecode(result.stdout)
+    with process:
+        try:
+            output, errors = _wait(process, stdin, cwd if writes_files else None)
+        except BaseException:
+            process.kill()
+            raise
+    if process.returncode:
+        raise GitError(f"git: {errors.decode('utf-8', 'replace').strip()}")
+    return os.fsdecode(output)
+
+
+def _wait(
+    process: subprocess.Popen[bytes], stdin: bytes, watched: Path | None
+) -> tuple[bytes, bytes]:
+    if watched is None:
+        return process.communicate(stdin)
+    sent: bytes | None = stdin
+    while True:
+        try:
+            return process.communicate(sent, WATCH_S)
+        except subprocess.TimeoutExpired:
+            sent = None  # It goes on with what it got the first time.
+            require_space(watched)
 
 
 def list_names(title: str, names: list[str]) -> str:

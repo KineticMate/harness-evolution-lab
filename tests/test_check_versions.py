@@ -595,6 +595,7 @@ import json, pathlib
 found = [pathlib.Path(name).is_file() and pathlib.Path(name).read_text() for name in
          ("prompt.txt", ".env", "data/links/key", "local.txt")]
 right = found == ["good", "ignored", "ignored", "committed"]
+right = right and pathlib.Path("data/links").is_symlink()
 print(json.dumps({"output": "right" if right else "wrong"}))
 """
 

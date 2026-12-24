@@ -31,6 +31,7 @@ from typing import Any, NamedTuple
 from urllib.parse import quote, unquote
 
 from hel.check.copies import delete_tree, terminal_variables
+from hel.check.disk import copy_file, copy_tree
 from hel.check.entry import PYTHON, Place, python_option, split_runner
 from hel.check.project_side import ANSWER_MARK
 from hel.check.settings import SETTINGS_FILE, CheckError, function_of
@@ -104,9 +105,9 @@ class CopyEnvironment:
         return script
 
     def make_working_folder(
-        self, place: Path, copy_function: Callable[[str, str], object] = shutil.copy2
+        self, place: Path, copy_function: Callable[[str, str], object] = copy_file
     ) -> None:
-        shutil.copytree(self.copy, place, symlinks=True, copy_function=copy_function)
+        copy_tree(self.copy, place, copy_function)
         repair = self.repair_to(place)
         for name, target in self._links.items():
             (place / name).unlink()

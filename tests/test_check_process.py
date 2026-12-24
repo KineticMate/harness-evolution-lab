@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import signal
 import subprocess
 import sys
@@ -273,3 +274,69 @@ def test_without_a_terminal_hel_prints_the_plan_and_stops(project, tmp_path) -> 
     assert made.starts() == []
     assert copies(tmp_path) == []
     assert not (made.root / ".hel").exists()
+
+
+# The first 4 tasks end at once. Then four runs hang, and one of them has filled the disk.
+FILLING = (
+    CHILD
+    + """
+if question > "q3":
+    if question == "q4":
+        while len(open(os.environ["AGENT_LOG"]).readlines()) < 8 + 4:
+            time.sleep(0.01)
+        with open(os.path.join(os.path.dirname(os.environ["AGENT_LOG"]), "free"), "w") as free:
+            free.write("1999999999")
+    time.sleep(60)
+"""
+)
+
+
+def test_a_check_ends_when_the_disk_fills_up_during_a_run(project, tmp_path, capsys) -> None:
+    made = project(old=same("1"), new=same("1"), agent=FILLING)
+
+    assert main(["check", "--yes", "--json"]) == 2
+
+    result = json.loads(capsys.readouterr().out)
+    assert result["verdict"] is None
+    assert result["reason"] == (
+        "The disk that holds the copies of the check is nearly full: 1.9 GB is free, and HEL ends "
+        "a check below 2.0 GB. Stopped after 8 of 16 runs. Cost: unknown."
+    )
+    # The runs that HEL ended are neither failed nor saved, and there are no scores.
+    assert not {"tasks", "difference", "interval"} & set(result)
+    assert not {"runs", "correct", "crashes"} & (set(result["old"]) | set(result["new"]))
+    assert len(Path(result["results"]).read_text().splitlines()) == 8
+    assert copies(tmp_path) == []
+    assert len(made.starts()) == 8 + 4
+    for pid in made.starts():
+        wait_until(lambda pid=pid: is_gone(pid))
+
+
+@pytest.mark.parametrize("command", ["add", "checkout-index"])
+def test_a_check_ends_when_the_disk_fills_up_while_git_writes(
+    project, tmp_path, monkeypatch, capsys, command
+) -> None:
+    """Git stores every file of a copy again, also on a disk with copy-on-write."""
+    made = project(old=same("1"), new=same("1"))
+    (tmp_path / "bin").mkdir()
+    program = f"""#!/bin/sh
+case " $* " in *" {command} "*)
+    echo $$ >> "$AGENT_LOG"
+    echo 1999999999 > "{tmp_path}/free"
+    exec sleep 60
+esac
+exec "{shutil.which("git")}" "$@"
+"""
+    (tmp_path / "bin" / "git").write_text(program)
+    (tmp_path / "bin" / "git").chmod(0o755)
+    monkeypatch.setenv("PATH", f"{tmp_path}/bin", prepend=os.pathsep)
+    began = time.monotonic()
+
+    assert main(["check", "--yes"]) == 2
+
+    assert time.monotonic() - began < 30
+    message = capsys.readouterr().err
+    assert "HEL ends a check below 2.0 GB. Nothing was run.\n" in message
+    assert copies(tmp_path) == []
+    (pid,) = made.starts()
+    assert is_gone(pid)

@@ -7,7 +7,6 @@ import json
 import os
 import random
 import re
-import shutil
 import subprocess
 import tempfile
 import threading
@@ -15,10 +14,11 @@ from collections.abc import Callable, Generator, Iterator
 from contextlib import AbstractContextManager, contextmanager, nullcontext
 from dataclasses import dataclass
 from pathlib import Path
-from queue import SimpleQueue
+from queue import Empty, SimpleQueue
 from typing import Any, Literal, NamedTuple
 
 from hel.check.copies import delete_tree
+from hel.check.disk import WATCH_S, copy_file, require_space
 from hel.check.environment import SYSTEM_LIMITS, CopyEnvironment, kill_group, last_lines
 from hel.check.settings import JSON, CheckError, Settings, Task
 
@@ -128,7 +128,11 @@ def run_pairs(
             # for ever, and HEL with it.
             _thread.start_new_thread(workers.work, ())
         while count:
-            finished = workers.finished.get()
+            require_space(home)
+            try:
+                finished = workers.finished.get(timeout=WATCH_S)
+            except Empty:
+                continue
             if isinstance(finished, RunRecord):
                 yield finished
             elif finished is None:
@@ -276,7 +280,7 @@ class _Workers:
         # The copy of a large project takes long, and Ctrl-C should not wait for it.
         if self.stopped:
             raise _Stopped
-        shutil.copy2(source, target)
+        copy_file(source, target)
 
     def _as_original(self, text: str, number: int) -> str:
         """What a run or its scripts printed, with the paths that the user knows."""
