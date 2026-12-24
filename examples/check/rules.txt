@@ -1,0 +1,9 @@
+The first line with a word from the message decides what to do.
+
+cancel -> cancel the order
+refund -> pay the money back
+replace -> send a new one
+parcel -> track the parcel
+address -> change the address
+invoice -> send the invoice
+password -> reset the password
