@@ -25,7 +25,30 @@ are shown as warnings and never decide the verdict.
   are still missing, the verdict is `NOT ENOUGH EVIDENCE`. Below that limit, `BETTER` and `WORSE`
   must hold both without the missing pairs and with each remaining service failure counted
   against the version that reported it.
+- A missing grade follows the rules in the next section.
 - A check that reaches its cost limit ends without a verdict.
+
+## Missing grades
+
+A scorer script can say that it has no grade for an answer, for example because nobody has judged it
+yet. Such an answer is neither correct nor wrong. Counted as wrong, it would make an edit look worse
+or better only because nobody has looked at the answers. Only a run that gave an answer can lack a
+grade. A crash or a timeout stays a failed run.
+
+- If both versions gave the same answer and neither has a grade, the difference of this pair is
+  zero, whatever the grade would be. The pair counts. The author can therefore grade only a part of
+  the answers and still get a verdict.
+- Any other pair with a missing grade is a missing pair, like one with a service failure. It is not
+  repeated, because the scorer would have no grade again. The limit of 10% holds for both causes
+  together.
+- Below that limit, `BETTER` and `WORSE` must hold without the missing pairs, and also with every
+  missing grade in favour of the new version and with every one against it. In the last two a
+  service failure is a failed run.
+- If the scorer graded no answer at all, the verdict is `NOT ENOUGH EVIDENCE`, also when a critical
+  rule was broken more often.
+- HEL names the tasks to grade only if their grades can change the verdict.
+
+A critical rule that a run without a grade broke counts like any other.
 
 ## Critical rules
 

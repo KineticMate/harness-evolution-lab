@@ -51,6 +51,10 @@ Use these terms consistently in code, documentation and experiment reports.
 - **Scorer** · what decides whether one answer is correct: an expected value written in the
   task, or the user's own script. The current script judges the runs of both versions. It can also
   inspect the state left behind and report a broken critical rule.
+- **Missing grade** · the user's own scorer script says that it cannot tell whether an answer is
+  correct, for example because nobody has judged it yet. The answer counts neither as correct nor
+  as wrong. If both versions gave the same answer and neither has a grade, the two runs count as
+  equal. Otherwise their difference is unknown.
 - **Reset** · the user's own command that restores the state outside the project before every run
   of either version.
 - **Service failure** · a run the agent reports as impossible because a service it depends on
