@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import fcntl
 import json
 import os
+import shutil
 import signal
 import subprocess
 import sys
@@ -14,9 +16,19 @@ from pathlib import Path
 import pytest
 from check_project import Project, same
 
+from hel.check import environment
 from hel.cli import main
 
-HEL = [sys.executable, "-m", "hel.cli", "check"]
+# With the disk of the tests, as in the fixture.
+START = f"""
+import shutil, sys
+sys.path.insert(0, {str(Path(__file__).parent)!r})
+import check_project
+shutil.disk_usage = check_project.disk_usage
+from hel.cli import main
+sys.exit(main())
+"""
+HEL = [sys.executable, "-c", START, "check"]
 
 # Starts a child that keeps standard output open, and writes down its process id.
 CHILD = """
@@ -85,7 +97,7 @@ if question > "q3":
     made = project(old=same("1"), new=same("1"), agent=agent)
     hel = start(made, "--yes", "--json")
     wait_until(lambda: len(made.starts()) == 10 + 4)
-    assert len(copies(tmp_path)) == 1
+    assert len(copies(tmp_path)) == 2  # The folder of the check and its mark.
 
     # A process that is paused gets all signals at once when it goes on.
     for name in ("STOP", *sent, "CONT"):
@@ -123,6 +135,33 @@ def test_a_signal_during_the_start_of_other_runs(project, tmp_path) -> None:
     assert copies(tmp_path) == []
     everything = subprocess.run(["ps", "-axww", "-o", "command="], capture_output=True, text=True)
     assert f"agent.py {tmp_path}" not in everything.stdout
+
+
+@pytest.mark.parametrize("whole", [True, False])
+def test_ctrl_c_during_the_copy_of_a_large_project(project, tmp_path, monkeypatch, whole) -> None:
+    """On macOS one call copies a whole folder, and nothing can interrupt it. Then the next copy
+    must not start. Elsewhere HEL stops between two files."""
+    settings = "scorer: 'true'\nparallel: 1\n"
+    made = project(old=same("1"), new=same("1"), settings=settings)
+    copy_tree = environment.copy_tree
+    made_folders = []
+
+    def stop_during_the_copy(source, target, copy) -> None:
+        if not target.parent.name.isdigit():  # not the folder of a run
+            return copy_tree(source, target, copy)
+        os.kill(os.getpid(), signal.SIGINT)
+        wait_until(lambda: copy.__self__.stopped)
+        try:
+            shutil.copytree(source, target, copy_function=shutil.copy2 if whole else copy)
+        finally:
+            made_folders.append((target.parents[1].name, (target / "agent.py").exists()))
+
+    monkeypatch.setattr(environment, "copy_tree", stop_during_the_copy)
+
+    assert main(["check", "--yes"]) == 2
+
+    assert made_folders == [("scripts", whole)]
+    assert made.starts() == copies(tmp_path) == []
 
 
 def test_a_signal_while_hel_asks_a_python_where_modules_load_from(project, tmp_path) -> None:
@@ -264,3 +303,130 @@ def test_without_a_terminal_hel_prints_the_plan_and_stops(project, tmp_path) -> 
     assert made.starts() == []
     assert copies(tmp_path) == []
     assert not (made.root / ".hel").exists()
+
+
+# The first 4 tasks end at once. Then four runs hang, and one of them has filled the disk.
+FILLING = (
+    CHILD
+    + """
+if question > "q3":
+    if question == "q4":
+        while len(open(os.environ["AGENT_LOG"]).readlines()) < 8 + 4:
+            time.sleep(0.01)
+        with open(os.path.join(os.path.dirname(os.environ["AGENT_LOG"]), "free"), "w") as free:
+            free.write("1999999999")
+    time.sleep(60)
+"""
+)
+
+
+def test_a_check_ends_when_the_disk_fills_up_during_a_run(project, tmp_path, capsys) -> None:
+    made = project(old=same("1"), new=same("1"), agent=FILLING)
+
+    assert main(["check", "--yes", "--json"]) == 2
+
+    result = json.loads(capsys.readouterr().out)
+    assert result["verdict"] is None
+    assert result["reason"] == (
+        "The disk that holds the copies of the check is nearly full: 1.9 GB is free, and HEL ends "
+        "a check below 2.0 GB. Stopped after 8 of 16 runs. Cost: unknown."
+    )
+    # The runs that HEL ended are neither failed nor saved, and there are no scores.
+    assert not {"tasks", "difference", "interval"} & set(result)
+    assert not {"runs", "correct", "crashes"} & (set(result["old"]) | set(result["new"]))
+    assert len(Path(result["results"]).read_text().splitlines()) == 8
+    assert copies(tmp_path) == []
+    assert len(made.starts()) == 8 + 4
+    for pid in made.starts():
+        wait_until(lambda pid=pid: is_gone(pid))
+
+
+@pytest.mark.parametrize("command", ["add", "checkout-index"])
+def test_a_check_ends_when_the_disk_fills_up_while_git_writes(
+    project, tmp_path, monkeypatch, capsys, command
+) -> None:
+    """Git stores every file of a copy again, also on a disk with copy-on-write."""
+    made = project(old=same("1"), new=same("1"))
+    fill = f'echo $$ >> "$AGENT_LOG"; echo 1999999999 > "{tmp_path}/free"; exec sleep 60'
+    monkeypatch.setenv("PATH", made.before_git(command, fill), prepend=os.pathsep)
+    began = time.monotonic()
+
+    assert main(["check", "--yes"]) == 2
+
+    assert time.monotonic() - began < 30
+    message = capsys.readouterr().err
+    assert "HEL ends a check below 2.0 GB. Nothing was run.\n" in message
+    assert copies(tmp_path) == []
+    (pid,) = made.starts()
+    assert is_gone(pid)
+
+
+# Hangs until the file `go` lies next to the log.
+WAITING = """
+import json, os, pathlib, time
+log = pathlib.Path(os.environ["AGENT_LOG"])
+with log.open("a") as file:
+    file.write("started\\n")
+deadline = time.monotonic() + 30
+while not log.with_name("go").exists() and time.monotonic() < deadline:
+    time.sleep(0.01)
+print(json.dumps({"output": "right"}))
+"""
+
+
+def test_the_next_check_removes_only_what_a_killed_one_left(project, tmp_path) -> None:
+    made = project(old=same("1", tasks=2), new=same("1", tasks=2), agent=WAITING)
+    cache = tmp_path / "cache" / "hel" / "check"
+    killed = start(made, "--yes")
+    wait_until(lambda: len(made.starts()) == 2)
+    left = {*copies(tmp_path)}
+    running = start(made, "--yes", "--json")
+    wait_until(lambda: len(made.starts()) == 4)
+    own = {*copies(tmp_path)} - left
+    # Not from HEL, or from a preview without locks, whose check can still run.
+    others = {"notes.txt", "check-notes123", "check-20261224", "tmpab12cd34", "check-ab12cd34"}
+    for name in ("notes.txt", "check-notes123"):
+        (cache / name).write_text("mine")
+    for name in ("check-20261224", "tmpab12cd34"):
+        (cache / name / "new").mkdir(parents=True)
+        (cache / name / "new" / "notes.txt").write_text("mine")
+    (tmp_path / "shared").mkdir()
+    (tmp_path / "shared" / "data").write_text("mine")
+    (cache / "check-ab12cd34").symlink_to(tmp_path / "shared")
+    killed.kill()
+    killed.communicate()
+    # Its agents go on, because nobody can end them, and HEL must not wait for them.
+    assert {*copies(tmp_path)} == left | own | others
+
+    _, plan = start(made).communicate(timeout=20)
+
+    assert "some copies are still in" not in plan
+    assert {*copies(tmp_path)} == own | others
+    assert (cache / "check-20261224" / "new" / "notes.txt").read_text() == "mine"
+    assert (tmp_path / "shared" / "data").read_text() == "mine"
+    (tmp_path / "go").touch()
+    output, _ = running.communicate(timeout=30)
+    assert running.returncode == 3
+    assert json.loads(output)["new"]["correct"] == 2
+    assert {*copies(tmp_path)} == others
+
+
+def test_a_check_that_starts_does_not_lose_its_folder_to_another_one(
+    project, tmp_path, monkeypatch
+) -> None:
+    """The other one cleans up when the folder exists and does not have its lock yet."""
+    made = project(old=same("1", tasks=1), new=same("1", tasks=1))
+    lock = fcntl.flock
+    plans = []
+
+    def lock_after_another_check(*args) -> None:
+        plans.append(start(made).communicate(timeout=20)[1])
+        lock(*args)
+
+    monkeypatch.setattr(fcntl, "flock", lock_after_another_check)
+
+    assert main(["check", "--yes"]) == 3
+
+    (plan,) = plans
+    assert "To approve: hel check --yes" in plan
+    assert copies(tmp_path) == []

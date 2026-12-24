@@ -108,8 +108,9 @@ def variant(harness_dir: Path, tmp_path: Path):
 @pytest.fixture()
 def project(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     """Factory: a repository with a scripted agent, as the current folder. See check_project."""
-    from check_project import make_project
+    from check_project import disk_usage, make_project
 
+    monkeypatch.setattr(shutil, "disk_usage", disk_usage)
     monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path / "cache"))
     monkeypatch.setenv("AGENT_LOG", str(tmp_path / "agent.log"))
     # The developer's own settings, such as signed commits, must not reach the test repository.

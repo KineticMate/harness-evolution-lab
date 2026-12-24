@@ -8,28 +8,32 @@ from __future__ import annotations
 
 import os
 import shlex
-import shutil
-import sys
-import tempfile
 from collections import Counter
 from collections.abc import Iterable, Iterator
 from contextlib import contextmanager, suppress
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from pathlib import Path, PurePath
 from typing import Any, NamedTuple
 
 from hel.check.copies import (
     CACHES,
     Edit,
-    cache_folder,
     copy_project,
-    delete_tree,
     list_names,
+    private_folder,
     remove,
     repair_links,
     same_file,
     share_file,
     start_repository,
+)
+from hel.check.disk import (
+    KEPT_FREE,
+    copy_tree,
+    folder_size,
+    gb,
+    room_for_copies,
+    try_copy_on_write,
 )
 from hel.check.entry import Entry, Place, files_named, find_entry, paths_of, with_entry
 from hel.check.revisions import (
@@ -48,6 +52,8 @@ ANOTHER_OLD_VERSION = (
     "hel check --old main. Or compare two versions of one file: hel check --old-file PATH "
     "--new-file PATH"
 )
+
+WORKING_FOLDERS = 2  # at least: before the first run HEL looks at one of each version
 
 
 class Request(NamedTuple):
@@ -92,6 +98,8 @@ class Versions:
     untracked: list[str]
     others: list[str]  # for the plan: what it must say about all other files
     left_out: list[str]
+    copy_size: int = 0  # of an ordinary copy. With copy-on-write it takes almost no space.
+    parallel: int = 1  # tasks at a time: the setting, or fewer if the disk has less room
 
 
 @contextmanager
@@ -106,25 +114,20 @@ def prepared_copies(folder: Path, settings: Settings, request: Request) -> Itera
         raise CheckError(f"{folder} is not in a git repository. {NO_OLD_VERSION}")
     else:
         source = find_revision(project.root, folder, "HEAD" if request.old is None else request.old)
-    home = Path(tempfile.mkdtemp(dir=cache_folder(project.root)))
-    try:
+    with private_folder(project.root) as home:
         yield _prepare(project, source, home, settings)
-    finally:
-        try:
-            delete_tree(home)
-        except KeyboardInterrupt:
-            delete_tree(home)
-            raise
-        if home.exists():
-            print(f"Warning: some copies are still in {home}. Delete them.", file=sys.stderr)
 
 
 def _prepare(
     project: Project, source: Revision | TwoFiles, home: Path, settings: Settings
 ) -> Versions:
     old, new = (Place(home / name, project.folder, project.root) for name in ("old", "new"))
-    left_out = copy_project(project.root, new.copy, project.worktrees)
-    shutil.copytree(new.copy, old.copy, symlinks=True)
+    settings_file = project.root / project.folder / SETTINGS_FILE
+    from_project, shares_data = try_copy_on_write(settings_file, home)
+    # Without copy-on-write a check needs two prepared copies and at least two working folders.
+    full_copies = 0 if from_project else 1 if shares_data else 2 + WORKING_FOLDERS
+    left_out = copy_project(project.root, new.copy, project.worktrees, full_copies)
+    copy_tree(new.copy, old.copy)
     if isinstance(source, Revision):
         edit = restore_commit(project.root, source.commit, home, old.copy, new.copy, left_out)
     else:
@@ -163,7 +166,20 @@ def _prepare(
     for copy in (old.copy, new.copy):
         repair_links(copy, project.root)
         start_repository(copy)
-    return versions
+    size = 0 if shares_data else max(folder_size(old.copy), folder_size(new.copy))
+    room = room_for_copies(home, size, WORKING_FOLDERS)
+    parallel = min(settings.parallel, room // folders_per_run(settings))
+    if parallel < settings.parallel:
+        warnings.append(
+            f"`parallel` is {parallel} in this check and not {settings.parallel}, because each "
+            f"copy of the project takes {gb(size, up=True)} and {gb(KEPT_FREE)} must stay free."
+        )
+    return replace(versions, copy_size=size, parallel=parallel)
+
+
+def folders_per_run(settings: Settings) -> int:
+    """The scripts of a run have a folder of their own."""
+    return 2 if settings.scorer or settings.reset else 1
 
 
 def _read_two_files(root: Path, folder: Path, request: Request) -> TwoFiles:

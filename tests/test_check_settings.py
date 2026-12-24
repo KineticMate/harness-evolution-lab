@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import os
+import subprocess
 import sys
+from pathlib import Path
 
 import pytest
 
@@ -124,3 +127,18 @@ def test_windows_users_are_pointed_to_wsl(refused, monkeypatch) -> None:
     monkeypatch.setattr(sys, "platform", "win32")
 
     assert "WSL" in refused("hel.yaml", GOOD)
+
+
+def test_the_message_for_windows_needs_no_module_that_windows_lacks(tmp_path) -> None:
+    program = """
+import subprocess, sys, tempfile, zipfile
+from hel.cli import main
+sys.platform = "win32"
+sys.modules["fcntl"] = None
+sys.exit(main(["check"]))
+"""
+    env = os.environ | {"PYTHONPATH": str(Path(__file__).resolve().parents[1])}
+    command = [sys.executable, "-c", program]
+    result = subprocess.run(command, cwd=tmp_path, env=env, capture_output=True, text=True)
+
+    assert (result.returncode, "WSL" in result.stderr) == (2, True), result.stderr

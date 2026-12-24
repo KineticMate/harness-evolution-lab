@@ -383,7 +383,8 @@ print('{"output": "right"}')
 
 
 def test_copies_that_cannot_be_deleted_are_named(project, tmp_path, capsys) -> None:
-    """The agent forbids changes in the folder that holds the copies of all checks."""
+    """The agent forbids changes in the folder that holds the copies of all checks. The next check
+    tries again."""
     agent = """
 import os, pathlib
 os.chmod(pathlib.Path.cwd().parents[3], 0o500)
@@ -395,8 +396,12 @@ print('{"output": "right"}')
 
     place = tmp_path / "cache" / "hel" / "check"
     place.chmod(0o700)
-    (left,) = place.iterdir()
+    (left,) = (path for path in place.iterdir() if path.is_dir())
     assert f"some copies are still in {left}" in capsys.readouterr().err
+
+    assert main(["check"]) == 2
+
+    assert os.listdir(place) == []
 
 
 def test_copies_go_to_the_home_folder_by_default(project, tmp_path, monkeypatch) -> None:

@@ -4,9 +4,12 @@ from __future__ import annotations
 
 import io
 import json
+import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 # One character per repeat of a task says what the agent does. The log lies outside the
 # project, because a run cannot see what earlier runs left in their folders.
@@ -40,6 +43,13 @@ elif step != "n":
 """
 
 
+def disk_usage(_: object) -> SimpleNamespace:
+    """In place of shutil.disk_usage, because no test may depend on the disk of the computer. The
+    file `free` next to the log says how many bytes are free, and an agent can write it too."""
+    file = Path(os.environ["AGENT_LOG"]).with_name("free")
+    return SimpleNamespace(free=int(file.exists() and file.read_text() or 10**12))
+
+
 class Terminal(io.StringIO):
     def isatty(self) -> bool:
         return True
@@ -67,6 +77,18 @@ class Project:
 
     def script(self, version: str, steps: dict[str, str]) -> None:
         self.write("script.json", json.dumps({"version": version, "steps": steps}))
+
+    def before_git(self, command: str, script: str) -> str:
+        """Make a git that runs this shell script first when HEL calls the command, and return the
+        folder to put first in PATH."""
+        folder = self.log.with_name("bin")
+        folder.mkdir()
+        (folder / "git").write_text(
+            f'#!/bin/sh\ncase " $* " in *" {command} "*)\n{script}\nesac\n'
+            f'exec "{shutil.which("git")}" "$@"\n'
+        )
+        (folder / "git").chmod(0o755)
+        return str(folder)
 
     def starts(self) -> list[str]:
         """Every run of the scripted agent in order, as "version input"."""

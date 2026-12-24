@@ -219,7 +219,8 @@ def _restore_commit(
     attributes = [path for path in restored if PurePath(path).name == ".gitattributes"]
     for paths in (attributes, restored):
         names = os.fsencode("\0".join(paths))
-        git(old, "checkout-index", "-f", "-z", "--stdin", stdin=names, variables=view)
+        command = ("checkout-index", "-f", "-z", "--stdin")
+        git(old, *command, stdin=names, variables=view, writes_files=True)
     return Edit(sorted(changed), sorted(untracked), renamed, committed, ignored)
 
 
