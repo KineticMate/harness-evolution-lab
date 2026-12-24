@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import shutil
 import signal
 import subprocess
 import sys
+import tempfile
 import time
 from collections.abc import Callable
 from pathlib import Path
@@ -340,3 +342,75 @@ exec "{shutil.which("git")}" "$@"
     assert copies(tmp_path) == []
     (pid,) = made.starts()
     assert is_gone(pid)
+
+
+# Hangs until the file `go` lies next to the log.
+WAITING = """
+import json, os, pathlib, time
+log = pathlib.Path(os.environ["AGENT_LOG"])
+with log.open("a") as file:
+    file.write("started\\n")
+deadline = time.monotonic() + 30
+while not log.with_name("go").exists() and time.monotonic() < deadline:
+    time.sleep(0.01)
+print(json.dumps({"output": "right"}))
+"""
+
+
+def test_the_next_check_removes_only_what_a_killed_one_left(project, tmp_path) -> None:
+    made = project(old=same("1", tasks=2), new=same("1", tasks=2), agent=WAITING)
+    cache = tmp_path / "cache" / "hel" / "check"
+    killed = start(made, "--yes")
+    wait_until(lambda: len(made.starts()) == 2)
+    (left,) = copies(tmp_path)
+    running = start(made, "--yes", "--json")
+    wait_until(lambda: len(made.starts()) == 4)
+    (own,) = {*copies(tmp_path)} - {left}
+    # Not from HEL, or from a preview without locks, whose check can still run.
+    others = {"notes.txt", "check-notes123", "check-mine", "tmpab12cd34", "check-ab12cd34"}
+    for name in ("notes.txt", "check-notes123"):
+        (cache / name).write_text("mine")
+    for name in ("check-mine", "tmpab12cd34"):
+        (cache / name / "new").mkdir(parents=True)
+    (tmp_path / "shared").mkdir()
+    (tmp_path / "shared" / "data").write_text("mine")
+    (cache / "check-ab12cd34").symlink_to(tmp_path / "shared")
+    killed.kill()
+    killed.communicate()
+    # Its agents go on, because nobody can end them, and HEL must not wait for them.
+    assert {*copies(tmp_path)} == {left, own, *others}
+
+    _, plan = start(made).communicate(timeout=20)
+
+    assert "some copies are still in" not in plan
+    assert {*copies(tmp_path)} == {own, *others}
+    assert (tmp_path / "shared" / "data").read_text() == "mine"
+    (tmp_path / "go").touch()
+    output, _ = running.communicate(timeout=30)
+    assert running.returncode == 3
+    assert json.loads(output)["new"]["correct"] == 2
+    assert {*copies(tmp_path)} == others
+
+
+def test_a_check_that_starts_does_not_lose_its_folder_to_another_one(
+    project, tmp_path, monkeypatch
+) -> None:
+    """The other one cleans up when the folder exists and nothing yet says that it is in use."""
+    made = project(old=same("1", tasks=1), new=same("1", tasks=1))
+    make_folder = tempfile.mkdtemp
+    others = []
+
+    def make_folder_and_wait(*args, **options):
+        folder = make_folder(*args, **options)
+        others.append(start(made))
+        with contextlib.suppress(subprocess.TimeoutExpired):
+            others[0].wait(1)
+        return folder
+
+    monkeypatch.setattr(tempfile, "mkdtemp", make_folder_and_wait)
+
+    assert main(["check", "--yes"]) == 3
+
+    others[0].communicate(timeout=20)
+    assert len(others) == 1
+    assert copies(tmp_path) == []

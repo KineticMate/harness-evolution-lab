@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import filecmp
 import os
+import re
 import shutil
 import stat
 import subprocess
@@ -18,11 +19,19 @@ from pathlib import Path, PurePath
 from subprocess import PIPE
 from typing import NamedTuple
 
-from hel.check.disk import WATCH_S, copy_file, folder_size, require_space, room_for_copies
+from hel.check.disk import (
+    WATCH_S,
+    copy_file,
+    folder_size,
+    lock_folder,
+    require_space,
+    room_for_copies,
+)
 from hel.check.settings import CheckError
 
 RESULTS_FOLDER = ".hel"
 NAMES_SHOWN = 10
+CHECK_FOLDER = re.compile(r"check-\w{8}")  # as private_folder names it
 CACHES = ("__pycache__", ".cache", ".pytest_cache", ".mypy_cache", ".ruff_cache")
 
 # A git hook sets these. With them git, also inside the agent, would use the user's repository.
@@ -211,12 +220,33 @@ def start_repository(copy: Path) -> None:
 
 @contextmanager
 def private_folder(root: Path) -> Iterator[Path]:
-    """A new folder for the copies of one check."""
-    home = Path(tempfile.mkdtemp(dir=cache_folder(root)))
+    """A new folder for the copies of one check. It has a lock that the system gives back when the
+    process ends in any way, so a folder without one belongs to a check that was killed."""
+    cache = cache_folder(root)
+    # One check at a time, because a new folder has no lock for a moment.
+    everyone = lock_folder(cache, wait=True)
     try:
+        left = [
+            (folder, lock)
+            for folder in cache.iterdir()
+            if CHECK_FOLDER.fullmatch(folder.name) and folder.is_dir() and not folder.is_symlink()
+            # Another check can use it or remove it right now.
+            if (lock := lock_folder(folder)) is not None
+        ]
+        home = Path(tempfile.mkdtemp(prefix="check-", dir=cache))
+        own = lock_folder(home)
+    finally:
+        if everyone is not None:
+            os.close(everyone)
+    try:
+        for folder, lock in left:
+            _delete_copies(folder)
+            os.close(lock)
         yield home
     finally:
         _delete_copies(home)
+        if own is not None:
+            os.close(own)
 
 
 def _delete_copies(home: Path) -> None:

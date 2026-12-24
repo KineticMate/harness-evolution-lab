@@ -1,4 +1,4 @@
-"""A check copies a project quickly and never fills the disk."""
+"""A check copies a project quickly, never fills the disk and removes what a killed one left."""
 
 from __future__ import annotations
 
