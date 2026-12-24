@@ -2,22 +2,21 @@
 
 from __future__ import annotations
 
-import contextlib
+import fcntl
 import json
 import os
 import shutil
 import signal
 import subprocess
 import sys
-import tempfile
 import time
 from collections.abc import Callable
 from pathlib import Path
 
 import pytest
 from check_project import Project, same
-from hel.check import environment
 
+from hel.check import environment
 from hel.cli import main
 
 # With the disk of the tests, as in the fixture.
@@ -98,7 +97,7 @@ if question > "q3":
     made = project(old=same("1"), new=same("1"), agent=agent)
     hel = start(made, "--yes", "--json")
     wait_until(lambda: len(made.starts()) == 10 + 4)
-    assert len(copies(tmp_path)) == 1
+    assert len(copies(tmp_path)) == 2  # The folder of the check and its mark.
 
     # A process that is paused gets all signals at once when it goes on.
     for name in ("STOP", *sent, "CONT"):
@@ -137,6 +136,7 @@ def test_a_signal_during_the_start_of_other_runs(project, tmp_path) -> None:
     everything = subprocess.run(["ps", "-axww", "-o", "command="], capture_output=True, text=True)
     assert f"agent.py {tmp_path}" not in everything.stdout
 
+
 @pytest.mark.parametrize("whole", [True, False])
 def test_ctrl_c_during_the_copy_of_a_large_project(project, tmp_path, monkeypatch, whole) -> None:
     """On macOS one call copies a whole folder, and nothing can interrupt it. Then the next copy
@@ -162,7 +162,6 @@ def test_ctrl_c_during_the_copy_of_a_large_project(project, tmp_path, monkeypatc
 
     assert made_folders == [("scripts", whole)]
     assert made.starts() == copies(tmp_path) == []
-
 
 
 def test_a_signal_while_hel_asks_a_python_where_modules_load_from(project, tmp_path) -> None:
@@ -380,28 +379,30 @@ def test_the_next_check_removes_only_what_a_killed_one_left(project, tmp_path) -
     cache = tmp_path / "cache" / "hel" / "check"
     killed = start(made, "--yes")
     wait_until(lambda: len(made.starts()) == 2)
-    (left,) = copies(tmp_path)
+    left = {*copies(tmp_path)}
     running = start(made, "--yes", "--json")
     wait_until(lambda: len(made.starts()) == 4)
-    (own,) = {*copies(tmp_path)} - {left}
+    own = {*copies(tmp_path)} - left
     # Not from HEL, or from a preview without locks, whose check can still run.
-    others = {"notes.txt", "check-notes123", "check-mine", "tmpab12cd34", "check-ab12cd34"}
+    others = {"notes.txt", "check-notes123", "check-20261224", "tmpab12cd34", "check-ab12cd34"}
     for name in ("notes.txt", "check-notes123"):
         (cache / name).write_text("mine")
-    for name in ("check-mine", "tmpab12cd34"):
+    for name in ("check-20261224", "tmpab12cd34"):
         (cache / name / "new").mkdir(parents=True)
+        (cache / name / "new" / "notes.txt").write_text("mine")
     (tmp_path / "shared").mkdir()
     (tmp_path / "shared" / "data").write_text("mine")
     (cache / "check-ab12cd34").symlink_to(tmp_path / "shared")
     killed.kill()
     killed.communicate()
     # Its agents go on, because nobody can end them, and HEL must not wait for them.
-    assert {*copies(tmp_path)} == {left, own, *others}
+    assert {*copies(tmp_path)} == left | own | others
 
     _, plan = start(made).communicate(timeout=20)
 
     assert "some copies are still in" not in plan
-    assert {*copies(tmp_path)} == {own, *others}
+    assert {*copies(tmp_path)} == own | others
+    assert (cache / "check-20261224" / "new" / "notes.txt").read_text() == "mine"
     assert (tmp_path / "shared" / "data").read_text() == "mine"
     (tmp_path / "go").touch()
     output, _ = running.communicate(timeout=30)
@@ -413,22 +414,19 @@ def test_the_next_check_removes_only_what_a_killed_one_left(project, tmp_path) -
 def test_a_check_that_starts_does_not_lose_its_folder_to_another_one(
     project, tmp_path, monkeypatch
 ) -> None:
-    """The other one cleans up when the folder exists and nothing yet says that it is in use."""
+    """The other one cleans up when the folder exists and does not have its lock yet."""
     made = project(old=same("1", tasks=1), new=same("1", tasks=1))
-    make_folder = tempfile.mkdtemp
-    others = []
+    lock = fcntl.flock
+    plans = []
 
-    def make_folder_and_wait(*args, **options):
-        folder = make_folder(*args, **options)
-        others.append(start(made))
-        with contextlib.suppress(subprocess.TimeoutExpired):
-            others[0].wait(1)
-        return folder
+    def lock_after_another_check(*args) -> None:
+        plans.append(start(made).communicate(timeout=20)[1])
+        lock(*args)
 
-    monkeypatch.setattr(tempfile, "mkdtemp", make_folder_and_wait)
+    monkeypatch.setattr(fcntl, "flock", lock_after_another_check)
 
     assert main(["check", "--yes"]) == 3
 
-    others[0].communicate(timeout=20)
-    assert len(others) == 1
+    (plan,) = plans
+    assert "To approve: hel check --yes" in plan
     assert copies(tmp_path) == []

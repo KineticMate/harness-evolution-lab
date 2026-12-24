@@ -31,10 +31,11 @@ number of tasks at a time until they fit. A check starts only if 5 GB stay free 
 copies, and it ends without a verdict when less than 2 GB is free, because agents and other
 programs write too.
 
-Each check holds a lock on its folder. The system gives the lock back when the process ends, also
-when it was killed, so the next check removes the folders that nobody holds. A process number would
-not prove that, because another program can get the same number. HEL leaves alone everything in its
-cache that does not have the name of such a folder. On a disk without locks it removes nothing.
+Each check holds a lock on a file next to its folder. The system gives the lock back when the
+process ends, also when it was killed, so the next check removes the folders whose lock nobody
+holds. A process number would not prove that, because another program can get the same number. HEL
+leaves alone everything in its cache without such a file, because a name does not prove that HEL
+made a folder. On a disk without locks it removes nothing.
 
 HEL never copies `.git`. Each copy gets a new repository with one commit and no history. A check
 therefore never writes to the user's index, branch or working files, and the agent cannot read

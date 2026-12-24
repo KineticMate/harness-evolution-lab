@@ -138,13 +138,13 @@ def gb(size: int, *, up: bool = False) -> str:
     return f"{(size + (GB // 10 - 1 if up else 0)) // (GB // 10) / 10} GB"
 
 
-def lock_folder(folder: Path, *, wait: bool = False) -> int | None:
+def lock(path: Path) -> int | None:
     """The system gives the lock back when this process ends in any way. None when another check
     has it, or when this disk has no locks. Then nobody can tell which checks still run."""
     with suppress(OSError):
-        opened = os.open(folder, os.O_RDONLY)
+        opened = os.open(path, os.O_RDONLY)
         try:
-            fcntl.flock(opened, fcntl.LOCK_EX | (0 if wait else fcntl.LOCK_NB))
+            fcntl.flock(opened, fcntl.LOCK_EX | fcntl.LOCK_NB)
             return opened
         except OSError:
             os.close(opened)

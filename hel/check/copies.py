@@ -7,7 +7,6 @@ from __future__ import annotations
 
 import filecmp
 import os
-import re
 import shutil
 import stat
 import subprocess
@@ -23,7 +22,7 @@ from hel.check.disk import (
     WATCH_S,
     copy_file,
     folder_size,
-    lock_folder,
+    lock,
     require_space,
     room_for_copies,
 )
@@ -31,7 +30,7 @@ from hel.check.settings import CheckError
 
 RESULTS_FOLDER = ".hel"
 NAMES_SHOWN = 10
-CHECK_FOLDER = re.compile(r"check-\w{8}")  # as private_folder names it
+MARK = ".made-by-hel"
 CACHES = ("__pycache__", ".cache", ".pytest_cache", ".mypy_cache", ".ruff_cache")
 
 # A git hook sets these. With them git, also inside the agent, would use the user's repository.
@@ -220,36 +219,32 @@ def start_repository(copy: Path) -> None:
 
 @contextmanager
 def private_folder(root: Path) -> Iterator[Path]:
-    """A new folder for the copies of one check. It has a lock that the system gives back when the
-    process ends in any way, so a folder without one belongs to a check that was killed."""
+    """A new folder for the copies of one check. The file next to it says that HEL made it, and has
+    a lock that the system gives back when the process ends in any way. Without the lock the folder
+    belongs to a check that was killed."""
     cache = cache_folder(root)
-    # One check at a time, because a new folder has no lock for a moment.
-    everyone = lock_folder(cache, wait=True)
+    left = [
+        (mark, held) for mark in cache.glob(f"check-*{MARK}") if (held := lock(mark)) is not None
+    ]
+    home = Path(tempfile.mkdtemp(prefix="check-", dir=cache))
+    # Another check must never see the mark without its lock, so it gets its place after that.
+    new_mark = home / "mark"
+    new_mark.touch()
+    own_held = lock(new_mark)
+    own = new_mark.rename(home.with_suffix(MARK))
     try:
-        left = [
-            (folder, lock)
-            for folder in cache.iterdir()
-            if CHECK_FOLDER.fullmatch(folder.name) and folder.is_dir() and not folder.is_symlink()
-            # Another check can use it or remove it right now.
-            if (lock := lock_folder(folder)) is not None
-        ]
-        home = Path(tempfile.mkdtemp(prefix="check-", dir=cache))
-        own = lock_folder(home)
-    finally:
-        if everyone is not None:
-            os.close(everyone)
-    try:
-        for folder, lock in left:
-            _delete_copies(folder)
-            os.close(lock)
+        for mark, held in left:
+            _delete_copies(mark)
+            os.close(held)
         yield home
     finally:
-        _delete_copies(home)
-        if own is not None:
-            os.close(own)
+        _delete_copies(own)
+        if own_held is not None:
+            os.close(own_held)
 
 
-def _delete_copies(home: Path) -> None:
+def _delete_copies(mark: Path) -> None:
+    home = mark.with_suffix("")
     try:
         delete_tree(home)
     except KeyboardInterrupt:
@@ -257,6 +252,8 @@ def _delete_copies(home: Path) -> None:
         raise
     if home.exists():
         print(f"Warning: some copies are still in {home}. Delete them.", file=sys.stderr)
+    else:
+        mark.unlink(missing_ok=True)  # Last, so that the next check can finish the work.
 
 
 def cache_folder(root: Path) -> Path:
