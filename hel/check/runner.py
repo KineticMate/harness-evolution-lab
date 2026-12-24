@@ -269,6 +269,8 @@ class _Workers:
         self, kind: Literal["runs", "scripts"], number: int, environment: CopyEnvironment
     ) -> Iterator[Path]:
         """A fresh working folder that exists as long as something needs it."""
+        if self.stopped:
+            raise _Stopped
         place = self._place(kind, number)
         try:
             environment.make_working_folder(place, self._copy)
@@ -277,7 +279,8 @@ class _Workers:
             delete_tree(place.parent)
 
     def _copy(self, source: str, target: str) -> None:
-        # The copy of a large project takes long, and Ctrl-C should not wait for it.
+        # The copy of a large project takes long, and Ctrl-C should not wait for it. Nothing can
+        # interrupt the one call that copies a whole folder on macOS.
         if self.stopped:
             raise _Stopped
         copy_file(source, target)

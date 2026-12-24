@@ -16,6 +16,7 @@ from pathlib import Path
 
 import pytest
 from check_project import Project, same
+from hel.check import environment
 
 from hel.cli import main
 
@@ -135,6 +136,33 @@ def test_a_signal_during_the_start_of_other_runs(project, tmp_path) -> None:
     assert copies(tmp_path) == []
     everything = subprocess.run(["ps", "-axww", "-o", "command="], capture_output=True, text=True)
     assert f"agent.py {tmp_path}" not in everything.stdout
+
+@pytest.mark.parametrize("whole", [True, False])
+def test_ctrl_c_during_the_copy_of_a_large_project(project, tmp_path, monkeypatch, whole) -> None:
+    """On macOS one call copies a whole folder, and nothing can interrupt it. Then the next copy
+    must not start. Elsewhere HEL stops between two files."""
+    settings = "scorer: 'true'\nparallel: 1\n"
+    made = project(old=same("1"), new=same("1"), settings=settings)
+    copy_tree = environment.copy_tree
+    made_folders = []
+
+    def stop_during_the_copy(source, target, copy) -> None:
+        if not target.parent.name.isdigit():  # not the folder of a run
+            return copy_tree(source, target, copy)
+        os.kill(os.getpid(), signal.SIGINT)
+        wait_until(lambda: copy.__self__.stopped)
+        try:
+            shutil.copytree(source, target, copy_function=shutil.copy2 if whole else copy)
+        finally:
+            made_folders.append((target.parents[1].name, (target / "agent.py").exists()))
+
+    monkeypatch.setattr(environment, "copy_tree", stop_during_the_copy)
+
+    assert main(["check", "--yes"]) == 2
+
+    assert made_folders == [("scripts", whole)]
+    assert made.starts() == copies(tmp_path) == []
+
 
 
 def test_a_signal_while_hel_asks_a_python_where_modules_load_from(project, tmp_path) -> None:
