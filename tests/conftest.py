@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import shutil
+import signal
 from pathlib import Path
 
 import pytest
@@ -115,6 +116,8 @@ def project(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setenv("AGENT_LOG", str(tmp_path / "agent.log"))
     # The developer's own settings, such as signed commits, must not reach the test repository.
     monkeypatch.setenv("GIT_CONFIG_GLOBAL", os.devnull)
+    # A shell starts a job in the background, such as these tests, with SIGINT ignored.
+    signal.signal(signal.SIGINT, signal.default_int_handler)
 
     def make(old: dict[str, str], new: dict[str, str], *, folder: str = "project", **options):
         made = make_project(tmp_path / folder, old, new, **options)

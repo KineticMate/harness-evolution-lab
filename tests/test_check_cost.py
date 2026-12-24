@@ -246,6 +246,7 @@ def test_runs_at_the_same_time_never_pass_the_limit_together(project, capsys) ->
     result = json.loads(capsys.readouterr().out)
     assert runs_started(made) == result["runs_finished"] == 10
     assert result["cost_usd"] == 1
+    assert len(result["warnings"]) == 1  # Nothing passed the limit, so only the one about tools.
 
 
 def test_a_run_waits_when_others_in_progress_can_make_room(project, capsys) -> None:
@@ -303,7 +304,9 @@ def test_a_limit_below_the_one_that_hel_names_can_be_enough(project, capsys) -> 
     made.write("hel.yaml", settings + "cost_limit_usd: 2.7\n")
     assert main(["check", "--yes"]) == 3
 
-    assert "\nCost: USD 1.75.\n" in capsys.readouterr().out
+    output = capsys.readouterr()
+    assert "It expects at most USD 1.00 for a run until one reports its cost. " in output.err
+    assert "\nCost: USD 1.75.\n" in output.out
 
 
 def test_a_finished_check_says_that_it_passed_its_limit(project, capsys) -> None:

@@ -68,8 +68,6 @@ def start(made: Project, *options: str) -> subprocess.Popen[str]:
         [*HEL, *options],
         cwd=made.root,
         env=env,
-        # A shell starts a job in the background, such as this test, with SIGINT ignored.
-        preexec_fn=lambda: signal.signal(signal.SIGINT, signal.SIG_DFL),
         stdin=subprocess.DEVNULL,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
