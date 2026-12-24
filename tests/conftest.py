@@ -65,6 +65,16 @@ def no_provider(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(tau_retail_agent, "_sdk_agent_fn", forbidden)
 
 
+@pytest.fixture(autouse=True)
+def no_outer_repository(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A git hook of the developer sets these, and then every git of a test would write to the
+    developer's own repository."""
+    from hel.check.copies import REPOSITORY_VARIABLES
+
+    for name in REPOSITORY_VARIABLES:
+        monkeypatch.delenv(name, raising=False)
+
+
 @pytest.fixture()
 def harness_dir(lab: Path) -> Path:
     return lab / "harnesses" / "search-agent"
