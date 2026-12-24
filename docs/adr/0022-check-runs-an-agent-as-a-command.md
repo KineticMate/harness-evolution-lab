@@ -1,6 +1,7 @@
 # ADR-0022 · A check runs the agent as a command, not through an adapter
 
-Status — **accepted 2026-12-23, not implemented yet**.
+Status — **accepted 2026-12-23, partly implemented**. Not implemented yet: the `prepare` command, and
+the stop when an edit changes the project's dependencies. Tried on macOS only so far.
 
 `hel check` starts the user's agent as an ordinary command: one task as JSON on standard input,
 one answer as JSON on standard output. A shortcut for a Python function wraps the same contract.

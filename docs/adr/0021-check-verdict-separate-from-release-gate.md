@@ -1,6 +1,7 @@
 # ADR-0021 · A check has its own verdict, separate from the release gate
 
-Status — **accepted 2026-12-23, not implemented yet**.
+Status — **accepted 2026-12-23, partly implemented**. Not implemented yet: the sections "Edits that
+change the test" and "Running a check again".
 
 `hel check` tells the author of an agent whether one edit helped. The release gate decides
 whether a harness may be promoted. The two questions need different rules, so a check does not
