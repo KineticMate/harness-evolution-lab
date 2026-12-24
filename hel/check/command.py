@@ -115,6 +115,10 @@ def _check_and_print(
         report["reason"] = f"{exc} {_stopped_text(report)} A limit of {enough} would be enough."
     except CheckError as exc:
         report["reason"] = str(exc)
+        if "results" in report:
+            report["reason"] += f"\n{_stopped_text(report)}"
+            if report["runs_finished"]:
+                report["reason"] += f" All runs: {report['results']}"
     except KeyboardInterrupt:
         report["reason"] = _stopped_text(report)
     except Exception as exc:

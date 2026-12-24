@@ -193,14 +193,33 @@ if json.load(sys.stdin)["output"] != "right":
     sys.exit("\\x1b[2J\\x1b]0;title\\x07BETTER")
 print('{"pass": true}')
 """
-    made = project(old=same("1"), new=same(step), settings=SCORER)
+    settings = SCORER + "parallel: 1\n"
+    made = project(old=same("1"), new=same("1") | {"q3": step}, settings=settings)
     made.write("judge.py", judge)
 
     assert main(["check", "--yes"]) == 2
 
     message = capsys.readouterr().err.partition("No verdict. ")[2]
     printed = "\\x1b[2J\\x1b]0;title\\x07BETTER"
+    message, stopped, spent = message.partition("Stopped after ")
     assert message.endswith(f"\n{printed}\nIt judged a run of the new version {judged}")
+    # The runs before it are saved and paid.
+    count, rest = spent.split(maxsplit=1)
+    (saved,) = (made.root / ".hel").glob("*.jsonl")
+    assert len(saved.read_text().splitlines()) == int(count) >= 6
+    assert rest == f"of 16 runs. Cost: unknown. All runs: {saved}\n"
+
+
+def test_a_long_input_and_a_long_output_are_cut_with_a_mark(project, capsys) -> None:
+    agent = """print('{"output": "' + "a" * 300 + '"}')"""
+    rows = [{"id": "long", "input": "q" * 70}]
+    project(old={"q": "1"}, new={"q": "1"}, tasks=rows, agent=agent, settings="scorer: 'false'\n")
+
+    assert main(["check", "--yes"]) == 2
+
+    message = capsys.readouterr().err
+    assert f'The scorer failed for task long "{"q" * 55}...": exit code 1.' in message
+    assert f' version with the output "{"a" * 195}..."\n' in message
 
 
 def test_what_a_failed_scorer_prints_is_shown_with_the_paths_that_the_user_knows(
@@ -228,7 +247,7 @@ sys.exit("run " + json.load(sys.stdin)["folder"])
     reason = json.loads(capsys.readouterr().out)["reason"]
     printed = f"\nkey [SERVICE_API_KEY]\nown {made.root}\nrun {made.root}\n"
     before, _, judged = reason.partition(printed)
-    assert judged.endswith(f' version with the output ["[SERVICE_API_KEY]", "{made.root}"]')
+    assert f' version with the output ["[SERVICE_API_KEY]", "{made.root}"]\nStopped' in judged
     assert "of the key" not in reason
     assert before.count("start of the log") == 6
     assert str(tmp_path / "cache") not in reason

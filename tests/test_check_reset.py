@@ -165,6 +165,8 @@ def test_a_failed_reset_ends_the_check_without_a_verdict(
     assert result["reason"].startswith("The reset command failed for task ")
     end = "This does not count against the agent. The next run would start from an unknown state, "
     end += f"so the check ends here.{printed}"
+    # Nothing has run, so there is no file with runs.
+    end += "\nStopped after 0 of 16 runs. Cost: USD 0.00."
     assert result["reason"].endswith(f": {problem}. {end}")
     assert made.starts() == []
     assert os.listdir(tmp_path / "cache" / "hel" / "check") == []
