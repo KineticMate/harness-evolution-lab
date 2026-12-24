@@ -35,7 +35,7 @@ Two more settings are commands of your own. `scorer: python judge.py` decides in
 `expected`. For each run it gets JSON with id, input, expected, metadata, output, error and folder,
 the place where the run happened. At its end it prints {"pass": true} or
 {"pass": false, "broken_rules": ["name"]}. If it has no grade for an answer, it prints
-{"pass": null}, and HEL names the answers that need one. After a failed run, output is null.
+{"pass": null}, and HEL names the tasks that need one. After a failed run, output is null.
 `reset: python reset.py` restores the state outside the project before every run.
 
 The agent can say what a run cost: {"output": "4", "cost_usd": 0.002}. If it cannot,
