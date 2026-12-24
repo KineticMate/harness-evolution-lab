@@ -83,6 +83,7 @@ def test_nothing_overlaps_and_every_run_starts_from_the_same_state(project, caps
 def test_the_plan_shows_both_scripts_and_warns_about_runs_at_the_same_time(project, capsys) -> None:
     settings = "reset: ./reset.sh --all\nscorer: python judge.py\nparallel: 3\n"
     made = project(old=same("1"), new=same("1"), settings=settings)
+    made.write("judge.py", "")
 
     assert main(["check", "--json"]) == 2
 
@@ -98,6 +99,47 @@ def test_the_plan_shows_both_scripts_and_warns_about_runs_at_the_same_time(proje
         "Warning: `parallel` is 3 and `reset` is set, so runs at the same time can erase each "
         "other's state. `parallel: 1` avoids this."
     ) in plan
+
+
+@pytest.mark.parametrize(
+    ("setting", "script"),
+    [
+        ("scorer", "python3 judge.py"),
+        ("scorer", "env A=1 python3 ../a.py"),
+        ("reset", "sh ../a.py"),
+    ],
+)
+def test_a_script_that_the_copy_does_not_have_is_named_before_anything_runs(
+    project, tmp_path, capsys, setting, script
+) -> None:
+    """One is a typing mistake. The other lies next to the project, and the copy has no such
+    neighbour."""
+    (tmp_path / "a.py").write_text("")
+    made = project(old=same("1"), new=same("1"), settings=f"{setting}: {script}\n")
+
+    assert main(["check", "--yes"]) == 2
+
+    message = capsys.readouterr().err
+    assert message == (
+        f"\nNo verdict. `{setting}` names {script.split()[-1]}, and the copy of the project in "
+        "which it runs does not have this file. Put it into the project or write its full path. "
+        "Nothing was run.\n"
+    )
+    assert made.starts() == []
+
+
+@pytest.mark.parametrize("script", ["python3 FOLDER/a.py", "bun run judge", "node ./judge"])
+def test_a_command_that_can_name_another_file_is_not_refused(
+    project, tmp_path, capsys, script
+) -> None:
+    """A full path outside the project, a task of a package and a name without its ending."""
+    (tmp_path / "a.py").write_text("")
+    settings = f"scorer: {script.replace('FOLDER', str(tmp_path))}\n"
+    project(old=same("1"), new=same("1"), settings=settings)
+
+    assert main(["check"]) == 2
+
+    assert "To approve: hel check --yes" in capsys.readouterr().err
 
 
 @pytest.mark.parametrize(

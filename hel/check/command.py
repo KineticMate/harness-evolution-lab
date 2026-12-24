@@ -18,7 +18,7 @@ from collections import Counter
 from collections.abc import Callable, Iterator
 from contextlib import closing, contextmanager, suppress
 from dataclasses import asdict, replace
-from pathlib import Path
+from pathlib import Path, PurePath
 from typing import Any
 
 from hel.check.copies import NAMES_SHOWN, list_names, shown_name
@@ -34,6 +34,7 @@ from hel.check.cost import (
     usd,
 )
 from hel.check.disk import DiskFull, gb
+from hel.check.entry import INTERPRETER, split_runner
 from hel.check.environment import (
     SYSTEM_LIMITS,
     CopyEnvironment,
@@ -157,6 +158,7 @@ def _check(report: dict[str, Any], request: Request, *, yes: bool, approve: str)
             name: CopyEnvironment(f"{name} version", version.agent, version.place, virtual)
             for name, version in (("old", versions.old), ("new", versions.new))
         }
+        _require_scripts(settings, environments["new"])
         _add_plan(report, settings, tasks, versions, environments)
         known, source = _known_costs(folder, settings)
         cost_text = _estimate_costs(report, settings, known, source)
@@ -226,6 +228,26 @@ def _stop_signals() -> Iterator[None]:
     finally:
         for number, handler in previous.items():
             signal.signal(number, handler)
+
+
+def _require_scripts(settings: Settings, environment: CopyEnvironment) -> None:
+    """A mistake in the name of a script would show only after paid runs."""
+    copy = environment.copy
+    for name in SCRIPTS:
+        _, words = split_runner(shlex.split(getattr(settings, name) or ""))
+        program, script = (*words, "", "")[:2]
+        if (
+            INTERPRETER.fullmatch(os.path.basename(program))
+            and not script.startswith("-")
+            # Without an ending it can name something else, as in `bun run judge`.
+            and PurePath(script).suffix
+            and not os.path.exists(copy / environment.folder / environment.repair_to(copy)(script))
+        ):
+            raise CheckError(
+                f"`{name}` names {shown_name(script)}, and the copy of the project in which it "
+                "runs does not have this file. Put it into the project or write its full path. "
+                "Nothing was run."
+            )
 
 
 def _ask(approve: str) -> None:
