@@ -47,6 +47,15 @@ class _Pair(NamedTuple):
     worst: int
     service_failed: bool
 
+    @property
+    def ungraded(self) -> bool:
+        return self.best != self.worst
+
+    def graded(self, value: int) -> _Pair:
+        """The same pair if its answers had the grades that give this difference."""
+        known = None if self.service_failed else value
+        return _Pair(self.group, known, value, value, self.service_failed)
+
 
 @dataclass(frozen=True)
 class Judgement:
@@ -126,14 +135,16 @@ def judge(tasks: list[Task], records: list[RunRecord]) -> Judgement:
             changes[new.task] = changes.get(new.task, 0) + pair.known
     rules = _broken_rules(tasks, records, runs)
     known = [pair.known for pair in pairs if pair.known is not None]
-    to_grade: list[str] = []
-    if any(
-        _decide(tasks, _after_grading(pairs, reading), rules)[0] != "NOT ENOUGH EVIDENCE"
-        for reading in ("best", "worst")
-    ):
-        open_pairs = zip(runs, pairs, strict=True)
-        to_grade = list({new.task: 0 for (_, new), pair in open_pairs if pair.best != pair.worst})
+    ungraded = {new.task for (_, new), pair in zip(runs, pairs, strict=True) if pair.ungraded}
+    to_grade = [task.id for task in tasks if task.id in ungraded]
+    if to_grade and not _grades_matter(tasks, pairs, rules):
+        to_grade = []
     verdict, reason, deciding_rules = _decide(tasks, pairs, rules, len(to_grade))
+    answers = [run for both in runs for run in both if run.status == "answered"]
+    if answers and all(run.passed is None for run in answers):
+        advice = too_few_tasks(tasks) or _advice(tasks, pairs, len(to_grade))
+        verdict, deciding_rules = "NOT ENOUGH EVIDENCE", []
+        reason = f"The scorer graded no answer, so nothing shows which version is better. {advice}"
     return Judgement(
         verdict=verdict,
         reason=reason,
@@ -164,24 +175,23 @@ def _compare(group: str, old: RunRecord, new: RunRecord) -> _Pair:
     service_failed = "service_failure" in (old.status, new.status)
     if _same_without_grade(old, new):
         # Whatever the grade would be, both runs would get the same one.
-        return _Pair(group, 0, 0, 0, service_failed)
+        return _Pair(group, 0, 0, 0, False)
     best = _passed(new, True) - _passed(old, False)
     worst = _passed(new, False) - _passed(old, True)
-    missing = service_failed or best != worst
-    return _Pair(group, None if missing else best, best, worst, service_failed)
+    known = None if service_failed or best != worst else best
+    return _Pair(group, known, best, worst, service_failed)
 
 
 def _passed(run: RunRecord, without_grade: bool) -> bool:
     return without_grade if run.passed is None else run.passed
 
 
-def _after_grading(pairs: list[_Pair], reading: Reading) -> list[_Pair]:
-    """The same pairs if every answer had a grade, all of them as in this reading."""
-    graded = [(pair, getattr(pair, reading)) for pair in pairs]
-    return [
-        pair._replace(known=None if pair.service_failed else value, best=value, worst=value)
-        for pair, value in graded
-    ]
+def _grades_matter(tasks: list[Task], pairs: list[_Pair], rules: list[BrokenRule]) -> bool:
+    """Whether there can be a verdict once every answer has a grade. All other grades give a
+    result between the two that are tried here."""
+    best = [pair.graded(pair.best) for pair in pairs]
+    worst = [pair.graded(pair.worst) for pair in pairs]
+    return any(_decide(tasks, after, rules)[0] != "NOT ENOUGH EVIDENCE" for after in (best, worst))
 
 
 def _broken_rules(
@@ -266,7 +276,7 @@ def _decide(
 
 def _undecided(pairs: list[_Pair], without: Verdict, best: Verdict, worst: Verdict) -> str:
     """Why the missing pairs leave no verdict."""
-    if not any(pair.best != pair.worst for pair in pairs):
+    if not any(pair.ungraded for pair in pairs):
         return (
             "The pairs of runs with a service failure decide the verdict: without them it is "
             f"{without}, and with each one counted as a failed run it is {best}."
@@ -283,25 +293,23 @@ def _undecided(pairs: list[_Pair], without: Verdict, best: Verdict, worst: Verdi
 
 def _causes(pairs: list[_Pair]) -> str:
     """Why pairs have no result."""
-    causes = []
-    if any(pair.service_failed for pair in pairs):
-        causes.append("service failures")
-    if any(pair.best != pair.worst for pair in pairs):
-        causes.append("missing grades")
-    return " and ".join(causes)
+    causes = {
+        "service failures": any(pair.service_failed for pair in pairs),
+        "missing grades": any(pair.ungraded for pair in pairs),
+    }
+    return " and ".join(name for name, found in causes.items() if found)
 
 
 def _advice(tasks: list[Task], pairs: list[_Pair], to_grade: int) -> str:
     """What to do about the pairs without a result."""
-    causes = _causes(pairs)
     if to_grade:
         count = f"{to_grade} {'task' if to_grade == 1 else 'tasks'}"
         return f"Grade the answers of {count} and run the check again."
-    if causes == "service failures":
-        return TRY_AGAIN
-    if "service failures" in causes:
+    if not any(pair.service_failed for pair in pairs):
+        return f"Grades cannot change this verdict. {_more_tasks(tasks)}"
+    if any(pair.ungraded for pair in pairs):
         return "Run the check again when the service works and more answers have a grade."
-    return f"Grades cannot change this verdict. {_more_tasks(tasks)}"
+    return TRY_AGAIN
 
 
 def _more_tasks(tasks: list[Task]) -> str:

@@ -123,8 +123,8 @@ print('{"pass": true}')
 
 
 SAID_NOTHING = (
-    'it must print a JSON object such as {"pass": true} or {"pass": false, "broken_rules": '
-    '["name"]} as the last thing, on a line of its own'
+    'it must print a JSON object such as {"pass": true}, {"pass": null} without a grade or '
+    '{"pass": false, "broken_rules": ["name"]} as the last thing, on a line of its own'
 )
 # A scorer that lists its single checks. Here the only one is fine and the whole is not.
 CHECKS = """
@@ -139,6 +139,7 @@ result = {"pass": False, "broken_rules": ["pays twice"], "checks": [{"pass": Tru
         ("print('{\"pass\": true}')\nraise SystemExit('lost\\nthe rubric')", "exit code 1"),
         (None, "no end within 0.2 s"),
         ('print(\'correct {"pass": true}\\n{"pass": 1}\')', SAID_NOTHING),
+        ('print(\'{"broken_rules": []}\')', SAID_NOTHING),
         ('print(\'{"pass": true, "broken_rules": "x"}\')', SAID_NOTHING),
         ('print(\'{"pass": true, "broken_rules": ["x", 7]}\')', SAID_NOTHING),
         ('print(\'{"pass": true, "broken_rules": [" "]}\')', SAID_NOTHING),

@@ -18,6 +18,9 @@ STEPS = {
     "1": ("right", "right", '{"pass": true}'),
     "0": ("wrong", "wrong", '{"pass": false}'),
     "?": ("the old text", "the new text", NO_GRADE),
+    # One output that the scorer grades in one of the versions only.
+    "+": ("same", "same", '{"pass": true}'),
+    "-": ("same", "same", NO_GRADE),
     "=": ({"price": 5, "text": "same"}, {"text": " same", "price": 5.0}, NO_GRADE),
     "!": ("the old text", "the new text", RULE),
 }
@@ -50,6 +53,7 @@ def graded(project):
 
     def make(old: str, new: str) -> Project:
         settings = "agent: sh agent.sh\nscorer: sh judge.sh\ntasks: tasks.jsonl\nruns: 1\n"
+        settings += "parallel: 20\n"
         made = project(old=same("", len(old)), new=same("", len(old)), runs=1)
         made.write("hel.yaml", settings)
         made.write("judge.sh", SCORER)
@@ -62,16 +66,26 @@ def graded(project):
 
 
 def test_wrong_answers_that_lose_their_grade_are_no_gain(graded, capsys) -> None:
-    graded(old="0000000000", new="0000000???")
+    """The scorer has no grade for the crash either, but only an answer can wait for one. For q7
+    it grades the same answer in one version only, so that difference is not known."""
+    graded(old="0000000+0000", new="000000c-????")
 
     assert main(["check", "--yes", "--json"]) == 3
 
     result = json.loads(capsys.readouterr().out)
-    assert [result["old"][name] for name in ("correct", "runs", "without_grade")] == [0, 10, 0]
-    assert [result["new"][name] for name in ("correct", "runs", "without_grade")] == [0, 7, 3]
+    assert [result["old"][name] for name in ("correct", "runs", "without_grade")] == [1, 12, 0]
+    assert [result["new"][name] for name in ("correct", "runs", "without_grade")] == [0, 7, 5]
+    assert result["new"]["crashes"] == 1
+    assert (result["pairs_missing"], result["pairs_same_without_grade"]) == (5, 0)
+    assert "have no result, because of missing grades. Grade the answers of 5" in result["reason"]
+    task = result["tasks"][7]
+    assert [task[f"old_{name}"] for name in ("correct", "without_grade")] == [1, 0]
+    assert [task[f"new_{name}"] for name in ("correct", "without_grade")] == [0, 1]
+    # Another run would leave the same answers without a grade.
+    assert result["runs_repeated"] == 0
     saved = [json.loads(line) for line in Path(result["results"]).read_text().splitlines()]
     grades = [run["passed"] for run in saved if run["version"] == "new"]
-    assert (grades.count(None), grades.count(False)) == (3, 7)
+    assert (grades.count(None), grades.count(False)) == (5, 7)
 
 
 def test_tasks_with_the_same_answer_need_no_grade(graded, capsys) -> None:
@@ -125,3 +139,83 @@ def test_one_missing_grade_in_10_pairs_can_change_the_verdict(
     assert "Grade the answers of 1 task and run the check again." in result["reason"]
     assert "service" not in result["reason"]
     assert to_grade(result) == ["q9"]
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "code", "missing", "reason", "tasks"),
+    [
+        # Exactly 10%, one pair for each cause. All other tasks improve.
+        ("0" * 18 + "?1", "1" * 18 + "?s", 0, 2, "above zero", []),
+        # Even the best grade leaves the pair with the service failure in the way.
+        (
+            "0" * 4 + "1" * 14 + "?1",
+            "1" * 18 + "?s",
+            3,
+            2,
+            "Here a service failure counts as a failed run. Run the check again when the service "
+            "works and more answers have a grade.",
+            [],
+        ),
+        # More than 10%.
+        (
+            "0" * 8 + "?1",
+            "1" * 8 + "?s",
+            3,
+            2,
+            "because of service failures and missing grades. Grade the answers of 1 task and",
+            ["q8"],
+        ),
+    ],
+)
+def test_missing_grades_together_with_service_failures(
+    graded, capsys, old, new, code, missing, reason, tasks
+) -> None:
+    graded(old=old, new=new)
+
+    assert main(["check", "--yes", "--json"]) == code
+
+    result = json.loads(capsys.readouterr().out)
+    assert result["pairs_missing"] == missing
+    assert result["missing_because_of"] == "service failures and missing grades"
+    assert reason in result["reason"]
+    assert to_grade(result) == tasks
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "advice", "listed"),
+    [
+        # The rule is broken in clearly more runs, but nobody has judged a single answer.
+        ("????????==", "!!!!!!!!==", "Grade the answers of 8 tasks and run the check again.", 8),
+        ("=" * 8, "=" * 8, "Grades cannot change this verdict. What helps is more different", 0),
+    ],
+)
+def test_no_answer_has_a_grade(graded, capsys, old, new, advice, listed) -> None:
+    graded(old=old, new=new)
+
+    assert main(["check", "--yes"]) == 3
+
+    output = capsys.readouterr().out
+    verdict, _, reason, tasks, *_ = output.splitlines()
+    assert verdict == "NOT ENOUGH EVIDENCE"
+    assert reason.startswith("The scorer graded no answer, so nothing shows which version is bet")
+    assert advice in reason
+    assert "luck" not in output
+    assert tasks.startswith("Tasks to grade (8): ") == bool(listed)
+    assert [f'"q{number}"' in tasks for number in range(10)] == [True] * listed + [False] * (
+        10 - listed
+    )
+    assert ("rule pays twice: 8 of 10 runs, before 0 of 10" in output) == bool(listed)
+
+
+def test_a_rule_broken_in_a_run_without_a_grade_rules_out_better(graded, capsys) -> None:
+    """No grade for this answer can bring BETTER back, so it is not worth grading."""
+    graded(old="000000000?", new="111111111!")
+
+    assert main(["check", "--yes"]) == 3
+
+    output = capsys.readouterr().out
+    first, _, reason, *_ = output.splitlines()
+    assert first == "NOT ENOUGH EVIDENCE (rule pays twice: 1 of 10 runs, before 0 of 10)"
+    assert "broke a critical rule in more runs than the old one" in reason
+    assert "without a result because of missing grades: 1 of 10." in output
+    assert "to grade" not in output

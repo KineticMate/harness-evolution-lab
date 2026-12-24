@@ -424,6 +424,15 @@ def _change(runs_won: int | None) -> str | None:
 def _result_text(report: dict[str, Any]) -> str:
     rules = report["critical_rules"]
     lines = [report["verdict"], report["reason"]]
+    named = {
+        task["id"]: f"{task['id']} {json.dumps(task['input'], ensure_ascii=False)[:60]}"
+        for task in report["tasks"]
+    }
+    if to_grade := [named[task] for task in report["tasks_to_grade"]]:
+        lines.append(
+            f"{list_names('Tasks to grade', to_grade)}. In the file of all runs, an answer without "
+            'a grade has "passed": null.'
+        )
     if deciding := [rule for rule in rules if rule["decides"]]:
         lines[0] += f" ({_rules_text(deciding, report['pairs'], RULES_IN_FIRST_LINE)})"
     if not report["own_files"]["verified"]:
@@ -442,11 +451,7 @@ def _result_text(report: dict[str, Any]) -> str:
         + (f", {report['without_result']} without a result." if report["without_result"] else ".")
     )
     for change in ("improved", "worse"):
-        names = [
-            f"{task['id']} {json.dumps(task['input'], ensure_ascii=False)[:60]}"
-            for task in report["tasks"]
-            if task["change"] == change
-        ]
+        names = [named[task["id"]] for task in report["tasks"] if task["change"] == change]
         if names:
             lines.append(f"  {list_names(change, names)}")
     if rules:

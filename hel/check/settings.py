@@ -32,7 +32,8 @@ unavailable. A verdict needs at least 8 different tasks.
 Two more settings are commands of your own. `scorer: python judge.py` decides instead of
 `expected`. For each run it gets JSON with id, input, expected, metadata, output, error and folder,
 the place where the run happened. At its end it prints {"pass": true} or
-{"pass": false, "broken_rules": ["name"]}. After a failed run, output is null.
+{"pass": false, "broken_rules": ["name"]}. If it has no grade for an answer, it prints
+{"pass": null}, and HEL names the answers that need one. After a failed run, output is null.
 `reset: python reset.py` restores the state outside the project before every run.
 
 Commit the project, edit the agent and run `hel check` again. `hel check --old main` compares with

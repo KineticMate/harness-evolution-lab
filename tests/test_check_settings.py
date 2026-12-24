@@ -114,6 +114,7 @@ def test_without_a_settings_file_hel_shows_an_example(tmp_path, monkeypatch, cap
     assert "exit code 75" in message
     assert "`scorer: python judge.py`" in message
     assert '{"pass": false, "broken_rules": ["name"]}' in message
+    assert 'no grade for an answer, it prints\n{"pass": null}' in message
     assert "`reset: python reset.py`" in message
     assert "`hel check --old main`" in message
     assert "`hel check --old-file PATH --new-file PATH`" in message
