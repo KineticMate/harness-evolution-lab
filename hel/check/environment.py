@@ -564,6 +564,9 @@ def _doubt(environments: dict[str, CopyEnvironment], answers: dict[str, _Answer]
         if name.endswith(".py"):
             return f"{name} contains a full path into your project folder"
     for version, answer in answers.items():
+        for path in filter(os.path.isabs, answer.path):
+            if Path(path).resolve() in environments[version].original.parents:
+                return f"Python also looks for modules in {path}, which holds your project folder"
         for view in (answer.found, answer.child):
             for name, stray in environments[version].strays(answer, view).items():
                 place = answer.shown(stray.place)
@@ -727,8 +730,8 @@ def virtual_environment(start: Place) -> str | None:
 
 
 def _spellings(original: Path, scripts: Path) -> list[str]:
-    """Full paths that lead to the same folder: the real one, the one that the user typed and the
-    one with which the virtual environment was made."""
+    """Full paths that lead to the same folder: the real one, the one that the user typed, the one
+    with which the virtual environment was made, and those that begin with the home folder."""
     used = {os.environ.get("PWD", ""), *(" ".join(_interpreter(s)[:1]) for s in scripts.glob("*"))}
     found = [str(original)]
     for path in sorted(used):
@@ -739,6 +742,10 @@ def _spellings(original: Path, scripts: Path) -> list[str]:
     for short in [path.removeprefix("/private") for path in found]:
         if _same_folder(short, original):
             found.append(short)
+    home = os.path.realpath(os.path.expanduser("~"))
+    if Path(home) in original.parents:
+        inside = original.relative_to(home)
+        found += [f"{name}/{inside}" for name in ("~", "$HOME", "${HOME}")]
     return list(dict.fromkeys(found))
 
 

@@ -479,12 +479,13 @@ def _own_files_text(own_files: dict[str, Any]) -> str:
                 f"The {version} version starts with Python {python['version']}, {python['python']}"
                 + (f", and with PYTHONPATH set to its own copy of {folders}" if folders else "")
             )
-    lines.append(_verified_text(own_files))
+    no_edits = " Do not edit the project during the check."
+    lines.append(_verified_text(own_files) + ("" if own_files["verified"] else no_edits))
     for name, user in SCRIPTS.items():
         if name in own_files and not own_files[name]["verified"]:
             lines.append(
                 f"That the {user} uses its own copy of your files is not verified: "
-                f"{own_files[name]['reason']}. Do not edit the project during the check."
+                f"{own_files[name]['reason']}.{no_edits}"
             )
     return "\n".join(lines)
 

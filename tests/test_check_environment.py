@@ -169,8 +169,13 @@ print(json.dumps({"output": [place.replace(here, "<here>") for place in places]}
         way.symlink_to(made.root)
     monkeypatch.setenv("PWD", str(typed))
     ways = f"{typed}/a:{link}/b:{root.removeprefix('/private')}/c"
+    monkeypatch.setenv("HOME", str(tmp_path))
+    folder = made.root.name
+    in_home = f"~/{folder}-old:~/{folder}/a:$HOME/{folder}/b:${{HOME}}/{folder}/c"
     made.write(
-        ".env", f"DATA={root}/data\nOTHER={others}\nC=-I{root}/include\nD={ways}\nE={root} --fast\n"
+        ".env",
+        f"DATA={root}/data\nOTHER={others}\nC=-I{root}/include\nD={ways}\nE={root} --fast\n"
+        f"F={in_home}\n",
     )
     made.write("sub/.env.local", f'DATABASE="sqlite:///{root}/a.db"\n')
     (made.root / "sub" / "link").symlink_to(made.root / "data")
@@ -188,7 +193,7 @@ print(json.dumps({"output": [place.replace(here, "<here>") for place in places]}
     monkeypatch.setenv("DATA", f"{root}/data")
     expected = [
         f"DATA=<here>/data\nOTHER={others}\nC=-I<here>/include\nD=<here>/a:<here>/b:<here>/c\n"
-        "E=<here> --fast\n",
+        f"E=<here> --fast\nF=~/{folder}-old:<here>/a:<here>/b:<here>/c\n",
         'DATABASE="sqlite:///<here>/a.db"\n',
         "<here>/data",
         f"{tmp_path}/shared",
@@ -214,10 +219,15 @@ print(json.dumps({"output": [place.replace(here, "<here>") for place in places]}
         assert (tmp_path / name).read_text() == f"[{root}]"
 
 
-def test_other_text_files_with_such_a_path_are_named_before_consent(python_project, capsys) -> None:
+def test_other_text_files_with_such_a_path_are_named_before_consent(
+    python_project, monkeypatch, capsys
+) -> None:
     """HEL does not know what they are for, so it leaves them as they are."""
     made = python_project()
     root = str(made.root)
+    monkeypatch.setenv("HOME", str(made.root.parent))
+    made.write("home.json", f'{{"folder": "~/{made.root.name}/data"}}')
+    made.write("start.sh", f"cd $HOME/{made.root.name}\n")
     made.write("hel.yaml", f"agent: python agent.py {root}\ntasks: tasks.jsonl\n")
     made.write("config/data.json", f'{{"folder": "{root}/data"}}')
     made.write("only-in-the-commit.txt", root)
@@ -232,9 +242,9 @@ def test_other_text_files_with_such_a_path_are_named_before_consent(python_proje
 
     output = capsys.readouterr()
     result = json.loads(output.out)
-    names = ["config/data.json", "only-in-the-commit.txt", "tasks.jsonl"]
+    names = ["config/data.json", "home.json", "only-in-the-commit.txt", "start.sh", "tasks.jsonl"]
     assert result["files_with_original_path"] == names
-    named = f"Files with a full path into your project folder (3): {', '.join(names)}. HEL leaves"
+    named = f"Files with a full path into your project folder (5): {', '.join(names)}. HEL leaves"
     assert named in output.err
 
 
@@ -614,9 +624,12 @@ def test_an_agent_that_does_not_start_python_directly_is_not_verified(project, c
 
     assert main(["check", "--yes"]) == 0
 
-    lines = capsys.readouterr().out.splitlines()
+    output = capsys.readouterr()
+    lines = output.out.splitlines()
     assert lines[0] == "BETTER"
-    assert "not verified: the command in hel.yaml does not start Python directly" in lines[1]
+    reason = "is not verified: the command in hel.yaml does not start Python directly."
+    assert lines[1] == f"That each version runs its own files {reason}"
+    assert f"{lines[1]} Do not edit the project during the check.\n" in output.err
 
 
 @pytest.mark.parametrize("activated", [None, "another"])
@@ -908,6 +921,25 @@ def test_a_module_of_the_original_folder_that_only_one_version_has_is_named(
     assert result["own_files"]["verified"] is False
     assert result["own_files"]["reason"] == (
         f"the old version has no extra, but Python finds it in {made.root}/src/extra.py"
+    )
+
+
+def test_a_search_path_that_holds_the_project_folder_is_named(
+    python_project, monkeypatch, capsys
+) -> None:
+    """The project folder is itself the package, so both versions import the user's own files."""
+    agent = AGENT.replace("import demo_pkg", "import project.src.demo_pkg as demo_pkg")
+    made = python_project(agent, tasks=1)
+    make_environment(made.root / ".venv")
+    monkeypatch.setenv("PYTHONPATH", str(made.root.parent))
+
+    main(["check", "--yes", "--json"])
+
+    result = json.loads(capsys.readouterr().out)
+    assert (result["old"]["correct"], result["new"]["correct"]) == (1, 1)
+    assert result["own_files"]["verified"] is False
+    assert result["own_files"]["reason"] == (
+        f"Python also looks for modules in {made.root.parent}, which holds your project folder"
     )
 
 
