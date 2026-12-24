@@ -187,10 +187,15 @@ def test_an_agent_can_stop_its_helpers_when_hel_ends_a_run(
         wait_until(lambda pid=pid: is_gone(pid))
 
 
-def test_a_process_in_a_group_of_its_own_ends_with_its_run(project) -> None:
-    """As with `timeout 60 python agent.py` in a script."""
+def test_a_process_in_a_group_of_its_own_ends_with_its_run(project, tmp_path, monkeypatch) -> None:
+    """As with `timeout 60 python agent.py` in a script. Small Linux images have no `ps`."""
     agent = CHILD.replace('["sleep", "60"]', '["sleep", "60"], process_group=0')
     made = project(old=same("1", 1), new=same("1", 1), agent=agent)
+    programs = tmp_path / "programs"
+    programs.mkdir()
+    for name in ("git", "sh", "sleep"):
+        (programs / name).symlink_to(str(shutil.which(name)))
+    monkeypatch.setenv("PATH", str(programs))
 
     assert main(["check", "--yes"]) == 3
 

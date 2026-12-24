@@ -20,6 +20,7 @@ import shlex
 import shutil
 import signal
 import subprocess
+import sys
 import zipfile
 from collections.abc import Callable
 from contextlib import suppress
@@ -704,11 +705,22 @@ def kill_session(session: int) -> None:
     """Kill what a script has put into another group, as with `timeout 60 python agent.py`. HEL
     starts each command in a new session, so this reaches no other process."""
     with suppress(OSError):
-        listed = subprocess.run(["ps", "-axo", "pid="], capture_output=True).stdout
-        for pid in map(int, listed.split()):
+        for pid in _processes():
             with suppress(OSError):
                 if os.getsid(pid) == session:
                     os.kill(pid, signal.SIGKILL)
+
+
+def _processes() -> list[int]:
+    """The numbers of all processes. Not from `ps`: small Linux images do not have it, and a macOS
+    sandbox refuses to start it."""
+    if sys.platform == "darwin":
+        import ctypes  # Some builds of Python for Linux do not have it.
+
+        found = (ctypes.c_int * 100_000)()  # macOS has no higher number
+        count = ctypes.CDLL(None).proc_listallpids(found, ctypes.sizeof(found))
+        return found[: max(count, 0)]
+    return [int(name) for name in os.listdir("/proc") if name.isdigit()]
 
 
 def _normal(name: str) -> str:
