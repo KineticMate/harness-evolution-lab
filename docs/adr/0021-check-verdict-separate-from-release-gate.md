@@ -26,7 +26,7 @@ are shown as warnings and never decide the verdict.
   must hold both without the missing pairs and with each remaining service failure counted
   against the version that reported it.
 - A missing grade follows the rules in the next section.
-- A check that reaches its cost limit ends without a verdict.
+- A check that reaches its cost limit or the disk limit ends without a verdict.
 
 ## Missing grades
 
