@@ -1,0 +1,5 @@
+# Settings for `hel check`. The guide is docs/check.md in the repository of HEL.
+agent: python3 agent.py
+tasks: tasks.jsonl
+scorer: python3 scorer.py
+runs: 1 # Enough only here, because this agent always gives the same answer. The default is 3.

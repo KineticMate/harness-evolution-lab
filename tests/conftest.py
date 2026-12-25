@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import shutil
+import signal
 from pathlib import Path
 
 import pytest
@@ -64,6 +65,16 @@ def no_provider(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(tau_retail_agent, "_sdk_agent_fn", forbidden)
 
 
+@pytest.fixture(autouse=True)
+def no_outer_repository(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A git hook of the developer sets these, and then every git of a test would write to the
+    developer's own repository."""
+    from hel.check.copies import REPOSITORY_VARIABLES
+
+    for name in REPOSITORY_VARIABLES:
+        monkeypatch.delenv(name, raising=False)
+
+
 @pytest.fixture()
 def harness_dir(lab: Path) -> Path:
     return lab / "harnesses" / "search-agent"
@@ -103,3 +114,40 @@ def variant(harness_dir: Path, tmp_path: Path):
         return load_harness(target)
 
     return make
+
+
+@pytest.fixture()
+def project(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    """Factory: a repository with a scripted agent, as the current folder. See check_project."""
+    from check_project import disk_usage, make_project
+
+    monkeypatch.setattr(shutil, "disk_usage", disk_usage)
+    monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path / "cache"))
+    monkeypatch.setenv("AGENT_LOG", str(tmp_path / "agent.log"))
+    # The developer's own settings, such as signed commits, must not reach the test repository.
+    monkeypatch.setenv("GIT_CONFIG_GLOBAL", os.devnull)
+    # A shell starts a job in the background, such as these tests, with SIGINT ignored.
+    signal.signal(signal.SIGINT, signal.default_int_handler)
+
+    def make(old: dict[str, str], new: dict[str, str], *, folder: str = "project", **options):
+        made = make_project(tmp_path / folder, old, new, **options)
+        monkeypatch.chdir(made.root)
+        return made
+
+    return make
+
+
+@pytest.fixture()
+def seconds(monkeypatch: pytest.MonkeyPatch) -> dict[str, float]:
+    """In place of the measured response times of each version, because a slow computer can add the
+    warning about them to any check."""
+    from dataclasses import replace
+
+    from hel.check.store import Store
+
+    times = {"old": 0.1, "new": 0.1}
+    save = Store.save
+    monkeypatch.setattr(
+        Store, "save", lambda store, run: replace(save(store, run), seconds=times[run.version])
+    )
+    return times

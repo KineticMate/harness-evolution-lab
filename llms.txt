@@ -33,6 +33,7 @@ Paths are relative to the root of the current revision.
 
 - [Verification instructions](AGENTS.md) distinguish checks of public records from reruns and from regrading original provider calls.
 - [Quickstart](README.md#quickstart) installs the local offline demo on Python 3.11+. The demo makes no provider calls. `hel init DIRECTORY` copies the public example lab into an empty directory.
+- [Check your own agent](docs/check.md) says whether an edit to an agent that starts as a command made it better, on tasks that you write. It is a preview, in the PyPI package from 0.2.0 on. `BETTER` is not permission to release.
 - [Optimization goals](docs/optimization-goals.md) covers the five objectives, DEV probes, composition, hybrid screening and independent selection.
 - [Python SDK](examples/sdk_offline.py) evaluates a harness and replays a trace.
 - [MCP over stdio](docs/guide.md#mcp-server-for-coding-agents) exposes DEV and SELECTION only. Sealed evaluation, approval, promotion and rollback remain outside this interface.

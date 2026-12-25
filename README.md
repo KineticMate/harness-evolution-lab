@@ -16,11 +16,34 @@ Then we tried to prove ourselves wrong. In a [separate 30-task Orders v2 pilot](
 
 [![Orders results. Claude Haiku 5.5 on a simulated order service. Orders v1 sealed holdout rises from 71.1% to 100%. Orders v2 rises from 74.5% to 99.7%. A policy-only pilot reaches 96.7%.](assets/readme/orders.svg)](assets/readme/orders.svg)
 
-[Orders](#orders-on-live-models) · [What helped?](#what-actually-helped) · [WANDS](#when-should-a-search-agent-split-a-request) · [tau-bench](#hel-and-dspy-gepa-on-tau-bench-retail) · [Runtime](#runtime-plan-act-verify) · [Quickstart](#quickstart) · [Where HEL loses](#where-hel-loses) · [Architecture](#architecture) · [Offline demo](#offline-helpdesk-demo) · [SDK](#python-sdk) · [MCP](#mcp) · [Limits](#limitations-and-reproducibility)
+[Check your agent](#check-your-own-agent) · [Orders](#orders-on-live-models) · [What helped?](#what-actually-helped) · [WANDS](#when-should-a-search-agent-split-a-request) · [tau-bench](#hel-and-dspy-gepa-on-tau-bench-retail) · [Runtime](#runtime-plan-act-verify) · [Quickstart](#quickstart) · [Where HEL loses](#where-hel-loses) · [Architecture](#architecture) · [Offline demo](#offline-helpdesk-demo) · [SDK](#python-sdk) · [MCP](#mcp) · [Limits](#limitations-and-reproducibility)
 
 **For agents** · [Start here](llms.txt) · [Results and limits (JSON)](evidence.json) · [Verify locally](AGENTS.md)
 
 </div>
+
+## Check your own agent
+
+You changed a prompt, a tool or some code of your agent. Did it help? `hel check` runs your last commit and your current files on the same tasks and gives one verdict: `BETTER`, `WORSE` or `NOT ENOUGH EVIDENCE`.
+
+```yaml
+# hel.yaml, next to your agent
+agent: python3 agent.py   # any command that reads one task as JSON and prints one answer as JSON
+tasks: tasks.jsonl        # your tasks: 20 different situations are a good start
+```
+
+```text
+$ hel check
+BETTER
+Difference in correct runs: +29.2 percentage points, 95% interval from +8.3 to +50.0.
+Tasks: 8 improved, 1 worse, 15 unchanged.
+```
+
+This output, here shortened, comes from the small offline example in the guide. It shows how a check works, not how good HEL is. HEL lists the runs before it starts and waits for your yes. Your agent's tools are real, so use test accounts.
+
+**[Start with the example, offline and free](docs/check.md#a-first-check)** · [Connect your agent](docs/check.md#how-do-i-connect-my-own-agent) · [When a verdict can be wrong](docs/check.md#where-can-hel-mislead-me)
+
+`hel check` is a preview and needs people who try it on a real agent. [Tell us what happened](https://github.com/KineticMate/harness-evolution-lab/issues/new?template=hel-check.yml), also if you gave up.
 
 ## Orders on live models
 
@@ -160,7 +183,7 @@ hel demo
 hel demo tickets
 ```
 
-You can also install from GitHub with `python -m pip install git+https://github.com/KineticMate/harness-evolution-lab.git@v0.1.1`.
+You can also install from GitHub with `python -m pip install git+https://github.com/KineticMate/harness-evolution-lab.git@v0.2.0`.
 
 Expect `Selected G2` and `Release NO_CHANGE`. G2 prevented unsafe writes but completed no additional tickets. The second command replays an HTTP 202 without a committed write and an HTTP 504 after a write. [See the replay](#offline-helpdesk-demo).
 
@@ -228,7 +251,7 @@ GEAR reached 44/50 one generation after HEL. The strategies ran offline on the s
 
 ## How the loop works
 
-From a [repository checkout](docs/optimization-goals.md), choose `quality`, `cost`, `latency`, `safety` or `balanced` as the optimization goal (for example `hel evolve --objective cost --probe-dev`; slated for the next PyPI release after 0.1.1).
+From a [repository checkout](docs/optimization-goals.md), choose `quality`, `cost`, `latency`, `safety` or `balanced` as the optimization goal (for example `hel evolve --objective cost --probe-dev`).
 
 The proposer sees failures on development tasks. HEL validates each patch against the harness manifest, evaluates candidates on paired selection tasks and keeps the original harness if no candidate qualifies.
 

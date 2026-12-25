@@ -1,0 +1,38 @@
+name: I tried hel check
+description: Tell us what happened, also if you gave up. A few words are enough.
+title: "hel check: "
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        This page is public. Do not paste keys, customer data or answers of your agent
+        that others must not see.
+  - type: dropdown
+    id: reached
+    attributes:
+      label: How far did you get?
+      options:
+        - I did not get it to run
+        - The example worked, my own agent did not
+        - I got a verdict for my own agent
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Where did you get stuck, or what was unclear?
+    validations:
+      required: true
+  - type: textarea
+    id: verdict
+    attributes:
+      label: If you got a verdict, do you believe it? Why, or why not?
+  - type: textarea
+    id: agent
+    attributes:
+      label: What kind of agent is it, and how do you judge its changes today?
+  - type: input
+    id: system
+    attributes:
+      label: Your system and Python version
+      placeholder: macOS 15, Python 3.12

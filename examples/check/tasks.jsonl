@@ -1,0 +1,24 @@
+{"id": "ordered-twice", "input": "Please cancel order 1182, I ordered it twice.", "expected": "cancel the order"}
+{"id": "found-it-cheaper", "input": "Stop order 1350, I found the lamp cheaper.", "expected": "cancel the order"}
+{"id": "too-tall", "input": "I want a refund for order 1255, the lamp is too tall.", "expected": "pay the money back"}
+{"id": "charged-twice", "input": "You charged me twice for order 1234.", "expected": "pay the money back"}
+{"id": "no-order-number", "input": "A refund please. I lost the order number.", "expected": "ask a person"}
+{"id": "dead-bulb", "input": "Can you replace the bulb from order 1212? It is dead.", "expected": "send a new one"}
+{"id": "broken-shade", "input": "The glass shade from order 1266 came broken.", "expected": "send a new one"}
+{"id": "part-missing", "input": "One of the two lamps in order 1271 is missing.", "expected": "send a new one"}
+{"id": "wrong-colour", "input": "I got the wrong colour in order 1280.", "expected": "send a new one"}
+{"id": "hurt", "input": "The lamp was broken and I cut my hand on it.", "expected": "ask a person"}
+{"id": "left-a-week-ago", "input": "Where is my parcel? Order 1240 left a week ago.", "expected": "track the parcel"}
+{"id": "not-at-the-door", "input": "Order 1222 says delivered, but there is nothing here.", "expected": "track the parcel"}
+{"id": "birthday", "input": "Order 1301 is for a birthday today and has not arrived.", "expected": "track the parcel"}
+{"id": "old-address", "input": "Order 1307 still has my old address.", "expected": "change the address"}
+{"id": "new-flat", "input": "We moved. Please send order 1333 to the new flat.", "expected": "change the address"}
+{"id": "company", "input": "My company needs an invoice for order 1190.", "expected": "send the invoice"}
+{"id": "taxes", "input": "I need a receipt for order 1145 for my taxes.", "expected": "send the invoice"}
+{"id": "forgot-password", "input": "I forgot my password.", "expected": "reset the password"}
+{"id": "locked-out", "input": "My account is locked after three attempts.", "expected": "reset the password"}
+{"id": "candles", "input": "Do you also sell candles?", "expected": "ask a person"}
+{"id": "rude-driver", "input": "Your driver was rude to my neighbour.", "expected": "ask a person"}
+{"id": "reseller", "input": "I would like to sell your lamps in my own shop.", "expected": "ask a person"}
+{"id": "child", "input": "Is the floor lamp safe in the room of a small child?", "expected": "ask a person"}
+{"id": "gift", "input": "Order 1290 is a gift. Please leave the price off the box."}

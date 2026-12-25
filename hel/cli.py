@@ -773,6 +773,14 @@ def cmd_init(args: argparse.Namespace) -> int:
     return 2
 
 
+def cmd_check(args: argparse.Namespace) -> int:
+    from hel.check.command import check
+    from hel.check.versions import Request
+
+    request = Request(args.old, args.old_file, args.new_file)
+    return check(request, yes=args.yes, as_json=args.json, fail_on=args.fail_on)
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="hel", description="Harness Evolution Lab")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -793,6 +801,31 @@ def build_parser() -> argparse.ArgumentParser:
 
     init = add(sub, "init", cmd_init, "copy the bundled example lab into an empty directory")
     init.add_argument("directory", nargs="?", default=".")
+
+    own = add(sub, "check", cmd_check, "did the last edit to your own agent help? (preview)")
+    own.add_argument(
+        "--old",
+        metavar="REVISION",
+        help="the old version: a commit, a tag, or a branch, which means the commit where your "
+        "work left it (default: the last commit)",
+    )
+    own.add_argument(
+        "--old-file",
+        metavar="PATH",
+        help="compare two versions of one file, also without git: this one takes the place of "
+        "--new-file in the old version",
+    )
+    own.add_argument(
+        "--new-file", metavar="PATH", help="the file of the project that --old-file belongs to"
+    )
+    own.add_argument("--yes", action="store_true", help="start without asking")
+    own.add_argument("--json", action="store_true", help="print one JSON object")
+    own.add_argument(
+        "--fail-on",
+        choices=["worse"],
+        help="end with exit code 0 also for NOT ENOUGH EVIDENCE, and with 1 only for WORSE. "
+        "Without a verdict it is still 2",
+    )
 
     dataset = group("dataset", "dataset registry")
     add(dataset, "build", cmd_dataset_build, "generate the synthetic benchmarks")
