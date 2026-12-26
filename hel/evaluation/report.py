@@ -28,6 +28,21 @@ def _interval(value: float | None, ci: tuple[float, float] | None, unit: str) ->
     return f"{value:+.2f}{unit} (95% CI {limits})"
 
 
+def hard_failures(report: PairedReport) -> str:
+    """Failed runs of both sides, how many a service caused, and how many samples ran again."""
+
+    def both(candidate: int | None, baseline: int | None) -> str:
+        return f"{candidate} (baseline: {'not recorded' if baseline is None else baseline})"
+
+    text = f"Hard failures: {both(report.hard_failures, report.baseline_hard_failures)}."
+    if report.service_failures or report.baseline_service_failures:
+        caused = both(report.service_failures, report.baseline_service_failures)
+        text += f" Caused by a service: {caused}."
+    if report.retries or report.baseline_retries:
+        text += f" Repeated runs: {both(report.retries, report.baseline_retries)}."
+    return text
+
+
 def markdown(report: PairedReport, title: str = "Paired evaluation") -> str:
     d = report.dataset
     lines = [
@@ -55,7 +70,7 @@ def markdown(report: PairedReport, title: str = "Paired evaluation") -> str:
         f"({report.ci_method}).",
         "",
         f"Wins / losses / ties: {report.wins} / {report.losses} / {report.ties}. "
-        f"Hard failures: {report.hard_failures}. "
+        f"{hard_failures(report)} "
         f"Critical regressions: {len(report.critical_regressions)}.",
         "",
         "Positive changes below indicate improvement.",

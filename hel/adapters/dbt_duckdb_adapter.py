@@ -27,6 +27,7 @@ from hel.adapters.dbt_duckdb_runner import (
 )
 from hel.adapters.dbt_duckdb_suite import extended_dbt_tasks
 from hel.control.spend import reserve_model_call
+from hel.core.adapter import service_call
 from hel.core.harness import Harness
 from hel.core.types import AgentOutput, Failure, ScoredRun, Span, TaskInput
 from hel.core.util import canonical_json, sha256_text, short_id
@@ -185,6 +186,7 @@ class DbtDuckDBAdapter:
         recorder: TraceRecorder,
     ) -> tuple[str, int, int, float]:
         from pydantic_ai import Agent
+        from pydantic_ai.exceptions import UnexpectedModelBehavior, UsageLimitExceeded
 
         os.environ["PYDANTIC_AI_NO_BANNER"] = "1"
         os.environ["PYDANTIC_AI_NO_VERSION_CHECK"] = "1"
@@ -203,7 +205,8 @@ class DbtDuckDBAdapter:
             reserve_model_call("agent.model", request, prices) as reservation,
         ):
             agent: Agent[None, str] = Agent(model, instructions=instructions)
-            res = agent.run_sync(prompt)
+            with service_call(UnexpectedModelBehavior, UsageLimitExceeded):
+                res = agent.run_sync(prompt)
             usage = getattr(res, "usage", None)
             it = int(getattr(usage, "input_tokens", 0) or 0)
             ot = int(getattr(usage, "output_tokens", 0) or 0)

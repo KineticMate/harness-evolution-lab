@@ -36,6 +36,7 @@ import os
 import tempfile
 import threading
 from collections.abc import Callable
+from contextlib import suppress
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, cast
@@ -51,7 +52,8 @@ from hel.adapters.tau_retail.domain import (
     input_schemas,
     make_tools,
 )
-from hel.control.spend import reserve_declared
+from hel.control.spend import SpendLimitReached, reserve_declared
+from hel.core.adapter import ServiceFailure, is_rejected_request, service_call
 from hel.core.harness import Harness
 from hel.core.types import AgentOutput, Failure, ScoredRun, Span, TaskInput
 from hel.core.util import read_json, sha256_file, sha256_text
@@ -106,12 +108,28 @@ class AgentResult:
     input_tokens: int = 0
     output_tokens: int = 0
     num_turns: int = 0
-    stop: str = "completed"  # completed, max_turns, max_budget, error
+    stop: str = "completed"  # completed, max_turns, max_budget, error, service_error
     error: str | None = None
     messages: list[str] = field(default_factory=list)  # every text the agent wrote
 
 
 AgentFn = Callable[[AgentRequest], AgentResult]
+
+# Why Claude Code ended a run, when the model call was the reason.
+SERVICE_REASONS = ("api_error", "model_error")
+
+
+def _error_stop(status: int | None, reason: str | None, text: str) -> str:
+    """Whether an error result is a failure of the provider or of the agent.
+
+    Older versions of Claude Code give neither a status nor a reason. Nothing then shows that the
+    agent failed, so it counts as a failure of the service.
+    """
+    if is_rejected_request(status, text):
+        return "error"
+    if status is not None or reason is None or reason in SERVICE_REASONS:
+        return "service_error"
+    return "error"
 
 
 def _isolated_env() -> dict[str, str]:
@@ -181,18 +199,27 @@ def _sdk_agent_fn() -> AgentFn:
                     result["message"] = message
 
         with tempfile.TemporaryDirectory(prefix="hel-tau-") as cwd:
-            anyio.run(main, cwd)
+            try:
+                anyio.run(main, cwd)
+            except Exception:
+                # After an error result Claude Code also exits with an error code, and the SDK
+                # raises. The result already says what happened, for example a reached limit.
+                if "message" not in result or not result["message"].is_error:
+                    raise
         message = result.get("message")
         if message is None:
-            return AgentResult(reply="", cost_usd=0.0, stop="error", error="no result message")
+            return AgentResult(
+                reply="", cost_usd=0.0, stop="service_error", error="no result message"
+            )
         usage = message.usage or {}
         subtype = str(message.subtype)
+        details = "; ".join(filter(None, [message.result, *(message.errors or [])]))
         stop = (
             "max_turns"
             if subtype == "error_max_turns"
             else "max_budget"
             if subtype == "error_max_budget_usd"
-            else "error"
+            else _error_stop(message.api_error_status, message.terminal_reason, details)
             if message.is_error
             else "completed"
         )
@@ -205,7 +232,7 @@ def _sdk_agent_fn() -> AgentFn:
             output_tokens=int(usage.get("output_tokens", 0)),
             num_turns=int(message.num_turns),
             stop=stop,
-            error=None if stop == "completed" else subtype,
+            error=None if stop == "completed" else ": ".join(filter(None, [subtype, details])),
             messages=texts,
         )
 
@@ -315,13 +342,22 @@ class TauRetailSDKAdapter:
             # The SDK owns individual model calls. Its declared per-run USD cap is
             # the only safe reservation boundary available to HEL.
             with reserve_declared("agent.sdk", request.max_budget_usd) as reservation:
-                with self._lock:
-                    if self.agent_fn is None:
-                        self.agent_fn = _sdk_agent_fn()
-                    agent_fn = self.agent_fn
-                result = agent_fn(request)
+                try:
+                    with service_call():
+                        with self._lock:
+                            if self.agent_fn is None:
+                                self.agent_fn = _sdk_agent_fn()
+                            agent_fn = self.agent_fn
+                        result = agent_fn(request)
+                except ServiceFailure:
+                    if stopped:  # The run was already over, by a limit or a refused call.
+                        raise stopped[0] from None
+                    raise
                 if reservation is not None:
-                    reservation.commit(result.cost_usd)
+                    # A run can cost slightly more than its own limit. It is over and paid, so its
+                    # result counts. The ledger keeps the overrun and refuses the next call.
+                    with suppress(SpendLimitReached):
+                        reservation.commit(result.cost_usd)
             span.cost_units = result.cost_usd
             span.output = {
                 "num_turns": result.num_turns,
@@ -339,6 +375,8 @@ class TauRetailSDKAdapter:
             raise stopped[0]
         if result.stop == "max_budget":
             raise BudgetExceeded(f"max_budget_usd={request.max_budget_usd} reached")
+        if result.stop == "service_error":
+            raise ServiceFailure(f"agent error: {result.error}")
         if result.stop == "error":
             raise RuntimeError(f"agent error: {result.error}")
         writes = [e.tool for e in gateway.recorded if e.tool in WRITES]

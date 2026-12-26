@@ -23,6 +23,7 @@ from hel.adapters.search.index import fixture_sha, make_tools
 from hel.adapters.search.text import tokenize
 from hel.adapters.search_llm import diagnostics
 from hel.control.spend import reserve_model_call
+from hel.core.adapter import service_call
 from hel.core.harness import Harness
 from hel.core.types import AgentOutput, Failure, ScoredRun, Span, TaskInput
 from hel.observability.recorder import TraceRecorder
@@ -141,9 +142,10 @@ class SearchLLMAdapter:
 
         def model(args: dict[str, Any]) -> dict[str, Any]:
             with reserve_model_call("agent.model", args, PRICES) as reservation:
-                if self.model_fn is None:
-                    self.model_fn = _anthropic_model_fn()
-                output = self.model_fn(args)
+                with service_call():
+                    if self.model_fn is None:
+                        self.model_fn = _anthropic_model_fn()
+                    output = self.model_fn(args)
                 usage = output["usage"]
                 price_in, price_out = PRICES[args["model"]]
                 cost = (usage["input_tokens"] * price_in + usage["output_tokens"] * price_out) / 1e6

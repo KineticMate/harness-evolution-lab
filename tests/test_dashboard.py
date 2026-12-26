@@ -115,6 +115,8 @@ def test_experiment_page_reports_the_paired_statistics(site: Path, store: Path):
     page = (site / "exp" / f"{report['experiment_id']}.html").read_text()
     assert f"{report['n_tasks']} tasks in {report['n_families']} families" in page
     assert "95% CI method" in page and "Gate verdict" in page
+    failures = f"{report['hard_failures']} (baseline: {report['baseline_hard_failures']})"
+    assert f"Hard failures: {failures}." in page
     for category in report["per_category"]:
         assert html.escape(category) in page
 

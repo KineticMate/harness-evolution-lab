@@ -9,14 +9,58 @@ async internally can wrap itself.
 
 from __future__ import annotations
 
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Protocol
 
+from hel.control.spend import SpendLimitReached
 from hel.core.harness import Harness
 from hel.core.types import AgentOutput, Failure, ScoredRun, Span, TaskInput
 from hel.observability.recorder import TraceRecorder
 from hel.replay.gateway import Tool, ToolGateway
 from hel.twin.world import World
+
+
+class ServiceFailure(RuntimeError):
+    """A service that the agent needs did not work, so the run says nothing about the agent.
+
+    An adapter raises it, usually through ``service_call``. HEL runs such a sample again. Every
+    other exception is a failure of the agent and stays in the sample.
+    """
+
+
+# The provider answered, and rejected what the agent sent.
+REJECTED_REQUEST = (400, 413, 422)
+# Anthropic also answers 400 when the account has no credit left or reached its spend limit.
+ACCOUNT_LIMIT = ("credit balance", "usage limits")
+
+
+def is_rejected_request(status_code: object, text: str) -> bool:
+    """Whether the provider refused what the agent sent, and not the account."""
+    refused_account = any(limit in text.lower() for limit in ACCOUNT_LIMIT)
+    return status_code in REJECTED_REQUEST and not refused_account
+
+
+@contextmanager
+def service_call(*answered: type[Exception]) -> Iterator[None]:
+    """Put this around the call of a model provider and nothing else.
+
+    A rejected request, such as a prompt that is too long, is a failure of the agent. So are the
+    errors in ``answered``, with which a client says that the model gave an unusable answer.
+    Everything else is a failure of the service: a timeout, a rate limit, a missing key or package.
+    A reached spend cap passes unchanged, because it must stop the caller.
+    """
+    try:
+        yield
+    except (ServiceFailure, SpendLimitReached):
+        raise
+    except Exception as exc:
+        if isinstance(exc, answered):
+            raise
+        if is_rejected_request(getattr(exc, "status_code", None), str(exc)):
+            raise
+        raise ServiceFailure(f"{type(exc).__name__}: {exc}") from exc
 
 
 class AgentAdapter(Protocol):

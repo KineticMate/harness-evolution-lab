@@ -56,8 +56,8 @@ the same services behind a surface that encodes the lab's rules.
 - The cap is checked before each call, not reserved ahead of it: calls already in
   flight when the cap is reached still finish, so spend can pass the cap by at most one
   model call per worker (`max_workers`: 16 for `orders-llm`).
-- Runs refused by the cap are recorded with status `error`. The runner retries failed
-  samples of a stochastic executor, so they are not reused from the cache later.
+- Runs refused by the cap are recorded with status `budget_exceeded` and the cause
+  `spend_cap`. They are not a result, so they are not reused from the cache later.
 - `hel release check` and the shadow stage have no tool. An agent that finds a
   candidate stops at a SHA and a command for a human, which is the intended boundary.
 - Tests (`tests/test_mcp.py`) drive the server through the SDK's in-process client

@@ -7,6 +7,9 @@ and harness configuration. The evaluator owns labels, world checks and scoring.
 Declare stateful explicitly. Only stateful adapters with a per-run World may write. Every call, including a model call for
 cassette-capable adapters, goes through ToolGateway. Emit ordered spans with
 matching IDs and parent links. Report finite nonnegative costs and milliseconds.
+Put `service_call()` around the call of a model provider and nothing else. HEL runs a
+sample again only after such a service failure. Every other error, and a rejected
+request such as a prompt that is too long, stays in the sample as a failed run.
 Use a fixed fake provider for offline conformance. Never reuse that cache for live evaluation.
 
 Run from the checkout after installing the dev extra.

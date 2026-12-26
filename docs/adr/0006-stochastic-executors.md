@@ -51,7 +51,7 @@ measurement, not assumed.
 - Evaluation cost is three times higher. The whole experiment below cost about
   USD 6.5 in agent calls plus a few dollars of proposer calls.
 - Failed runs of a stochastic adapter are retried once and never cached, so a
-  provider error is not scored as a task failure.
+  provider error is not scored as a task failure. Replaced on 2026-12-26, see the last addendum.
 
 ## Addendum: limits relaxed by the owner, release still refused
 
@@ -96,3 +96,40 @@ correct answer to a request that does not mention availability, whatever its sto
 status. The proposer guide states this rule. It was prompted by the SELECTION
 diagnosis above, so SELECTION informed the guide once, as a product rule rather than
 as cases.
+
+## Addendum: only a service failure gets a second chance (2026-12-26)
+
+The rule above was one-sided. A successful run was kept, and a failed one was drawn again at
+every new evaluation, whatever the reason. An agent that crashed sometimes looked better each
+time, and it mattered which side of a comparison had been evaluated more often.
+
+A failed run now records its cause:
+
+| Cause | Examples | Runs again |
+|:--|:--|:--|
+| `agent` | a crash, a refused tool call, the call or cost limit of the run, a request that the provider rejects | no, it is a result |
+| `service` | a timeout, a rate limit or an error of the provider, a missing key | yes, once in the same evaluation and again in the next one |
+| `spend_cap` | the USD cap of the whole invocation refused a call | yes, in the next evaluation |
+
+- An adapter names a service failure with `service_call()`. `tau-retail-sdk` reads the cause from
+  the error result of Claude Code. When Claude Code gives no reason, it is a service failure.
+- `hel run` stores its run of a model-backed agent apart from the samples of an evaluation. Before,
+  it replaced the first sample of that task.
+- A failed run that was saved before 0.2.1 has no cause. It runs again once and then has one.
+- A service failure that is still there after the retry counts as a failed run, as before.
+- The report shows the failed runs of both sides, how many a service caused and how many runs were
+  repeated. It warns when runs of the baseline failed, because that makes the candidate look
+  better. The release gate is unchanged: it still allows no failed run of the candidate.
+- The limit `max_tool_calls` now counts every call that an agent starts, also one that fails.
+
+### Published results that used the old rule
+
+The old rule kept no trace of a repeated run in the run itself. The records that are left show this:
+
+| Results | What the records show |
+|:--|:--|
+| Orders v1, v2 and the model tiers; the search experiments above | No saved run failed. The spend ledgers cover 45,909 paid calls of these agents and show no failed call and no retry. They do not cover every call in the saved runs, so for the others a repeat cannot be ruled out. |
+| tau-bench variant (P48 to P50) | Each harness was scored once on the held-out tasks, so at most the one retry inside an evaluation could hide a failure. After it, only the P50 harness had a failed run, one of 62. How many retries there were was not recorded. |
+| SQL repairs (P47) | The summary does not record failed runs or retries. |
+
+The deterministic studies and BFCL did not use this path. No published number was changed.

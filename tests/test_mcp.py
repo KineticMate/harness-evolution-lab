@@ -175,6 +175,7 @@ def test_compare_a_harness_with_itself_changes_nothing() -> None:
     result = ok("compare", {"baseline": SEARCH, "candidate": SEARCH, "dataset": "search-v1"})
     assert result["dataset"]["split"] == "selection"
     assert result["delta_pp"] == 0
+    assert result["hard_failures"] == result["baseline_hard_failures"] == 0
     assert result["decision"] != "ELIGIBLE_FOR_RELEASE_CHECK"
     assert result["reasons"]
     assert result["report"].endswith("report.md")

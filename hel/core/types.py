@@ -15,6 +15,8 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 Split = Literal["dev", "selection", "sealed"]
 RunStatus = Literal["ok", "error", "budget_exceeded", "tool_denied"]
+# Why a run failed. Only the failure of an agent is a result: the other two say nothing about it.
+FailureCause = Literal["agent", "service", "spend_cap"]
 
 
 class Model(BaseModel):
@@ -177,6 +179,8 @@ class RunRecord(Model):
     status: RunStatus
     output: AgentOutput | None = None
     error: str | None = None
+    failure_cause: FailureCause | None = None  # also None in failed runs saved before 0.2.1
+    retries: int = 0  # how often this sample ran again because the saved run was not a result
     cost_units: float = 0.0
     latency_ms: float = 0.0
     tool_calls: int = 0
@@ -355,7 +359,14 @@ class PairedReport(Model):
     wins: int
     losses: int
     ties: int
-    hard_failures: int
+    hard_failures: int  # of the candidate
+    # None in reports saved before 0.2.1.
+    baseline_hard_failures: int | None = None
+    # The hard failures that a service caused, and the repeated runs behind the scores.
+    service_failures: int | None = None
+    baseline_service_failures: int | None = None
+    retries: int | None = None
+    baseline_retries: int | None = None
     critical_regressions: list[str]
     per_category: dict[str, CategoryDelta]
     per_stratum: dict[str, StratumDelta] = Field(default_factory=dict)

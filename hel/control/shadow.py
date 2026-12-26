@@ -107,8 +107,8 @@ def _run(
         return execute(item.input, harness, fixture_dir, fixture_id=dataset_id, world=item.world)
 
     run = attempt()
-    if run.status == "error" and not adapter.deterministic:
-        run = attempt()  # as in evaluation: a provider error is not a harness failure
+    if run.failure_cause == "service" and not adapter.deterministic:
+        run = attempt()  # as in evaluation: a service failure is not a harness failure
     return run
 
 
