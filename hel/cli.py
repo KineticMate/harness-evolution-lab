@@ -44,6 +44,7 @@ from hel.twin.flow import coverage, path_of
 
 DEFAULT_HARNESS = "harnesses/search-agent"
 DEFAULT_DATASET = "search-v1"
+SINGLE_RUN = -1  # The repeat of `hel run`. Evaluations count theirs from 0.
 
 
 def _find_task(dataset_id: str, task_id: str) -> tuple[Task, Path]:
@@ -101,12 +102,15 @@ def cmd_harness_validate(args: argparse.Namespace) -> int:
 def cmd_run(args: argparse.Namespace) -> int:
     harness = resolve_harness(args.harness)
     task, fixture_dir = _find_task(args.dataset, args.task)
+    # A new run of a stochastic agent must not replace a sample of an evaluation.
+    stochastic = not get_adapter(harness.manifest.adapter).deterministic
     run = execute(
         task.to_input(),
         harness,
         fixture_dir,
         fixture_id=args.dataset,
         use_cache=False,
+        repeat=SINGLE_RUN if stochastic else 0,
         world=task.world,
     )
     score = score_run(task, run)

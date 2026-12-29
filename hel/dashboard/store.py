@@ -54,6 +54,11 @@ HOLDOUT_AGGREGATES = (
     "losses",
     "ties",
     "hard_failures",
+    "baseline_hard_failures",
+    "service_failures",
+    "baseline_service_failures",
+    "retries",
+    "baseline_retries",
     "warnings",
 )
 SHADOW_FIELDS = (

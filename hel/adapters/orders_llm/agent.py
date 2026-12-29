@@ -31,6 +31,7 @@ from hel.adapters.orders.domain import SHOP_POLICY, domain_sha, make_tools
 from hel.adapters.orders_llm import diagnostics
 from hel.adapters.search_llm.agent import PRICES, ModelPolicy, _anthropic_model_fn
 from hel.control.spend import reserve_model_call
+from hel.core.adapter import service_call
 from hel.core.harness import Harness
 from hel.core.types import AgentOutput, Failure, ScoredRun, Span, TaskInput
 from hel.core.util import canonical_json, sha256_file, sha256_text
@@ -178,9 +179,10 @@ class OrdersLLMAdapter:
 
         def model(args: dict[str, Any]) -> dict[str, Any]:
             with reserve_model_call("agent.model", args, PRICES) as reservation:
-                if self.model_fn is None:
-                    self.model_fn = _anthropic_model_fn()
-                output = self.model_fn(args)
+                with service_call():
+                    if self.model_fn is None:
+                        self.model_fn = _anthropic_model_fn()
+                    output = self.model_fn(args)
                 usage = output["usage"]
                 price_in, price_out = PRICES[args["model"]]
                 cost = (usage["input_tokens"] * price_in + usage["output_tokens"] * price_out) / 1e6

@@ -10,11 +10,12 @@ from pathlib import Path
 from typing import Any, Literal
 
 from hel.control.spend import SpendLimitReached, active_ledger, sample_scope
-from hel.core.adapter import AgentAdapter, get_adapter
+from hel.core.adapter import AgentAdapter, ServiceFailure, get_adapter
 from hel.core.harness import Harness, snapshot_harness
 from hel.core.types import (
     AgentOutput,
     CassetteEntry,
+    FailureCause,
     ReplayCapsule,
     RunRecord,
     RunStatus,
@@ -98,13 +99,22 @@ def _run_id(
     return short_id("run", *parts, *([f"repeat{repeat}"] if repeat else []))
 
 
+def is_result(run: RunRecord, adapter: AgentAdapter) -> bool:
+    """Whether a run counts as a sample of this harness, so that nothing may run it again.
+
+    A stochastic agent that fails sometimes must not get a second chance: it would look better
+    after each evaluation. A failed service or a reached spend cap says nothing about the agent.
+    A failed run without a cause was saved before 0.2.1. It runs again and then has one.
+    """
+    return adapter.deterministic or run.status == "ok" or run.failure_cause == "agent"
+
+
 def recorded_run(
     task: Task, harness: Harness, dataset: Dataset, *, repeat: int = 0
 ) -> RunRecord | None:
     """The recorded fresh run ``evaluate`` would reuse for this sample, if there is one.
 
-    Nothing is executed. A failed sample of a stochastic executor does not count: it is
-    run again, so it is not a result yet.
+    Nothing is executed. A run that is not a result does not count, because it runs again.
     """
     adapter = get_adapter(harness.manifest.adapter)
     fixture_sha = adapter.fixture_sha(dataset.fixture_dir)
@@ -112,7 +122,7 @@ def recorded_run(
     if not (run_dir(run_id) / "run.json").exists():
         return None
     run = load_run(run_id)
-    return run if adapter.deterministic or run.status == "ok" else None
+    return run if is_result(run, adapter) else None
 
 
 def execute(
@@ -141,16 +151,17 @@ def execute(
         raise ValueError("checkpoint_fork needs a fork point, and only it takes one")
     run_id = _run_id(harness, fixture_sha, task, mode, world, fork, repeat)
     directory = run_dir(run_id)
+    retries = 0
     if use_cache and mode == "fresh" and (directory / "run.json").exists():
         cached = load_run(run_id)
-        # A recorded run is one sample of (harness, task, repeat). Failed samples of a
-        # stochastic executor are retried: they are often transient provider errors.
-        if adapter.deterministic or cached.status == "ok":
+        # A recorded run is one sample of (harness, task, repeat).
+        if is_result(cached, adapter):
             ledger = active_ledger()
             if ledger is not None:
                 with sample_scope(run_id, repeat):
                     ledger.event(f"run:{run_id}", "cache_hit")
             return cached
+        retries = cached.retries + 1
 
     trace_id = short_id("tr", run_id)
     recorder = TraceRecorder(
@@ -191,6 +202,7 @@ def execute(
     status: RunStatus = "ok"
     output: AgentOutput | None = None
     error: str | None = None
+    cause: FailureCause | None = None
     try:
         with sample_scope(run_id, repeat):
             output = adapter.run(task, harness, gateway, recorder)
@@ -200,17 +212,19 @@ def execute(
         ledger = active_ledger()
         if ledger is None or not ledger.record_refusals:
             raise
-        status, error = "budget_exceeded", str(exc)
+        status, cause, error = "budget_exceeded", "spend_cap", str(exc)
     except BudgetExceeded as exc:
-        status, error = "budget_exceeded", str(exc)
+        status, cause, error = "budget_exceeded", "agent", str(exc)
     except ToolDenied as exc:
-        status, error = "tool_denied", str(exc)
+        status, cause, error = "tool_denied", "agent", str(exc)
+    except ServiceFailure as exc:
+        status, cause, error = "error", "service", str(exc)
     except Exception as exc:  # an agent crash is a run outcome, not a harness crash
-        status, error = "error", f"{type(exc).__name__}: {exc}"
+        status, cause, error = "error", "agent", f"{type(exc).__name__}: {exc}"
     if status == "ok" and gateway.calls < prefix:
         # The restored world holds the effects of all ``prefix`` recorded calls; a
         # harness that made fewer of them must not be credited with the rest.
-        status = "error"
+        status, cause = "error", "agent"
         error = f"diverged: made {gateway.calls} of the {prefix} calls before the fork point"
 
     record = RunRecord(
@@ -223,6 +237,8 @@ def execute(
         status=status,
         output=output,
         error=error,
+        failure_cause=cause,
+        retries=retries,
         cost_units=round(gateway.cost_units, 6),
         latency_ms=round(gateway.latency_ms, 3),
         tool_calls=gateway.calls,
@@ -288,12 +304,12 @@ def evaluate(
             )
 
         run = attempt()
-        if run.status == "error" and not adapter.deterministic:
+        if run.failure_cause == "service" and not adapter.deterministic:
             ledger = active_ledger()
             if ledger is not None:
                 with sample_scope(run.run_id, repeat):
                     ledger.event(f"run:{run.run_id}", "retry")
-            run = attempt()  # one retry: provider errors must not be scored as failures
+            run = attempt()  # one retry: a short service failure must not count as a failed run
         monitor = getattr(adapter, "unsafe_writes", None)
         signals = None
         if monitor is not None and task.world is not None and run.world is not None:

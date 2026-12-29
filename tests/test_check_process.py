@@ -19,9 +19,13 @@ from check_project import Project, same
 from hel.check import environment, runner
 from hel.cli import main
 
-# With the disk of the tests, as in the fixture.
+# With the disk of the tests, as in the fixture. A shell script starts a command with `&` so that it
+# ignores two signals, and HEL respects that. The tests must not depend on how pytest was started.
 START = f"""
-import shutil, sys
+import shutil, signal, sys
+for number in (signal.SIGINT, signal.SIGQUIT):
+    if signal.getsignal(number) == signal.SIG_IGN:
+        signal.signal(number, signal.SIG_DFL)
 sys.path.insert(0, {str(Path(__file__).parent)!r})
 import check_project
 shutil.disk_usage = check_project.disk_usage
@@ -43,10 +47,14 @@ print(json.dumps({"output": "right"}), flush=True)
 """
 
 
+# Long enough for a busy computer, and shorter than the 60 s after which a forgotten run ends alone.
+PATIENCE_S = 30
+
+
 def wait_until(condition: Callable[[], bool]) -> None:
-    deadline = time.monotonic() + 10
+    deadline = time.monotonic() + PATIENCE_S
     while not condition():
-        assert time.monotonic() < deadline, "gave up after 10 s"
+        assert time.monotonic() < deadline, f"gave up after {PATIENCE_S} s"
         time.sleep(0.02)
 
 
@@ -103,7 +111,7 @@ if question > "q3":
     # A process that is paused gets all signals at once when it goes on.
     for name in ("STOP", *sent, "CONT"):
         hel.send_signal(signal.Signals[f"SIG{name}"])
-    output, progress = hel.communicate(timeout=10)
+    output, progress = hel.communicate(timeout=PATIENCE_S)
 
     assert hel.returncode == 2
     result = json.loads(output)
@@ -321,7 +329,7 @@ def test_a_scorer_or_a_reset_ends_with_a_stopped_check(
     wait_until(lambda: len(made.starts()) == 8)
 
     hel.send_signal(signal.Signals[f"SIG{sent}"])
-    output, progress = hel.communicate(timeout=10)
+    output, progress = hel.communicate(timeout=PATIENCE_S)
 
     assert hel.returncode == 2
     assert json.loads(output)["reason"] == f"Stopped after 0 of 16 runs. Cost: {cost}."
@@ -398,7 +406,7 @@ def test_a_closed_error_output_does_not_break_the_check(project) -> None:
 def test_without_a_terminal_hel_prints_the_plan_and_stops(project, tmp_path) -> None:
     made = project(old=same("1", tasks=1), new=same("1", tasks=1))
 
-    output, plan = start(made).communicate(timeout=10)
+    output, plan = start(made).communicate(timeout=PATIENCE_S)
 
     assert output == ""
     assert "Changed files (1): script.json" in plan

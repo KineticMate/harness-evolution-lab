@@ -183,7 +183,7 @@ hel demo
 hel demo tickets
 ```
 
-You can also install from GitHub with `python -m pip install git+https://github.com/KineticMate/harness-evolution-lab.git@v0.2.0`.
+You can also install from GitHub with `python -m pip install git+https://github.com/KineticMate/harness-evolution-lab.git@v0.2.1`.
 
 Expect `Selected G2` and `Release NO_CHANGE`. G2 prevented unsafe writes but completed no additional tickets. The second command replays an HTTP 202 without a committed write and an HTTP 504 after a write. [See the replay](#offline-helpdesk-demo).
 

@@ -52,6 +52,7 @@ from hel.dashboard.html import (
     tag,
 )
 from hel.dashboard.store import RunData, Store
+from hel.evaluation.report import hard_failures
 
 MARKER = ".hel-dashboard"
 
@@ -551,8 +552,8 @@ class Site:
             tag("p", f"95% CI method: {e.ci_method}.", cls="muted"),
             tag(
                 "p",
-                f"Wins / losses / ties: {e.wins} / {e.losses} / {e.ties}. Hard failures: "
-                f"{e.hard_failures}. Critical regressions: {len(e.critical_regressions)}.",
+                f"Wins / losses / ties: {e.wins} / {e.losses} / {e.ties}. "
+                f"{hard_failures(e)} Critical regressions: {len(e.critical_regressions)}.",
             ),
             tag("ul", [tag("li", tag("code", t)) for t in e.critical_regressions])
             if e.critical_regressions

@@ -16,6 +16,7 @@ runaway harness cannot block the queue, and every call becomes a ``tool.call`` s
 from __future__ import annotations
 
 import json
+import threading
 from collections import defaultdict, deque
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -78,6 +79,8 @@ class ToolGateway:
         self.after_call = after_call
         self.recorded: list[CassetteEntry] = []
         self.live_calls = 0
+        self._attempts = 0
+        self._lock = threading.RLock()  # an agent may call tools in parallel
         self.cost_units = 0.0
         self.latency_ms = 0.0
         self._replay: dict[str, deque[CassetteEntry]] = defaultdict(deque)
@@ -88,6 +91,7 @@ class ToolGateway:
 
     @property
     def calls(self) -> int:
+        """Completed calls. The limit also counts calls that failed or were denied."""
         return len(self.recorded)
 
     def call(
@@ -95,8 +99,10 @@ class ToolGateway:
     ) -> dict[str, Any]:
         with self.recorder.span(operation, input={"tool": name, "args": args}) as span:
             span.tool_name = name
-            if self.calls >= self.budgets.max_tool_calls:
-                raise BudgetExceeded(f"max_tool_calls={self.budgets.max_tool_calls} exceeded")
+            with self._lock:
+                if self._attempts >= self.budgets.max_tool_calls:
+                    raise BudgetExceeded(f"max_tool_calls={self.budgets.max_tool_calls} exceeded")
+                self._attempts += 1
             key = args_hash(name, args)
             replaying = self.mode == "replay" or (
                 self.mode == "fork" and self.calls < self.replay_prefix
@@ -133,33 +139,35 @@ class ToolGateway:
                 if tool.writes and not self.allow_writes:
                     raise ToolDenied(f"write tool {name} is denied in this mode")
                 result = tool.fn(args)
-                self.live_calls += 1
+                with self._lock:
+                    self.live_calls += 1
                 output = result["output"]
                 latency = float(result.get("latency_ms", 0.0))
                 cost = float(result.get("cost_units", 0.0))
                 writes = tool.writes
-            entry = CassetteEntry(
-                call_id=f"call_{self.calls + 1:03d}",
-                seq=self.calls + 1,
-                tool=name,
-                args_hash=key,
-                # A canonical deep copy: the caller may keep mutating what it passed
-                # (an agent appends to its message list), and the entry must keep the
-                # request as it was sent, so that its args still hash to args_hash.
-                args=json.loads(canonical_json(args)),
-                output=output,
-                latency_ms=latency,
-                cost_units=cost,
-                writes=writes,
-            )
-            self.recorded.append(entry)
-            self.cost_units += cost
-            self.latency_ms += latency
-            span.duration_ms = latency
-            span.cost_units = cost
-            span.output = output
-            if self.after_call is not None:
-                self.after_call(entry)
-            if self.cost_units > self.budgets.max_cost_units:
-                raise BudgetExceeded(f"max_cost_units={self.budgets.max_cost_units} exceeded")
+            with self._lock:
+                entry = CassetteEntry(
+                    call_id=f"call_{self.calls + 1:03d}",
+                    seq=self.calls + 1,
+                    tool=name,
+                    args_hash=key,
+                    # A canonical deep copy: the caller may keep mutating what it passed
+                    # (an agent appends to its message list), and the entry must keep the
+                    # request as it was sent, so that its args still hash to args_hash.
+                    args=json.loads(canonical_json(args)),
+                    output=output,
+                    latency_ms=latency,
+                    cost_units=cost,
+                    writes=writes,
+                )
+                self.recorded.append(entry)
+                self.cost_units += cost
+                self.latency_ms += latency
+                span.duration_ms = latency
+                span.cost_units = cost
+                span.output = output
+                if self.after_call is not None:
+                    self.after_call(entry)
+                if self.cost_units > self.budgets.max_cost_units:
+                    raise BudgetExceeded(f"max_cost_units={self.budgets.max_cost_units} exceeded")
             return output

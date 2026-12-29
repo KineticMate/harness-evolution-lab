@@ -204,6 +204,15 @@ def build_report(
         baseline_unsafe_rate = round(unsafe_b, 6)
         candidate_unsafe_rate = round(unsafe_c, 6)
     warnings: list[str] = []
+    failed_b, failed_c = (
+        [s.run for s in runs if s.run.status != "ok"] for runs in (base_runs, cand_runs)
+    )
+    if failed_b:
+        warnings.append(
+            f"{len(failed_b)} of {len(base_runs)} baseline runs did not finish because of an "
+            f"error, a limit or a refused call, and count as failed. Without them the delta could "
+            f"be up to {100 * len(failed_b) / len(base_runs):.1f} pp smaller"
+        )
     if len(families) < MIN_FAMILIES_FOR_CI:
         warnings.append(
             f"only {len(families)} task families: the interval is unreliable; "
@@ -246,7 +255,12 @@ def build_report(
         wins=sum(1 for r in rows if r.candidate_success > r.baseline_success),
         losses=sum(1 for r in rows if r.candidate_success < r.baseline_success),
         ties=sum(1 for r in rows if r.candidate_success == r.baseline_success),
-        hard_failures=sum(1 for s in cand_runs if s.run.status != "ok"),
+        hard_failures=len(failed_c),
+        baseline_hard_failures=len(failed_b),
+        service_failures=sum(run.failure_cause == "service" for run in failed_c),
+        baseline_service_failures=sum(run.failure_cause == "service" for run in failed_b),
+        retries=sum(s.run.retries for s in cand_runs),
+        baseline_retries=sum(s.run.retries for s in base_runs),
         critical_regressions=[
             r.task_id
             for r in rows
