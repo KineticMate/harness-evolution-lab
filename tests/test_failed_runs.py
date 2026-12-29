@@ -299,7 +299,7 @@ def tau(lab, tmp_path, monkeypatch):
 )
 def test_the_error_result_of_claude_code_gives_the_cause(tau, monkeypatch, result, status, cause):
     """After an error result the SDK also raises, because Claude Code exits with an error code."""
-    import claude_agent_sdk
+    claude_agent_sdk = pytest.importorskip("claude_agent_sdk")
 
     async def query(**_: object) -> AsyncIterator[claude_agent_sdk.ResultMessage]:
         yield claude_agent_sdk.ResultMessage(
@@ -321,7 +321,7 @@ def test_the_error_result_of_claude_code_gives_the_cause(tau, monkeypatch, resul
 
 
 def test_an_sdk_that_fails_without_a_result_is_a_service_failure(tau, monkeypatch):
-    import claude_agent_sdk
+    claude_agent_sdk = pytest.importorskip("claude_agent_sdk")
 
     async def query(**_: object) -> AsyncIterator[None]:
         raise claude_agent_sdk.ProcessError("Command failed", exit_code=1)
