@@ -8,7 +8,7 @@ from hel.check.copies import shown_name
 from hel.check.cost import USD, units, usd
 from hel.check.judge import Interval, OldAndNew, compare, last_pairs
 from hel.check.runner import RunRecord, equal
-from hel.check.settings import Task
+from hel.check.settings import Settings, Task
 from hel.evaluation.statistics import cluster_bootstrap_ci
 
 MS = 1000
@@ -37,7 +37,9 @@ class _Category(NamedTuple):
     interval: Interval | None  # None when too few different tasks have a result
 
 
-def warnings_after(tasks: list[Task], records: list[RunRecord]) -> tuple[dict[str, Any], list[str]]:
+def warnings_after(
+    tasks: list[Task], records: list[RunRecord], settings: Settings
+) -> tuple[dict[str, Any], list[str]]:
     """What to add to the report, and the warnings."""
     group = {task.id: task.group for task in tasks}
     pairs = last_pairs(records)
@@ -51,7 +53,7 @@ def warnings_after(tasks: list[Task], records: list[RunRecord]) -> tuple[dict[st
         [(name, round(old.seconds * MS), round(new.seconds * MS)) for name, old, new in answered],
         MS,
     )
-    warnings = []
+    warnings = _time_limit(pairs, settings)
     if cost and cost.clearly_higher:
         old, new = (usd(round(average * USD)) for average in (cost.old, cost.new))
         warnings.append(
@@ -100,6 +102,27 @@ def warnings_after(tasks: list[Task], records: list[RunRecord]) -> tuple[dict[st
         "tasks_with_same_repeats": steady,
     }
     return numbers, warnings
+
+
+def _time_limit(pairs: list[OldAndNew], settings: Settings) -> list[str]:
+    """A run that HEL ended counts as a mistake of the agent, but the limit or a busy computer can
+    be the reason. A pair with a service failure does not count for the verdict, so not here."""
+    counted = [pair for pair in pairs if "service_failure" not in (pair[0].status, pair[1].status)]
+    old = sum(run.status == "timeout" for run, _ in counted)
+    new = sum(run.status == "timeout" for _, run in counted)
+    if not old + new:
+        return []
+    warning = (
+        f"The time limit of {settings.timeout_s:g} s ended {old + new} of {2 * len(counted)} runs "
+        f"({old} of the old version, {new} of the new one). They count as failed. If the agent "
+        "needs more time, raise `timeout_s` in hel.yaml."
+    )
+    if settings.parallel > 1:
+        warning += (
+            f" If tasks at the same time slow each other down, lower `parallel`, now "
+            f"{settings.parallel}."
+        )
+    return [warning]
 
 
 def _averages(values: list[tuple[str, int | None, int | None]], unit: int) -> _Averages | None:

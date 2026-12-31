@@ -82,9 +82,12 @@ looks for warnings, so none of them can change it.
   effect.
 - **Repeats that never differ.** With two or more runs per task, each version gave one answer to
   each task every time. More runs would then cost money and show nothing new.
+- **Runs that the time limit ended**, from the first one. They stay failed runs, because an edit can
+  also make the agent hang. But a low `timeout_s` or too many tasks at a time can cause them too, and
+  HEL cannot tell the difference. Pairs with a service failure are left out, as for the verdict.
 
-For the last two an answer is the same only if its grade and the broken rules are the same too,
-because a scorer can also judge what a run left behind.
+For the two about equal answers, an answer is the same only if its grade and the broken rules are
+the same too, because a scorer can also judge what a run left behind.
 
 The `--json` output holds the numbers behind these warnings also when there is no warning.
 

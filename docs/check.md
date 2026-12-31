@@ -253,6 +253,10 @@ A warning never changes the verdict.
   one that must show in every answer, such as "write in capital letters". If the warning stays, the
   agent loads another file, uses a cache or asks a server elsewhere.
 - **Every repeat gave the same answer.** Set `runs: 1`, as the example does, and add tasks.
+- **The time limit ended some runs.** They count as failed runs, although the agent was perhaps only
+  slow. Raise `timeout_s` if it needs more time. If your computer or your provider is too busy, lower
+  `parallel`. HEL cannot tell these reasons apart. If only the new version has such runs, look at the
+  edit first.
 
 ## What does a check cost?
 

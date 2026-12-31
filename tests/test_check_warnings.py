@@ -219,3 +219,35 @@ def test_two_crashes_are_not_the_same_answer(project, seconds, capsys) -> None:
     assert (result["pairs_with_same_answer"], result["pairs"]) == (6, 8)
     assert result["tasks_with_same_repeats"] == 2
     assert warnings(result)[1:] == []
+
+
+@pytest.mark.parametrize("parallel", [1, 4])
+def test_runs_that_the_time_limit_ended(project, seconds, capsys, parallel) -> None:
+    """The timeout next to a service failure does not count for the verdict, so not here either. A
+    crash is no timeout."""
+    old = same("1") | {"q0": "t", "q1": "c", "q9": "ss"}
+    new = same("1") | {"q0": "t", "q2": "t", "q9": "tt"}
+    settings = f"timeout_s: 1.5\nparallel: {parallel}\n"
+    project(old=old, new=new, runs=1, settings=settings)
+
+    assert main(["check", "--yes", "--json"]) == 3
+
+    result = json.loads(capsys.readouterr().out)
+    assert (result["old"]["timeouts"], result["new"]["timeouts"]) == (1, 2)
+    advice = " If tasks at the same time slow each other down, lower `parallel`, now 4."
+    assert warnings(result) == [
+        "The time limit of 1.5 s ended 3 of 16 runs (1 of the old version, 2 of the new one). They "
+        "count as failed. If the agent needs more time, raise `timeout_s` in hel.yaml."
+        + (advice if parallel > 1 else "")
+    ]
+
+
+def test_no_pair_counts_because_of_service_failures(project, seconds, capsys) -> None:
+    """Each version answers once, so the check goes on, but every pair has a service failure."""
+    project(old={"q0": "11", "q1": "ss"}, new={"q0": "ss", "q1": "11"}, runs=1)
+
+    assert main(["check", "--yes", "--json"]) == 3
+
+    result = json.loads(capsys.readouterr().out)
+    assert result["difference"] is None
+    assert not any("time limit" in warning for warning in result["warnings"])
