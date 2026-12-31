@@ -205,7 +205,7 @@ def _check(report: dict[str, Any], request: Request, *, yes: bool, approve: str)
         if sys.stderr.isatty():
             _say("")
     result = _result(report, tasks, judge(tasks, records), store.clean)
-    numbers, warnings = warnings_after(tasks, records)
+    numbers, warnings = warnings_after(tasks, records, settings)
     for version in ("old", "new"):
         result[version] |= numbers.pop(version)
     return result | numbers | {"warnings": [*report["warnings"], *warnings]}
